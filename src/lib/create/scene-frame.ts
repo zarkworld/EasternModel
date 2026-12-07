@@ -32,7 +32,7 @@ export interface SceneFrameRequest {
 
 /** What stops the step, as a sentence for the customer, or null. */
 export function sceneFrameProblem(req: SceneFrameRequest): string | null {
-  if (!req.first) return 'Add your scene video first.'
+  if (!req.first) return '请先添加场景视频。'
   if (!req.look.trim()) return 'Write a prompt first.'
   return null
 }
@@ -77,7 +77,7 @@ export interface SceneFrameDeps {
 export async function runSceneFrame(req: SceneFrameRequest, deps: SceneFrameDeps): Promise<CloudJob> {
   const problem = sceneFrameProblem(req)
   if (problem) throw new Error(problem)
-  deps.onStep?.('Uploading…')
+  deps.onStep?.('正在上传…')
   const path = await deps.uploadInput(dataUrlToBlob(req.first!.url), 'source')
   if (deps.signal?.aborted) throw new Error('Canceled.')
   deps.onStep?.('Generating…')

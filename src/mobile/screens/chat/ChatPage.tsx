@@ -2,7 +2,7 @@
  * C2 Chat. Route /chat/:id, page, strand 1 (Chat core). The id "new" is a
  * chat that gets its id with the first message.
  *
- * From top to bottom: header (back, title, "Chat menu"), notice area, the
+ * From top to bottom: header (back, title, "聊天菜单"), notice area, the
  * transcript, the composer. The send path is the desktop one
  * (src/hooks/useChat.ts); this file only draws and steers it.
  *
@@ -193,7 +193,7 @@ function ChatScreen({ chatId, conversation }: { chatId: string | null; conversat
   // One answer for "is the engine loading, ready or not holding the model": src/lib/engine-view.ts.
   const deviceModel = isDeviceModel(activeModel)
   const loadingModel = deviceModel && engine.state === 'loading'
-  // "The model was unloaded to free memory" already carries "Load again" (resilience/EngineNotices).
+  // "The model was unloaded to free memory" already carries "重新加载" (resilience/EngineNotices).
   // A second button for the same thing under the transcript is one too many (small iPhone, N22).
   const engineBusy = useEngineUi((u) => !!u.busy)
   const unloadedNotice = useEngineUi((u) => !!u.unloaded && !u.busy && !u.failure)
@@ -556,7 +556,7 @@ function ChatScreen({ chatId, conversation }: { chatId: string | null; conversat
       continueAnswer: (message) => {
         if (!chatId || live.current.running) return
         const view = viewAnswer(message, { cloud: isCloudModel(message.modelId) })
-        // Cut by a closed app, or cut because the engine of this phone stopped under it ("Restart engine" while it wrote).
+        // Cut by a closed app, or cut because the engine of this phone stopped under it ("重启引擎" while it wrote).
         const partial = continuableError(view.error?.kind, isCloudModel(message.modelId)) && view.body.trim() !== ''
         const from = writtenPart(message)
         // Nothing of the answer is there: asking again is all there is to do. And where the model cannot go on inside
@@ -596,7 +596,7 @@ function ChatScreen({ chatId, conversation }: { chatId: string | null; conversat
           nav.openSheet('chat-voice-gate', { kind: 'speak' })
           return
         }
-        // "Read aloud" is switched off in the settings: the voice hook then says nothing. Say so, with the way there.
+        // "朗读" is switched off in the settings: the voice hook then says nothing. Say so, with the way there.
         if (!useVoiceStore.getState().ttsEnabled) {
           nav.openSheet('chat-voice-gate', { kind: 'speak-off' })
           return
@@ -791,7 +791,7 @@ function ChatScreen({ chatId, conversation }: { chatId: string | null; conversat
     <>
       <EngineNotices />
       {chatId ? <ChatNoticeSlot chatId={chatId} /> : null}
-      {/* The notices above already show an engine error, with "Pick another model". This line only
+      {/* The notices above already show an engine error, with "选择其他模型". This line only
           speaks while they are silent (a load is running), so the same error is never on screen twice. */}
       {engine.state === 'error' && engine.note && engineBusy ? (
         <Banner variant="error" testid="m-chat-engine-error" action={{ label: S.engine.dismiss, onPress: dismissEngineError }}>

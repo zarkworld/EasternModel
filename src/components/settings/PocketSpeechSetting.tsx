@@ -28,11 +28,11 @@ export function PocketSpeechSetting() {
     return () => { alive = false }
   }, [setup])
 
-  if (readError) return <p className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}>The voice of Voice needs the desktop app.</p>
+  if (readError) return <p className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}>语音功能的声音需要桌面应用。</p>
   const running = setup && (
     <p className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}>
       {progress.trim()}{' '}
-      <button onClick={cancelReadAloudSetup} className="underline hover:text-gray-300">Cancel</button>
+      <button onClick={cancelReadAloudSetup} className="underline hover:text-gray-300">取消</button>
     </p>
   )
   // Settings opened while a setup runs has not read the requirements yet
@@ -64,7 +64,7 @@ export function PocketSpeechSetting() {
       )}
       {need.installed && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 t-micro text-gray-500">
-          <span>Languages: English</span>
+          <span>语言：英语</span>
           {need.languages.map((l) => (
             <span key={l.name} className="inline-flex items-center gap-1">
               <span>· {languageLabel(l.name)}</span>

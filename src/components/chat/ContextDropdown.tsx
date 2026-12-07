@@ -326,7 +326,7 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
         }
         /* KF-9: der Knopf verdeckte seinen eigenen Messwert.
          *
-         * Hier stand `aria-label="Context window"`. Ein `aria-label` ERSETZT
+         * Hier stand `aria-label="上下文窗口"`. Ein `aria-label` ERSETZT
          * den Namen aus dem Inhalt; sichtbar steht im Knopf aber „117/16.4k".
          * Damit war der Name genau das, was WCAG 2.5.3 (Label in Name)
          * verbietet: er enthielt die sichtbare Beschriftung nicht. Und seit
@@ -351,10 +351,10 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
         aria-haspopup="menu"
         className="flex items-center gap-1 px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 text-gray-500 transition-colors text-[0.55rem] lu-hud-num disabled:opacity-60"
       >
-        <span id={labelId} className="sr-only">Context window</span>
+        <span id={labelId} className="sr-only">上下文窗口</span>
         {busy ? <Loader2 size={9} className="animate-spin" /> : null}
         {applyError && !busy ? <AlertTriangle size={9} className="text-red-400" /> : null}
-        {raised && !applyError && !busy ? <AlertTriangle size={9} className="text-gray-400" aria-label="Larger context costs more" /> : null}
+        {raised && !applyError && !busy ? <AlertTriangle size={9} className="text-gray-400" aria-label="更大的上下文成本更高" /> : null}
         {smallNote && !raised && !applyError && !busy ? (
           <span data-testid="context-small-window-mark" title={smallNote.text} className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-500" />
         ) : null}
@@ -368,7 +368,7 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
       {applyError && !open && (
         <div
           onClick={() => setApplyError(null)}
-          title="Click to dismiss"
+          title="点击忽略"
           className="absolute right-0 top-full mt-1 z-50 w-64 p-2 rounded-md border border-red-500/25 bg-white dark:bg-lu-sheet shadow-xl cursor-pointer"
         >
           <div className="flex items-start gap-1.5 text-red-500 dark:text-red-300">
@@ -415,10 +415,10 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
             )}
             <ContextBreakdownPanel window={meterWindow} modelWindow={ctx.contextWindow} agent={windowUse === 'agent'} />
             <div className="mx-1 border-t border-gray-100 dark:border-white/[0.06]" />
-            {!cloud && <div className="px-2 pt-1 t-label text-gray-400">Context window</div>}
+            {!cloud && <div className="px-2 pt-1 t-label text-gray-400">上下文窗口</div>}
             {(!cloud || ctx.sendAdjustable !== false) && (<>
             {cloud && ctx.modelWindowSettable && (
-              <div className="px-2 pt-0.5 t-micro uppercase tracking-wide text-gray-400">Sent per message</div>
+              <div className="px-2 pt-0.5 t-micro uppercase tracking-wide text-gray-400">每条消息发送</div>
             )}
             <button onClick={() => apply(0)} className={rowCls(selectedNow === 0)}>
               <span>Auto{ctx.provider === 'ollama' ? ` · ${formatContextWindow(ctx.autoWindow ?? ollamaWindowFor(windowUse, ctx.modelMax))}` : ctx.provider === 'builtin' ? ` · ${formatContextWindow(ENGINE_DEFAULT_CTX)}` : ctx.provider === 'custom' && ctx.source !== 'user' ? ` · ${formatContextWindow(ctx.contextWindow)}` : cloud ? ` · ${formatContextWindow(globalSendWindow)}` : ''}</span>
@@ -439,7 +439,7 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
             </>)}
             {cloud && ctx.modelWindowSettable && (
               <div data-testid="context-model-window" className="flex flex-col gap-0.5">
-                <div className={`px-2 pt-1 ${ctx.sendAdjustable !== false ? 'mt-0.5 border-t border-gray-100 dark:border-white/[0.06]' : ''} t-micro uppercase tracking-wide text-gray-400`}>Model context window</div>
+                <div className={`px-2 pt-1 ${ctx.sendAdjustable !== false ? 'mt-0.5 border-t border-gray-100 dark:border-white/[0.06]' : ''} t-micro uppercase tracking-wide text-gray-400`}>模型上下文窗口</div>
                 <button onClick={() => applyModelWindow(0)} className={rowCls(modelWindowPick === 0)}>
                   <span>Auto{modelWindowPick === 0 && ctx.modelWindow ? ` · ${formatContextWindow(ctx.modelWindow)}` : ''}</span>
                   {modelWindowPick === 0 && <Check size={10} />}
@@ -470,9 +470,9 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
                 : cloud
                 ? `How much of the chat each message sends. Saved for this model.${ctx.modelWindow && !ctx.modelWindowSettable ? ` Model window ${formatContextWindow(ctx.modelWindow)}, ${SOURCE_LABEL[ctx.modelWindowSource ?? ctx.source]}.` : ''}`
                 : unknownMax
-                ? "This server did not report the model's context length, so LU cannot check these sizes. Pick the size the server runs with. Reloads the model on change."
+                ? "此服务器未报告模型的上下文长度，因此 LU 无法核对这些尺寸。请选择服务器实际使用的尺寸。更改后会重新加载模型。"
                 : ctx.provider !== 'custom'
-                ? 'Reloads the model on change.'
+                ? '更改后会重新加载模型。'
                 : (ctx.clampedFrom ?? 0) > 0
                   ? `Your saved ${formatContextWindow(ctx.clampedFrom ?? 0)} is more than this server runs, so ${formatContextWindow(ctx.contextWindow)} is used. Start the server larger to use it.`
                   : `Current value ${SOURCE_LABEL[ctx.source]}. Your pick is saved for this model on this server.`}

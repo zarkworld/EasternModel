@@ -60,7 +60,7 @@ export const RISK_BY_ID: Record<string, Risk> = {
 /** Test ids with a changing end: the plans of the gate and of its sheet, the previews of the Cloud voices. */
 export const RISK_BY_PREFIX: ReadonlyArray<readonly [string, Risk]> = [
   ['m-cloud-plan-', 'paid'],
-  // The same plans in the sheet of "Get LU Cloud" (round 51).
+  // The same plans in the sheet of "获取 LU Cloud" (round 51).
   ['m-cloud-sheet-plan-', 'paid'],
   ['m-settings-voice-preview-', 'paid'],
 ]

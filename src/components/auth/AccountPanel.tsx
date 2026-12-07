@@ -212,8 +212,8 @@ export function AccountPanel() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          aria-label="Email"
+          placeholder="邮箱"
+          aria-label="邮箱"
           autoComplete="email"
           className="w-full px-2 py-1.5 rounded text-[0.7rem] bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none focus:border-gray-400 dark:focus:border-white/30"
         />
@@ -221,8 +221,8 @@ export function AccountPanel() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          aria-label="Password"
+          placeholder="密码"
+          aria-label="密码"
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
           className="w-full px-2 py-1.5 rounded text-[0.7rem] bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none focus:border-gray-400 dark:focus:border-white/30"
         />
@@ -247,7 +247,7 @@ export function AccountPanel() {
                 className="shrink-0 select-none invert"
               />
             )}
-            {mode === 'signin' ? 'Sign in' : 'Create account'}
+            {mode === 'signin' ? '登录' : '创建账户'}
           </button>
           <button
             type="button"
@@ -259,7 +259,7 @@ export function AccountPanel() {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
-          <span className="text-[0.6rem] text-gray-400 dark:text-gray-600">or continue with</span>
+          <span className="text-[0.6rem] text-gray-400 dark:text-gray-600">或继续使用</span>
           <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
         </div>
         <OAuthButtons onError={setError} />
@@ -273,7 +273,7 @@ export function AccountPanel() {
         <div>
           <div className="text-[0.7rem] text-gray-900 dark:text-gray-100">{user.email ?? user.id}</div>
           <div className="text-[0.65rem] text-gray-500">
-            {licenseActive ? `Plan: ${quota?.tier ?? 'active'}` : pastDue ? PAST_DUE_BADGE : 'No active plan'}
+            {licenseActive ? `Plan: ${quota?.tier ?? 'active'}` : pastDue ? PAST_DUE_BADGE : '无有效方案'}
           </div>
         </div>
         <button
@@ -312,7 +312,7 @@ export function AccountPanel() {
       )}
 
       {/* A failed renewal, said in plain words with the way to settle it.
-          Until 3.0.5 this account read "No active plan" and was offered a new
+          Until 3.0.5 this account read "无有效方案" and was offered a new
           one. Paying happens on lu-labs.ai, the app takes no payment. */}
       {pastDue && (
         <div className="space-y-1.5" data-testid="past-due-notice">
@@ -335,7 +335,7 @@ export function AccountPanel() {
               all draw from the same budget. It refills on the subscription's
               renewal date, not on the 1st. */}
           <Meter
-            label="Cloud credits (this billing period)"
+            label="云端额度（本计费周期）"
             used={Number(quota.used.credits_used)}
             limit={quota.limits.credits}
           />
@@ -359,7 +359,7 @@ export function AccountPanel() {
           onClick={() => void openExternal(cloudLink(licenseActive ? '/account' : '/pricing', 'account'))}
           className="flex items-center gap-1 text-[0.65rem] text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
         >
-          <ExternalLink size={10} /> {licenseActive ? 'Manage subscription' : 'View plans'} on lu-labs.ai
+          <ExternalLink size={10} /> {licenseActive ? '管理订阅' : '查看方案'} on lu-labs.ai
         </button>
       )}
     </div>

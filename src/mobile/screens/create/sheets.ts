@@ -10,11 +10,11 @@ import { defineSheets } from '../../nav/define'
 
 export const CREATE_SHEETS = defineSheets({
   // K7.8: resolution and price of "Enhance video".
-  'create-enhance': { code: 'K7', title: 'Enhance video', owner: 'create' },
+  'create-enhance': { code: 'K7', title:'增强视频', owner: 'create' },
   // K12: what a step of a guided preset opens: its models, more settings, a choice list, prompt ideas, the gallery as a picker.
   'create-preset': { code: 'K12', title: 'Preset', owner: 'create' },
   // K10.2: "More" of a character card.
-  'create-character': { code: 'K10', title: 'Character', owner: 'create' },
+  'create-character': { code: 'K10', title:'角色', owner: 'create' },
   // R53: model and settings of a job on the user's computer ("My computer").
   'create-computer': { code: 'K14', title: 'On your computer', owner: 'create' },
 })

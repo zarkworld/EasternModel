@@ -69,7 +69,7 @@ export function providerSlotView(id: ProviderId, config: ProviderConfig): SlotVi
       presetId: null,
       endpointEditable: false,
       needsKey: false,
-      note: 'Signed in with your LU account. The address is fixed and needs no key.',
+      note:'已用你的 LU 账户登录。地址固定，无需密钥。',
     }
   }
   const preset =
@@ -92,7 +92,7 @@ export function providerSlotView(id: ProviderId, config: ProviderConfig): SlotVi
       needsKey: false,
       note: config.baseUrl
         ? `LU Engine, runs locally on ${config.baseUrl}, nothing to configure.`
-        : 'LU Engine, runs locally, nothing to configure.',
+        : 'LU 引擎，本地运行，无需配置。',
     }
   }
   return {
@@ -127,7 +127,7 @@ export function ProviderSettings() {
   // Der laufende Zustand unserer eigenen Engine, dieselbe Schleife, die der
   // Abschnitt LU Engine (expert) weiter unten liest. Gegenprobe G2: ohne sie
   // blieb der Punkt in dieser Liste 150 Sekunden gruen, waehrend derselbe
-  // Bildschirm "Engine not running" meldete.
+  // Bildschirm "引擎未运行" meldete.
   const engineAnswer = useBuiltinEngineStatus()
   // Per-slot English explanation for a failed Test (GH #118).
   const [testDetail, setTestDetail] = useState<Record<string, string>>({})
@@ -189,7 +189,7 @@ export function ProviderSettings() {
   // chat model loaded, this row read "Failed" for the app's OWN engine, and
   // the click that disproved it printed ERR_CONNECTION_REFUSED on 127.0.0.1:8127
   // in the console first. The app starts that process itself, so it can simply
-  // ask whether it runs. An engine that was never started is "Not running",
+  // ask whether it runs. An engine that was never started is "未运行",
   // which is a true sentence and also a different one from "Failed".
   /**
    * Wie viele Modelle dieser Anbieter gerade wirklich anbietet.
@@ -623,8 +623,8 @@ export function ProviderSettings() {
           <button
             onClick={() => { dismissEngineNoticeForSession(); setEngineNoticeDismissed(true) }}
             className="self-center shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-            aria-label="Dismiss"
-            title="Dismiss"
+            aria-label="忽略"
+            title="忽略"
           >
             <X size={11} />
           </button>
@@ -646,14 +646,14 @@ export function ProviderSettings() {
                 <button
                   onClick={() => toggleProvider(id)}
                   className="group flex items-center"
-                  title="Enable provider"
+                  title="启用提供商"
                 >
                   <Power size={10} className="text-gray-500 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors" />
                 </button>
                 <div className="flex-1 flex items-center gap-2 min-w-0">
                   <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-gray-600" />
                   <span className="text-[0.65rem] text-gray-500 font-medium truncate">{view.label}</span>
-                  <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">DISABLED</span>
+                  <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">已禁用</span>
                 </div>
                 <button
                   onClick={() => toggleProvider(id)}
@@ -685,7 +685,7 @@ export function ProviderSettings() {
               <button
                 onClick={() => toggleProvider(id)}
                 className="group flex items-center"
-                title={config.enabled ? 'Disable provider' : 'Enable provider'}
+                title={config.enabled ? '禁用提供商' : '启用提供商'}
               >
                 <Power size={10} className="text-green-600 dark:text-green-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors" />
               </button>
@@ -696,16 +696,16 @@ export function ProviderSettings() {
                 <div className="flex items-center gap-2 min-w-0">
                   {/* Gegenprobe G2, 04.09.2026: dieser Punkt blieb 150 Sekunden
                       lang gruen, waehrend derselbe Bildschirm zwei Zentimeter
-                      tiefer "Engine not running" meldete. Der Grund war die
+                      tiefer "引擎未运行" meldete. Der Grund war die
                       Uhr: der Zustand wurde EINMAL beim Aufbauen geholt und nie
                       wieder. Fuer unsere eigene Engine liest der Punkt jetzt
                       dieselbe laufende Schleife wie der Abschnitt darunter, und
                       die beiden koennen nicht mehr zwei Dinge behaupten. */}
                   <Zustandspunkt status={status} />
                   <span className="text-[0.65rem] text-gray-300 font-medium truncate">{view.label}</span>
-                  {config.managed && <span className={providerBadgeClass('default')}>DEFAULT</span>}
-                  {config.isLocal && <span className={providerBadgeClass('local')}>LOCAL</span>}
-                  {!config.isLocal && <span className={providerBadgeClass('cloud')}>CLOUD</span>}
+                  {config.managed && <span className={providerBadgeClass('default')}>默认</span>}
+                  {config.isLocal && <span className={providerBadgeClass('local')}>本地</span>}
+                  {!config.isLocal && <span className={providerBadgeClass('cloud')}>云端</span>}
                   <Zustandssymbol status={status} />
                 </div>
                 <ChevronDown size={10} className={`text-gray-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`} />
@@ -727,7 +727,7 @@ export function ProviderSettings() {
                   </div>
                 ) : (
                   <div className="pt-1.5">
-                    <label className="text-[0.6rem] text-gray-500 mb-0.5 block" htmlFor={`provider-url-${id}`}>Endpoint</label>
+                    <label className="text-[0.6rem] text-gray-500 mb-0.5 block" htmlFor={`provider-url-${id}`}>端点</label>
                     <input
                       id={`provider-url-${id}`}
                       value={config.baseUrl}
@@ -741,7 +741,7 @@ export function ProviderSettings() {
                 {/* API Key (cloud only) */}
                 {needsKey && (
                   <div>
-                    <label className="text-[0.6rem] text-gray-500 mb-0.5 block" htmlFor={`provider-key-${id}`}>API Key</label>
+                    <label className="text-[0.6rem] text-gray-500 mb-0.5 block" htmlFor={`provider-key-${id}`}>API 密钥</label>
                     <div className="relative">
                       <input
                         id={`provider-key-${id}`}
@@ -753,7 +753,7 @@ export function ProviderSettings() {
                       />
                       <button
                         onClick={() => setShowKey(prev => ({ ...prev, [id]: !isKeyVisible }))}
-                        aria-label={isKeyVisible ? 'Hide API key' : 'Show API key'}
+                        aria-label={isKeyVisible ? '隐藏 API 密钥' : '显示 API 密钥'}
                         className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
                       >
                         {isKeyVisible ? <EyeOff size={10} /> : <Eye size={10} />}
@@ -798,7 +798,7 @@ export function ProviderSettings() {
                       }`}
                     >
                       <Trash2 size={10} />
-                      {armedRemove === 'occupant' ? 'Click again to remove' : 'Remove'}
+                      {armedRemove === 'occupant' ? '再次点击以移除' : 'Remove'}
                     </button>
                   )}
                   {/* Bug (g): only render when this is the LM Studio provider AND
@@ -873,15 +873,15 @@ export function ProviderSettings() {
       {standby && (
         <div className="rounded-lg border border-white/8 bg-white/[0.01] overflow-hidden">
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <button onClick={handBackSlot} className="group flex items-center" title={standbyOff ? 'Switch this backend back on and give it the local slot' : 'Put this backend back in the local slot'}>
+            <button onClick={handBackSlot} className="group flex items-center" title={standbyOff ? '重新启用此后端并让它占用本地位置' : '将此后端放回本地位置'}>
               <Power size={10} className="text-gray-500 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors" />
             </button>
             <div className="flex-1 flex items-center gap-2 min-w-0">
               <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-gray-600" />
               <span className="text-[0.65rem] text-gray-500 font-medium truncate">{standby.name}</span>
               {standbyOff
-                ? <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">DISABLED</span>
-                : <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">STANDBY</span>}
+                ? <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">已禁用</span>
+                : <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">待机</span>}
             </div>
             {standbyIsRemovable(providers.openai) && (
               <button
@@ -895,7 +895,7 @@ export function ProviderSettings() {
                 }`}
               >
                 <Trash2 size={10} />
-                {armedRemove === 'standby' ? 'Click again to remove' : 'Remove'}
+                {armedRemove === 'standby' ? '再次点击以移除' : 'Remove'}
               </button>
             )}
             {(!standby.managed || occupantIsRemovable(providers.openai)) && (
@@ -949,8 +949,8 @@ export function ProviderSettings() {
       {noBackend && (
         <p className="text-[0.6rem] text-red-400">
           {rowIds.length > 0
-            ? 'No backend is enabled. Press Enable on one above, or add one below, to start chatting.'
-            : 'No backend configured. Add one below to start chatting.'}
+            ? '没有启用任何后端。在上方某个后端上点「启用」，或在下方添加一个，即可开始聊天。'
+            : '未配置后端。在下方添加一个即可开始聊天。'}
         </p>
       )}
 
@@ -961,7 +961,7 @@ export function ProviderSettings() {
           className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded bg-white/5 border border-white/8 text-[0.65rem] text-gray-500 hover:text-gray-300 hover:border-white/15 transition-colors"
         >
           <Plus size={10} />
-          <span>Add Provider</span>
+          <span>添加提供商</span>
         </button>
         {/* Hellmodus-Luecke aus Welle 2, in f336b91e gemeldet statt
             geaendert. Die Flaeche war fest auf #363636 gesetzt, OHNE `dark:`, blieb im
@@ -975,7 +975,7 @@ export function ProviderSettings() {
         {dropdownOpen && (
           <div ref={dropdownRef} style={dropdown.style} className={`absolute z-50 w-full lu-elevated rounded-lg overflow-y-auto scrollbar-thin ${dropdown.nachOben ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
             {/* Local group */}
-            <div className="px-2.5 py-1 text-[0.5rem] uppercase tracking-wider text-gray-600 font-semibold">Local</div>
+            <div className="px-2.5 py-1 text-[0.5rem] uppercase tracking-wider text-gray-600 font-semibold">本地</div>
             {localPresets.map(preset => {
               const isActive = (enabledProviderIds.includes(preset.providerId) &&
                 (preset.providerId !== 'openai' || providers.openai.name === preset.name)) ||
@@ -990,7 +990,7 @@ export function ProviderSettings() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium">{preset.name}</span>
-                    {isActive && <span className="text-[0.5rem] text-green-700 dark:text-green-400">Active</span>}
+                    {isActive && <span className="text-[0.5rem] text-green-700 dark:text-green-400">活动</span>}
                   </div>
                   {presetAddress(preset) && <span className="block text-[0.55rem] text-gray-500 font-mono">{presetAddress(preset)}</span>}
                 </button>
@@ -998,7 +998,7 @@ export function ProviderSettings() {
             })}
 
             {/* Cloud group */}
-            <div className="px-2.5 py-1 mt-1 border-t border-white/[0.06] text-[0.5rem] uppercase tracking-wider text-gray-600 font-semibold">Cloud</div>
+            <div className="px-2.5 py-1 mt-1 border-t border-white/[0.06] text-[0.5rem] uppercase tracking-wider text-gray-600 font-semibold">云端</div>
             {cloudPresets.map(preset => {
               const isActive = (enabledProviderIds.includes(preset.providerId) &&
                 (preset.providerId !== 'openai' || providers.openai.name === preset.name)) ||
@@ -1013,7 +1013,7 @@ export function ProviderSettings() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium">{preset.name}</span>
-                    {isActive && <span className="text-[0.5rem] text-green-700 dark:text-green-400">Active</span>}
+                    {isActive && <span className="text-[0.5rem] text-green-700 dark:text-green-400">活动</span>}
                   </div>
                   {presetAddress(preset) && <span className="block text-[0.55rem] text-gray-500 font-mono">{presetAddress(preset)}</span>}
                 </button>
@@ -1024,7 +1024,7 @@ export function ProviderSettings() {
       </div>
 
       {/* Cloud privacy warning popup */}
-      <Modal open={showCloudWarning} onClose={() => { setShowCloudWarning(false); setPendingPreset(null) }} title="Enable Cloud Provider">
+      <Modal open={showCloudWarning} onClose={() => { setShowCloudWarning(false); setPendingPreset(null) }} title="启用云端提供商">
         <div className="space-y-3">
           <p className="text-[12px] text-gray-400 leading-relaxed">
             Cloud providers send your data to external servers. Your conversations will no longer be fully private or offline.
@@ -1060,7 +1060,7 @@ export function ProviderSettings() {
           reached now (R9) when parkApiKeyForBackend already tried and
           failed to place the key in the OS keychain, so it stays accurate:
           this device really has nowhere durable to keep it. */}
-      <Modal open={showKeyLossWarning} onClose={() => { setShowKeyLossWarning(false); setPendingPreset(null) }} title="API Key Will Be Lost">
+      <Modal open={showKeyLossWarning} onClose={() => { setShowKeyLossWarning(false); setPendingPreset(null) }} title="API 密钥将丢失">
         <div className="space-y-3" data-testid="key-loss-warning-modal">
           <p className="t-control text-gray-400 leading-relaxed">
             The current OpenAI-compatible backend has an API key set, and this device has no OS keychain LU could safely park it in. Switching backends clears it from this slot, and it will NOT survive an app restart while parked.
@@ -1105,18 +1105,18 @@ export function ProviderSettings() {
  * es diesen dritten Ton nicht mehr gibt, steht in lib/hinweis.ts.
  */
 const SLOT_TEXTE: Partial<Record<SlotStatus, { text: string; ton: string; testid?: string; title?: string }>> = {
-  connected: { text: 'Connected', ton: 'text-green-600 dark:text-green-400' },
-  failed: { text: 'Failed', ton: 'text-red-600 dark:text-red-400' },
+  connected: { text:'已连接', ton: 'text-green-600 dark:text-green-400' },
+  failed: { text:'失败', ton: 'text-red-600 dark:text-red-400' },
   stopped: {
-    text: 'Not running',
+    text:'未运行',
     ton: HINWEIS_TEXT.ruhig,
-    title: 'The engine is installed but not started yet. It starts when you pick a chat model, or when you press Test.',
+    title:'引擎已安装但尚未启动。选择聊天模型或按下「测试」时启动。',
   },
   'no-models': {
-    text: 'Reachable, no models',
+    text:'可连接，但无模型',
     ton: HINWEIS_TEXT.ruhig,
     testid: 'provider-no-models',
-    title: 'The server answered, but it offers no models, so no chat can run on it yet. Load or download a model in that backend, then press Test again.',
+    title:'服务器有响应，但未提供模型，暂时无法聊天。请在该后端加载或下载模型，然后再次点击「测试」。',
   },
 }
 
@@ -1125,7 +1125,7 @@ const SLOT_TEXTE: Partial<Record<SlotStatus, { text: string; ton: string; testid
  *
  * Drei Farben, keine vierte (lib/hinweis.ts): Gruen heisst hier "du kannst
  * chatten", Rot heisst "gemessen und kaputt", und alles dazwischen ist Grau.
- * "Not running" und "Reachable, no models" hatten frueher einen eigenen
+ * "未运行" und "Reachable, no models" hatten frueher einen eigenen
  * Bernstein, der sie zu halben Fehlern machte; sie fallen jetzt mit 'idle' in
  * denselben ruhigen Punkt.
  *
@@ -1220,7 +1220,7 @@ function ExtraModelIdsField({ baseUrl, fieldId = 'extra-model-ids' }: { baseUrl:
         rows={2}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={save}
-        placeholder="One per line, for example deepseek-chat"
+        placeholder="每行一个，例如 deepseek-chat"
         className="w-full px-2 py-1 rounded bg-white/5 border border-white/8 text-[0.65rem] text-gray-300 font-mono focus:outline-none focus:border-white/20 resize-y"
       />
       <p className="text-[0.55rem] text-gray-500 leading-tight">
@@ -1323,13 +1323,13 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
     return (
       <div data-testid="openai-entry-row" data-entry={entryId} className="rounded-lg border border-white/8 bg-white/[0.01] overflow-hidden">
         <div className="flex items-center gap-2 px-2 py-1.5">
-          <button onClick={toggle} className="group flex items-center" title="Enable provider">
+          <button onClick={toggle} className="group flex items-center" title="启用提供商">
             <Power size={10} className="text-gray-500 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors" />
           </button>
           <div className="flex-1 flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-gray-600" />
             <span className="t-micro text-gray-500 font-medium truncate">{label}</span>
-            <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">DISABLED</span>
+            <span className="t-micro px-1 py-0.5 rounded bg-white/5 text-gray-500 shrink-0">已禁用</span>
           </div>
           <button
             data-testid="openai-entry-remove"
@@ -1342,7 +1342,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
             }`}
           >
             <Trash2 size={10} />
-            {armed ? 'Click again to remove' : 'Remove'}
+            {armed ? '再次点击以移除' : 'Remove'}
           </button>
           <button
             onClick={toggle}
@@ -1358,7 +1358,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
   return (
     <div data-testid="openai-entry-row" data-entry={entryId} className="rounded-lg border border-white/8 bg-white/[0.02] overflow-hidden">
       <div className="flex items-center gap-2 px-2 py-1.5">
-        <button onClick={toggle} className="group flex items-center" title="Disable provider">
+        <button onClick={toggle} className="group flex items-center" title="禁用提供商">
           <Power size={10} className="text-green-600 dark:text-green-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors" />
         </button>
         <button onClick={onToggleExpanded} className="flex-1 flex items-center justify-between min-w-0">
@@ -1366,8 +1366,8 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
             <Zustandspunkt status={status} />
             <span className="t-micro text-gray-300 font-medium truncate">{label}</span>
             {entry.isLocal
-              ? <span className={providerBadgeClass('local')}>LOCAL</span>
-              : <span className={providerBadgeClass('cloud')}>CLOUD</span>}
+              ? <span className={providerBadgeClass('local')}>本地</span>
+              : <span className={providerBadgeClass('cloud')}>云端</span>}
             <Zustandssymbol status={status} />
           </div>
           <ChevronDown size={10} className={`text-gray-500 transition-transform shrink-0 ${expanded ? 'rotate-180' : ''}`} />
@@ -1376,7 +1376,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
       {expanded && (
         <div className="px-2 pb-2 space-y-1.5 border-t border-white/[0.04]">
           <div className="pt-1.5">
-            <label className="t-micro text-gray-500 mb-0.5 block" htmlFor={`entry-name-${entryId}`}>Name</label>
+            <label className="t-micro text-gray-500 mb-0.5 block" htmlFor={`entry-name-${entryId}`}>名称</label>
             <input
               id={`entry-name-${entryId}`}
               data-testid="openai-entry-name"
@@ -1386,7 +1386,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
             />
           </div>
           <div>
-            <label className="t-micro text-gray-500 mb-0.5 block" htmlFor={`entry-url-${entryId}`}>Endpoint</label>
+            <label className="t-micro text-gray-500 mb-0.5 block" htmlFor={`entry-url-${entryId}`}>端点</label>
             <input
               id={`entry-url-${entryId}`}
               data-testid="openai-entry-endpoint"
@@ -1398,7 +1398,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
           </div>
           <div>
             <label className="t-micro text-gray-500 mb-0.5 block" htmlFor={`entry-key-${entryId}`}>
-              {entry.isLocal ? 'API Key (optional)' : 'API Key'}
+              {entry.isLocal ? 'API 密钥（可选）' : 'API 密钥'}
             </label>
             <div className="relative">
               <input
@@ -1411,7 +1411,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
               />
               <button
                 onClick={() => setKeyVisible(!keyVisible)}
-                aria-label={keyVisible ? 'Hide API key' : 'Show API key'}
+                aria-label={keyVisible ? '隐藏 API 密钥' : '显示 API 密钥'}
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
               >
                 {keyVisible ? <EyeOff size={10} /> : <Eye size={10} />}
@@ -1444,7 +1444,7 @@ function OpenAIEntryRow({ entry, expanded, onToggleExpanded }: {
               }`}
             >
               <Trash2 size={10} />
-              {armed ? 'Click again to remove' : 'Remove'}
+              {armed ? '再次点击以移除' : 'Remove'}
             </button>
             <Statusfeld status={status} />
           </div>

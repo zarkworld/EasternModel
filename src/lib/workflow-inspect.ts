@@ -514,7 +514,7 @@ export type CollectResult =
  * itself is only a container. Nothing here runs or converts anything.
  */
 export function collectWorkflow(json: unknown): CollectResult {
-  if (!isRecord(json)) return { ok: false, reason: 'This is not a ComfyUI workflow.' }
+  if (!isRecord(json)) return { ok: false, reason: '这不是 ComfyUI 工作流。' }
 
   // UI format: { nodes: [...], links: [...], definitions?: { subgraphs }, models? }
   if (Array.isArray(json.nodes)) {

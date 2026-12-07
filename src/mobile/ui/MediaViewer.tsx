@@ -68,7 +68,7 @@ export function MediaViewer(props: MediaViewerProps) {
   return (
     <section className="m-viewer" aria-label={title} {...testProps(props)}>
       <div className="m-viewer-bar">
-        <IconButton icon={X} label="Close" testid="m-viewer-close" onPress={onClose ?? (() => void navApi.back())} />
+        <IconButton icon={X} label="关闭" testid="m-viewer-close" onPress={onClose ?? (() => void navApi.back())} />
         <h1 className="m-viewer-title" tabIndex={-1} data-m-focus-title="">
           <MiddleEllipsis text={title} />
         </h1>

@@ -5,7 +5,7 @@ import { Hinweis } from '../ui/Hinweis'
 
 /** How long the line stays if nobody closes it. */
 export const CLOUD_HIDDEN_NOTICE_MS = 12_000
-export const CLOUD_HIDDEN_NOTICE = 'Cloud features are hidden. Turn them back on in Settings, General.'
+export const CLOUD_HIDDEN_NOTICE = '云功能已隐藏。可在 设置 > 通用 中重新打开。'
 
 /**
  * The answer to "Don't show Cloud features in Local mode" on the Cloud sheet

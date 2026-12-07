@@ -16,10 +16,10 @@ export interface TabBarProps {
 }
 
 export const TAB_ITEMS: ReadonlyArray<{ tab: Tab; label: string; icon: IconType }> = [
-  { tab: 'chat', label: 'Chat', icon: MessageSquare },
-  { tab: 'create', label: 'Create', icon: Image },
-  { tab: 'models', label: 'Models', icon: Box },
-  { tab: 'settings', label: 'Settings', icon: Settings },
+  { tab: 'chat', label:'聊天', icon: MessageSquare },
+  { tab: 'create', label:'创作', icon: Image },
+  { tab: 'models', label:'模型', icon: Box },
+  { tab: 'settings', label:'设置', icon: Settings },
 ]
 
 /** Pure: the accessible name of a tab, with what runs behind it. */
@@ -50,7 +50,7 @@ export function TabBar({ active, onSelect, badges }: TabBarProps) {
   const down = useRef<Tab | null>(null)
   const taken = useRef<{ tab: Tab; at: number } | null>(null)
   return (
-    <nav className="m-tabbar" role="tablist" aria-label="Sections" data-testid="m-nav">
+    <nav className="m-tabbar" role="tablist" aria-label="分区" data-testid="m-nav">
       {TAB_ITEMS.map(({ tab, label, icon }) => {
         const badge = badges?.[tab]
         return (

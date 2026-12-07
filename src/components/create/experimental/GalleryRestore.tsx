@@ -15,7 +15,7 @@ const NO_SKIP: string[] = []
 
 /** What the dialog says after a run. */
 export function restoreLine(r: RestoreResult): string {
-  if (!r.reachable) return 'LU cannot read the output folder of this ComfyUI. It is on another computer, or not set up yet.'
+  if (!r.reachable) return 'LU 无法读取此 ComfyUI 的输出文件夹。它可能在另一台电脑上，或尚未设置。'
   if (r.found === 0) return `The output folder has no pictures or videos${r.leftOut > 0 ? ` outside the left-out folders. ${r.leftOut} from those ${r.leftOut === 1 ? 'is' : 'are'} out of the gallery` : ''}.`
   const found = `Found ${r.found} file${r.found === 1 ? '' : 's'}`
   const added = r.added === 0
@@ -49,13 +49,13 @@ export function RestoreFromOutputButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        title="Restore from the output folder" aria-label="Restore from the output folder"
+        title="从输出文件夹恢复" aria-label="从输出文件夹恢复"
         className="ml-auto flex items-center justify-center w-6 h-6 rounded text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
       >
         <ArchiveRestore size={13} />
       </button>
       <OnBody>
-      <Modal open={open} onClose={close} title="Restore from the output folder" maxWidth="max-w-md">
+      <Modal open={open} onClose={close} title="从输出文件夹恢复" maxWidth="max-w-md">
         <div className="flex flex-col gap-3" data-testid="gallery-restore">
           <p className="t-body text-gray-500">
             LU looks through ComfyUI&apos;s output folder and adds every picture, video and sound the gallery does not list yet.
@@ -68,9 +68,9 @@ export function RestoreFromOutputButton() {
           )}
           {line && <p role="status" className="t-body text-gray-200">{line}</p>}
           <ModalActions>
-            <ModalButton variant="quiet" onClick={close} disabled={busy}>{line ? 'Done' : 'Cancel'}</ModalButton>
+            <ModalButton variant="quiet" onClick={close} disabled={busy}>{line ? '完成' : 'Cancel'}</ModalButton>
             <ModalButton variant="primary" onClick={() => { void run() }} disabled={busy}>
-              {busy ? 'Looking…' : line ? 'Look again' : 'Look now'}
+              {busy ? '正在查找…' : line ? '再看看' : '现在看'}
             </ModalButton>
           </ModalActions>
         </div>

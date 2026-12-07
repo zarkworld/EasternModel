@@ -7,7 +7,7 @@ export function Skeleton({ width = '100%', height = 14 }: { width?: string | num
 
 /** Placeholder rows while a list loads. The group is announced once as busy. */
 export function SkeletonRows(props: { rows?: number; label?: string } & Testable) {
-  const { rows = 4, label = 'Loading' } = props
+  const { rows = 4, label='加载中' } = props
   return (
     <div role="status" aria-busy="true" aria-label={label} {...testProps(props)}>
       {Array.from({ length: rows }, (_, i) => (
@@ -25,7 +25,7 @@ export function SkeletonRows(props: { rows?: number; label?: string } & Testable
 
 /** Placeholder cards while a catalogue loads. */
 export function SkeletonCards(props: { cards?: number; label?: string } & Testable) {
-  const { cards = 3, label = 'Loading' } = props
+  const { cards = 3, label='加载中' } = props
   return (
     <div role="status" aria-busy="true" aria-label={label} {...testProps(props)}>
       {Array.from({ length: cards }, (_, i) => (

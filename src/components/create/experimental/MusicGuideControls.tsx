@@ -38,9 +38,9 @@ export function MusicGuideControls() {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const options: SelectOption[] = [
-    ...(guide?.blob ? [{ value: PICKED, label: guide.name, sublabel: 'Picked file' }] : []),
-    ...tracks.map((t) => ({ value: t.localPath as string, label: galleryLabelShort(t, 44), group: 'Your tracks' })),
-    { value: PICK_FILE, label: 'Pick a file…', sublabel: 'WAV, FLAC, OGG, MP3 or AIFF' },
+    ...(guide?.blob ? [{ value: PICKED, label: guide.name, sublabel:'已选文件' }] : []),
+    ...tracks.map((t) => ({ value: t.localPath as string, label: galleryLabelShort(t, 44), group: '你的音轨' })),
+    { value: PICK_FILE, label: '选择文件…', sublabel: 'WAV、FLAC、OGG、MP3 或 AIFF' },
   ]
   const value = guide?.path ?? (guide?.blob ? PICKED : NONE)
 
@@ -61,8 +61,8 @@ export function MusicGuideControls() {
         <div className="w-64">
           <Select
             size="sm"
-            ariaLabel="Guide track"
-            placeholder="Pick the guide track"
+            ariaLabel="参考音轨"
+            placeholder="选择引导音轨"
             options={options}
             value={value}
             onChange={(v) => {
@@ -74,14 +74,14 @@ export function MusicGuideControls() {
           />
         </div>
         {guide && (
-          <button onClick={() => setGuide(null)} disabled={busy} className="p-1 text-gray-500 hover:text-gray-300" title="Remove the guide track" aria-label="Remove the guide track">
+          <button onClick={() => setGuide(null)} disabled={busy} className="p-1 text-gray-500 hover:text-gray-300" title="移除引导音轨" aria-label="移除引导音轨">
             <X size={12} />
           </button>
         )}
         <Segmented<MusicGuideMode>
           size="sm"
           layoutId="music-guide-mode"
-          ariaLabel="How the guide leads"
+          ariaLabel="参考曲的引导方式"
           value={settings.mode}
           onChange={(mode) => setSettings({ mode })}
           options={MUSIC_GUIDE_MODES.map((m) => ({ value: m.value, label: m.label, title: m.title }))}
@@ -91,29 +91,29 @@ export function MusicGuideControls() {
         <div className="flex justify-center">
           <div className="w-64">
             <Slider
-              label="Stay close"
+              label="贴近原曲"
               min={0.1}
               max={1}
               step={0.05}
               value={settings.strength}
               onChange={(strength) => setSettings({ strength })}
               format={(v) => `${Math.round(v * 100)} %`}
-              hint="Low: loosely, high: close to the guide"
+              hint="低：较宽松；高：贴近参考曲"
             />
           </div>
         </div>
       )}
       {settings.mode === 'redo' && (
         <div className="flex items-center justify-center gap-2 t-control text-gray-400">
-          <span>Make again from</span>
-          <SecondsField label="From" value={settings.from} onChange={(from) => setSettings({ from })} />
+          <span>重新生成自</span>
+          <SecondsField label="来自" value={settings.from} onChange={(from) => setSettings({ from })} />
           <span>to</span>
           <SecondsField label="To" value={settings.to} onChange={(to) => setSettings({ to })} />
-          <span className="text-gray-500">the rest stays</span>
+          <span className="text-gray-500">其余保持不变</span>
         </div>
       )}
       {settings.mode === 'style' && (
-        <p className="t-control text-gray-500 text-center">A new song from your prompt that sounds like the guide. The length slider sets how long.</p>
+        <p className="t-control text-gray-500 text-center">根据你的提示词生成一首风格接近参考曲的新歌。长度滑块决定时长。</p>
       )}
     </div>
   )

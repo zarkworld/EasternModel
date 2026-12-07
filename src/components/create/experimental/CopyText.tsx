@@ -26,7 +26,7 @@ export function CopyText({ text, label }: { text: string; label: string }) {
       className="t-control flex shrink-0 items-center gap-1 text-gray-400 transition-colors hover:text-gray-900 dark:hover:text-gray-100"
     >
       {copied ? <Check size={12} /> : <Copy size={12} />}
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? '已复制' : 'Copy'}
     </button>
   )
 }

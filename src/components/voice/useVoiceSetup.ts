@@ -77,7 +77,7 @@ export function useVoiceSetup(): VoiceSetup {
       setLoadError(null)
     } catch (error) {
       if (!alive.current) return
-      setLoadError(detailOf(error) || 'The voice setup could not be read.')
+      setLoadError(detailOf(error) || '无法读取语音设置。')
     }
   }, [])
 
@@ -108,7 +108,7 @@ export function useVoiceSetup(): VoiceSetup {
     try {
       await action()
     } catch (error) {
-      if (alive.current) setActionError(detailOf(error) || 'That did not work. Try again.')
+      if (alive.current) setActionError(detailOf(error) || '没成功。请重试。')
     }
     await refresh()
   }, [refresh])

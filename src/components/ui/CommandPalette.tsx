@@ -173,7 +173,7 @@ export function CommandPalette() {
       onClose={() => setOpen(false)}
       title=""
       hideHeader
-      ariaLabel="Command palette"
+      ariaLabel="命令面板"
       maxWidth="max-w-xl"
       panelRadius="rounded-xl"
       panelPad="p-0"
@@ -185,8 +185,8 @@ export function CommandPalette() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search actions…"
-          aria-label="Search actions"
+          placeholder="搜索操作…"
+          aria-label="搜索操作"
           role="combobox"
           aria-expanded="true"
           aria-controls={listId}
@@ -202,11 +202,11 @@ export function CommandPalette() {
         ref={listRef}
         id={listId}
         role="listbox"
-        aria-label="Actions"
+        aria-label="操作"
         className="max-h-[19rem] overflow-y-auto scrollbar-thin py-1"
       >
         {shown.length === 0 && (
-          <p className="px-3 py-6 text-center text-[0.7rem] text-gray-500">No matching action</p>
+          <p className="px-3 py-6 text-center text-[0.7rem] text-gray-500">没有匹配的操作</p>
         )}
 
         {rows.map(({ cmd, head, index }) => {

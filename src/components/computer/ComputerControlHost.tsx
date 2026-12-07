@@ -323,7 +323,7 @@ export function ComputerControlHost() {
             <ToggleSwitch
               enabled={autonomous}
               onChange={(next) => void setComputerAutonomy(next)}
-              label="Autonomous"
+              label="自主"
             />
             <ModalButton className="shrink-0" data-testid="computer-stop" onClick={() => void stopComputerControl()}>
               Stop{stopShortcut ? <span className="font-normal text-gray-500 dark:text-gray-400"> {stopShortcut}</span> : null}
@@ -332,7 +332,7 @@ export function ComputerControlHost() {
           {!prompt && (
             <p className={`${hintCls} mt-1`}>
               {autonomous
-                ? 'Autonomous for this session: LU asks only before sending, buying, deleting or changing permissions.'
+                ? '本次会话自主运行：LU 仅在发送、购买、删除或更改权限前询问。'
                 : 'Supervised: you confirm every action.'}
               {stopShortcut ? ` Press ${stopShortcut} anywhere to stop` : ' Use Stop to end it'}
               {stopShortcut && pauseShortcut ? `, ${pauseShortcut} to pause.` : '.'}
@@ -346,7 +346,7 @@ export function ComputerControlHost() {
           {notice && (
             <p className={`${hintCls} mt-1 flex items-start gap-2`} data-testid="computer-notice">
               <span className="min-w-0">{notice}</span>
-              <button aria-label="Dismiss note" className="shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-white" onClick={() => setNotice(null)}>
+              <button aria-label="忽略提示" className="shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-white" onClick={() => setNotice(null)}>
                 <X size={12} />
               </button>
             </p>

@@ -10,8 +10,8 @@ import { HOUR_CREDIT_LIMIT, RUN_CREDIT_LIMIT, RUN_HALT_CHOICES, RUN_HALT_TOKENS 
 const RUN_CHOICES = [25_000, 50_000, 100_000, 250_000, 500_000, 0]
 const HOUR_CHOICES = [100_000, 250_000, 500_000, 1_000_000, 0]
 
-const label = (n: number) => (n === 0 ? 'No limit' : `${n.toLocaleString('en-US')} credits`)
-const tokenLabel = (n: number) => (n === 0 ? 'No limit' : `${n / 1_000_000}M tokens`)
+const label = (n: number) => (n === 0 ? '无限制' : `${n.toLocaleString('en-US')} credits`)
+const tokenLabel = (n: number) => (n === 0 ? '无限制' : `${n / 1_000_000}M tokens`)
 
 function Row({ id, title, value, choices, onPick, format = label }: { id: string; title: string; value: number; choices: readonly number[]; onPick: (n: number) => void; format?: (n: number) => string }) {
   return (
@@ -36,8 +36,8 @@ export function CreditLimitSettings() {
   const update = useSettingsStore((s) => s.updateSettings)
   return (
     <div className="pt-1" data-testid="credit-limits">
-      <Row id="credit-limit-task" title="Pause a task at" value={run} choices={RUN_CHOICES} onPick={(n) => update({ agentRunCreditLimit: n })} />
-      <Row id="credit-limit-hour" title="Pause all agent runs per hour at" value={hour} choices={HOUR_CHOICES} onPick={(n) => update({ agentHourCreditLimit: n })} />
+      <Row id="credit-limit-task" title="在以下时间暂停任务" value={run} choices={RUN_CHOICES} onPick={(n) => update({ agentRunCreditLimit: n })} />
+      <Row id="credit-limit-hour" title="每小时在以下时间暂停所有智能体运行" value={hour} choices={HOUR_CHOICES} onPick={(n) => update({ agentHourCreditLimit: n })} />
       <div className="t-micro text-gray-500 dark:text-gray-500 leading-relaxed pt-0.5">
         LU Cloud only. The agent pauses, says how many credits it used, and goes on when you send &quot;continue&quot;. A Hosted plan has 900,000 credits a month.
       </div>
@@ -57,7 +57,7 @@ export function RunTokenLimitSettings() {
   const value = RUN_HALT_CHOICES.includes(tokens) ? tokens : RUN_HALT_TOKENS
   return (
     <div className="pt-1" data-testid="run-token-limit-settings">
-      <Row id="run-token-limit" title="Stop a run after" value={value} choices={RUN_HALT_CHOICES} format={tokenLabel} onPick={(n) => update({ agentRunHaltTokens: n })} />
+      <Row id="run-token-limit" title="在此时间后停止运行" value={value} choices={RUN_HALT_CHOICES} format={tokenLabel} onPick={(n) => update({ agentRunHaltTokens: n })} />
       <div className="t-micro text-gray-500 dark:text-gray-500 leading-relaxed pt-0.5">
         Paid APIs, your own key included. Every step resends the whole conversation, so a long run adds up. Local models are never stopped.
       </div>

@@ -135,5 +135,5 @@ export function TextContextMenu() {
     ...spelling,
     ...open.actions.map((a) => ({ id: a, label: TEXT_ACTION_LABEL[a], run: () => { void run(open, a) } })),
   ]
-  return <ContextMenu items={items} x={open.x} y={open.y} label="Text" onClose={() => setOpen(null)} />
+  return <ContextMenu items={items} x={open.x} y={open.y} label="文本" onClose={() => setOpen(null)} />
 }

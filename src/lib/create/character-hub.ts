@@ -49,9 +49,9 @@ export function actionOfIntent(intent: CreateIntent | string): HubAction | null 
 }
 
 export const ACTION_LABEL: Record<HubAction, string> = {
-  image: 'Image',
-  swap: 'Swap',
-  motion: 'Motion',
+  image: '图像',
+  swap: '换脸',
+  motion: '动作',
   talk: 'Talk',
 }
 

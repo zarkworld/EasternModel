@@ -16,14 +16,14 @@ import { primeContentPolicyCache } from '../../hooks/useContentPolicy'
  */
 function options(bestaetigungNoetig: boolean): { value: ContentPolicy; label: string; hint: string }[] {
   return [
-    { value: 'strict', label: 'Strict', hint: 'The strictest setting we have. Choose this if others use your screen.' },
-    { value: 'soft', label: 'Standard', hint: 'The default for every account.' },
+    { value: 'strict', label:'严格', hint:'我们最严格的设置。如果他人会使用你的屏幕，请选择此项。' },
+    { value: 'soft', label:'标准', hint:'所有账户的默认值。' },
     {
       value: 'off',
-      label: 'Off',
+      label:'关',
       hint: bestaetigungNoetig
-        ? 'Only the legal limits below apply. Requires an age confirmation.'
-        : 'Only the legal limits below apply.',
+        ? '仅适用下方的法律限制。需要年龄确认。'
+        : '仅适用下方的法律限制。',
     },
   ]
 }
@@ -98,7 +98,7 @@ export function ContentPolicySettings() {
       }
       setPending(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save the setting.')
+      setError(err instanceof Error ? err.message:'无法保存该设置。')
     } finally {
       setBusy(false)
     }

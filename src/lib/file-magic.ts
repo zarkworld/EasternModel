@@ -36,13 +36,13 @@ const GB_LOGO = [0xce, 0xed, 0x66, 0x66, 0xcc, 0x0d, 0x00, 0x0b]
 const SIGNATURES: readonly Signature[] = [
   // Console ROMs first, the request that started this (Discord).
   { at: 0, bytes: [...text('NES'), 0x1a], label: 'NES ROM (iNES)' },
-  { at: 4, bytes: GBA_LOGO, label: 'Game Boy Advance ROM' },
-  { at: 0xc0, bytes: GBA_LOGO, label: 'Nintendo DS ROM' },
-  { at: 0x104, bytes: GB_LOGO, label: 'Game Boy ROM' },
+  { at: 4, bytes: GBA_LOGO, label: 'GBA ROM' },
+  { at: 0xc0, bytes: GBA_LOGO, label: '任天堂 DS ROM' },
+  { at: 0x104, bytes: GB_LOGO, label: 'GB ROM' },
   { at: 0, bytes: [0x80, 0x37, 0x12, 0x40], label: 'Nintendo 64 ROM (big endian, .z64)' },
   { at: 0, bytes: [0x37, 0x80, 0x40, 0x12], label: 'Nintendo 64 ROM (byte swapped, .v64)' },
   { at: 0, bytes: [0x40, 0x12, 0x37, 0x80], label: 'Nintendo 64 ROM (little endian, .n64)' },
-  { at: 0x100, bytes: text('SEGA'), label: 'Sega Mega Drive / Genesis ROM' },
+  { at: 0x100, bytes: text('SEGA'), label: '世嘉 MD / Genesis ROM' },
   { at: 0x8001, bytes: text('CD001'), label: 'ISO 9660 disc image' },
   // Executables and bytecode.
   { at: 0, bytes: [0x7f, ...text('ELF')], label: 'ELF executable' },
@@ -53,7 +53,7 @@ const SIGNATURES: readonly Signature[] = [
   { at: 0, bytes: [...text('dex'), 0x0a], label: 'Android DEX bytecode' },
   { at: 0, bytes: [0x1b, ...text('Lua')], label: 'Lua bytecode' },
   // Archives and containers.
-  { at: 0, bytes: [...text('PK'), 0x03, 0x04], label: 'ZIP archive' },
+  { at: 0, bytes: [...text('PK'), 0x03, 0x04], label: 'ZIP 压缩包' },
   { at: 0, bytes: [0x1f, 0x8b], label: 'gzip archive' },
   { at: 0, bytes: [...text('7z'), 0xbc, 0xaf, 0x27, 0x1c], label: '7-Zip archive' },
   { at: 0, bytes: [...text('Rar!'), 0x1a, 0x07], label: 'RAR archive' },
@@ -62,7 +62,7 @@ const SIGNATURES: readonly Signature[] = [
   { at: 0, bytes: [0x28, 0xb5, 0x2f, 0xfd], label: 'Zstandard archive' },
   { at: 257, bytes: text('ustar'), label: 'tar archive' },
   // Documents and data.
-  { at: 0, bytes: text('%PDF'), label: 'PDF document' },
+  { at: 0, bytes: text('%PDF'), label: 'PDF 文档' },
   { at: 0, bytes: [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], label: 'Microsoft Office document (legacy)' },
   { at: 0, bytes: text('SQLite format 3'), label: 'SQLite database' },
   { at: 0, bytes: text('GGUF'), label: 'GGUF model file' },
@@ -85,18 +85,18 @@ const SIGNATURES: readonly Signature[] = [
 
 /** What an extension says about a binary whose bytes carry no signature. */
 const BY_EXTENSION: Readonly<Record<string, string>> = {
-  sfc: 'SNES ROM',
-  smc: 'SNES ROM',
-  gb: 'Game Boy ROM',
+  sfc: '超任 ROM',
+  smc: '超任 ROM',
+  gb: 'GB ROM',
   gbc: 'Game Boy Color ROM',
-  gba: 'Game Boy Advance ROM',
-  nds: 'Nintendo DS ROM',
+  gba: 'GBA ROM',
+  nds: '任天堂 DS ROM',
   nes: 'NES ROM',
-  z64: 'Nintendo 64 ROM',
-  n64: 'Nintendo 64 ROM',
-  v64: 'Nintendo 64 ROM',
-  md: 'Sega Mega Drive / Genesis ROM',
-  gen: 'Sega Mega Drive / Genesis ROM',
+  z64: '任天堂 64 ROM',
+  n64: '任天堂 64 ROM',
+  v64: '任天堂 64 ROM',
+  md: '世嘉 MD / Genesis ROM',
+  gen: '世嘉 MD / Genesis ROM',
   sms: 'Sega Master System ROM',
   gg: 'Sega Game Gear ROM',
   pce: 'PC Engine ROM',
@@ -108,7 +108,7 @@ const BY_EXTENSION: Readonly<Record<string, string>> = {
   dll: 'Windows library',
   so: 'Shared library',
   dylib: 'macOS library',
-  class: 'Java class file',
+  class: 'Java 类文件',
   pyc: 'Python bytecode',
   dat: 'Data file',
   sav: 'Save file',
@@ -147,7 +147,7 @@ function riffKind(bytes: Uint8Array): string | null {
 function cafeBabeKind(bytes: Uint8Array): string | null {
   if (!matches(bytes, { at: 0, bytes: [0xca, 0xfe, 0xba, 0xbe], label: '' }) || bytes.length < 8) return null
   const next = (bytes[4] << 24) | (bytes[5] << 16) | (bytes[6] << 8) | bytes[7]
-  return next >= 45 ? 'Java class file' : 'Mach-O universal binary'
+  return next >= 45 ? 'Java 类文件' : 'Mach-O universal binary'
 }
 
 /** A ZIP is also the shell of every modern Office file and of a few others. */
@@ -161,7 +161,7 @@ function zipKind(extension: string): string {
     jar: 'Java archive (.jar)',
     apk: 'Android package (.apk)',
   }
-  return inner[extension] ?? 'ZIP archive'
+  return inner[extension] ?? 'ZIP 压缩包'
 }
 
 /**

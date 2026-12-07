@@ -91,15 +91,15 @@ export function CompactLayerRail({ view }: { view: CompactLayerView }) {
 
   return (
     <nav
-      aria-label="Compact layers"
+      aria-label="压缩层"
       data-testid="compact-layers"
       className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center gap-1"
     >
       <button
         type="button"
         onClick={() => setLayer(layer === null ? cuts.length - 1 : null)}
-        title={layer === null ? 'Show the conversation before the last compaction' : 'Back to the current conversation'}
-        aria-label={layer === null ? 'Show the conversation before the last compaction' : 'Back to the current conversation'}
+        title={layer === null ? '显示上次压缩前的对话' : '返回当前对话'}
+        aria-label={layer === null ? '显示上次压缩前的对话' : '返回当前对话'}
         className={`p-1 rounded transition-colors ${
           layer === null
             ? 'text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200'
@@ -125,8 +125,8 @@ export function CompactLayerRail({ view }: { view: CompactLayerView }) {
       <button
         type="button"
         onClick={() => setLayer(null)}
-        title="Current conversation"
-        aria-label="Current conversation"
+        title="当前对话"
+        aria-label="当前对话"
         aria-current={layer === null ? 'true' : undefined}
         data-testid="compact-layer-current"
         className="group px-1 py-[3px] flex justify-center"

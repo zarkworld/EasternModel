@@ -339,7 +339,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
   // Rebuild the ComfyUI venv via the same status contract the installer uses,
   // narrating pip's progress (GH #98). Throws with the last log line on error.
   const repairComfyEnv = useCallback(async (onProgress?: (msg: string) => void, signal?: AbortSignal) => {
-    onProgress?.("ComfyUI's Python environment is broken. Rebuilding it as an isolated venv now (~2 GB download). Models, outputs and custom nodes are left alone…")
+    onProgress?.("ComfyUI 的 Python 环境已损坏。正在重建为独立的 venv（约 2 GB 下载）。模型、输出和自定义节点不受影响…")
     await backendCall('repair_comfyui_env')
     for (let i = 0; i < 2700; i++) {
       await waitOrAbort(2000, signal)
@@ -348,10 +348,10 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
       if (lastLog) onProgress?.(lastLog)
       if (st?.status === 'complete') return
       if (st?.status === 'error' || st?.status === 'cancelled') {
-        throw new Error(lastLog || 'The environment repair failed. See Settings, AI Backends for details.')
+        throw new Error(lastLog || '环境修复失败。详见 设置 → AI 后端。')
       }
     }
-    throw new Error('The environment repair did not finish. See Settings, AI Backends for details.')
+    throw new Error('环境修复未完成。详见 设置 → AI 后端。')
   }, [])
 
   // Start ComfyUI and wait for its port, reporting 'crashed' the moment the
@@ -359,7 +359,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
   // behind a spinner (GH #98). The ticking counter stays, a line that never
   // changes for 40s reads as frozen (the owner, Motion Control card).
   const startAndAwait = useCallback(async (rounds: number, onProgress?: (msg: string) => void, signal?: AbortSignal): Promise<'up' | 'crashed' | 'timeout'> => {
-    onProgress?.('Starting ComfyUI…')
+    onProgress?.('正在启动 ComfyUI…')
     await backendCall('start_comfyui')
     for (let i = 0; i < rounds; i++) {
       onProgress?.(`Starting ComfyUI… ${i * 2}s`)
@@ -377,7 +377,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
   // deliver a 100% functional run, not assume ComfyUI exists).
   //
   // a user's loop (GH #98): torch in the shared system Python was
-  // broken, every start died at import, the crash read as "not installed",
+  // broken, every start died at import, the crash read as "未安装",
   // and the re-install changed nothing because pip saw each package as
   // already satisfied. A crash now gets ONE venv rebuild; only a start that
   // cannot find an install at all goes down the one-time download path.
@@ -422,7 +422,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
       }
       if (r === 'missing' && !installedNow) {
         installedNow = true
-        onProgress?.('ComfyUI is not installed. Downloading and installing it now, this is a one time step of a few GB…')
+        onProgress?.('ComfyUI 未安装。现在开始下载并安装，这是一次性步骤，约几 GB…')
         await backendCall('install_comfyui')
         // Poll the same status contract the Settings installer uses. Generous cap:
         // a slow connection legitimately needs a while for the one-time install.
@@ -433,7 +433,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
           if (lastLog) onProgress?.(lastLog)
           if (st?.status === 'complete') break
           if (st?.status === 'error') {
-            throw new Error(lastLog || 'ComfyUI install failed. See Settings → AI Backends for details.')
+            throw new Error(lastLog || 'ComfyUI 安装失败。详见 设置 → AI 后端。')
           }
         }
         r = await startAndAwait(60, onProgress, signal)
@@ -465,7 +465,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
       setCaps(capsFromNodes(names))
       if (!names.has('VAEEncodeForInpaint') && !names.has('InpaintModelConditioning')) {
         throw new Error(
-          'This ComfyUI is missing its core inpaint nodes (VAEEncodeForInpaint). Update ComfyUI to a current version.',
+          '此 ComfyUI 缺少核心修补节点（VAEEncodeForInpaint）。请将 ComfyUI 更新到当前版本。',
         )
       }
       return
@@ -477,12 +477,12 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
     const pack = cap === 'dwpose' || cap === 'depth' ? 'controlnet-aux' : 'rmbg'
     const nodeClass = cap === 'dwpose' ? 'DWPreprocessor' : cap === 'depth' ? 'DepthAnythingV2Preprocessor' : 'RMBG'
     onProgress?.(cap === 'dwpose'
-      ? 'Downloading & installing the pose extractor (controlnet aux). This can take a minute…'
+      ? '正在下载并安装姿态提取器（controlnet aux）。这可能需要一分钟…'
       : cap === 'depth'
-        ? 'Downloading & installing the depth extractor (controlnet aux). This can take a minute…'
-        : 'Downloading & installing the background removal node. This can take a minute…')
+        ? '正在下载并安装深度提取器（controlnet aux）。这可能需要一分钟…'
+        : '正在下载并安装背景移除节点。这可能需要一分钟…')
     await installCustomNodes([pack])
-    onProgress?.('Restarting ComfyUI to register the node…')
+    onProgress?.('正在重启 ComfyUI 以注册节点…')
     await restartComfyForNewNodes()
     for (let i = 0; i < 20; i++) {
       onProgress?.(`Waiting for ComfyUI to come back… ${i * 2}s`)
@@ -520,7 +520,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
       // never this ComfyUI bundle.
       if (kind === '3d') throw new Error('3D on this Mac sets up from its own card, not through ComfyUI.')
       if (kind !== 'image' && kind !== 'video' && kind !== 'motion') {
-        throw new Error('This one runs in LU Cloud on a Mac — local generation covers images and video.')
+        throw new Error('这一项在 Mac 上通过 LU Cloud 运行 — 本地生成只覆盖图像和视频。')
       }
       await installMlxStack(kind, onProgress, signal)
       await fetchModels()
@@ -529,7 +529,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
     await ensureComfyRunning(onProgress, signal)
     // The same pick the setup card reads, see starterBundleFor.
     const bundle = starterBundleFor(kind, useCreateStore.getState().intent())
-    if (!bundle) throw new Error('No starter bundle available for this intent.')
+    if (!bundle) throw new Error('此意图没有可用的入门包。')
     // Before anything is installed or restarted: does what is still missing
     // fit on the drive at all.
     await assertBundleFits(bundle, (await checkBundlesOnDisk([bundle])).files)
@@ -537,9 +537,9 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
     // to pull them again and restart ComfyUI for nothing.
     const packs = await nodePacksNotLoaded(bundle.customNodes ?? [])
     if (packs.length > 0) {
-      onProgress?.('Installing the required node packs. This can take a minute…')
+      onProgress?.('正在安装所需的节点包。这可能需要一分钟…')
       await installCustomNodes(packs)
-      onProgress?.('Restarting ComfyUI to register the new nodes…')
+      onProgress?.('正在重启 ComfyUI 以注册新节点…')
       await restartComfyForNewNodes()
       for (let i = 0; i < 20; i++) {
         onProgress?.(`Waiting for ComfyUI to come back… ${i * 2}s`)
@@ -591,7 +591,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
       },
     )
     const judgeable = await judgeableFolders()
-    onProgress?.('Refreshing the model list…')
+    onProgress?.('正在刷新模型列表…')
     const refreshLists = async () => {
       await refreshComfyModels().catch(() => false)
       clearNodeCache()
@@ -602,7 +602,7 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
     // A finished download is not a finished install. ComfyUI only offers what
     // its own directory scan has picked up, and on the big video bundles that
     // scan is still running when the last byte lands. Without this the card
-    // stayed on "Refreshing the model list…" forever (C8, a user AI and a user
+    // stayed on "正在刷新模型列表…" forever (C8, a user AI and a user
     // A user 2026-08-13): the install returned happy, and Stage keeps the
     // card up until the lists refill.
     // The folders THIS ComfyUI enumerates. A loader it does not have (the audio
@@ -631,10 +631,10 @@ export function CreateExpProvider({ children }: { children: ReactNode }) {
         // that finished downloading could stop the engine in the middle of
         // somebody's video and leave nothing behind but a dead job.
         if (useCreateStore.getState().isGenerating) {
-          onProgress?.('Waiting for the current render to finish before restarting ComfyUI…')
+          onProgress?.('正在等待当前渲染完成后再重启 ComfyUI…')
           await waitForIdleRender(signal)
         }
-        onProgress?.('Restarting ComfyUI so it picks up the new files…')
+        onProgress?.('正在重启 ComfyUI 以加载新文件…')
         try {
           await restartComfyForNewNodes()
         } catch (e) {

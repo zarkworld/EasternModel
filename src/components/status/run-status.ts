@@ -25,7 +25,7 @@ export interface RunStatus {
   detail?: string
 }
 
-const WAITING = 'Waiting for your approval'
+const WAITING = '等待你的批准'
 
 interface ToolFace {
   kind: StatusKind
@@ -42,23 +42,23 @@ const TOOL_FACES: Record<string, ToolFace> = {}
 const face = (kind: StatusKind, word: string, preparing: string, asking: string, names: string[]) => {
   for (const name of names) TOOL_FACES[name] = { kind, word, preparing, asking }
 }
-face('reading', 'Reading', 'Preparing to read', 'read files', ['file_read', 'file_list', 'file_search', 'image_read'])
-face('writing', 'Writing', 'Preparing to write', 'change a file', ['file_write', 'file_edit'])
-face('running', 'Running', 'Preparing to run', 'run a command', [
+face('reading', '读取中', '准备读取', 'read files', ['file_read', 'file_list', 'file_search', 'image_read'])
+face('writing', '书写中', '准备写入', 'change a file', ['file_write', 'file_edit'])
+face('running', 'Running', '准备运行', 'run a command', [
   'shell_execute', 'shell_execute_background', 'shell_task_status', 'shell_task_kill', 'shell_task_list',
   'code_execute', 'run_tests', 'pr_resume', 'git_status', 'git_log', 'git_diff', 'git_commit', 'git_push', 'gh_pr_create',
 ])
-face('searching', 'Searching', 'Preparing to search', 'use the web', ['web_search', 'web_fetch', 'web_research', 'browser_open', 'browser_snapshot', 'browser_scroll', 'browser_click_link', 'browser_screenshot', 'browser_back'])
+face('searching', '搜索中', '准备搜索', '使用网页', ['web_search', 'web_fetch', 'web_research', 'browser_open', 'browser_snapshot', 'browser_scroll', 'browser_click_link', 'browser_screenshot', 'browser_back'])
 // C53: acting in the LU browser is work on a page, like computer control.
-face('looking', 'Working in the browser', 'Preparing to work in the browser', 'work in the LU browser', ['browser_click', 'browser_type', 'browser_select', 'browser_submit'])
-face('looking', 'Looking', 'Preparing to look', 'look at the screen', ['screenshot'])
+face('looking', '正在浏览器中操作', '准备在浏览器中操作', '在 LU 浏览器中工作', ['browser_click', 'browser_type', 'browser_select', 'browser_submit'])
+face('looking', '查找中', '准备查看', 'look at the screen', ['screenshot'])
 // Computer control clicks and types as well as looks. The mark keeps the
 // viewfinder; the word says that the work happens on the screen.
-face('looking', 'Working on the screen', 'Preparing to work on the screen', 'work on the screen', ['computer_use', 'computer_task'])
-face('creating', 'Creating', 'Preparing to create', 'create a picture or a video', ['image_generate', 'video_generate'])
-face('delegating', 'Delegating', 'Preparing to delegate', 'hand work to another agent', ['delegate_task', 'check_tasks', 'message_agent'])
+face('looking', '正在屏幕上操作', '准备在屏幕上操作', 'work on the screen', ['computer_use', 'computer_task'])
+face('creating', '创建中', '准备创作', 'create a picture or a video', ['image_generate', 'video_generate'])
+face('delegating', '委派中', '准备委派', 'hand work to another agent', ['delegate_task', 'check_tasks', 'message_agent'])
 
-const GENERIC_FACE: ToolFace = { kind: 'tool', word: 'Using tool', preparing: 'Preparing a tool', asking: 'use a tool' }
+const GENERIC_FACE: ToolFace = { kind: 'tool', word: '正在使用工具', preparing: '正在准备工具', asking: 'use a tool' }
 
 /**
  * What the status says while the model is still writing a call to this tool.
@@ -82,7 +82,7 @@ const SCREEN_READS = new Set(['screenshot', 'read_tree'])
 
 export function toolFace(toolName: string, args?: Record<string, unknown>): { kind: StatusKind; word: string } {
   if (toolName === 'computer_use' && typeof args?.action === 'string' && SCREEN_READS.has(args.action)) {
-    return { kind: 'looking', word: 'Looking' }
+    return { kind: 'looking', word: '查找中' }
   }
   const { kind, word } = TOOL_FACES[toolName] ?? GENERIC_FACE
   return { kind, word }
@@ -103,7 +103,7 @@ function runningTool(blocks: AgentBlock[] | undefined): { name: string; args?: R
  */
 export function deriveRunStatus(signals: RunSignals): RunStatus {
   if (signals.awaitingApproval) return { kind: 'approval', word: WAITING }
-  if (signals.loadingModel) return { kind: 'loading', word: 'Loading model' }
+  if (signals.loadingModel) return { kind: 'loading', word: '正在加载模型' }
 
   const message = signals.message
   const tool = runningTool(message?.agentBlocks)
@@ -118,10 +118,10 @@ export function deriveRunStatus(signals: RunSignals): RunStatus {
   }
 
   if (tool) return toolFace(tool.name, tool.args)
-  if (hasThinking && !hasContent) return { kind: 'thinking', word: 'Thinking' }
-  if (hasContent) return { kind: 'responding', word: 'Responding' }
+  if (hasThinking && !hasContent) return { kind: 'thinking', word: '思考中' }
+  if (hasContent) return { kind: 'responding', word: '回复中' }
   // Nothing has come back at all: the first wait of a run. Later rounds of an
   // agent run already carry blocks, and their waits are the gaps between steps.
-  if (message && !message.agentBlocks?.length) return { kind: 'starting', word: 'Starting' }
+  if (message && !message.agentBlocks?.length) return { kind: 'starting', word: '启动中' }
   return { kind: 'working', word: 'Working' }
 }

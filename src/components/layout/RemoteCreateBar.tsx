@@ -16,7 +16,7 @@ export function RemoteCreateBar() {
 
   if (!running) return null
 
-  const what = running.kind === 'video' || running.kind === 'image-to-video' ? 'a video' : running.count > 1 ? `${running.count} images` : 'an image'
+  const what = running.kind === 'video' || running.kind === 'image-to-video' ? 'a video' : running.count > 1 ? `${running.count} images` : '一张图像'
   const pct = Math.round(Math.min(1, Math.max(0, running.progress)) * 100)
   const waiting = queued > 0 ? `, ${queued} more waiting` : ''
 
@@ -35,8 +35,8 @@ export function RemoteCreateBar() {
         onClick={cancel}
         disabled={stopping === running.id}
         className="self-center shrink-0 inline-flex items-center gap-1 rounded px-1 t-micro opacity-80 hover:opacity-100 disabled:opacity-40 transition-opacity"
-        aria-label="Cancel the phone's job"
-        title="Cancel"
+        aria-label="取消手机的任务"
+        title="取消"
       >
         <X size={11} />
         Cancel

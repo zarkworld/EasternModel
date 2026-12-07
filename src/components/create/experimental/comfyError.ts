@@ -1,5 +1,5 @@
 /** Der Anfang fuer den Create-Weg: dort hat LU gerade selbst installiert. */
-export const COMFY_INSTALLED_BUT_DEAD = 'Installed ComfyUI but it did not come up.'
+export const COMFY_INSTALLED_BUT_DEAD = '已安装 ComfyUI，但它没有启动。'
 
 /** Der Anfang fuer den Startknopf in den Einstellungen.
  *
@@ -8,7 +8,7 @@ export const COMFY_INSTALLED_BUT_DEAD = 'Installed ComfyUI but it did not come u
  *  Meldung nur alle sechs Sekunden einmal ueberhaupt erschien, ist das kaum
  *  jemandem untergekommen; ein Beobachter, der jeden spaeten Absturz meldet,
  *  wuerde die falsche Zeile zuverlaessig zeigen. */
-export const COMFY_START_FAILED = 'ComfyUI did not come up.'
+export const COMFY_START_FAILED = 'ComfyUI 没有启动。'
 
 /** Turn the ComfyUI output tail into an error a person can act on. The last
  *  lines of a startup crash name the real problem (a torch import error, a
@@ -25,7 +25,7 @@ export function comfyStartupError(opening: string, lines?: string[], advice?: st
 /** Der bisherige allgemeine Satz. Er gilt weiter fuer jeden Absturz, den ein
  *  Neubau der Umgebung wirklich beheben kann. */
 export const REPAIR_ADVICE =
-  'The Python environment looks broken. Repair environment below rebuilds it in place; models, outputs and custom nodes are left alone.'
+  'Python 环境似乎已损坏。下方的「修复环境」会就地重建；模型、输出和自定义节点不受影响。'
 
 /** Der Satz unter der Ausgabe, aus einer Stelle statt aus zweien.
  *
@@ -77,7 +77,7 @@ export function nodePackImportFailure(lines: string[] | undefined, packName: str
   const plain = (lines ?? []).map((l) => l.replace(/\u001b\[[0-9;]*m/g, '').trim())
   const about = plain.filter((l) => l.includes(packName))
   const reason = about.filter((l) => l.includes('Cannot import')).pop()
-  if (reason) return reason.slice(reason.indexOf('Cannot import'))
+  if (reason) return reason.slice(reason.indexOf('无法导入'))
   return about.filter((l) => l.includes('(IMPORT FAILED)')).pop() ?? ''
 }
 
@@ -91,7 +91,7 @@ export function nodePackLoadError(packName: string, nodeClass: string, lines?: s
     return `ComfyUI could not load ${packName}, so the ${nodeClass} node is missing. ComfyUI reported: ${failure}`
   }
   return `Installed ${packName} and restarted ComfyUI, but it still isn't listing the ${nodeClass} node, ` +
-    'and ComfyUI printed no import error for it. Restart ComfyUI under Settings, AI Backends, then try again.'
+    '且 ComfyUI 未打印其导入错误。请在 设置 > AI 后端 中重启 ComfyUI，然后重试。'
 }
 
 /** Die Zeile "Device: ..." aus der Startausgabe von ComfyUI, leer wenn keine

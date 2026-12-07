@@ -3,7 +3,7 @@ import { HINWEIS_TEXT } from '../../lib/hinweis'
 import { HIGH_TEMPERATURE_WARNING, isHighTemperature } from '../../lib/sampling'
 
 /** Label of the one-click way back, shared with its tests. */
-export const RESET_TO_DEFAULT_LABEL = 'Reset to default'
+export const RESET_TO_DEFAULT_LABEL = '重置为默认'
 
 /**
  * The warning under a temperature slider from TEMPERATURE_WARN up (A33), in

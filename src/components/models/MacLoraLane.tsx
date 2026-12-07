@@ -25,7 +25,7 @@ import { usePageMemoryStore } from '../../stores/pageMemoryStore'
 import { LoraRowActions, LoraRowDetails, LoraRowName, ShowHiddenLoras, useLoraRowMenu } from './LoraManager'
 
 /** Where a LoRA is used. The names are the labels Create shows: the drawer
- *  "Advanced settings", the group "Expert", the list "LoRA stack". */
+ *  "Advanced settings", the group "Expert", the list "LoRA 堆叠". */
 export const MAC_LORA_USE_HINT = `Use them in Create with ${MAC_LORA_MODELS}: Advanced settings, Expert, LoRA stack. The other image models take no LoRA.`
 
 /** CivitAI's own name for the base model the search is narrowed to. */
@@ -74,8 +74,8 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
     <div className="lu-tile flex items-center gap-3 px-3.5 py-2.5" data-testid="mac-lora-folder">
       <FolderOpen size={ICON_SM} className="shrink-0 text-gray-400 dark:text-gray-500" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-gray-900 dark:text-gray-100">LoRA folder</p>
-        <p className="mt-0.5 t-micro font-mono break-all text-gray-500 dark:text-gray-400">{folder.dir || 'In the data folder of the app'}</p>
+        <p className="text-xs font-medium text-gray-900 dark:text-gray-100">LoRA 文件夹</p>
+        <p className="mt-0.5 t-micro font-mono break-all text-gray-500 dark:text-gray-400">{folder.dir || '在应用的数据文件夹中'}</p>
       </div>
       <button onClick={openFolder} className="lu-tonal shrink-0">
         <FolderOpen size={ICON_SM} /> Open folder
@@ -101,8 +101,8 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
         <LoraLinkPanel mac destDir={folder.dir || undefined} installed={folder.loras.map((l) => l.name)} />
         <CivitaiSearchPanel
           modelType="LORA"
-          title="Search CivitAI for Qwen-Image 2.1 LoRAs"
-          placeholder="e.g. detail, consistency, outpaint..."
+          title="在 CivitAI 搜索 Qwen-Image 2.1 LoRA"
+          placeholder="例如 detail、consistency、outpaint..."
           search={search}
           searchSubmitToken={searchSubmitToken}
           baseModel={MAC_LORA_BASE_MODEL}
@@ -135,7 +135,7 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
       {folder.loras.length === 0 ? (
         <ModelEmptyState
           icon={<Layers size={28} />}
-          title="No LoRAs in the folder yet"
+          title="文件夹中暂无 LoRA"
           action={(
             <button onClick={onGetNew} className="lu-primary lu-control">
               <Layers size={ICON_SM} /> Get new LoRAs
@@ -146,7 +146,7 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
         </ModelEmptyState>
       ) : (
         <section className="space-y-2">
-          <SectionHead level="h2" icon={<Layers size={ICON_SM} />} title="Installed LoRAs" count={rows.length} />
+          <SectionHead level="h2" icon={<Layers size={ICON_SM} />} title="已安装的 LoRA" count={rows.length} />
           <div className="flex items-center gap-3">
             <p className="t-micro text-gray-500 dark:text-gray-400 flex-1">{MAC_LORA_USE_HINT}</p>
             <ShowHiddenLoras count={hiddenCount} show={showHidden} onShow={(v) => usePageMemoryStore.getState().setLorasShowHidden(v)} className="t-micro text-gray-500 dark:text-gray-400" />
@@ -179,7 +179,7 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
                   />
                   <button
                     onClick={() => setRemoving(row.name)}
-                    title="Delete"
+                    title="删除"
                     aria-label={`Delete ${row.name}`}
                     className="lu-control lu-control--icon shrink-0"
                   >
@@ -196,14 +196,14 @@ export function MacLoraLane({ folder, tab, search, searchSubmitToken, onGetNew, 
         </section>
       )}
 
-      <Modal open={!!removing} onClose={() => setRemoving(null)} title="Delete LoRA">
+      <Modal open={!!removing} onClose={() => setRemoving(null)} title="删除 LoRA">
         <p className="text-[0.7rem] text-gray-600 dark:text-gray-300 mb-3">
           Delete <span className="text-gray-900 dark:text-white font-mono break-all">{removing}</span> from the LoRA folder?
           The file moves to the Trash.
         </p>
         <ModalActions>
-          <ModalButton variant="quiet" onClick={() => setRemoving(null)}>Cancel</ModalButton>
-          <ModalButton variant="danger" onClick={() => { if (removing) void remove(removing) }}>Delete</ModalButton>
+          <ModalButton variant="quiet" onClick={() => setRemoving(null)}>取消</ModalButton>
+          <ModalButton variant="danger" onClick={() => { if (removing) void remove(removing) }}>删除</ModalButton>
         </ModalActions>
       </Modal>
     </div>

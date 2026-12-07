@@ -18,7 +18,7 @@ export function DescriptionDetails({ name, description, className }: { name: str
         type="button"
         onClick={() => setOpen(true)}
         className={className}
-        title="Details"
+        title="详情"
         aria-label={`Details for ${name}`}
       >
         <Info size={ICON_SM} />

@@ -1,7 +1,7 @@
 /**
  * Kuerzel des Maskeneditors, je nach Betriebssystem.
  *
- * Box-Lauf d307-d (H-b): auf Windows stand "Undo (⌘Z)" und "Redo (⇧⌘Z)".
+ * Box-Lauf d307-d (H-b): auf Windows stand "撤销（⌘Z）" und "重做（⇧⌘Z）".
  * Ein Windows- oder Linux-Nutzer hat keine Befehlstaste. Dort stehen jetzt die
  * Ctrl-Kuerzel, auf dem Mac bleibt alles wie bisher. Die Tastenentscheidung
  * liegt hier daneben, damit Beschriftung und Verhalten zusammen geprueft werden.
@@ -15,8 +15,8 @@ export interface MaskShortcutLabels {
 
 export function maskShortcutLabels(mac: boolean = isMacOS()): MaskShortcutLabels {
   return mac
-    ? { undo: 'Undo (⌘Z)', redo: 'Redo (⇧⌘Z)' }
-    : { undo: 'Undo (Ctrl+Z)', redo: 'Redo (Ctrl+Y)' }
+    ? { undo: '撤销（⌘Z）', redo: '重做（⇧⌘Z）' }
+    : { undo: '撤销（Ctrl+Z）', redo: '重做（Ctrl+Y）' }
 }
 
 type KeyLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey'>

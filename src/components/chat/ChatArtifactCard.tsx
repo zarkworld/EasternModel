@@ -20,8 +20,8 @@ const PREVIEW_LINES = 200
 
 export type ArtifactSaveState = 'idle' | 'saving' | 'done' | 'failed'
 
-/** What the Download button shows after an attempt: "Saved" for a file that
- *  went somewhere, "Not saved" for a failure, nothing for a cancel. */
+/** What the Download button shows after an attempt: "已保存" for a file that
+ *  went somewhere, "未保存" for a failure, nothing for a cancel. */
 export function saveStateAfter(outcome: SaveOutcome): ArtifactSaveState {
   if (saveSucceeded(outcome)) return 'done'
   return outcome.status === 'error' ? 'failed' : 'idle'
@@ -48,7 +48,7 @@ export function ChatArtifactCard({ artifact }: { artifact: ChatArtifact }) {
       { filename: artifact.name, mime: artifact.mime, text: artifact.content },
       { extension: extOf(artifact.name), extLabel: extOf(artifact.name).toUpperCase(), anchorOnDialogFailure: true },
     )
-    // "Saved" only when the file really went somewhere. It used to appear
+    // "已保存" only when the file really went somewhere. It used to appear
     // after a cancelled dialog too, and on a phone after the dialog command
     // had failed outright.
     setSaveState(saveStateAfter(outcome))
@@ -74,7 +74,7 @@ export function ChatArtifactCard({ artifact }: { artifact: ChatArtifact }) {
         </span>
         <button
           onClick={handleCopy}
-          title={copied ? 'Copied' : 'Copy contents'}
+          title={copied ? '已复制' : '复制内容'}
           className="p-1 rounded text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors shrink-0"
         >
           {copied ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
@@ -82,11 +82,11 @@ export function ChatArtifactCard({ artifact }: { artifact: ChatArtifact }) {
         <button
           onClick={handleDownload}
           disabled={saveState === 'saving'}
-          title="Download / Save as…"
+          title="下载 / 另存为…"
           className="flex items-center gap-1 px-1.5 py-0.5 rounded t-micro font-medium bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 border border-blue-500/30 transition-colors disabled:opacity-50 shrink-0"
         >
           {saveState === 'done' ? <Check size={11} /> : <Download size={11} />}
-          <span>{saveState === 'done' ? 'Saved' : saveState === 'failed' ? 'Not saved' : saveState === 'saving' ? '…' : 'Download'}</span>
+          <span>{saveState === 'done' ? '已保存' : saveState === 'failed' ? '未保存' : saveState === 'saving' ? '…' : 'Download'}</span>
         </button>
       </div>
       {/* Scrollable preview */}

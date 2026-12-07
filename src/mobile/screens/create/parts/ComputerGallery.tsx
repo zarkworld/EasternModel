@@ -124,7 +124,7 @@ export function ComputerGallery() {
     const ch = computerChannel()
     if (!ch) {
       setState('error')
-      setError('Your computer cannot be reached right now.')
+      setError('当前无法连接你的电脑。')
       return
     }
     setState(before ? 'more' : 'loading')
@@ -153,7 +153,7 @@ export function ComputerGallery() {
     }
     const ch = computerChannel()
     if (!ch) {
-      toast('Your computer cannot be reached right now.', { tone: 'error', testid: 'create-computer-gallery-failed' })
+      toast('当前无法连接你的电脑。', { tone: 'error', testid: 'create-computer-gallery-failed' })
       return
     }
     setOpening(item.id)

@@ -15,7 +15,7 @@ export function LoraOrder({ picks, labelOf }: { picks: LoraPick[]; labelOf: (nam
   const among = picks.map((p) => p.name)
   return (
     <div data-testid="lora-order" className="space-y-1">
-      <div className="t-micro text-gray-500">Order of the run, first applied first</div>
+      <div className="t-micro text-gray-500">运行顺序，先添加的先应用</div>
       <ol className="space-y-0.5">
         {picks.map((p, i) => {
           const label = labelOf(p.name)
@@ -27,7 +27,7 @@ export function LoraOrder({ picks, labelOf }: { picks: LoraPick[]; labelOf: (nam
                 onClick={() => moveLora(p.name, -1, among)}
                 disabled={i === 0}
                 aria-label={`Move ${label} up`}
-                title="Move up"
+                title="上移"
                 className="p-0.5 rounded text-gray-500 hover:text-gray-200 disabled:opacity-30 disabled:hover:text-gray-500"
               >
                 <ArrowUp className="w-3 h-3" />
@@ -36,7 +36,7 @@ export function LoraOrder({ picks, labelOf }: { picks: LoraPick[]; labelOf: (nam
                 onClick={() => moveLora(p.name, 1, among)}
                 disabled={i === picks.length - 1}
                 aria-label={`Move ${label} down`}
-                title="Move down"
+                title="下移"
                 className="p-0.5 rounded text-gray-500 hover:text-gray-200 disabled:opacity-30 disabled:hover:text-gray-500"
               >
                 <ArrowDown className="w-3 h-3" />

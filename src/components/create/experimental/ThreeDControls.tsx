@@ -3,8 +3,8 @@
 // that takes several views, and the still frames of a video.
 //
 // The video never leaves the device. LU reads still frames of it here, the
-// first one becomes the picture on the Stage (the "Front"), the others the
-// further sides. From there "From video" runs exactly like "From image".
+// first one becomes the picture on the Stage (the "正面"), the others the
+// further sides. From there "从视频" runs exactly like "从图像".
 import { useEffect, useRef, useState } from 'react'
 import { Film, Plus, X } from 'lucide-react'
 import { useCreateStore, type ImageRef, type ThreeDDetail, type ThreeDWay } from '../../../stores/createStore'
@@ -29,8 +29,8 @@ export interface ThreeDControlsProps {
   hasCutout: boolean
   /** The cloud model that will run, when there is one. */
   studioId?: string
-  /** "From text" paints a picture first (always locally, in the cloud on
-   *  "Picture first"). */
+  /** "从文本" paints a picture first (always locally, in the cloud on
+   *  "图片优先"). */
   pictureFirst?: boolean
 }
 
@@ -56,7 +56,7 @@ export function ThreeDControls({ maxViews, hasDetail, hasCutout, studioId, pictu
     <div className="flex flex-col gap-3" data-testid="three-d-controls">
       <div className="flex justify-center" data-testid="three-d-way">
         <Segmented
-          ariaLabel="How to make the model"
+          ariaLabel="如何制作模型"
           layoutId="three-d-way"
           value={way}
           onChange={setWay}

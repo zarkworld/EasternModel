@@ -82,15 +82,15 @@ export function amdCpuAdvice(isLinux: boolean, rocmServed = false): string {
   // environment for, his environment simply predates that. Sending him to a
   // ZLUDA ComfyUI of his own was the wrong door.
   if (!isLinux && rocmServed) {
-    return " AMD GPU? LU installs AMD's own ROCm build of PyTorch for your card on Windows, and this ComfyUI environment does not have it yet. Press Repair environment in Settings → ComfyUI (about 1.5 GB, models and outputs stay), keep Settings → Hardware → ComfyUI GPU on Auto, and keep your AMD graphics driver current."
+    return " AMD 显卡？LU 会为你的显卡安装 AMD 官方的 PyTorch ROCm 版本，而这个 ComfyUI 环境还没有。请在 设置 → ComfyUI 中点「修复环境」（约 1.5 GB，模型和输出都会保留），保持 设置 → 硬件 → ComfyUI GPU 为「自动」，并保持 AMD 显卡驱动为最新。"
   }
   return isLinux
-    ? ' AMD GPU? LU installs the ROCm build of PyTorch for AMD cards now. Reinstall the ComfyUI environment from Settings → ComfyUI, then set Settings → Hardware → ComfyUI GPU to Auto.'
-    : " AMD GPU? LU installs AMD's own ROCm build of PyTorch for RX 7000 and RX 9000 cards on Windows. Reinstall the ComfyUI environment from Settings → ComfyUI to try that again. For any other AMD card you need a ZLUDA ComfyUI of your own: point LU at it and set Settings → Hardware → ComfyUI GPU to force GPU."
+    ? ' AMD 显卡？LU 现在会为 AMD 显卡安装 PyTorch 的 ROCm 版本。请从 设置 → ComfyUI 重装 ComfyUI 环境，然后把 设置 → 硬件 → ComfyUI GPU 设为「自动」。'
+    : " AMD 显卡？LU 会为 Windows 上的 RX 7000 和 RX 9000 显卡安装 AMD 官方的 PyTorch ROCm 版本。请从 设置 → ComfyUI 重装 ComfyUI 环境再试一次。其他 AMD 显卡需要你自己的 ZLUDA 版 ComfyUI：让 LU 指向它，并把 设置 → 硬件 → ComfyUI GPU 设为强制 GPU。"
 }
 
 /** The slowness warning both honest variants share, word for word. */
-const SLOW = 'Generation will be extremely slow and may time out.'
+const SLOW = '生成会非常慢，并可能超时。'
 
 /**
  * Why the processor is in play when the user asked for it.
@@ -100,11 +100,11 @@ const SLOW = 'Generation will be extremely slow and may time out.'
  * "because no supported GPU path is active" for the same press. One wording,
  * one place, so the two cannot drift apart.
  */
-export const FORCE_CPU_REASON = 'you selected Force CPU'
+export const FORCE_CPU_REASON = '你选择了「强制 CPU」'
 
 /** ... and the way back out of it, likewise said once. */
 export const FORCE_CPU_WAY_BACK =
-  'Set Settings → Hardware → ComfyUI GPU back to Auto and restart ComfyUI from Settings → AI Backends to use your card again.'
+  '在 设置 → 硬件 → ComfyUI GPU 中改回「自动」，并从 设置 → AI 后端 重启 ComfyUI，即可重新使用你的显卡。'
 
 /**
  * The whole banner text, or '' when there is no banner to draw.
@@ -114,22 +114,22 @@ export const FORCE_CPU_WAY_BACK =
  */
 export function comfyCpuBannerText(facts: ComfyCpuBannerFacts | null | undefined): string {
   if (!facts?.startedCpu) {
-    return facts?.reportedByComfy ? `ComfyUI is running on the CPU (it reports no graphics card). ${SLOW} Each model also has to fit into system memory there.` : ''
+    return facts?.reportedByComfy ? `ComfyUI 正在 CPU 上运行（它未报告显卡）。${SLOW} 每个模型还必须装进系统内存。` : ''
   }
 
   // 1. The user asked for this. Nothing was detected wrongly, nothing is
   //    broken, and the AMD route is beside the point: the way out is the
   //    switch he set himself, so that is the only thing worth naming.
   if (facts.mode === 'cpu') {
-    return `ComfyUI is running on the CPU because ${FORCE_CPU_REASON}. ${SLOW} ${FORCE_CPU_WAY_BACK}`
+    return `ComfyUI 正在 CPU 上运行，因为${FORCE_CPU_REASON}。${SLOW} ${FORCE_CPU_WAY_BACK}`
   }
 
   // 2. and 3. LU fell back to the processor on its own, so the old sentence is
   //    the true one. The AMD paragraph rides along only where there is an AMD
   //    card to talk about.
   if (facts.amdNoGpuBuild) {
-    return `ComfyUI is running on the CPU because LU has no GPU build of PyTorch for this AMD card on Windows. ${SLOW} Repair environment would install the same processor build, and a ZLUDA custom node inside this environment cannot change that. LU installs AMD's own ROCm build for RX 7000 and RX 9000 cards. To use this card, point LU at a ComfyUI of your own that is set up for ZLUDA and set Settings → Hardware → ComfyUI GPU to Force GPU.`
+    return `ComfyUI 正在 CPU 上运行，因为 LU 在 Windows 上没有适用于这张 AMD 显卡的 PyTorch GPU 版本。${SLOW} 「修复环境」只会装上同样的处理器版本，这个环境里的 ZLUDA 自定义节点也无法改变这一点。LU 会为 RX 7000 和 RX 9000 显卡安装 AMD 自己的 ROCm 版本。要用这张卡，请让 LU 指向你自己为 ZLUDA 配置好的 ComfyUI，并把 设置 → 硬件 → ComfyUI GPU 设为强制 GPU。`
   }
-  const head = `ComfyUI is running on the CPU (no usable GPU detected). ${SLOW}`
+  const head = `ComfyUI 正在 CPU 上运行（未检测到可用 GPU）。${SLOW}`
   return facts.hasAmd ? head + amdCpuAdvice(facts.isLinux, facts.amdRocmServed === true) : head
 }

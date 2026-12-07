@@ -100,10 +100,10 @@ export function paletteModels<M extends { readonly name: string; readonly provid
   return models.filter((m) => m.provider === 'lu-cloud')
 }
 
-const GROUP_CHAT = 'Chat'
-const GROUP_VIEW = 'Go to'
+const GROUP_CHAT = '聊天'
+const GROUP_VIEW = '前往'
 const GROUP_MODEL = 'Models'
-const GROUP_APP = 'App'
+const GROUP_APP = '应用'
 
 export function buildCommands(ctx: CommandContext): Command[] {
   const withKeys = (id: ShortcutId, label: string, group: string): Command => ({
@@ -116,31 +116,31 @@ export function buildCommands(ctx: CommandContext): Command[] {
 
   const out: Command[] = [
     // Die vier Kürzel-Aktionen, die etwas im Chat tun.
-    withKeys('new-conversation', 'New conversation', GROUP_CHAT),
-    withKeys('focus-chat-input', 'Focus chat input', GROUP_CHAT),
-    withKeys('export-chat', 'Export chat as Markdown', GROUP_CHAT),
+    withKeys('new-conversation', '新对话', GROUP_CHAT),
+    withKeys('focus-chat-input', '聚焦聊天输入框', GROUP_CHAT),
+    withKeys('export-chat', '将聊天导出为 Markdown', GROUP_CHAT),
 
     // Navigation — dieselben Ziele wie die Kopfzeile (`Header.tsx:287-304`).
-    { id: 'view-chat', label: 'Chat', group: GROUP_VIEW, run: () => ctx.setView('chat') },
-    { id: 'view-create', label: 'Create', group: GROUP_VIEW, run: () => ctx.setView('create') },
-    { id: 'view-compare', label: 'Compare models', group: GROUP_VIEW, run: ctx.openCompare },
+    { id: 'view-chat', label:'聊天', group: GROUP_VIEW, run: () => ctx.setView('chat') },
+    { id: 'view-create', label:'创作', group: GROUP_VIEW, run: () => ctx.setView('create') },
+    { id: 'view-compare', label:'对比模型', group: GROUP_VIEW, run: ctx.openCompare },
   ]
 
   if (ctx.localViewsAvailable) {
-    out.push({ id: 'view-voice', label: 'Voice', group: GROUP_VIEW, run: () => ctx.setView('voice') })
-    out.push({ id: 'view-benchmark', label: 'Benchmark', group: GROUP_VIEW, run: () => ctx.setView('benchmark') })
+    out.push({ id: 'view-voice', label:'语音', group: GROUP_VIEW, run: () => ctx.setView('voice') })
+    out.push({ id: 'view-benchmark', label:'基准测试', group: GROUP_VIEW, run: () => ctx.setView('benchmark') })
     // Neurons is a plugin (3.1.0): its window, once the plugin is on.
     if (NEURONS_ENABLED && useSettingsStore.getState().settings.neuronsPluginEnabled === true) {
       const openWindow = () => { ctx.setView('chat'); useNeuronWindow.getState().show() }
-      out.push({ id: 'neuron-window', label: 'Neurons: open window', group: GROUP_VIEW, run: openWindow })
+      out.push({ id: 'neuron-window', label:'神经元：打开窗口', group: GROUP_VIEW, run: openWindow })
       // N2 (3.0.9): the Neurons introduction again, after its one showing.
-      out.push({ id: 'neuron-intro', label: 'Neurons: how it works', group: GROUP_VIEW, run: () => { openWindow(); useNeuronIntroRequest.getState().show() } })
+      out.push({ id: 'neuron-intro', label:'神经元：工作原理', group: GROUP_VIEW, run: () => { openWindow(); useNeuronIntroRequest.getState().show() } })
     }
-    out.push({ id: 'view-models', label: 'Models', group: GROUP_VIEW, run: () => ctx.setView('models') })
+    out.push({ id: 'view-models', label:'模型', group: GROUP_VIEW, run: () => ctx.setView('models') })
   }
-  out.push({ id: 'view-settings', label: 'Settings', group: GROUP_VIEW, run: () => ctx.setView('settings') })
-  out.push({ id: 'toggle-sidebar', label: 'Toggle sidebar', group: GROUP_VIEW, run: ctx.toggleSidebar })
-  out.push(withKeys('toggle-theme', 'Toggle dark/light mode', GROUP_VIEW))
+  out.push({ id: 'view-settings', label:'设置', group: GROUP_VIEW, run: () => ctx.setView('settings') })
+  out.push({ id: 'toggle-sidebar', label:'切换侧边栏', group: GROUP_VIEW, run: ctx.toggleSidebar })
+  out.push(withKeys('toggle-theme', '切换深色/浅色模式', GROUP_VIEW))
 
   // Modellwechsel. Das aktive Modell bekommt keinen Eintrag — er täte nichts.
   for (const m of ctx.models) {
@@ -161,9 +161,9 @@ export function buildCommands(ctx: CommandContext): Command[] {
     })
   }
 
-  out.push(withKeys('show-shortcuts', 'Keyboard shortcuts', GROUP_APP))
+  out.push(withKeys('show-shortcuts', '键盘快捷键', GROUP_APP))
   if (ctx.quit) {
-    out.push({ id: 'quit', label: 'Quit LU', group: GROUP_APP, run: ctx.quit, hiddenUntilSearched: true })
+    out.push({ id: 'quit', label:'退出 LU', group: GROUP_APP, run: ctx.quit, hiddenUntilSearched: true })
   }
 
   return out

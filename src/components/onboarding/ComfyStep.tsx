@@ -217,12 +217,12 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
       // Treat as "not available" and continue to install.
     }
 
-    pythonDo({ type: 'start', at: Date.now(), log: 'Installing Python 3.12 via winget…' })
+    pythonDo({ type: 'start', at: Date.now(), log: '正在通过 winget 安装 Python 3.12…' })
 
     try {
       await backendCall('install_python')
     } catch (err) {
-      pythonDo({ type: 'fail', error: err instanceof Error ? err.message : 'Python install failed to start' })
+      pythonDo({ type: 'fail', error: err instanceof Error ? err.message:'Python 安装未能启动' })
       return false
     }
 
@@ -237,7 +237,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
             resolve(true)
           } else if (status.status === 'error') {
             clearInterval(poll)
-            pythonDo({ type: 'fail', error: withInstallerOutput('Installing Python did not finish.', lastLog(status.logs)) })
+            pythonDo({ type: 'fail', error: withInstallerOutput('Python 安装未完成。', lastLog(status.logs)) })
             resolve(false)
           }
         } catch { /* keep polling */ }
@@ -252,7 +252,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
   // Installation nicht durchlaeuft und jemand Platz schaffen muss.
   const diskPressure = comfyInstall.logs.find(l => l.startsWith('⚠'))?.replace(/^⚠\s*/, '')
 
-  /** Where the last install went, so "Install Git" can start it again there. */
+  /** Where the last install went, so "安装 Git" can start it again there. */
   const lastInstallPath = useRef<string | undefined>(undefined)
 
   /** The install, with its Python pre-flight and its progress card. C80: an
@@ -266,7 +266,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
     const pythonOk = await ensurePythonInstalled()
     if (!pythonOk) return
 
-    comfyDo({ type: 'start', at: Date.now(), log: 'Starting ComfyUI installation...' })
+    comfyDo({ type: 'start', at: Date.now(), log: '正在开始安装 ComfyUI…' })
     try {
       await (installPath ? backendCall('install_comfyui', { installPath }) : backendCall('install_comfyui'))
       // Poll installation status
@@ -299,7 +299,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
               // `warn`, nicht `fail`: die Installation IST
               // durch — nur der Start danach nicht.
               comfyDo({ type: 'warn', error: withDetail(
-                'ComfyUI is installed but did not start. You can start it from Settings → ComfyUI later; the rest of the setup is unaffected.',
+                'ComfyUI 已安装但未启动。稍后可在 设置 → ComfyUI 中启动；其余设置不受影响。',
                 e,
               ) })
             }
@@ -308,15 +308,15 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
             // progress card and surface the install options
             // again so they can retry or pick another drive.
             clearInterval(poll)
-            comfyDo({ type: 'fail', error: 'Install cancelled.' })
+            comfyDo({ type: 'fail', error: '安装已取消。' })
           } else if (status.status === 'error') {
             clearInterval(poll)
-            comfyDo({ type: 'fail', error: withInstallerOutput('Installing ComfyUI did not finish.', lastLog(status.logs)) })
+            comfyDo({ type: 'fail', error: withInstallerOutput('ComfyUI 安装未完成。', lastLog(status.logs)) })
           }
         } catch { /* keep polling */ }
       }, 2000)
     } catch (err) {
-      comfyDo({ type: 'fail', error: err instanceof Error ? err.message : 'Installation failed' })
+      comfyDo({ type: 'fail', error: err instanceof Error ? err.message:'安装失败' })
     }
   }
 
@@ -331,7 +331,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
       <div className="mx-auto w-9 h-9 rounded-full bg-lu-accent-soft flex items-center justify-center">
         <ImageIcon size={ICON_LG} className="text-lu-accent" />
       </div>
-      <h2 className="text-base font-semibold">Image & Video Generation</h2>
+      <h2 className="text-base font-semibold">图像与视频生成</h2>
       <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
         Generate images and videos right from the app. We'll set everything up for you.
       </p>
@@ -340,7 +340,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
       {comfyDetecting && (
         <div className="flex items-center justify-center gap-2">
           <Loader2 size={14} className="animate-spin text-gray-400" />
-          <span className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Looking for ComfyUI...</span>
+          <span className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>正在查找 ComfyUI...</span>
         </div>
       )}
 
@@ -411,7 +411,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
         <div className={`p-3 rounded-lg border ${isDark ? 'bg-green-500/10 border-green-500/20' : 'bg-green-50 border-green-200'}`}>
           <div className="flex items-center gap-2 justify-center">
             <Check size={14} className="text-green-600 dark:text-green-400" />
-            <span className="text-[0.7rem] font-medium">ComfyUI detected</span>
+            <span className="text-[0.7rem] font-medium">已检测到 ComfyUI</span>
           </div>
           <p className={`text-[0.55rem] font-mono mt-1 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{comfyFound.path}</p>
           {/* C80 (GitHub #230): keep the found one and install a separate one. */}
@@ -496,12 +496,12 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
                       await backendCall('start_comfyui')
                     } catch (e) {
                       comfyDo({ type: 'warn', error: withDetail(
-                        'The path was saved, but ComfyUI did not start from it. Check that the folder holds a complete ComfyUI install, then start it from Settings → ComfyUI.',
+                        '路径已保存，但 ComfyUI 未从该路径启动。请确认该文件夹是完整的 ComfyUI 安装，然后在 设置 → ComfyUI 中启动。',
                         e,
                       ) })
                     }
                   } catch (err) {
-                    comfyDo({ type: 'warn', error: err instanceof Error ? err.message : 'Invalid path' })
+                    comfyDo({ type: 'warn', error: err instanceof Error ? err.message:'路径无效' })
                   }
                 }}
                 className={primaryBtn}
@@ -529,7 +529,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Loader2 size={14} className="animate-spin text-purple-400" />
-              <span className="text-[0.7rem] font-medium">Installing Python 3.12...</span>
+              <span className="text-[0.7rem] font-medium">正在安装 Python 3.12...</span>
             </div>
             <span className={`text-[0.55rem] font-mono ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
               {formatElapsed(secondsOf(pythonInstall.startedAt))}
@@ -556,7 +556,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
             <div className="flex items-center gap-2">
               <Loader2 size={14} className="animate-spin text-purple-400" />
               <span className="text-[0.7rem] font-medium">
-                {comfyInstall.logs.some(l => l.toLowerCase().includes('cancel')) ? 'Cancelling ComfyUI install…' : 'Installing ComfyUI...'}
+                {comfyInstall.logs.some(l => l.toLowerCase().includes('cancel')) ? '正在取消 ComfyUI 安装…' : '正在安装 ComfyUI...'}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -583,7 +583,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
                     await backendCall('cancel_comfyui_install')
                   } catch (e) {
                     comfyDo({ type: 'warn', error: withDetail(
-                      'The install could not be cancelled and is still running. Try Cancel once more; if it keeps going, closing LU stops the download.',
+                      '安装无法取消，仍在进行。请再点一次「取消」；若仍未停止，关闭 LU 即可中止下载。',
                       e,
                     ) })
                   }
@@ -608,7 +608,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
                 // statt seiner elf.
                 data-active="true"
                 className="lu-control"
-                title="Cancel ComfyUI install"
+                title="取消 ComfyUI 安装"
               >
                 Cancel
               </button>
@@ -657,7 +657,7 @@ export function ComfyStep({ skin, fleet, step, setStep }: ComfyStepProps) {
         <div className={`p-3 rounded-lg border ${isDark ? 'bg-green-500/10 border-green-500/20' : 'bg-green-50 border-green-200'}`}>
           <div className="flex items-center gap-2 justify-center">
             <Check size={14} className="text-green-600 dark:text-green-400" />
-            <span className="text-[0.7rem] font-medium">ComfyUI is ready</span>
+            <span className="text-[0.7rem] font-medium">ComfyUI 已就绪</span>
           </div>
         </div>
       )}

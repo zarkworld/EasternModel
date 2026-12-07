@@ -29,7 +29,7 @@ export function memoryFit(minRamGB: number, memoryGb: number | null): Fit {
 
 export function memoryFitLine(minRamGB: number, memoryGb: number | null): string {
   const fit = memoryFit(minRamGB, memoryGb)
-  if (fit === 'fits') return 'Runs on this Mac'
+  if (fit === 'fits') return '在此 Mac 上运行'
   if (fit === 'big') return `Needs a Mac with ${minRamGB} GB memory`
   return ''
 }
@@ -126,7 +126,7 @@ export function MacMediaTile({ model, memoryGb, state, onGet, onCancel, onRemove
           <button
             onClick={() => onOpenUrl(`https://huggingface.co/${model.repo}`)}
             className="lu-control lu-control--icon"
-            title="View on HuggingFace"
+            title="在 HuggingFace 查看"
             aria-label={`View ${model.name} on HuggingFace`}
           >
             <ExternalLink size={ICON_SM} />
@@ -145,7 +145,7 @@ export function MacMediaTile({ model, memoryGb, state, onGet, onCancel, onRemove
             <p className={`flex items-center gap-1.5 ${TILE_META}`}>
               {state.percent === null && <Loader2 size={ICON_SM} className="shrink-0 animate-spin" />}
               <span className="truncate">
-                {state.percent === null ? 'Installing…' : `${state.percent}%`}
+                {state.percent === null ? '正在安装…' : `${state.percent}%`}
                 {state.detail && ` · ${state.detail}`}
               </span>
             </p>
@@ -180,7 +180,7 @@ export function MacMediaTile({ model, memoryGb, state, onGet, onCancel, onRemove
             <button
               onClick={onCancel}
               className={TILE_CONTROL}
-              title="Stop this download. What is already here is kept, so Get picks up where it stopped."
+              title="停止此下载。已有内容将被保留，因此再次获取时会从中断处继续。"
               aria-label={`Stop installing ${model.name}`}
             >
               <X size={ICON_SM} /> Stop
@@ -196,7 +196,7 @@ export function MacMediaTile({ model, memoryGb, state, onGet, onCancel, onRemove
               className={fitsHere ? TILE_ACTION : TILE_ACTION_QUIET}
               title={state.kind === 'blocked' ? `${state.by} is installing. One download at a time.` : `Install ${model.name} (${getSize}${withEncoder ? ', its text encoder included' : ''})`}
             >
-              <Download size={ICON_SM} /> {fitsHere ? 'Get' : 'Get anyway'}
+              <Download size={ICON_SM} /> {fitsHere ? '获取' : '仍然获取'}
             </button>
           )}
         </div>

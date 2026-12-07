@@ -23,11 +23,11 @@ export interface TileNote {
 }
 
 export const TILE_NOTES: readonly TileNote[] = [
-  { id: 'non-commercial', label: 'Non-commercial', sentence: 'Research license, non-commercial use only.' },
-  { id: 'hf-token', label: 'Needs a Hugging Face token', sentence: 'Its repository asks for a free Hugging Face token.' },
+  { id: 'non-commercial', label:'非商用', sentence: '研究许可，仅限非商业使用。' },
+  { id: 'hf-token', label:'需要 Hugging Face 令牌', sentence: '其仓库要求一个免费的 Hugging Face 令牌。' },
   // 3.1.4: Krea 2 Turbo, the model Krea 2 characters of a Mac run on.
-  { id: 'krea2-license', label: 'Krea 2 license', sentence: 'Krea 2 Community License: free up to $1M yearly revenue.' },
-  { id: 'experimental', label: 'Experimental', sentence: 'Experimental: not yet tested in LU.' },
+  { id: 'krea2-license', label:'Krea 2 许可', sentence: 'Krea 2 社区许可：年收入 100 万美元以内免费。' },
+  { id: 'experimental', label:'实验性', sentence: 'Experimental: not yet tested in LU.' },
 ]
 
 /** A description taken apart: the marks it carries, and the text without

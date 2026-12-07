@@ -9,7 +9,7 @@ const selectCls =
 
 /** The note under the choice, so it says what Never means on each backend. */
 export const IDLE_UNLOAD_NOTE =
-  'LU Engine, Ollama and LM Studio keep a model in memory so answers start at once. With a time set, each frees that memory after the model went unused that long; the next message loads it again, which takes a moment. With Never, the LU Engine and LM Studio keep the model and Ollama frees it after 30 minutes.'
+  'LU 引擎、Ollama 和 LM Studio 会把模型留在内存中，以便立即开始回答。设定时间后，各自在模型闲置该时长后释放内存；下一条消息会重新加载，需要一点时间。选「永不」时，LU 引擎和 LM Studio 保留模型，Ollama 在 30 分钟后释放。'
 
 export function IdleUnloadSetting() {
   const idleMinutes = useSettingsStore((s) => idleUnloadMinutes(s.settings.engineIdleUnloadMinutes))
@@ -17,7 +17,7 @@ export function IdleUnloadSetting() {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="t-micro text-gray-700 dark:text-gray-400">Unload the chat model when unused</span>
+        <span className="t-micro text-gray-700 dark:text-gray-400">闲置时卸载聊天模型</span>
         <select
           value={idleMinutes}
           onChange={(e) => updateSettings({ engineIdleUnloadMinutes: Number(e.target.value) })}

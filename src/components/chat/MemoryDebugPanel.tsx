@@ -22,7 +22,7 @@ export function MemoryDebugToggle() {
     <>
       <button
         onClick={() => setOpen(!open)}
-        title="Memory: view, add or delete the context injected into prompts"
+        title="记忆：查看、添加或删除注入提示词的上下文"
         className={
           'relative flex items-center justify-center h-[var(--control-h-sm)] w-[var(--control-h-sm)] rounded-md border transition-colors ' +
           (open
@@ -143,7 +143,7 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
             {entries.length > 0 && (
               <button
                 onClick={() => { setSelecting((on) => !on); setSelected(new Set()); setConfirm(null) }}
-                title="Select several memories to delete"
+                title="选择多条记忆以删除"
                 aria-pressed={selecting}
                 className={'flex items-center gap-1 px-1.5 py-0.5 rounded t-micro font-medium transition-colors ' + (selecting ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10')}
               >
@@ -153,7 +153,7 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
             {entries.length > 0 && (
               <button
                 onClick={() => setConfirm({ ids: entries.map((e) => e.id), all: true })}
-                title="Delete all memories"
+                title="删除所有记忆"
                 className="flex items-center gap-1 px-1.5 py-0.5 rounded t-micro font-medium text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
               >
                 <Trash2 size={11} /> Delete all
@@ -161,12 +161,12 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
             )}
             <button
               onClick={() => setAdding((a) => !a)}
-              title="Add a memory"
+              title="添加记忆"
               className={'flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.55rem] font-medium transition-colors ' + (adding ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10')}
             >
               <Plus size={11} /> Add
             </button>
-            <button onClick={onClose} aria-label="Close" className="p-0.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500"><X size={12} /></button>
+            <button onClick={onClose} aria-label="关闭" className="p-0.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500"><X size={12} /></button>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
               onClick={() => setSelected(selectedIds.length === entries.length ? new Set() : new Set(entries.map((e) => e.id)))}
               className="underline hover:text-gray-800 dark:hover:text-gray-300"
             >
-              {selectedIds.length === entries.length ? 'Select none' : 'Select all'}
+              {selectedIds.length === entries.length ? 'Select none' : '全选'}
             </button>
             <span className="flex-1">{selectedIds.length} selected</span>
             <button
@@ -199,15 +199,15 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
             <input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Title (optional)"
+              placeholder="标题（可选）"
               className={FIELD}
             />
             <LongTextField
               value={newContent}
               onChange={setNewContent}
               storageKey="memory-content"
-              label="Memory"
-              placeholder="What should the model always remember? (injected into every prompt)"
+              label="内存"
+              placeholder="模型应始终记住什么？（注入每条提示词）"
               rows={3}
               className={`block ${FIELD}`}
             />
@@ -218,7 +218,7 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
                   Only in project {projectId}
                 </label>
               )}
-              <button onClick={() => { setAdding(false); setNewTitle(''); setNewContent('') }} className={QUIET_BTN}>Cancel</button>
+              <button onClick={() => { setAdding(false); setNewTitle(''); setNewContent('') }} className={QUIET_BTN}>取消</button>
               <button onClick={handleAdd} disabled={!newContent.trim()} className={SAVE_BTN}>
                 <Plus size={10} /> Save memory
               </button>
@@ -229,7 +229,7 @@ function MemoryPopover({ onClose }: { onClose: () => void }) {
         {/* Memory list: every row has its own delete, always visible (A27) */}
         <div className="overflow-y-auto flex-1 scrollbar-thin">
           {entries.length === 0 ? (
-            <p className="t-micro text-gray-500 dark:text-gray-400 px-3 py-5 text-center">No memories yet, click <span className="text-purple-600 dark:text-purple-400">Add</span> to write one.</p>
+            <p className="t-micro text-gray-500 dark:text-gray-400 px-3 py-5 text-center">No memories yet, click <span className="text-purple-600 dark:text-purple-400">添加</span> to write one.</p>
           ) : (
             // All of them. Until A27 only the first 50 were listed, so number
             // 51 and later could not be deleted here at all.
@@ -326,21 +326,21 @@ function MemoryRow({ entry, selecting, selected, onToggleSelected, onDelete, pin
           onClick={() => !editing && setOpen((o) => !o)}
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-          title={open ? 'Collapse' : 'Show the whole memory'}
+          title={open ? '折叠' : '显示完整记忆'}
         >
           {open ? <ChevronDown size={10} className="shrink-0 text-gray-400" /> : <ChevronRight size={10} className="shrink-0 text-gray-400" />}
           <span className={`text-[0.5rem] uppercase font-bold tracking-wider ${typeColor}`}>{entry.type}</span>
           <span className="t-micro text-gray-800 dark:text-gray-300 font-medium truncate flex-1">{entry.title}</span>
         </button>
         {stale && (
-          <span className="flex items-center gap-0.5 text-[0.45rem] uppercase tracking-wider text-gray-500 shrink-0" title="Outdated, not injected"><Archive size={8} /> outdated</span>
+          <span className="flex items-center gap-0.5 text-[0.45rem] uppercase tracking-wider text-gray-500 shrink-0" title="已过时，未注入"><Archive size={8} /> outdated</span>
         )}
         {!selecting && !editing && !stale && (
           <button
             type="button"
             onClick={() => setMemoryPinned(entry.id, !pinned)}
             aria-pressed={pinned}
-            title={pinned ? 'Always sent. Click to send it only when it fits the question' : 'Always send this memory'}
+            title={pinned ? '总是发送。点击改为仅在适合问题时发送' : '始终发送此记忆'}
             aria-label={pinned ? `Unpin ${entry.title}` : `Pin ${entry.title}`}
             className={'p-0.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 ' + (pinned ? 'text-purple-600 dark:text-purple-300' : 'text-gray-400 hover:text-gray-800 dark:hover:text-gray-200')}
             data-testid="memory-pin"
@@ -349,7 +349,7 @@ function MemoryRow({ entry, selecting, selected, onToggleSelected, onDelete, pin
           </button>
         )}
         {!selecting && !editing && (
-          <button type="button" onClick={startEdit} title="Edit this memory" aria-label={`Edit ${entry.title}`} className="p-0.5 rounded text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10" data-testid="memory-edit">
+          <button type="button" onClick={startEdit} title="编辑此记忆" aria-label={`Edit ${entry.title}`} className="p-0.5 rounded text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10" data-testid="memory-edit">
             <Pencil size={10} />
           </button>
         )}
@@ -358,21 +358,21 @@ function MemoryRow({ entry, selecting, selected, onToggleSelected, onDelete, pin
       {editing ? (
         <div className="mt-1 space-y-1.5" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false) } }}>
           <div className="flex gap-1">
-            <select value={type} onChange={(e) => setType(e.target.value as MemoryType)} aria-label="Kind of memory" className={`${FIELD} w-auto`}>
+            <select value={type} onChange={(e) => setType(e.target.value as MemoryType)} aria-label="记忆类型" className={`${FIELD} w-auto`}>
               {MEMORY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Memory title" className={FIELD} />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="标题" aria-label="记忆标题" className={FIELD} />
           </div>
           <LongTextField
             value={content}
             onChange={setContent}
             storageKey="memory-edit-content"
-            label="Memory"
+            label="内存"
             rows={5}
             className={`block ${FIELD}`}
           />
           <div className="flex justify-end gap-1.5">
-            <button type="button" onClick={() => setEditing(false)} className={QUIET_BTN}>Cancel</button>
+            <button type="button" onClick={() => setEditing(false)} className={QUIET_BTN}>取消</button>
             <button type="button" onClick={save} disabled={!content.trim()} className={SAVE_BTN} data-testid="memory-save"><Check size={10} /> Save</button>
           </div>
         </div>
@@ -405,7 +405,7 @@ function SentPreview({ report, entries }: { report: MemoryInjectionReport; entri
     <div className="border-t border-gray-100 dark:border-white/[0.06] px-3 py-2 shrink-0 space-y-1" data-testid="memory-sent-preview">
       <div className="flex items-center gap-1">
         <ChevronDown size={10} className="text-gray-500" />
-        <span className="text-[0.5rem] uppercase tracking-wider text-gray-500 font-semibold">Last request</span>
+        <span className="text-[0.5rem] uppercase tracking-wider text-gray-500 font-semibold">上次请求</span>
         <span className="t-micro text-gray-500 ml-auto" data-testid="memory-sent-summary">{summary}</span>
       </div>
       {leftOut && <p className="t-micro text-gray-500 wrap-anywhere">Left out: {leftOut}</p>}

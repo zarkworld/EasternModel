@@ -243,7 +243,7 @@ export function createRemoteCreateRunner(deps: RemoteCreateDeps): RemoteCreateRu
       if (verdict.blocked) throw new Error(blockMessageFor(verdict.reason))
       // After the gate on purpose: a refused prompt reads as refused, whatever the kind.
       if ((job.kind as string) === '3d') throw new Error(THREE_D_NOT_ON_COMPUTER)
-      if (!(await deps.progress(job.id, { progress: 0, stepText: 'Starting', index: 0 }))) return
+      if (!(await deps.progress(job.id, { progress: 0, stepText: '启动中', index: 0 }))) return
       stopWatch = deps.watchEngine?.(report)
       if (lane) {
         if (!(await deps.progress(job.id, { progress: 0, stepText: 'Generating', index: 0 }))) {
@@ -373,8 +373,8 @@ export function createRemoteCreateRunner(deps: RemoteCreateDeps): RemoteCreateRu
 
 const HANDOFF_TEXT: Record<string, string> = {
   deciding: 'Preparing',
-  freeing_vram: 'Freeing memory for the model',
-  loading_image_model: 'Loading the model',
+  freeing_vram: '正在为模型释放内存',
+  loading_image_model: '正在加载模型',
   generating: 'Generating',
   restoring_text: 'Finishing',
 }

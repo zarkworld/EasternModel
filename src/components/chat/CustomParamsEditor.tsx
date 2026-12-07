@@ -6,12 +6,12 @@ import {
 } from '../../lib/custom-params'
 
 /** Accessible name of the list, shared with its tests. */
-export const CUSTOM_PARAMS_LABEL = 'Custom parameters'
+export const CUSTOM_PARAMS_LABEL = '自定义参数'
 
 /** Where the rows go, said once under the list. */
 export const CUSTOM_PARAMS_HINT =
   'Sent as typed: top level for OpenAI compatible servers, inside "options" for Ollama. '
-  + 'Not sent to Anthropic or LU Cloud.'
+  + '不会发送给 Anthropic 或 LU Cloud。'
 
 const PLACEHOLDER: Record<CustomParamType, string> = {
   string: 'text',
@@ -56,14 +56,14 @@ export function CustomParamsEditor({
                 value={row.key}
                 onChange={(e) => update(i, { key: e.target.value })}
                 placeholder="dry_base"
-                aria-label="Parameter name"
+                aria-label="参数名称"
                 spellCheck={false}
                 className="min-w-0 flex-1 rounded border border-gray-700 bg-transparent px-1 py-0.5 font-mono"
               />
               <select
                 value={row.type}
                 onChange={(e) => update(i, { type: e.target.value as CustomParamType })}
-                aria-label="Parameter type"
+                aria-label="参数类型"
                 className="w-[4.5rem] shrink-0 rounded border border-gray-700 bg-transparent px-0.5 py-0.5"
               >
                 {CUSTOM_PARAM_TYPES.map((t) => (
@@ -83,10 +83,10 @@ export function CustomParamsEditor({
               <select
                 value={row.value === 'false' ? 'false' : row.value === 'true' ? 'true' : ''}
                 onChange={(e) => update(i, { value: e.target.value })}
-                aria-label="Parameter value"
+                aria-label="参数值"
                 className="w-full rounded border border-gray-700 bg-transparent px-0.5 py-0.5"
               >
-                <option value="" disabled>choose</option>
+                <option value="" disabled>选择</option>
                 <option value="true">true</option>
                 <option value="false">false</option>
               </select>
@@ -95,7 +95,7 @@ export function CustomParamsEditor({
                 value={row.value}
                 onChange={(e) => update(i, { value: e.target.value })}
                 placeholder={PLACEHOLDER[row.type]}
-                aria-label="Parameter value"
+                aria-label="参数值"
                 spellCheck={false}
                 inputMode={row.type === 'number' ? 'decimal' : undefined}
                 className="w-full rounded border border-gray-700 bg-transparent px-1 py-0.5 font-mono"

@@ -74,8 +74,8 @@ export interface CatalogEntry {
 
 const TAB_NAME: Record<SettingsTab, string> = {
   general: 'Settings → General',
-  backends: 'Settings → Backends',
-  agent: 'Settings → Agent',
+  backends: '设置 → 后端',
+  agent: '设置 → 代理',
   'voice-remote': 'Settings → Voice & Remote',
 }
 export const tabName = (tab: SettingsTab) => TAB_NAME[tab]
@@ -259,19 +259,19 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('contextWindowOverride', 'Context window (Ollama)', 'general', 'num_ctx sent to Ollama, in tokens. Other backends ignore it; an API model whose server reports no window gets its own from the context button in the chat.', int(0, CONTEXT_WINDOW_MAX, 'tokens', 'auto')),
   e('engineIdleUnloadMinutes', 'Unload the chat model when unused', 'backends', 'Minutes without use before LU Engine, Ollama or LM Studio frees the model.', int(0, 1_440, 'min', 'never')),
   e('builtinEngine.ctx', 'Context window (LU Engine)', 'backends', 'Context size of LU Engine, in tokens. Applies on the next engine start.', int(0, 1_048_576, 'tokens', 'default 8192')),
-  e('attachmentTokenLimit', 'Attachment limit', 'general', 'Most tokens one attached text file may take.', int(0, 1_048_576, 'tokens', 'no limit'), { lockOverride: 'A number of tokens, not a token.' }),
+  e('attachmentTokenLimit', 'Attachment limit', 'general', 'Most tokens one attached text file may take.', int(0, 1_048_576, 'tokens', 'no limit'), { lockOverride: '是 token 数量，不是 token。' }),
   e('contextDecay', 'Context decay', 'agent', 'Shorten old tool results in long agent runs.', bool()),
-  e('codexSendWindowTokens', 'Send window (paid models)', 'agent', 'Most tokens one agent step sends to a paid provider.', int(4_096, 2_000_000, 'tokens'), { lockOverride: 'A number of tokens, not a token.' }),
+  e('codexSendWindowTokens', 'Send window (paid models)', 'agent', 'Most tokens one agent step sends to a paid provider.', int(4_096, 2_000_000, 'tokens'), { lockOverride: '是 token 数量，不是 token。' }),
   // Sampling
   // The ceiling of the slider since A33: above it every model writes noise.
   e('temperature', 'Temperature', 'general', 'Randomness of answers.', real(0, TEMPERATURE_MAX)),
   e('topP', 'Top P', 'general', 'Nucleus sampling.', real(0, 1)),
   e('topK', 'Top K', 'general', 'Sample from the K most likely tokens.', int(1, 100)),
-  e('maxTokens', 'Max tokens', 'general', 'Longest answer in tokens.', int(0, MAX_TOKENS_MAX, 'tokens', 'model default'), { lockOverride: 'A number of tokens, not a token.' }),
+  e('maxTokens', 'Max tokens', 'general', 'Longest answer in tokens.', int(0, MAX_TOKENS_MAX, 'tokens', 'model default'), { lockOverride: '是 token 数量，不是 token。' }),
   // Thinking
-  e('thinkingEnabled', 'Thinking', 'general', 'Let reasoning models think before answering.', bool()),
+  e('thinkingEnabled', '思考中', 'general', 'Let reasoning models think before answering.', bool()),
   e('reasoningEffort', 'Reasoning effort', 'general', 'How hard a reasoning model thinks.', oneOf(EFFORT_STEPS)),
-  e('thinkingBudget', 'Think budget', 'general', 'Most tokens a model may spend on thinking.', {
+  e('thinkingBudget', '思考预算', 'general', 'Most tokens a model may spend on thinking.', {
     ...int(0, 1_000_000, 'tokens', 'auto'),
     parse: (v) => { const n = num(v); return n === null ? { ok: false, error: 'expects a whole number' } : { ok: true, value: normalizeThinkBudget(n) } },
   }),
@@ -299,7 +299,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('cloudTeasersEnabled', 'Cloud features in Local mode', 'general', 'Show LU Cloud hints in Local mode.', bool()),
   e('cavemanMode', 'Caveman mode', 'general', 'Shorter, terser answers.', oneOf(['off', 'lite', 'full', 'ultra'])),
   e('smallModelMode', 'Small model mode', 'general', 'Lean prompts and fewer tools for 3B–8B models.', bool()),
-  e('personasEnabled', 'Personas', 'agent', 'Use the persona system prompt in new chats. Persona texts stay locked.', bool()),
+  e('personasEnabled', '人设', 'agent', 'Use the persona system prompt in new chats. Persona texts stay locked.', bool()),
   // Search
   // C60: the providers without a key (duckduckgo, wikipedia) and the local
   // SearXNG too; brave, tavily, exa and you need a key the user enters.
@@ -358,7 +358,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('voice.sttEnabled', 'Dictation (STT)', 'voice-remote', 'Microphone button in the composer.', bool(), { store: 'voice', area: 'voice' }),
   e('voice.ttsRate', 'Speech rate', 'voice-remote', 'How fast the voice speaks, 1 = normal.', real(0.5, 2), { store: 'voice', area: 'voice' }),
   e('voice.ttsPitch', 'Speech pitch', 'voice-remote', 'Pitch of the browser voice, 1 = normal.', real(0.5, 2), { store: 'voice', area: 'voice' }),
-  e('voice.ttsMode', 'Voice engine', 'voice-remote', 'pocket = the voice of Voice (Kyutai Pocket TTS, default), piper = Piper neural voice, engine = LU Engine audio model. An external endpoint only by hand.', oneOf(['pocket', 'piper', 'engine']), { store: 'voice', area: 'voice' }),
+  e('voice.ttsMode', '语音引擎', 'voice-remote', 'pocket = the voice of Voice (Kyutai Pocket TTS, default), piper = Piper neural voice, engine = LU Engine audio model. An external endpoint only by hand.', oneOf(['pocket', 'piper', 'engine']), { store: 'voice', area: 'voice' }),
   e('voice.sttMode', 'Dictation engine', 'voice-remote', 'whisper = local faster-whisper, engine = LU Engine audio model. An external endpoint only by hand.', oneOf(['whisper', 'engine']), { store: 'voice', area: 'voice' }),
   e('voice.loopThinking', 'Voice: think first', 'voice-remote', 'In a Voice session the model may think before it answers.', bool(), { store: 'voice', area: 'voice' }),
   e('voice.loopTalkMode', 'Voice: how you talk', 'voice-remote', 'hands-free = Voice listens all the time, push-to-talk = only while Space or the microphone button is held.', oneOf(['hands-free', 'push-to-talk']), { store: 'voice', area: 'voice' }),
@@ -410,7 +410,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('memory.autoExtractInAllModes', 'Remember outside Agent', 'agent', 'Also save memories from plain chats.', bool(), { store: 'memory', area: 'memory' }),
   e('memory.maxMemoriesOverride', 'Memories per prompt', 'agent', 'How many memories go into a prompt; 0 = fits the model.', int(0, 100, '', 'auto'), { store: 'memory', area: 'memory' }),
   e('memory.maxMemoryChars', 'Memory length', 'agent', 'Most characters of one memory in a prompt; a longer one is cut at a sentence and marked.', int(200, 20_000, 'chars'), { store: 'memory', area: 'memory' }),
-  e('memory.memoryTokenBudget', 'Memory tokens per request', 'agent', 'Tokens all memories may take in one request, up to half the window; 0 = auto.', int(0, 200_000, 'tokens', 'auto'), { store: 'memory', area: 'memory', applies: 'next-message', lockOverride: 'A number of tokens, not a token.' }),
+  e('memory.memoryTokenBudget', 'Memory tokens per request', 'agent', 'Tokens all memories may take in one request, up to half the window; 0 = auto.', int(0, 200_000, 'tokens', 'auto'), { store: 'memory', area: 'memory', applies: 'next-message', lockOverride: '是 token 数量，不是 token。' }),
   e('memory.injectEnabled', 'Send memories', 'agent', 'Send memories to the model at all. Extraction has its own switches.', bool(), { store: 'memory', area: 'memory', applies: 'next-message' }),
 
   // GPU per task (Card per task, 3.0.8 A2). The card list comes from the
@@ -471,7 +471,7 @@ export const LOCK_RULES: readonly LockRule[] = [
     pattern: /key|token|secret|password|passcode|credential|auth/,
   },
   {
-    category: 'paths', what: 'Paths, endpoints and executables', where: 'Settings → Backends',
+    category: 'paths', what: 'Paths, endpoints and executables', where: '设置 → 后端',
     names: ['apiEndpoint', 'hfDownloadPathOverride', 'defaultWorkspace', 'comfyPath', 'runtimePath', 'dataFolder'],
     pattern: /path|folder|directory|dir$|endpoint|url|host|workspace|executable|binary|runtime|command|shell/,
   },
@@ -487,7 +487,7 @@ export const LOCK_RULES: readonly LockRule[] = [
   },
   {
     // CA (14.11.2026): an agent must never raise its own spending limit.
-    category: 'spending', what: 'Credit and token limits of agent runs', where: 'Settings → Agent',
+    category: 'spending', what: 'Credit and token limits of agent runs', where: '设置 → 代理',
     names: ['agentRunCreditLimit', 'agentHourCreditLimit', 'agentRunHaltTokens', 'creditLimit', 'spendingLimit'],
     pattern: /credit(limit)?|spending|costbrake/,
   },
@@ -533,21 +533,21 @@ export function findEntry(key: string): CatalogEntry | undefined {
  */
 export const SETTINGS_AREAS: Record<SettingsArea, { label: string; words: readonly string[] }> = {
   context: { label: 'Context and compaction', words: ['context', 'kontext', 'num_ctx', 'compact', 'kompakt', 'kontextfenster', 'recall', 'attachment', 'anhang', 'decay', 'send window'] },
-  sampling: { label: 'Sampling', words: ['temperature', 'temperatur', 'top p', 'top_p', 'top k', 'top_k', 'sampling', 'max tokens', 'kreativ', 'creative', 'random', 'zufäll', 'zufall'] },
-  thinking: { label: 'Thinking', words: ['think', 'denk', 'reasoning', 'effort', 'nachdenk', 'budget'] },
+  sampling: { label:'采样', words: ['temperature', 'temperatur', 'top p', 'top_p', 'top k', 'top_k', 'sampling', 'max tokens', 'kreativ', 'creative', 'random', 'zufäll', 'zufall'] },
+  thinking: { label:'思考中', words: ['think', 'denk', 'reasoning', 'effort', 'nachdenk', 'budget'] },
   timeouts: { label: 'Time limits', words: ['timeout', 'zeitlimit', 'time limit', 'wartezeit', 'wait'] },
-  agent: { label: 'Agent', words: ['agent', 'loop', 'schleife', 'sub-agent', 'unteragent', 'tool call', 'werkzeug', 'step limit', 'schrittlimit', 'persona', 'loop guard', 'endlos'] },
+  agent: { label:'智能体', words: ['agent', 'loop', 'schleife', 'sub-agent', 'unteragent', 'tool call', 'werkzeug', 'step limit', 'schrittlimit', 'persona', 'loop guard', 'endlos'] },
   code: { label: 'Code tab', words: ['code', 'coding', 'codex', 'repo map', 'review', 'architect', 'architekt', 'befehl', 'command', 'auto-apply', 'edits'] },
   look: { label: 'Look and input', words: ['theme', 'design', 'dark', 'dunkel', 'hell', 'light', 'emoji', 'enter', 'caveman', 'small model', 'kleine modell', 'aussehen', 'farbe', 'teaser'] },
-  search: { label: 'Web search', words: ['search', 'such', 'websuche', 'user agent', 'user-agent', 'brave', 'tavily', 'duckduckgo', 'wikipedia', 'searxng'] },
-  engine: { label: 'LU Engine', words: ['engine', 'gpu layers', 'layer', 'threads', 'kerne', 'flash', 'kv cache', 'kv-cache', 'cache', 'vram', 'unload', 'entlad', 'idle', 'llama'] },
+  search: { label:'网络搜索', words: ['search', 'such', 'websuche', 'user agent', 'user-agent', 'brave', 'tavily', 'duckduckgo', 'wikipedia', 'searxng'] },
+  engine: { label:'LU 引擎', words: ['engine', 'gpu layers', 'layer', 'threads', 'kerne', 'flash', 'kv cache', 'kv-cache', 'cache', 'vram', 'unload', 'entlad', 'idle', 'llama'] },
   gpu: { label: 'GPU per task', words: ['gpu', 'grafikkarte', 'karte', 'card', 'vram', 'device', 'cpu'] },
   comfyui: { label: 'ComfyUI and memory', words: ['comfy', 'comfyui', 'render', 'vram', 'speicher frei', 'free memory'] },
   create: { label: 'Create defaults', words: ['create', 'bild', 'image', 'video', 'clip', 'steps', 'schritte', 'cfg', 'sampler', 'scheduler', 'auflösung', 'aufloesung', 'resolution', 'größe', 'groesse', 'size', 'batch', 'frames', 'fps', 'hires'] },
-  voice: { label: 'Voice', words: ['voice', 'stimme', 'sprach', 'speech', 'tts', 'stt', 'vorlesen', 'vorles', 'read aloud', 'diktat', 'diktier', 'dictation', 'whisper', 'piper'] },
-  memory: { label: 'Memory', words: ['memory', 'memories', 'gedächtnis', 'gedaechtnis', 'erinner', 'remember', 'merk'] },
-  downloads: { label: 'Downloads', words: ['download', 'herunterlad', 'runterlad', 'bandbreite', 'bandwidth'] },
-  cloud: { label: 'Cloud', words: ['cloud', 'local mode', 'lokal', 'offline'] },
+  voice: { label:'语音', words: ['voice', 'stimme', 'sprach', 'speech', 'tts', 'stt', 'vorlesen', 'vorles', 'read aloud', 'diktat', 'diktier', 'dictation', 'whisper', 'piper'] },
+  memory: { label:'内存', words: ['memory', 'memories', 'gedächtnis', 'gedaechtnis', 'erinner', 'remember', 'merk'] },
+  downloads: { label:'下载', words: ['download', 'herunterlad', 'runterlad', 'bandbreite', 'bandwidth'] },
+  cloud: { label:'云端', words: ['cloud', 'local mode', 'lokal', 'offline'] },
   permissions: { label: 'Permissions (stricter only)', words: ['permission', 'berechtigung', 'erlaub', 'allow', 'block', 'sperr', 'nachfrag', 'frag vorher', 'ask before', 'confirm', 'bestätig', 'bestaetig'] },
 }
 

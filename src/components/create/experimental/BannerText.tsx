@@ -34,12 +34,12 @@ export function BannerText({ text }: { text: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label="Copy error"
-        title="Copy the whole message"
+        aria-label="复制错误"
+        title="复制整条消息"
         className="shrink-0 flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity"
       >
         {copied ? <Check size={11} /> : <Copy size={11} />}
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? '已复制' : 'Copy'}
       </button>
     </span>
   )

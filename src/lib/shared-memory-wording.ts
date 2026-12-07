@@ -37,17 +37,17 @@ export function chatModelBudgetGb(shared: boolean, graphicsGb: number | null, ra
 
 // Order matters: the specific sentences go before the general words.
 const REWRITES: ReadonlyArray<[RegExp, string]> = [
-  [/\bfits an? (\d+) ?GB card\b/g, 'fits in $1 GB of free memory'],
-  [/\bfits (\d+) ?GB (?:GPUs|VRAM)\b/gi, 'fits in $1 GB of free memory'],
-  [/\bruns on an? (\d+) ?GB card\b/g, 'runs in $1 GB of free memory'],
-  [/\bruns on (\d+) ?GB GPUs\b/g, 'runs in $1 GB of free memory'],
-  [/\bon an? (\d+) ?GB card\b/g, 'in $1 GB of free memory'],
-  [/\bon (\d+) ?GB cards\b/g, 'in $1 GB of free memory'],
+  [/\bfits an? (\d+) ?GB card\b/g, '可在 $1 GB 可用内存中运行'],
+  [/\bfits (\d+) ?GB (?:GPUs|VRAM)\b/gi, '可在 $1 GB 可用内存中运行'],
+  [/\bruns on an? (\d+) ?GB card\b/g, '在 $1 GB 可用内存中运行'],
+  [/\bruns on (\d+) ?GB GPUs\b/g, '在 $1 GB 可用内存中运行'],
+  [/\bon an? (\d+) ?GB card\b/g, '在 $1 GB 可用内存中'],
+  [/\bon (\d+) ?GB cards\b/g, '在 $1 GB 可用内存中'],
   [/\b([Ff])or (\d+) ?GB(\+?) cards\b/g, '$1or $2 GB$3 of free memory'],
   [/\bfrom (\d+) ?GB VRAM\b/g, 'from $1 GB of free memory'],
   [/\b([Ff])or high-VRAM setups\b/g, '$1or Macs with a lot of memory'],
-  [/\bHigh-VRAM setups\b/g, 'Macs with a lot of memory'],
-  [/\bhigh-VRAM setups\b/g, 'Macs with a lot of memory'],
+  [/\bHigh-VRAM setups\b/g, '内存较大的 Mac'],
+  [/\bhigh-VRAM setups\b/g, '内存较大的 Mac'],
   [/\bbig VRAM only\b/g, 'a lot of memory only'],
   [/\blow VRAM quant\b/g, 'low memory quant'],
   [/\bVRAM\/RAM\b/g, 'memory'],
@@ -78,7 +78,7 @@ export interface FitWords { label: string; title: string }
 
 const FIT_WORDS_SHARED: Record<VramFit, FitWords> = {
   fits: { label: 'Runs on this Mac', title: "Fits in this Mac's memory with room to spare. Fast." },
-  tight: { label: 'Tight fit', title: 'Barely fits. With other apps open it can slow down.' },
+  tight: { label:'勉强够用', title: 'Barely fits. With other apps open it can slow down.' },
   big: { label: 'Needs more memory', title: 'Bigger than the memory this Mac can give a model. It may load very slowly or not at all.' },
   unknown: { label: '', title: 'Memory not detected yet.' },
 }

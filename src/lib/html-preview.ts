@@ -48,7 +48,7 @@ export function buildDocument(code: string, language?: string): string {
 
   // Snippet, so wrap it.
   return [
-    '<!doctype html><html><head><meta charset="utf-8"><title>HTML Preview</title>',
+    '<!doctype html><html><head><meta charset="utf-8"><title>HTML 预览</title>',
     '<style>body{margin:0;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;background:#ffffff;color:#111}</style>',
     '</head><body>',
     code,

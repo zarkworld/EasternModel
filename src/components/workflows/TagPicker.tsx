@@ -12,7 +12,7 @@ export function TagPicker({
   tags,
   selectedIds,
   onChange,
-  emptyLabel = 'Create a tag first',
+  emptyLabel = '请先创建标签',
 }: Props) {
   const selected = new Set(selectedIds)
 

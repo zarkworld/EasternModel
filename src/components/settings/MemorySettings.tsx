@@ -49,9 +49,9 @@ const TYPE_DOT_COLORS: Record<MemoryType, string> = {
  * Richtung.
  */
 export const EXTRAKTIONSKOSTEN = {
-  cloud: 'This runs a second, hidden model call every 3rd turn, billed like a chat turn. It uses the cheapest model in the catalogue, not the one you chat with.',
-  eigenerSchluessel: 'This runs a second, hidden model call every 3rd turn, which adds to your API costs.',
-  lokal: 'This runs a second, hidden model call every 3rd turn on your own machine. It costs no money, only time and memory.',
+  cloud: '每 3 轮会额外进行一次隐藏的模型调用，按聊天轮次计费。它使用目录中最便宜的模型，而不是你正在聊天的那个。',
+  eigenerSchluessel: '每 3 轮会额外进行一次隐藏的模型调用，会增加你的 API 费用。',
+  lokal: '每 3 轮会在你自己的机器上额外进行一次隐藏的模型调用。不花钱，只消耗时间和内存。',
 } as const
 
 /** Welcher der drei Saetze fuer dieses Modell gilt. `null` = kein Modell gewaehlt. */
@@ -140,14 +140,14 @@ function MemorySettingsPanel() {
     syncController.current = controller
     setSyncBusy(true)
     setSyncConflicts([])
-    setSyncMessage(quelle ? 'Checking previous memories...' : 'Synchronizing memories...')
+    setSyncMessage(quelle ? '正在检查先前的记忆…' : '正在同步记忆…')
     if (quelle !== 'finalize') { setLegacyReview(null); setConfirmLegacyRemoval(false) }
     try {
       if (quelle === 'review') {
         const review = await reviewPreviousMemories(activeOwner, controller.signal)
         if (syncController.current !== controller) return
         setLegacyReview(review)
-        setSyncMessage('Review both versions before removing the previous cloud copy.')
+        setSyncMessage('在移除先前的云端副本前，请核对两个版本。')
         return
       }
       if (quelle === 'finalize') {
@@ -156,7 +156,7 @@ function MemorySettingsPanel() {
         if (syncController.current !== controller) return
         setLegacyReview(null)
         setConfirmLegacyRemoval(false)
-        setSyncMessage('Previous cloud copy removed. Older versions can no longer synchronize memories. Conversations keep synchronizing.')
+        setSyncMessage('先前的云端副本已移除。旧版本无法再同步记忆。对话仍会继续同步。')
         return
       }
       const result = await synchronizeMemoryCollection(activeOwner, sensitiveSyncConsent, resolution, controller.signal)
@@ -169,12 +169,11 @@ function MemorySettingsPanel() {
     } catch (error) {
       if (syncController.current !== controller) return
       if (quelle === 'finalize') { setLegacyReview(null); setConfirmLegacyRemoval(false) }
-      const messages = ['This conflict changed. Sync again before choosing a version.',
-        'Memory synchronization cancelled. Some changes may already be saved.',
-        'Memories changed. Review the previous cloud copy again.',
-        'Import and synchronize every previous memory before finalizing.']
-      setSyncMessage(error instanceof Error && messages.includes(error.message) ? error.message
-        : 'Could not complete memory synchronization. Check this account and try again. Some changes may already be saved.')
+      const messages = ['此冲突已变化。请重新同步后再选择版本。',
+        '记忆同步已取消。部分更改可能已保存。',
+        '记忆已更改。请再次查看之前的云端副本。',
+        '在完成前导入并同步所有之前的记忆。']
+      setSyncMessage(error instanceof Error && messages.includes(error.message) ? error.message:'记忆同步未能完成。请检查此账户后重试。部分改动可能已保存。')
     } finally {
       if (syncController.current === controller) {
         syncController.current = null
@@ -196,7 +195,7 @@ function MemorySettingsPanel() {
   const [editScope, setEditScope] = useState('')
 
   // ── Context budget detection ────────────────────────────────
-  const contextBudgetLabel = activeModel ? budgetLabel : 'No model selected'
+  const contextBudgetLabel = activeModel ? budgetLabel : '未选择模型'
   useEffect(() => {
     if (!activeModel) return
     let cancelled = false
@@ -267,21 +266,21 @@ function MemorySettingsPanel() {
         useMemoryStore.getState().entries !== erwarteteEintraege ||
         useMemoryStore.getState().memoryCollectionRevision !== erwarteteRevision
       ) {
-        setImportMsg('Memory collection changed. Choose the file again.')
+        setImportMsg('记忆集合已改变。请重新选择文件。')
         return
       }
       const content = ev.target?.result as string
-      if (!content) { setImportMsg('Could not read that file.'); return }
+      if (!content) { setImportMsg('无法读取该文件。'); return }
       const trimmed = content.trimStart()
       const isJson = /\.json$/i.test(file.name) || trimmed.startsWith('{') || trimmed.startsWith('[')
       const result = isJson ? importFromJSON(content) : importFromMarkdown(content)
       setImportMsg(
         result.added + result.updated + result.alreadyPresent > 0
           ? describeMemoryImport(result)
-          : 'No memories found in that file. Use an LU .md or .json export (JSON needs an "entries" or "memories" array).',
+          : '该文件中没有找到记忆。请使用 LU 的 .md 或 .json 导出（JSON 需含 "entries" 或 "memories" 数组）。',
       )
     }
-    reader.onerror = () => setImportMsg('Could not read that file.')
+    reader.onerror = () => setImportMsg('无法读取该文件。')
     reader.readAsText(file)
   }
 
@@ -313,8 +312,8 @@ function MemorySettingsPanel() {
   const handleAddMemory = () => {
     // Both fields are required. Give inline feedback instead of a silent no-op
     // so the Save button never looks broken.
-    if (!newTitle.trim()) { setAddError('Add a title.'); return }
-    if (!newContent.trim()) { setAddError('Add some details.'); return }
+    if (!newTitle.trim()) { setAddError('添加标题。'); return }
+    if (!newContent.trim()) { setAddError('补充一些细节。'); return }
     const id = useMemoryStore.getState().addMemory({
       type: 'user',
       title: newTitle.trim().substring(0, 60),
@@ -329,7 +328,7 @@ function MemorySettingsPanel() {
     // after the two checks above is a memory that is already there. Saying so
     // beats clearing the fields and closing the form, which is what this did
     // until R5-32: the text was gone and the page looked like it had saved.
-    if (!id) { setAddError('This memory is already saved.'); return }
+    if (!id) { setAddError('此记忆已保存。'); return }
     setNewTitle('')
     setNewContent('')
     setNewSensitive(false)
@@ -357,19 +356,19 @@ function MemorySettingsPanel() {
 
   return (
     <div className="space-y-3">
-      <section aria-label="Memory collection" className="space-y-2 rounded-lg border border-gray-200 p-3 text-xs text-gray-700 dark:border-white/10 dark:text-gray-300">
+      <section aria-label="记忆集合" className="space-y-2 rounded-lg border border-gray-200 p-3 text-xs text-gray-700 dark:border-white/10 dark:text-gray-300">
         <p>Memory collection: {activeOwner === null ? 'Local' : 'Signed-in account'}</p>
-        <p>Local memories stay separate. Account collections are saved on this device. Cloud sync runs only when explicitly requested below.</p>
-        <button className="mr-3 underline" disabled={activeOwner === null} onClick={() => setCollectionError(!useMemoryStore.getState().selectMemoryCollection(null))}>Use local memories</button>
-        {owner && <button className="underline" disabled={activeOwner === owner} onClick={() => setCollectionError(!useMemoryStore.getState().selectMemoryCollection(owner))}>Use account memories</button>}
-        {collectionError && <p role="alert">Could not open this memory collection. Existing data has not been replaced.</p>}
+        <p>本地记忆相互独立。账户集合保存在此设备上。只有在下文明确请求时才会进行云端同步。</p>
+        <button className="mr-3 underline" disabled={activeOwner === null} onClick={() => setCollectionError(!useMemoryStore.getState().selectMemoryCollection(null))}>使用本地记忆</button>
+        {owner && <button className="underline" disabled={activeOwner === owner} onClick={() => setCollectionError(!useMemoryStore.getState().selectMemoryCollection(owner))}>使用账户记忆</button>}
+        {collectionError && <p role="alert">无法打开此记忆集合。现有数据未被替换。</p>}
         {activeOwner !== null && <div className="space-y-2 border-t border-gray-200 pt-2 dark:border-white/10">
-          <p>Sync uploads this account collection to LU Cloud and downloads changes. Deletions are shared across devices. Conflicting edits are not overwritten automatically.</p>
-          <p>Marking a memory sensitive does not erase existing cloud copies. Delete the memory and sync to request its removal from cloud sync.</p>
+          <p>同步会将此账户集合上传到 LU Cloud 并下载变更。删除操作会在设备间共享。冲突的编辑不会被自动覆盖。</p>
+          <p>将记忆标记为敏感不会抹除已有的云端副本。请删除该记忆并同步，以请求从云端同步中移除。</p>
           <label className="block"><input type="checkbox" checked={syncConsent} disabled={syncBusy} onChange={event => setSyncConsent(event.target.checked)} /> Allow cloud storage for this account collection</label>
           <label className="block"><input type="checkbox" checked={sensitiveSyncConsent} disabled={syncBusy} onChange={event => setSensitiveSyncConsent(event.target.checked)} /> Also allow cloud storage of sensitive memories</label>
-          <button className="mr-3 underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync()}>Sync account memories</button>
-          {syncBusy && <button className="ml-3 underline" onClick={() => syncController.current?.abort()}>Cancel synchronization</button>}
+          <button className="mr-3 underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync()}>同步账户记忆</button>
+          {syncBusy && <button className="ml-3 underline" onClick={() => syncController.current?.abort()}>取消同步</button>}
           {syncMessage && <p role="status">{syncMessage}</p>}
           {/* R5-30: der Altpfad. Vor dem heutigen Protokoll lag die
               Kontosammlung als EIN Blob in der Wolke. Das Web konnte ihn
@@ -377,14 +376,14 @@ function MemorySettingsPanel() {
               liegen, wo der Kunde ihn nie zu Gesicht bekam. Ansehen zuerst,
               entfernen nur mit Haekchen: eine alte Kopie ist manchmal die
               einzige, und wer sie ungesehen wegwirft, merkt es spaeter. */}
-          <button className="block underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync(undefined, 'review')}>Review previous cloud copy for removal</button>
-          {legacyReview && <div className="space-y-2 rounded border border-gray-200 p-2 dark:border-white/10" role="group" aria-label="Legacy memory finalization review">
-            <details><summary className="cursor-pointer">Compare both versions</summary>
-              <p>Previous cloud copy</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(legacyReview.previous, null, 2)}</pre>
-              <p>Synchronized versions, including deletions</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(legacyReview.current, null, 2)}</pre>
+          <button className="block underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync(undefined, 'review')}>检查先前的云端副本以进行删除</button>
+          {legacyReview && <div className="space-y-2 rounded border border-gray-200 p-2 dark:border-white/10" role="group" aria-label="旧版记忆最终确认审查">
+            <details><summary className="cursor-pointer">比较两个版本</summary>
+              <p>先前的云端副本</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(legacyReview.previous, null, 2)}</pre>
+              <p>已同步的版本，包括删除</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(legacyReview.current, null, 2)}</pre>
             </details>
             <label className="block"><input type="checkbox" checked={confirmLegacyRemoval} disabled={syncBusy} onChange={event => setConfirmLegacyRemoval(event.target.checked)} /> I reviewed these versions and confirm removing the previous cloud copy, including any differences.</label>
-            <button className="underline disabled:opacity-50" disabled={!syncConsent || syncBusy || !confirmLegacyRemoval} onClick={() => void runSync(undefined, 'finalize')}>Remove previous cloud copy</button>
+            <button className="underline disabled:opacity-50" disabled={!syncConsent || syncBusy || !confirmLegacyRemoval} onClick={() => void runSync(undefined, 'finalize')}>移除先前的云端副本</button>
           </div>}
           {syncConflicts.map((conflict, index) => {
             const local = entries.find(entry => entry.id === conflict.id)
@@ -392,14 +391,14 @@ function MemorySettingsPanel() {
             return <div key={conflict.id} role="group" aria-label={`Memory conflict ${index + 1}`} className="space-y-2 border-t border-gray-200 pt-2 dark:border-white/10">
               <p>Conflicting memory: {local?.title ?? conflict.id}</p>
               {review ? <>
-                <details><summary className="cursor-pointer">Compare full memory records</summary>
-                  <p>Local version</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(local, null, 2)}</pre>
+                <details><summary className="cursor-pointer">比较完整记忆记录</summary>
+                  <p>本地版本</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(local, null, 2)}</pre>
                   <p>Cloud version, revision {review.token.remoteRevision}</p><pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(review.cloud, null, 2)}</pre>
                 </details>
-                <p>Choosing a version replaces the other version, including scope and privacy settings. Newer changes require another review.</p>
-                <button className="mr-3 underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync({ ...review.token, choice: 'local' })}>Keep local version</button>
-                <button className="underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync({ ...review.token, choice: 'cloud' })}>Use cloud version</button>
-              </> : <p>The cloud record is missing or has an inconsistent deletion history. No version was overwritten. Sync again after checking the account.</p>}
+                <p>选择某个版本会替换另一个版本，包括范围和隐私设置。更新的改动需要再次审核。</p>
+                <button className="mr-3 underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync({ ...review.token, choice: 'local' })}>保留本地版本</button>
+                <button className="underline disabled:opacity-50" disabled={!syncConsent || syncBusy} onClick={() => void runSync({ ...review.token, choice: 'cloud' })}>使用云端版本</button>
+              </> : <p>云端记录缺失或删除历史不一致。未覆盖任何版本。请检查账户后再次同步。</p>}
             </div>
           })}
         </div>}
@@ -418,12 +417,12 @@ function MemorySettingsPanel() {
       <div className="flex items-center justify-between py-0.5">
         <div className="flex items-center gap-1.5">
           <Send size={11} className="text-gray-500" />
-          <span className="text-[0.65rem] text-gray-400">Send memories to the model</span>
+          <span className="text-[0.65rem] text-gray-400">向模型发送记忆</span>
         </div>
         <button
           role="switch"
           aria-checked={settings.injectEnabled !== false}
-          aria-label="Send memories to the model"
+          aria-label="向模型发送记忆"
           data-testid="memory-inject-enabled"
           onClick={() => updateMemorySettings({ injectEnabled: settings.injectEnabled === false })}
           className={`relative w-7 h-3.5 rounded-full transition-colors ${settings.injectEnabled !== false ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-700'}`}
@@ -444,35 +443,35 @@ function MemorySettingsPanel() {
           Blank = auto (tier-based).
 
           R2-23: das Feld nahm 0 an, und `effectiveMemoryBudget` liest 0 als
-          "nicht gesetzt". Wer 0 eintrug, um Erinnerungen abzustellen, bekam
+          "未设置". Wer 0 eintrug, um Erinnerungen abzustellen, bekam
           also den vollen Stufenwert, und das Feld zeigte danach seine eigene 0
           als Beleg. Das Feld beginnt deshalb bei 1: abstellen geht ueber den
           Schalter darueber, nicht ueber eine Zahl, die das Gegenteil bewirkt.
-          Ein alter gespeicherter Nullwert wird als "nicht gesetzt" gezeigt,
+          Ein alter gespeicherter Nullwert wird als "未设置" gezeigt,
           also leer mit Platzhalter Auto, und genau so wirkt er auch. */}
       <div className="flex items-center justify-between gap-2 text-[0.6rem] text-gray-500 px-0.5">
-        <span>Max memories injected</span>
+        <span>最大注入记忆数</span>
         <input
           type="number"
           min={1}
           max={100}
           data-testid="memory-max-override"
           value={settings.maxMemoriesOverride || ''}
-          placeholder="Auto"
+          placeholder="自动"
           onChange={(e) => {
             const v = e.target.value.trim()
             const n = v === '' ? null : Math.max(1, Math.min(100, Math.floor(Number(v) || 1)))
             updateMemorySettings({ maxMemoriesOverride: n })
           }}
           className={NUMBER_FIELD}
-          title="How many memories to inject into the prompt. Blank = auto (based on your model's context size)."
+          title="注入提示词的记忆条数。留空 = 自动（依据模型上下文大小）。"
         />
       </div>
 
       {/* GH #255: the token budget of its own, and the length of one memory.
           Blank budget = auto (the count above times 150, or the model tier). */}
       <div className="flex items-center justify-between gap-2 text-[0.6rem] text-gray-500 px-0.5">
-        <span>Memory tokens per request</span>
+        <span>每次请求的记忆令牌数</span>
         <input
           type="number"
           min={100}
@@ -480,18 +479,18 @@ function MemorySettingsPanel() {
           step={500}
           data-testid="memory-token-budget"
           value={settings.memoryTokenBudget || ''}
-          placeholder="Auto"
+          placeholder="自动"
           onChange={(e) => {
             const v = e.target.value.trim()
             const n = v === '' ? null : Math.max(100, Math.min(MEMORY_TOKEN_BUDGET_MAX, Math.floor(Number(v) || 100)))
             updateMemorySettings({ memoryTokenBudget: n })
           }}
           className={`${NUMBER_FIELD} w-20`}
-          title="How many tokens all memories together may take in one request, up to half of the model's context. Blank = auto."
+          title="所有记忆在一次请求中最多可占的 token 数，上限为模型上下文的一半。留空 = 自动。"
         />
       </div>
       <div className="flex items-center justify-between gap-2 text-[0.6rem] text-gray-500 px-0.5">
-        <span>Characters per memory</span>
+        <span>每条记忆的字符数</span>
         <input
           type="number"
           min={MEMORY_CHARS_MIN}
@@ -504,7 +503,7 @@ function MemorySettingsPanel() {
             if (Number.isFinite(n) && n > 0) updateMemorySettings({ maxMemoryChars: memoryCharLimit(n) })
           }}
           className={`${NUMBER_FIELD} w-20`}
-          title="A longer memory is cut at the end of a sentence, and the prompt says that it was cut."
+          title="较长的记忆会在句末截断，提示词会说明已被截断。"
         />
       </div>
 
@@ -516,7 +515,7 @@ function MemorySettingsPanel() {
                 Symbol vor einem Schalter ist Schmuck und kein Zustand. Gelb
                 machte aus einer Einstellung eine Warnung. */}
             <Zap size={11} className="text-gray-500" />
-            <span className="text-[0.65rem] text-gray-400">Auto-extract memories</span>
+            <span className="text-[0.65rem] text-gray-400">自动提取记忆</span>
             <span className="text-[0.5rem] text-gray-600">(extra inference, on out of the box)</span>
           </div>
           <button
@@ -547,7 +546,7 @@ function MemorySettingsPanel() {
             {extraktionsKosten}
           </p>
           <div className="flex items-center justify-between py-0.5 pl-4">
-            <span className="text-[0.6rem] text-gray-500">Also extract outside Agent Mode</span>
+            <span className="text-[0.6rem] text-gray-500">也在智能体模式之外提取</span>
             <button
               onClick={() => updateMemorySettings({ autoExtractInAllModes: !settings.autoExtractInAllModes })}
               className={`relative w-7 h-3.5 rounded-full transition-colors ${settings.autoExtractInAllModes ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-700'}`}
@@ -564,7 +563,7 @@ function MemorySettingsPanel() {
           Memory project ID for this conversation
           <input value={conversation.memoryScope ?? ''} maxLength={128}
             onChange={e => useChatStore.getState().setConversationMemoryScope(conversation.id, e.target.value)}
-            placeholder="Blank uses global memories only"
+            placeholder="留空则仅使用全局记忆"
             className="block w-full rounded border border-gray-300 bg-transparent p-2" />
           Use the same stable ID in related conversations. Changes apply to future requests, not a running response. Existing memories are not moved, and earlier conversation content is not removed.
           <button type="button" onClick={async () => {
@@ -574,9 +573,9 @@ function MemorySettingsPanel() {
             const saved = await persistConversationMemoryScope(conversation.id, conversation.memoryScope)
             if (saved) setSavedProject(key)
             else setProjectSaveError(true)
-          }} className="block rounded border p-1">Save project assignment</button>
-          {savedProject === JSON.stringify([conversation.id, conversation.memoryScope]) && <span role="status">Project assignment saved</span>}
-          {projectSaveError && <span role="alert">Could not verify the saved project assignment. Try again before closing the app.</span>}
+          }} className="block rounded border p-1">保存项目分配</button>
+          {savedProject === JSON.stringify([conversation.id, conversation.memoryScope]) && <span role="status">项目分配已保存</span>}
+          {projectSaveError && <span role="alert">无法验证已保存的项目分配。请在关闭应用前重试。</span>}
         </label>
       )}
       {conversation && (
@@ -588,14 +587,14 @@ function MemorySettingsPanel() {
         </label>
       )}
       <p className="text-xs text-gray-500">Mark sensitive memories to exclude them from AI requests and embeddings. This does not detect secrets automatically or erase earlier requests. Markdown export omits sensitive and project-scoped entries; JSON export preserves their flags and scope.</p>
-      <p className="text-xs text-gray-500" role="note">Remote sessions can retain previously shared memory in their prompts. This control cannot revoke those copies. End the remote session before handling sensitive data.</p>
+      <p className="text-xs text-gray-500" role="note">远程会话可能在其提示词中保留先前共享的记忆。此控件无法收回那些副本。处理敏感数据前请结束远程会话。</p>
       {remoteMemoryNotice && <p role="status" className="text-sm text-red-600 dark:text-red-300">{remoteMemoryNotice}</p>}
       <div className="relative">
         <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search memories..."
+          placeholder="搜索记忆..."
           className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-300 dark:border-white/10 text-[0.65rem] text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-white/20"
         />
       </div>
@@ -610,7 +609,7 @@ function MemorySettingsPanel() {
           <button
             onClick={() => setShowOutdated((v) => !v)}
             className={`relative w-7 h-3.5 rounded-full transition-colors ${showOutdated ? 'bg-gray-500' : 'bg-gray-300 dark:bg-gray-700'}`}
-            aria-label="Toggle outdated memories"
+            aria-label="切换过时记忆"
           >
             <span className={`absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-full bg-white transition-transform ${showOutdated ? 'translate-x-3.5' : ''}`} />
           </button>
@@ -623,7 +622,7 @@ function MemorySettingsPanel() {
           <input
             value={newTitle}
             onChange={(e) => { setNewTitle(e.target.value); if (addError) setAddError(null) }}
-            placeholder="What should I remember?"
+            placeholder="我应该记住什么？"
             maxLength={60}
             className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 text-[0.65rem] text-gray-300 placeholder-gray-600 focus:outline-none focus:border-white/20"
             autoFocus
@@ -632,8 +631,8 @@ function MemorySettingsPanel() {
             value={newContent}
             onChange={(v) => { setNewContent(v); if (addError) setAddError(null) }}
             storageKey="memory-content"
-            label="Memory details"
-            placeholder="Details… (required)"
+            label="内存详情"
+            placeholder="详情…（必填）"
             rows={2}
             className="block w-full px-2 py-1 rounded bg-white/5 border border-white/10 text-[0.65rem] text-gray-300 placeholder-gray-600 focus:outline-none"
           />
@@ -691,14 +690,14 @@ function MemorySettingsPanel() {
                   value={editContent}
                   onChange={setEditContent}
                   storageKey="memory-content"
-                  label="Memory details"
+                  label="内存详情"
                   rows={2}
                   className="block w-full px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[0.65rem] text-gray-300 focus:outline-none"
                 />
                 <div className="flex gap-1.5">
                   <label className="text-xs">Project ID
                     <input value={editScope} maxLength={128} onChange={e => setEditScope(e.target.value)}
-                      placeholder="Blank is global" className="block rounded border p-1" />
+                      placeholder="留空为全局" className="block rounded border p-1" />
                   </label>
                   <button onClick={saveEdit} className="flex items-center gap-1 px-2 py-0.5 rounded bg-green-500/20 text-green-400 text-[0.6rem]">
                     <Check size={10} /> Save
@@ -719,7 +718,7 @@ function MemorySettingsPanel() {
                 <div className="flex items-center gap-1.5">
                   <p className="text-[0.65rem] font-medium text-gray-800 dark:text-gray-200 truncate">{entry.title}</p>
                   {stale && (
-                    <span className="flex items-center gap-0.5 text-[0.45rem] uppercase tracking-wider text-gray-500 border border-gray-600/40 rounded px-1 py-px shrink-0" title="Outdated, kept for reference, not injected into prompts">
+                    <span className="flex items-center gap-0.5 text-[0.45rem] uppercase tracking-wider text-gray-500 border border-gray-600/40 rounded px-1 py-px shrink-0" title="已过时，保留供参考，不注入提示词">
                       <Archive size={8} /> outdated
                     </span>
                   )}
@@ -728,7 +727,7 @@ function MemorySettingsPanel() {
                 {entry.scope !== undefined && <p className="text-xs text-gray-500 break-words">Project: {entry.scope}</p>}
                 <p className="text-xs text-gray-500">Source: {entry.sourceKind ?? (entry.source === 'manual' ? 'manual' : 'unknown')}</p>
                 <p className="text-xs text-gray-500">{entry.confirmedAt ? `Reviewed: ${new Date(entry.confirmedAt).toLocaleString('en-US')}` : 'Not reviewed'}</p>
-                {!stale && <button className="text-xs text-gray-500 underline" onClick={() => useMemoryStore.getState().confirmMemory(entry.id)}>Confirm reviewed</button>}
+                {!stale && <button className="text-xs text-gray-500 underline" onClick={() => useMemoryStore.getState().confirmMemory(entry.id)}>确认已检查</button>}
                 <label className="flex gap-2 text-xs text-gray-500">
                   <input type="checkbox" checked={entry.sensitive === true}
                     onChange={e => updateMemory(entry.id, { sensitive: e.target.checked })} />
@@ -742,8 +741,8 @@ function MemorySettingsPanel() {
                   <button
                     onClick={() => setMemoryPinned(entry.id, !pinnedIds.includes(entry.id))}
                     aria-pressed={pinnedIds.includes(entry.id)}
-                    aria-label={pinnedIds.includes(entry.id) ? 'Unpin: send only when it fits the question' : 'Pin: always send'}
-                    title={pinnedIds.includes(entry.id) ? 'Always sent. Click to send it only when it fits the question.' : 'Always send this memory'}
+                    aria-label={pinnedIds.includes(entry.id) ? '取消固定：仅在适合问题时发送' : 'Pin: always send'}
+                    title={pinnedIds.includes(entry.id) ? '始终发送。点击改为仅在适合问题时发送。' : '始终发送此记忆'}
                     className={`p-0.5 rounded hover:bg-white/10 ${pinnedIds.includes(entry.id) ? 'text-purple-500 dark:text-purple-300' : 'text-gray-600 hover:text-gray-300'}`}
                     data-testid="memory-pin"
                   >
@@ -755,7 +754,7 @@ function MemorySettingsPanel() {
                   <button
                     onClick={() => startEdit(entry)}
                     className="p-0.5 rounded hover:bg-white/10 text-gray-600 hover:text-gray-300"
-                    aria-label="Edit entry"
+                    aria-label="编辑条目"
                   >
                     <Pencil size={10} />
                   </button>
@@ -797,7 +796,7 @@ function MemorySettingsPanel() {
           onClick={handleClear}
           className="text-[0.6rem] flex items-center justify-center gap-1 px-2.5"
         >
-          <Trash2 size={10} /> {confirmClear ? 'Sure?' : 'Delete all'}
+          <Trash2 size={10} /> {confirmClear ? '确定？' : '全部删除'}
         </GlowButton>
         <input ref={fileInputRef} type="file" accept=".md,.txt,.json" onChange={handleImport} className="hidden" />
       </div>

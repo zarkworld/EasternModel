@@ -43,21 +43,21 @@ export function HtmlPreviewPanel({ code, language, variant, onClose, onExpand }:
             onClick={toggleNetwork}
             className={`${ICON_BTN} flex items-center gap-1 t-micro ${allowNetwork ? 'text-emerald-500 dark:text-emerald-400' : ''}`}
             aria-pressed={allowNetwork}
-            title={allowNetwork ? 'This page may load from the internet (https). Click to turn off.' : 'This page cannot reach the internet. Click to allow it.'}
+            title={allowNetwork ? '此页面可访问互联网（https）。点击关闭。' : '此页面无法访问互联网。点击允许。'}
             data-testid="html-preview-network"
           >
             <Globe size={12} />
             {allowNetwork ? 'Online' : 'Offline'}
           </button>
-          <button onClick={() => setReloadKey((k) => k + 1)} className={ICON_BTN} aria-label="Reload preview" title="Reload preview">
+          <button onClick={() => setReloadKey((k) => k + 1)} className={ICON_BTN} aria-label="重新加载预览" title="重新加载预览">
             <RotateCw size={12} />
           </button>
           {onExpand && (
-            <button onClick={onExpand} className={ICON_BTN} aria-label="Open large" title="Open large">
+            <button onClick={onExpand} className={ICON_BTN} aria-label="大图查看" title="大图查看">
               <Maximize2 size={12} />
             </button>
           )}
-          <button onClick={onClose} className={ICON_BTN} aria-label="Close preview" title={variant === 'modal' ? 'Close (Esc)' : 'Close preview'}>
+          <button onClick={onClose} className={ICON_BTN} aria-label="关闭预览" title={variant === 'modal' ? 'Close (Esc)' : '关闭预览'}>
             <X size={12} />
           </button>
         </div>

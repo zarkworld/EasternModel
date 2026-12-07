@@ -23,18 +23,18 @@ export function PullModelDialog({ open, onClose }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Pull Model">
+    <Modal open={open} onClose={onClose} title="拉取模型">
       <div className="space-y-4">
         <div>
-          <label className="text-sm text-gray-400 mb-1 block">Model Name</label>
+          <label className="text-sm text-gray-400 mb-1 block">模型名称</label>
           <input
             value={modelName}
             onChange={(e) => setModelName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handlePull()}
-            placeholder="e.g. llama3.1:8b or mannix/llama3.1-8b-abliterated"
+            placeholder="例如 llama3.1:8b 或 mannix/llama3.1-8b-abliterated"
             className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-white/20 text-sm"
           />
-          <p className="t-micro text-gray-500 mt-1">Progress appears in the download icon in the header.</p>
+          <p className="t-micro text-gray-500 mt-1">进度会显示在顶部的下载图标中。</p>
           {refused && <p className="t-micro text-red-400 mt-1" role="alert">{refused}</p>}
         </div>
 

@@ -33,7 +33,7 @@ export function detailOf(e: unknown): string {
  * package failed or which port was taken, and support reads it. It is only
  * moved out of the position where it pretended to be our message.
  */
-export function withDetail(sentence: string, detail: unknown, label = 'Details'): string {
+export function withDetail(sentence: string, detail: unknown, label='详情'): string {
   const raw = detailOf(detail)
   if (!raw) return sentence
   // Already our own sentence coming back up a call chain: do not frame twice.

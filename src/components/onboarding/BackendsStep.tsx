@@ -42,18 +42,18 @@ interface LocalBackendInfo {
 }
 
 const LOCAL_BACKENDS: LocalBackendInfo[] = [
-  { id: 'ollama',    name: 'Ollama',              description: 'Easiest setup. CLI + API. Huge model library.',                          url: 'https://ollama.com/',                               port: 11434 },
-  { id: 'lmstudio',  name: 'LM Studio',           description: 'GUI app with built-in chat. One-click model download.',                  url: 'https://lmstudio.ai/',                              port: 1234  },
-  { id: 'jan',       name: 'Jan',                  description: 'Open-source desktop app. Simple UI, offline-first.',                     url: 'https://jan.ai/',                                   port: 1337  },
-  { id: 'gpt4all',   name: 'GPT4All',             description: 'Desktop app by Nomic. CPU-friendly, no GPU needed.',                     url: 'https://www.nomic.ai/gpt4all',                      port: 4891  },
-  { id: 'koboldcpp', name: 'KoboldCpp',           description: 'Single executable. GGUF models, GPU + CPU hybrid.',                      url: 'https://github.com/LostRuins/koboldcpp',            port: 5001  },
-  { id: 'llamacpp',  name: 'llama.cpp',           description: 'Minimal C++ inference. Low-level, maximum control.',                      url: 'https://github.com/ggerganov/llama.cpp',            port: 8080  },
-  { id: 'vllm',      name: 'vLLM',                description: 'High-throughput serving. Best for multi-GPU setups.',                     url: 'https://github.com/vllm-project/vllm',              port: 8000  },
-  { id: 'localai',   name: 'LocalAI',             description: 'Drop-in OpenAI replacement. Supports text, image, audio.',               url: 'https://localai.io/',                               port: 8080  },
-  { id: 'oobabooga', name: 'text-generation-webui', description: 'Feature-rich web UI. Extensive model format support.',                  url: 'https://github.com/oobabooga/text-generation-webui', port: 5000  },
-  { id: 'tabbyapi',  name: 'TabbyAPI',            description: 'ExLlamaV2-based. Fast inference with EXL2 quants.',                       url: 'https://github.com/theroyallab/tabbyAPI',           port: 5000  },
-  { id: 'aphrodite', name: 'Aphrodite',           description: 'vLLM fork with extras. SillyTavern compatible.',                          url: 'https://github.com/PygmalionAI/aphrodite-engine',   port: 2242  },
-  { id: 'sglang',    name: 'SGLang',              description: 'Structured generation. Optimized for complex prompts.',                   url: 'https://github.com/sgl-project/sglang',             port: 30000 },
+  { id: 'ollama',    name: 'Ollama',              description: '最易上手。CLI + API。海量模型库。',                          url: 'https://ollama.com/',                               port: 11434 },
+  { id: 'lmstudio',  name: 'LM Studio',           description:'带内置聊天的图形应用。一键下载模型。',                  url: 'https://lmstudio.ai/',                              port: 1234  },
+  { id: 'jan',       name: 'Jan',                  description:'开源桌面应用。界面简洁，离线优先。',                     url: 'https://jan.ai/',                                   port: 1337  },
+  { id: 'gpt4all',   name: 'GPT4All',             description:'Nomic 出品的桌面应用。适合 CPU，无需 GPU。',                     url: 'https://www.nomic.ai/gpt4all',                      port: 4891  },
+  { id: 'koboldcpp', name: 'KoboldCpp',           description: '单文件可执行。GGUF 模型，GPU + CPU 混合。',                      url: 'https://github.com/LostRuins/koboldcpp',            port: 5001  },
+  { id: 'llamacpp',  name: 'llama.cpp',           description: '极简 C++ 推理。底层、最大控制。',                      url: 'https://github.com/ggerganov/llama.cpp',            port: 8080  },
+  { id: 'vllm',      name: 'vLLM',                description:'高吞吐服务。最适合多 GPU 环境。',                     url: 'https://github.com/vllm-project/vllm',              port: 8000  },
+  { id: 'localai',   name: 'LocalAI',             description:'可直接替代 OpenAI。支持文本、图像、音频。',               url: 'https://localai.io/',                               port: 8080  },
+  { id: 'oobabooga', name: 'text-generation-webui', description:'功能丰富的 Web 界面。支持多种模型格式。',                  url: 'https://github.com/oobabooga/text-generation-webui', port: 5000  },
+  { id: 'tabbyapi',  name: 'TabbyAPI',            description:'基于 ExLlamaV2。EXL2 量化下推理快速。',                       url: 'https://github.com/theroyallab/tabbyAPI',           port: 5000  },
+  { id: 'aphrodite', name: 'Aphrodite',           description:'带扩展的 vLLM 分支。兼容 SillyTavern。',                          url: 'https://github.com/PygmalionAI/aphrodite-engine',   port: 2242  },
+  { id: 'sglang',    name: 'SGLang',              description:'结构化生成。针对复杂提示词优化。',                   url: 'https://github.com/sgl-project/sglang',             port: 30000 },
 ]
 
 interface BackendsStepProps {
@@ -79,7 +79,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
       {detecting ? (
         <>
           <Loader2 size={18} className="mx-auto animate-spin text-gray-400" />
-          <h2 className="text-base font-semibold">Scanning for local backends...</h2>
+          <h2 className="text-base font-semibold">正在扫描本地后端...</h2>
           <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
             Checking {PROBE_TARGETS.length} backends on their default ports.
           </p>
@@ -99,7 +99,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
           {/* Built-in engine — the 2.5.7 default. Runs locally, nothing to
               install. Detected/installable external engines move under the
               Advanced disclosure below (kept, just no longer required). */}
-          <h2 className="text-base font-semibold">Ready to chat</h2>
+          <h2 className="text-base font-semibold">可以开始聊天</h2>
           <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
             LU runs its own engine on your machine. Nothing to install. Pick a starter model next.
           </p>
@@ -114,7 +114,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
           >
             <Cpu size={16} className={selectedBackend === BUILTIN_BACKEND_ID ? (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-500'} />
             <div className="flex-1 min-w-0">
-              <p className="text-[0.72rem] font-medium">LU Engine</p>
+              <p className="text-[0.72rem] font-medium">LU 引擎</p>
               <p className={`text-[0.55rem] ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>Runs on your machine · nothing to install</p>
             </div>
             {selectedBackend === BUILTIN_BACKEND_ID && <Check size={14} className="text-green-600 dark:text-green-400 shrink-0" />}
@@ -143,7 +143,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
           <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
             {detectedBackends.length === 1
               ? `${detectedBackends[0].name} is running. Select it to connect.`
-              : 'Select which backend to use as your primary. You can add more in Settings.'}
+              : '选择作为主用的后端。可在设置中添加更多。'}
           </p>
 
           <div className="space-y-1.5 text-left">
@@ -169,7 +169,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
           </div>
 
           <div className="flex items-center justify-center gap-2 pt-1">
-            <button onClick={runDetection} className={secondaryBtn} title="Scan again">
+            <button onClick={runDetection} className={secondaryBtn} title="重新扫描">
               <RefreshCw size={12} /> Re-Scan
             </button>
             {/* Punkt 2: dieser Knopf hiess ebenfalls „Continue" — genau wie der
@@ -204,14 +204,14 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
         /* ── No backends found — install Ollama in-app ─────── */
         <>
           <h2 className="text-base font-semibold">
-            {lmstudioOfflineDetected ? 'LM Studio detected' : 'No local backend detected'}
+            {lmstudioOfflineDetected ? '检测到 LM Studio' : '未检测到本地后端'}
           </h2>
           <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
             {lmstudioOfflineDetected
               ? (lmstudioModelCount > 0
                   ? `LM Studio is installed (${lmstudioModelCount} model${lmstudioModelCount === 1 ? '' : 's'} detected) but its server isn't currently running. Start it to use LM Studio as your backend, no re-install needed.`
-                  : "LM Studio is installed but its server isn't currently running. Start it to use LM Studio as your backend, no re-install needed.")
-              : "You need a local AI backend to chat. We'll install Ollama for you, it's the easiest to set up."}
+                  : "LM Studio 已安装，但其服务器当前未运行。启动它即可作为后端使用，无需重装。")
+              : "聊天需要一个本地 AI 后端。我们会为你安装 Ollama，它最容易配置。"}
           </p>
 
           {/* Ollama ready state */}
@@ -219,7 +219,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
             <div className={`p-3 rounded-lg border ${isDark ? 'bg-green-500/10 border-green-500/20' : 'bg-green-50 border-green-200'}`}>
               <div className="flex items-center gap-2 justify-center">
                 <Check size={14} className="text-green-600 dark:text-green-400" />
-                <span className="text-[0.7rem] font-medium">Ollama is ready!</span>
+                <span className="text-[0.7rem] font-medium">Ollama 已就绪！</span>
               </div>
             </div>
           )}
@@ -255,12 +255,12 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
                         setSelectedBackend('ollama')
                       } else if (s.status === 'error') {
                         clearInterval(poll)
-                        ollamaDo({ type: 'fail', error: withInstallerOutput('Installing Ollama did not finish.', lastLog(s.logs)) })
+                        ollamaDo({ type: 'fail', error: withInstallerOutput('Ollama 安装未完成。', lastLog(s.logs)) })
                       }
                     } catch { /* keep polling */ }
                   }, 1000)
                 } catch (err) {
-                  ollamaDo({ type: 'fail', error: err instanceof Error ? err.message : 'Installation failed' })
+                  ollamaDo({ type: 'fail', error: err instanceof Error ? err.message:'安装失败' })
                 }
               }}
               className="lu-primary w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-[0.7rem] transition-all"
@@ -279,7 +279,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
                     {ollama.status === 'downloading' ? 'Downloading Ollama...' :
                      ollama.status === 'installing' ? 'Installing Ollama...' :
                      ollama.status === 'starting' ? 'Starting Ollama...' :
-                     'Setting up Ollama...'}
+                     '正在配置 Ollama…'}
                   </span>
                 </div>
                 <span className={`text-[0.55rem] font-mono ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
@@ -319,7 +319,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
             <div className={`p-3 rounded-lg border ${isDark ? 'bg-green-500/10 border-green-500/20' : 'bg-green-50 border-green-200'}`}>
               <div className="flex items-center gap-2 justify-center">
                 <Check size={14} className="text-green-600 dark:text-green-400" />
-                <span className="text-[0.7rem] font-medium">LM Studio is ready (server on :1234)</span>
+                <span className="text-[0.7rem] font-medium">LM Studio 已就绪（服务端口 :1234）</span>
               </div>
             </div>
           )}
@@ -370,12 +370,12 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
                         setEngineOptedOut(true)
                       } else if (s.status === 'error') {
                         clearInterval(poll)
-                        lmstudioDo({ type: 'fail', error: withInstallerOutput('Installing LM Studio did not finish.', lastLog(s.logs)) })
+                        lmstudioDo({ type: 'fail', error: withInstallerOutput('LM Studio 安装未完成。', lastLog(s.logs)) })
                       }
                     } catch { /* keep polling */ }
                   }, 1000)
                 } catch (err) {
-                  lmstudioDo({ type: 'fail', error: err instanceof Error ? err.message : 'Installation failed' })
+                  lmstudioDo({ type: 'fail', error: err instanceof Error ? err.message:'安装失败' })
                 }
               }}
               className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[0.7rem] transition-all ${
@@ -386,8 +386,8 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
             >
               <Download size={14} />
               {lmstudioOfflineDetected
-                ? 'Start LM Studio server'
-                : 'Or install LM Studio (GUI app, ~570 MB)'}
+                ? '启动 LM Studio 服务'
+                : '或安装 LM Studio（图形应用，约 570 MB）'}
             </button>
           )}
 
@@ -401,7 +401,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
                     {lmstudio.status === 'downloading' ? 'Downloading LM Studio...' :
                      lmstudio.status === 'installing' ? 'Installing LM Studio...' :
                      lmstudio.status === 'starting' ? 'Starting LM Studio server...' :
-                     'Setting up LM Studio...'}
+                     '正在配置 LM Studio…'}
                   </span>
                 </div>
                 <span className={`text-[0.55rem] font-mono ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
@@ -446,7 +446,7 @@ export function BackendsStep({ skin, scan, fleet, setStep, nextStepAfterBackends
                     lmstudioDo({ type: 'warn', error: '' })
                     backendCall('start_lmstudio_server').catch((e) => {
                       lmstudioDo({ type: 'warn', error: withDetail(
-                        'The LM Studio server did not start. Open LM Studio and start its local server from the Developer tab, then continue here.',
+                        'LM Studio 服务未启动。请打开 LM Studio，在「Developer」标签页启动其本地服务，然后回到这里继续。',
                         e,
                       ) })
                     })

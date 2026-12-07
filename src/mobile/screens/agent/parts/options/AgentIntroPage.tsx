@@ -8,7 +8,7 @@ import type { ChatSettings } from './chat-settings'
 
 const S = T.options.intro
 
-/** C5.1, first time: what Agent mode is, with "Turn on" and "Not now". */
+/** C5.1, first time: what Agent mode is, with "开启" and "Not now". */
 export function AgentIntroPage({ chat }: { chat: ChatSettings }) {
   const sheet = useSheet()
   const tools = useAgentToolSupport()

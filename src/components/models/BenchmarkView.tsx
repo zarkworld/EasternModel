@@ -75,7 +75,7 @@ export function BenchmarkView() {
         )}
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
-          <button onClick={() => setView('models')} aria-label="Back to models" className="p-1 rounded hover:bg-gray-200 dark:hover:bg-white/5 text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+          <button onClick={() => setView('models')} aria-label="返回模型" className="p-1 rounded hover:bg-gray-200 dark:hover:bg-white/5 text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
             <ArrowLeft size={16} />
           </button>
           {/* Der Pokal war golden, weil Pokale golden sind, nicht weil die
@@ -84,7 +84,7 @@ export function BenchmarkView() {
               nur fuers Symbol haette eine Bedeutung behauptet, die es nicht
               gibt. Also neutral wie der Pfeil daneben. */}
           <Trophy size={16} className="text-gray-500" />
-          <h1 className="text-[0.8rem] font-semibold text-gray-800 dark:text-gray-200">Benchmark</h1>
+          <h1 className="text-[0.8rem] font-semibold text-gray-800 dark:text-gray-200">基准测试</h1>
           <div className="ml-auto flex items-center gap-1">
             {pending.length > 0 && (
               <button
@@ -100,7 +100,7 @@ export function BenchmarkView() {
             {leaderboard.length > 0 && (
               <button
                 onClick={exportReport}
-                title="Download the table as Markdown"
+                title="以 Markdown 下载表格"
                 className="flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-400 t-micro hover:bg-gray-200 dark:hover:bg-white/10 transition-colors"
               >
                 <Download size={11} />
@@ -111,7 +111,7 @@ export function BenchmarkView() {
               <button
                 onClick={() => { if (confirmClear) { clearResults(); setConfirmClear(false) } else setConfirmClear(true) }}
                 onBlur={() => setConfirmClear(false)}
-                title="Delete every recorded benchmark run"
+                title="删除所有基准测试记录"
                 className={`flex items-center gap-1 px-2 py-1 rounded-md t-micro transition-colors ${
                   confirmClear
                     ? 'bg-red-500/20 text-red-500'
@@ -119,7 +119,7 @@ export function BenchmarkView() {
                 }`}
               >
                 <Trash2 size={11} />
-                {confirmClear ? 'Confirm' : 'Clear all'}
+                {confirmClear ? 'Confirm' : '全部清除'}
               </button>
             )}
           </div>
@@ -186,11 +186,11 @@ export function BenchmarkView() {
                           {/* Der Blitz ist Schmuck und erbt deshalb das Grau
                               der Zeile, statt eine eigene Farbe zu tragen. */}
                           <Zap size={10} />
-                          <span title="Useful throughput: the average rate multiplied by how often the answer was right. This is what the board is ordered by.">
+                          <span title="有效吞吐：平均速率乘以回答正确的比例。排行榜按此排序。">
                             {entry.score} t/s useful
                           </span>
                           {entry.score !== entry.avgTps && (
-                            <span className="text-gray-500" title="Raw average rate, correct answers and wrong ones counted alike">
+                            <span className="text-gray-500" title="原始平均速率，正确与错误答案均计入">
                               ({entry.avgTps} raw)
                             </span>
                           )}
@@ -206,12 +206,12 @@ export function BenchmarkView() {
                           can tie on t/s and differ by half again in tokens spent. */}
                       <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[0.55rem] font-mono text-gray-500">
                         {entry.avgTokens !== null && (
-                          <span title="Average tokens spent per prompt, reasoning included. Fewer for the same answers is the cheaper model.">
+                          <span title="每条提示词平均消耗的令牌数（含推理）。相同答案下越少越便宜。">
                             {entry.avgTokens} tok
                           </span>
                         )}
                         {entry.thinkShare !== null && entry.thinkShare > 0 && (
-                          <span title="Share of the output spent on reasoning before the answer">
+                          <span title="答案前用于推理的输出占比">
                             {Math.round(entry.thinkShare * 100)}% think
                           </span>
                         )}
@@ -223,19 +223,19 @@ export function BenchmarkView() {
                             der ruhige Ton aus `lib/hinweis.ts`. */}
                         {entry.accuracy !== null && (
                           <span
-                            title="How often the answer matched the expected result"
+                            title="答案与预期结果匹配的频率"
                             className={entry.accuracy < 1 ? HINWEIS_TEXT.ruhig : 'text-emerald-500'}
                           >
                             {Math.round(entry.accuracy * 100)}% correct
                           </span>
                         )}
                         {entry.truncated > 0 && (
-                          <span title="Runs the token budget cut off before the model was done. Their token counts are a floor, not a measurement." className="text-red-500">
+                          <span title="令牌预算在模型完成前耗尽的运行。其令牌数只是下限，并非实测值。" className="text-red-500">
                             {entry.truncated} cut off
                           </span>
                         )}
                         {entry.runaway > 0 && (
-                          <span title="Runs stopped by the emergency brake: the model kept generating far past anything the task needs, so it was aborted and counted as wrong." className="text-red-500">
+                          <span title="因紧急制动而中止的运行：模型生成远超任务所需，因此被中止并计为错误。" className="text-red-500">
                             {entry.runaway} ran away
                           </span>
                         )}
@@ -270,7 +270,7 @@ export function BenchmarkView() {
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-[0.7rem] text-gray-800 dark:text-gray-200 truncate" title={displayModelName(model.name)}>{displayModelName(model.name)}</span>
                   {latestSpeed !== null && (
-                    <span className="text-[0.55rem] text-gray-500 font-mono flex items-center gap-0.5 shrink-0" title="Most recent benchmark run">
+                    <span className="text-[0.55rem] text-gray-500 font-mono flex items-center gap-0.5 shrink-0" title="最近的基准测试">
                       <Zap size={9} />
                       {latestSpeed} t/s
                     </span>

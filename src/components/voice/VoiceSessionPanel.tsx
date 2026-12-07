@@ -44,18 +44,18 @@ const sideCls = `shrink-0 flex items-center justify-center w-10 h-10 rounded-ful
 function errorHelp(error: VoiceError): string | null {
   switch (error.kind) {
     case 'microphone-denied':
-      if (isMacOS()) return 'Open System Settings, Privacy & Security, Microphone, and switch it on for LU. Then start again.'
-      if (isWindows()) return 'Open Settings, Privacy & security, Microphone, and let desktop apps use the microphone. Then start again.'
+      if (isMacOS()) return '打开系统设置 > 隐私与安全性 > 麦克风，为 LU 打开开关，然后重新开始。'
+      if (isWindows()) return '打开设置 > 隐私和安全性 > 麦克风，允许桌面应用使用麦克风，然后重新开始。'
       // GitHub #162: Linux has no microphone switch per app, and pointing at
       // one sent the reporter looking for a setting that does not exist. LU
       // answers the web view's question itself (src-tauri/src/linux_media.rs).
-      if (isLinux()) return 'Check that a microphone is connected and chosen as the input in the sound settings of your system. Then start again.'
-      return 'Allow this app to use the microphone in the privacy or sound settings of your system. Then start again.'
+      if (isLinux()) return '请确认已连接麦克风，并在系统的声音设置中将其选为输入设备，然后重新开始。'
+      return '在系统的隐私或声音设置中允许本应用使用麦克风，然后重新开始。'
     case 'no-model':
     case 'unsupported-model':
-      return 'Voice talks to the model that is selected in Chat.'
+      return '语音使用「聊天」中选定的模型。'
     case 'signed-out':
-      return 'Pick a local model in Chat. Voice runs in Local mode.'
+      return '在聊天中选择一个本地模型。语音以本地模式运行。'
     default:
       return null
   }
@@ -242,7 +242,7 @@ export function VoiceSessionPanel() {
       {/* Always mounted, so the scroll position is watched from the first line on. */}
       <div ref={scroller} data-testid="voice-transcript" className={`lu-voice-transcript flex-1 overflow-y-auto scrollbar-thin ${empty ? 'hidden' : ''}`}>
         <div ref={transcript}>
-          <ol className="max-w-2xl mx-auto px-4 py-4 space-y-2" aria-label="Transcript" aria-live="polite">
+          <ol className="max-w-2xl mx-auto px-4 py-4 space-y-2" aria-label="转写文本" aria-live="polite">
             {timeline.map((item) => item.kind === 'line' && item.line.role === 'thought' ? (
               // The chat's own block: folded, with how long the thought took.
               <li key={item.key} data-role="thought" className="px-1">
@@ -273,7 +273,7 @@ export function VoiceSessionPanel() {
               // The chat's own band and blocks, fed with the calls of the
               // session. "Tools" names the calls of the latest turn.
               <li key={item.key}>
-                <div role="group" aria-label={item.key === lastTools ? 'Tools' : 'Earlier tools'} className="px-1">
+                <div role="group" aria-label={item.key === lastTools ? '工具' : 'Earlier tools'} className="px-1">
                   <ToolCallBand calls={item.calls} pendingApprovalId={approval?.id ?? null} onApprove={approve} onReject={deny} />
                 </div>
               </li>
@@ -284,9 +284,9 @@ export function VoiceSessionPanel() {
 
       <div className={`w-full max-w-2xl mx-auto px-4 pb-4 flex flex-col min-h-0 ${empty ? 'lu-voice-lower--alone flex-1' : 'pt-2'}`}>
         {/* The approval strip of the chat. Here it says who asks, in a whole
-            sentence: nobody typed anything, and "Yes" and "No" answer it too. */}
+            sentence: nobody typed anything, and "是" and "No" answer it too. */}
         {approval && waiting && (
-          <div role="group" aria-label="Approval" data-testid="voice-approval">
+          <div role="group" aria-label="审批" data-testid="voice-approval">
             <ApprovalDialog
               toolCall={voiceToolCall(waiting)}
               onApprove={approve}
@@ -320,13 +320,13 @@ export function VoiceSessionPanel() {
           <p className="mx-auto mt-1 mb-4 max-w-sm text-center t-body leading-relaxed text-gray-500 dark:text-gray-400">
             {running
               ? pushToTalk
-                ? 'Hold Space or the microphone button while you talk.'
+                ? '说话时按住空格或麦克风按钮。'
                 : echoGuard
-                  ? 'Just talk. Voice does not listen while it answers.'
-                  : 'Just talk. You can speak over the answer at any time.'
+                  ? '直接说就行。语音在回答时不会听。'
+                  : '直接说就行。你可以随时打断回答说话。'
               : modelName
                 ? <>Voice answers with <span className="text-gray-700 dark:text-gray-300">{modelName}</span>, the model selected in Chat.</>
-                : 'Pick a chat model first. Voice answers with the model selected in Chat.'}
+                : '请先选择聊天模型。语音会用聊天中选定的模型回答。'}
             {!running && modelAdvice && (
               <span data-testid="voice-model-advice" className="block mt-1 t-micro text-gray-500 dark:text-gray-500">{modelAdvice}</span>
             )}
@@ -353,8 +353,8 @@ export function VoiceSessionPanel() {
               onLostPointerCapture={() => holdVoiceTalk(false)}
               onContextMenu={(event) => event.preventDefault()}
               aria-pressed={talkHeld}
-              aria-label="Hold to talk"
-              title="Hold to talk, or hold Space"
+              aria-label="按住说话"
+              title="按住说话，或按住空格键"
             >
               <Mic size={15} />
             </button>
@@ -365,16 +365,16 @@ export function VoiceSessionPanel() {
               className={`${sideCls} ${muted ? 'bg-gray-100 dark:bg-white/[0.08] text-gray-900 dark:text-white' : ''}`}
               onClick={() => setVoiceMuted(!muted)}
               aria-pressed={muted}
-              aria-label={muted ? 'Unmute microphone' : 'Mute microphone'}
-              title={muted ? 'Unmute microphone' : 'Mute microphone'}
+              aria-label={muted ? '取消麦克风静音' : '麦克风静音'}
+              title={muted ? '取消麦克风静音' : '麦克风静音'}
             >
               {muted ? <MicOff size={15} /> : <Mic size={15} />}
             </button>
           ) : (
             // The click is the user gesture the microphone and the audio
             // output need, so the session starts directly in the handler.
-            <button key="start" type="button" className={startCls} onClick={() => { void startVoiceSession() }} aria-label={again ? 'Start again' : 'Start voice'}>
-              <Mic size={14} /> {again ? 'Start again' : 'Start'}
+            <button key="start" type="button" className={startCls} onClick={() => { void startVoiceSession() }} aria-label={again ? '重新开始' : '开始语音'}>
+              <Mic size={14} /> {again ? '重新开始' : 'Start'}
             </button>
           )}
 
@@ -397,7 +397,7 @@ export function VoiceSessionPanel() {
           )}
 
           {running && (
-            <button type="button" className={sideCls} onClick={() => stopVoiceSession()} aria-label="Stop voice" title="Stop">
+            <button type="button" className={sideCls} onClick={() => stopVoiceSession()} aria-label="停止语音" title="停止">
               <Square size={13} className="fill-current" />
             </button>
           )}
@@ -420,7 +420,7 @@ export function VoiceSessionPanel() {
           )}
           {live && notice ? <span data-testid="voice-notice">{notice}</span> : null}
           {live && notice && latency ? ' · ' : null}
-          {live && latency ? <span data-testid="voice-latency" title="From the end of your sentence to the first sound of the answer">Answered in {latency}</span> : null}
+          {live && latency ? <span data-testid="voice-latency" title="从你说完到答案发出第一个音">Answered in {latency}</span> : null}
         </div>
       </div>
     </div>

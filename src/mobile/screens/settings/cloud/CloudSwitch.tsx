@@ -2,8 +2,8 @@
  * SLOT in C1 and K1, filled by strand 5 (Account, cloud, settings).
  *
  * G11, the Cloud switch at the top right of the roots Chat and Create. Off to
- * on asks "Switch to Cloud?" in a dialog, on to off switches at once with the
- * toast "Back on device", and an account without a plan lands on the gate
+ * on asks "切换到云端？" in a dialog, on to off switches at once with the
+ * toast "已回到本机", and an account without a plan lands on the gate
  * /cloud (E3). The rules live in parts/cloud-mode.ts, which follows
  * src/lib/cloud-switch-guard.ts.
  *

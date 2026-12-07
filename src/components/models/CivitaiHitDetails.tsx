@@ -34,7 +34,7 @@ export function civitaiFileWords(f: CivitaiFileChoice): string {
 
 export function CivitaiHitDetails({ hit, onClose, onDownload }: Props) {
   return (
-    <Modal open={!!hit} onClose={onClose} title={hit?.name ?? 'Details'} maxWidth="max-w-2xl">
+    <Modal open={!!hit} onClose={onClose} title={hit?.name ?? '详情'} maxWidth="max-w-2xl">
       {hit && <Body key={hit.id} hit={hit} onClose={onClose} onDownload={onDownload} />}
     </Modal>
   )
@@ -65,7 +65,7 @@ function Body({ hit, onClose, onDownload }: { hit: CivitAIModelResult; onClose: 
           {hit.fullDescription}
         </div>
       ) : (
-        <p className="t-micro text-gray-500 dark:text-gray-400">The author wrote no description.</p>
+        <p className="t-micro text-gray-500 dark:text-gray-400">作者未撰写描述。</p>
       )}
 
       {versions.length > 0 && version && (
@@ -91,7 +91,7 @@ function Body({ hit, onClose, onDownload }: { hit: CivitAIModelResult; onClose: 
           </label>
           <fieldset className="space-y-1" data-testid="civitai-files">
             <legend className="t-micro text-gray-500 dark:text-gray-400 mb-1">
-              {version.files.length > 1 ? 'Files of this version. Pick the one you want.' : 'File of this version'}
+              {version.files.length > 1 ? '此版本的文件。选择你要的那个。' : '此版本的文件'}
             </legend>
             {version.files.map((f) => (
               <label
@@ -112,7 +112,7 @@ function Body({ hit, onClose, onDownload }: { hit: CivitAIModelResult; onClose: 
         </div>
       )}
       {versions.length === 0 && (
-        <p className="t-micro text-gray-500 dark:text-gray-400">CivitAI lists no safetensors or GGUF file for this model, so LU offers no file choice for it.</p>
+        <p className="t-micro text-gray-500 dark:text-gray-400">CivitAI 未为此模型列出 safetensors 或 GGUF 文件，因此 LU 不提供文件选择。</p>
       )}
 
       <ModalActions>

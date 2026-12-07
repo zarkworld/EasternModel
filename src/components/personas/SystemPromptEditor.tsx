@@ -18,15 +18,15 @@ import { DEFAULT_NOTE_DEPTH, MAX_NOTE_DEPTH, clampNoteDepth } from '../../lib/pe
  * the Sampling popup in the chat says which ones do for the current model.
  */
 export const PERSONA_SAMPLING_FIELDS: { key: keyof SamplerValues; label: string; step: number; min: number; max: number }[] = [
-  { key: 'temperature', label: 'Temperature', step: 0.05, min: 0, max: TEMPERATURE_MAX },
+  { key: 'temperature', label:'温度', step: 0.05, min: 0, max: TEMPERATURE_MAX },
   { key: 'topP', label: 'Top P', step: 0.01, min: 0, max: 1 },
   { key: 'topK', label: 'Top K', step: 1, min: 0, max: 1000 },
   { key: 'minP', label: 'Min P', step: 0.01, min: 0, max: 1 },
-  { key: 'maxTokens', label: 'Max tokens', step: 128, min: 0, max: 1_000_000 },
-  { key: 'repeatPenalty', label: 'Repeat penalty', step: 0.01, min: 0, max: 2 },
-  { key: 'presencePenalty', label: 'Presence penalty', step: 0.05, min: -2, max: 2 },
-  { key: 'frequencyPenalty', label: 'Frequency penalty', step: 0.05, min: -2, max: 2 },
-  { key: 'dryMultiplier', label: 'DRY multiplier', step: 0.05, min: 0, max: 5 },
+  { key: 'maxTokens', label:'最大令牌数', step: 128, min: 0, max: 1_000_000 },
+  { key: 'repeatPenalty', label:'重复惩罚', step: 0.01, min: 0, max: 2 },
+  { key: 'presencePenalty', label:'存在惩罚', step: 0.05, min: -2, max: 2 },
+  { key: 'frequencyPenalty', label:'频率惩罚', step: 0.05, min: -2, max: 2 },
+  { key: 'dryMultiplier', label:'DRY 倍数', step: 0.05, min: 0, max: 5 },
 ]
 
 type SamplingDraft = Partial<Record<keyof SamplerValues, string>>
@@ -140,7 +140,7 @@ export function SystemPromptEditor({
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Persona name..."
+        placeholder="人设名称..."
         className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-white/20 text-sm"
       />
       {/* GH #197: drags taller, remembers it, opens large with search. */}
@@ -148,14 +148,14 @@ export function SystemPromptEditor({
         value={prompt}
         onChange={setPrompt}
         storageKey="persona-prompt"
-        label="System prompt"
-        placeholder="System prompt..."
+        label="系统提示词"
+        placeholder="系统提示词..."
         rows={4}
         testId="persona-prompt"
         className="block w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-white/20 text-sm"
       />
       <fieldset data-testid="persona-sampling" className="rounded-lg border border-white/10 px-3 pb-2 pt-1">
-        <legend className="px-1 text-[0.6rem] text-gray-400">Sampling for this persona</legend>
+        <legend className="px-1 text-[0.6rem] text-gray-400">此人设的采样设置</legend>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5">
           {PERSONA_SAMPLING_FIELDS.map((f) => (
             <label key={f.key} className="flex flex-col gap-0.5 text-[0.6rem] text-gray-400">
@@ -178,7 +178,7 @@ export function SystemPromptEditor({
                 step={f.step}
                 min={f.min}
                 max={f.max}
-                placeholder="chat default"
+                placeholder="聊天默认"
                 value={sampling[f.key] ?? ''}
                 onChange={(e) => setSampling((d) => ({ ...d, [f.key]: e.target.value }))}
                 className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 text-white placeholder-gray-600 focus:outline-none focus:border-white/20 text-xs"
@@ -207,23 +207,23 @@ export function SystemPromptEditor({
         </p>
       </fieldset>
       <fieldset data-testid="persona-note" className="rounded-lg border border-white/10 px-3 pb-2 pt-1">
-        <legend className="px-1 t-micro text-gray-400">Reminder</legend>
+        <legend className="px-1 t-micro text-gray-400">提醒</legend>
         <LongTextField
           value={note}
           onChange={setNote}
           storageKey="persona-reminder"
-          label="Reminder"
-          placeholder="Short rules to keep in mind, e.g. speech style or status block format..."
+          label="提醒"
+          placeholder="需牢记的简短规则，例如说话风格或状态栏格式..."
           rows={2}
           testId="persona-reminder"
           className="block w-full px-2 py-1 rounded bg-white/5 border border-white/10 text-white placeholder-gray-600 focus:outline-none focus:border-white/20 text-xs"
         />
         <label className="mt-1.5 flex items-center gap-2 t-micro text-gray-400">
-          <span>Messages from the end</span>
+          <span>从末尾开始的消息数</span>
           <input
             type="number"
             inputMode="numeric"
-            aria-label="Reminder depth"
+            aria-label="提醒深度"
             step={1}
             min={0}
             max={MAX_NOTE_DEPTH}
@@ -238,7 +238,7 @@ export function SystemPromptEditor({
       </fieldset>
       <div className="flex gap-2">
         <GlowButton onClick={handleSave} disabled={!name.trim() || !prompt.trim()} className="flex-1">
-          {isEditing ? 'Update Persona' : 'Save Persona'}
+          {isEditing ? '更新人设' : '保存人设'}
         </GlowButton>
         {onDone && (
           <button

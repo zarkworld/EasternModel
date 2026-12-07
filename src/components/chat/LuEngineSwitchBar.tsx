@@ -64,7 +64,7 @@ export function LuEngineSwitchBar() {
           <button
             onClick={() => useLuEngineSwitchStore.getState().dismiss()}
             className="shrink-0 text-gray-500 hover:text-gray-700 dark:hover:text-gray-200"
-            aria-label="Dismiss"
+            aria-label="忽略"
           >
             <X size={11} />
           </button>

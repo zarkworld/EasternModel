@@ -19,7 +19,7 @@ interface Props {
  * grauem Zeichen und der Uhr im ruhigen Ton, darunter eingerueckt ein Satz und
  * die zwei Wege. Kein Kasten, keine Flaeche, keine Bewegung.
  *
- * "Folder…" oeffnet den nativen Ordnerwaehler mit `asWorkspace: true`: ein
+ * "文件夹…" oeffnet den nativen Ordnerwaehler mit `asWorkspace: true`: ein
  * Ordner, den die Rust-Seite nicht annimmt, kommt als Fehler zurueck und steht
  * dann hier, gesetzt wird er nicht. Abbrechen im Waehler laesst die Frage
  * offen.
@@ -64,7 +64,7 @@ export function WorkspaceAskCard({ conversationId, resend }: Props) {
         return
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Folder picker unavailable (bridge offline?)')
+      setError(e instanceof Error ? e.message:'无法打开文件夹选择器（桥接离线？）')
     } finally {
       setPicking(false)
     }
@@ -92,7 +92,7 @@ export function WorkspaceAskCard({ conversationId, resend }: Props) {
             <Shield size={10} /> Sandbox
           </button>
           <button type="button" onClick={() => void chooseFolder()} disabled={picking} className={btn} data-testid="workspace-ask-folder">
-            <Folder size={10} /> {picking ? 'Opening picker…' : 'Folder…'}
+            <Folder size={10} /> {picking ? '正在打开选择器…' : '文件夹…'}
           </button>
         </div>
         {shownError && <p className="t-micro text-red-500" data-testid="workspace-ask-error">{shownError}</p>}

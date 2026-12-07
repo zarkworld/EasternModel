@@ -121,10 +121,10 @@ export function createWatcherRunner(deps: RunnerDeps) {
           summary = summaryOf(answer.text)
         } else if (deps.wasStopped(convId)) {
           status = 'stopped'
-          summary = 'Stopped.'
+          summary='已停止。'
         } else {
           status = 'failed'
-          summary = 'The run ended without an answer.'
+          summary='本次运行结束但没有回答。'
         }
       }
     } catch (e) {

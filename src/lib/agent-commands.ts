@@ -200,7 +200,7 @@ export const AGENT_COMMANDS: AgentCommand[] = [
   // ── Context ───────────────────────────────────────────────────────────
   {
     name: 'compact',
-    summary: 'Summarise the older turns so the conversation keeps going',
+    summary: '总结较早的轮次，让对话继续',
     argHint: '[what to focus on]',
     scope: 'chat',
     // Handled by the hook, like /goal — but unlike /goal this one DOES spend a
@@ -222,7 +222,7 @@ export const AGENT_COMMANDS: AgentCommand[] = [
 
   {
     name: 'usage',
-    summary: 'Show the tokens the last answer used',
+    summary: '显示上次回答使用的 token',
     // Discord 22.10.2026: "Whats the cmd to see how much tokens was used in
     // the previous request?" Bookkeeping like /goal: the hook reads the
     // numbers stored on the last answer (lib/request-usage.ts) and prints
@@ -236,7 +236,7 @@ export const AGENT_COMMANDS: AgentCommand[] = [
   // ── Steer ─────────────────────────────────────────────────────────────
   {
     name: 'goal',
-    summary: 'Set the standing objective for this session',
+    summary: '为本次会话设定长期目标',
     argHint: '[objective | "clear"]',
     handledLocally: true,
     // Never reaches a model. The hook writes agentGoalStore and prints this
@@ -251,7 +251,7 @@ export const AGENT_COMMANDS: AgentCommand[] = [
   },
   {
     name: 'loop',
-    summary: 'Work, then re-check again and again until it is really done',
+    summary: '持续工作并反复检查，直到真正完成',
     argHint: '[30s] <task, and how you will know it is done>',
     build: (a) => {
       const { intervalMs, rest } = parseLoopSpec(a)
@@ -274,7 +274,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   // ── Understand ────────────────────────────────────────────────────────
   {
     name: 'plan',
-    summary: 'Work out the steps before changing anything',
+    summary: '改动前先理清步骤',
     argHint: '<what you want done>',
     readOnly: true,
     build: (a) => {
@@ -284,7 +284,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'explain',
-    summary: 'Explain how a file, function or the codebase works',
+    summary: '解释某个文件、函数或代码库如何工作',
     argHint: '<file | function | topic>',
     readOnly: true,
     build: (a) => {
@@ -294,7 +294,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'find',
-    summary: 'Locate where something is implemented',
+    summary: '定位某项功能的实现位置',
     argHint: '<symbol | behaviour | string>',
     readOnly: true,
     build: (a) => {
@@ -304,7 +304,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'diff',
-    summary: 'Show and explain what changed',
+    summary: '展示并解释改动内容',
     argHint: '[file | ref]',
     readOnly: true,
     build: (a) => {
@@ -316,16 +316,16 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'log',
-    summary: 'Summarize what happened recently in this repo',
+    summary: '总结此仓库近期发生了什么',
     argHint: '[count | path]',
     build: (a) => {
-      const scope = a.trim() ? `Focus on "${a.trim()}".` : 'Look at roughly the last 20 commits.'
+      const scope = a.trim() ? `Focus on "${a.trim()}".` : '查看最近约 20 个提交。'
       return `Summarize this repository's recent history. Run "git log" with a useful format via shell_execute (include stat so you can see scale). ${scope} Report: the themes of the work, which areas of the codebase moved most, anything that looks like a revert or a hotfix, and the current branch state versus its upstream. If this is not a git repository, say so and stop. ${ACT}`
     },
   },
   {
     name: 'todo',
-    summary: 'Find and triage TODO, FIXME and HACK markers',
+    summary: '查找并分类 TODO、FIXME 和 HACK 标记',
     argHint: '[path]',
     readOnly: true,
     build: (a) => {
@@ -337,7 +337,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   // ── Change ────────────────────────────────────────────────────────────
   {
     name: 'fix',
-    summary: 'Diagnose and fix a bug or failing test end-to-end',
+    summary: '端到端诊断并修复 bug 或失败的测试',
     argHint: '<error text | file>',
     build: (a) => {
       const what = a.trim() || 'the failing test or error in the current project (run the tests / build to surface it first)'
@@ -346,25 +346,25 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'types',
-    summary: 'Fix type or compile errors until the build is clean',
+    summary: '修复类型或编译错误，直到构建通过',
     argHint: '[file | package]',
     build: (a) => {
-      const scope = a.trim() ? `Start with "${a.trim()}".` : 'Start with whatever the checker reports first.'
+      const scope = a.trim() ? `Start with "${a.trim()}".` : '从检查器最先报告的问题开始。'
       return `Get this project type-checking or compiling cleanly. 1) Find the right checker and run it via shell_execute (tsc --noEmit, mypy, cargo check, go build — whatever this project actually uses; read package.json / the build config first). 2) ${scope} 3) Fix the real cause of each error with file_edit — never silence one with "any", a blanket ignore comment, or a cast, unless you explain in the summary why nothing else was possible. 4) Re-run the checker until it is clean or only pre-existing unrelated errors remain. 5) Report what you fixed and what you deliberately left. ${ACT}`
     },
   },
   {
     name: 'test',
-    summary: 'Find, run and report the project tests',
+    summary: '查找、运行并报告项目测试',
     argHint: '[file | pattern]',
     build: (a) => {
-      const scope = a.trim() ? `Focus on tests matching "${a.trim()}".` : 'Run the most relevant test suite.'
+      const scope = a.trim() ? `Focus on tests matching "${a.trim()}".` : '运行最相关的测试套件。'
       return `Run the project's tests and report the result. 1) Detect the test runner (look for package.json scripts, pytest, cargo test, go test, etc. via file_read / file_list). 2) ${scope} Run it with shell_execute. 3) Summarize pass/fail counts and quote the first few real failures with their file:line. 4) If a failure has an obvious, low-risk fix, apply it and re-run to confirm; otherwise just report it. ${ACT}`
     },
   },
   {
     name: 'refactor',
-    summary: 'Refactor code for clarity without changing behavior',
+    summary: '在不改变行为的前提下重构代码以提升清晰度',
     argHint: '<file | function>',
     build: (a) => {
       const what = a.trim() || 'the file the user is focused on (ask which if it is unclear)'
@@ -382,7 +382,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'optimize',
-    summary: 'Find and apply performance improvements',
+    summary: '查找并应用性能改进',
     argHint: '<file | function>',
     build: (a) => {
       const what = a.trim() || 'the hottest path in the current project (identify it first by reading the code)'
@@ -393,7 +393,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   // ── Check ─────────────────────────────────────────────────────────────
   {
     name: 'review',
-    summary: 'Review code for bugs, security and style',
+    summary: '审查代码的 bug、安全与风格',
     argHint: '[file | "changes"]',
     readOnly: true,
     build: (a) => {
@@ -403,7 +403,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'security',
-    summary: 'Security audit — find vulnerabilities by severity',
+    summary: '安全审计 — 按严重程度查找漏洞',
     argHint: '[file | "."]',
     readOnly: true,
     build: (a) => {
@@ -413,7 +413,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'deps',
-    summary: 'Audit dependencies — outdated, unused, risky',
+    summary: '审计依赖 — 过时、未使用、有风险',
     argHint: '[package]',
     build: (a) => {
       const focus = a.trim() ? `Pay particular attention to "${a.trim()}".` : ''
@@ -424,7 +424,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   // ── Ship ──────────────────────────────────────────────────────────────
   {
     name: 'commit',
-    summary: 'Stage changes and write a clean git commit',
+    summary: '暂存改动并编写干净的 git 提交',
     argHint: '[message hint]',
     build: (a) => {
       const hint = a.trim() ? `\nThe user suggests this focus for the message: "${a.trim()}".` : ''
@@ -433,7 +433,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'pr',
-    summary: 'Push the branch and open a pull request',
+    summary: '推送分支并创建拉取请求',
     argHint: '[title or focus]',
     build: (a) => {
       const hint = a.trim() ? `\nThe user suggests this focus for the title: "${a.trim()}".` : ''
@@ -442,7 +442,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'undo',
-    summary: 'Revert the last change and explain what was rolled back',
+    summary: '回滚上次改动并说明回滚了什么',
     argHint: '[file]',
     build: (a) => {
       const scope = a.trim() ? `Limit this to "${a.trim()}".` : ''
@@ -451,7 +451,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'docs',
-    summary: 'Generate or update documentation',
+    summary: '生成或更新文档',
     argHint: '[file | "readme"]',
     build: (a) => {
       const target = a.trim()
@@ -462,7 +462,7 @@ Say so plainly and end with ${LOOP_DONE_MARKER} if you are genuinely stuck: the 
   },
   {
     name: 'init',
-    summary: 'Scan the project and write an AGENTS.md overview',
+    summary: '扫描项目并编写 AGENTS.md 概览',
     argHint: '',
     build: () =>
       `Analyze this project and write an AGENTS.md at its root that helps an AI agent work here effectively. 1) Explore the structure with file_list and read the key config + entry-point files. 2) Write AGENTS.md with file_write containing: project purpose (one paragraph), the tech stack, how to build / run / test (the real commands), the directory layout (what lives where), and any important conventions or gotchas you observed. Keep it factual and based on what you actually read — no guessing. If an AGENTS.md already exists, update it. ${ACT}`,

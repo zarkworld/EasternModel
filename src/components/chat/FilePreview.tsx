@@ -70,7 +70,7 @@ export function FilePreview({ node, root, onClose }: Props) {
 
     const run = async () => {
       if (!isWithinRoot(root, node.path)) {
-        setState({ status: 'error', message: 'This file sits outside the workspace root.' })
+        setState({ status: 'error', message:'此文件位于工作区根目录之外。' })
         return
       }
       const kind = previewKindFor(node.name)
@@ -86,7 +86,7 @@ export function FilePreview({ node, root, onClose }: Props) {
           })
           if (cancelled) return
           if (!data?.base64) {
-            setState({ status: 'error', message: 'The image could not be read.' })
+            setState({ status: 'error', message:'无法读取该图像。' })
             return
           }
           objectUrl = base64ToBlobUrl(data.base64, imageMimeFor(node.name))
@@ -110,7 +110,7 @@ export function FilePreview({ node, root, onClose }: Props) {
         setState({ status: 'text', text: capped.text, truncated: capped.truncated })
       } catch (e) {
         if (cancelled) return
-        setState({ status: 'error', message: e instanceof Error ? e.message : 'Preview failed' })
+        setState({ status: 'error', message: e instanceof Error ? e.message:'预览失败' })
       }
     }
 
@@ -142,8 +142,8 @@ export function FilePreview({ node, root, onClose }: Props) {
               onClick={() => setAllowScripts((v) => !v)}
               title={
                 allowScripts
-                  ? 'Scripts are running for this file. Click to turn them off.'
-                  : 'Scripts are off. This page is only rendered, not executed. Click to allow scripts for this file.'
+                  ? '此文件的脚本正在运行。点击关闭。'
+                  : '脚本已关闭。此页面仅渲染，不执行。点击允许此文件的脚本。'
               }
               className={`flex items-center gap-0.5 px-1 py-0.5 rounded text-[0.5rem] border transition-colors ${
                 allowScripts
@@ -153,13 +153,13 @@ export function FilePreview({ node, root, onClose }: Props) {
               data-testid="explorer-scripts-toggle"
             >
               {allowScripts ? <ShieldAlert size={9} /> : <ShieldCheck size={9} />}
-              <span>{allowScripts ? 'Scripts on' : 'Enable scripts'}</span>
+              <span>{allowScripts ? '脚本已开启' : '允许脚本'}</span>
             </button>
           </>
         )}
         <button
           onClick={onClose}
-          title="Close the preview"
+          title="关闭预览"
           className="flex items-center justify-center w-4 h-4 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/5 transition-colors shrink-0"
         >
           <X size={10} />
@@ -190,7 +190,7 @@ export function FilePreview({ node, root, onClose }: Props) {
           <div className="p-1">
             <CodeBlock code={state.text} language={previewLanguageFor(node.name)} />
             {state.truncated && (
-              <Hinweis className="px-1 pb-1">Shortened for the preview. Open the file to see the rest.</Hinweis>
+              <Hinweis className="px-1 pb-1">预览已缩短。打开文件查看全部内容。</Hinweis>
             )}
           </div>
         )}

@@ -21,7 +21,7 @@ interface Props {
 // Four lines of the 0.65rem / leading-relaxed reasoning text.
 const PREVIEW_MAX_H = 'max-h-[68px]'
 
-export function ThinkingBlock({ thinking, streaming, label = 'Thinking' }: Props) {
+export function ThinkingBlock({ thinking, streaming, label='思考中' }: Props) {
     const [open, setOpen] = useState(false)
     const previewRef = useRef<HTMLDivElement>(null)
 
@@ -47,10 +47,10 @@ export function ThinkingBlock({ thinking, streaming, label = 'Thinking' }: Props
             <button
                 onClick={() => setOpen((o) => !o)}
                 className="flex items-center gap-1.5 py-0.5 text-left hover:opacity-80 transition-opacity"
-                aria-label="Toggle thinking details"
+                aria-label="切换思考详情"
             >
                 <Brain size={10} className="text-blue-400/70 shrink-0" />
-                <span className={`t-micro italic pr-0.5 text-blue-400 ${streaming ? 'lu-tool-shimmer' : ''}`}>{streaming ? 'Thinking' : label}</span>
+                <span className={`t-micro italic pr-0.5 text-blue-400 ${streaming ? 'lu-tool-shimmer' : ''}`}>{streaming ? '思考中' : label}</span>
                 <ChevronDown
                     size={9}
                     className={`text-blue-400/50 transition-transform duration-[var(--motion-base)] ${open ? 'rotate-180' : ''}`}

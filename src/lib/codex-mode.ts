@@ -32,7 +32,7 @@ export const CODEX_MODES: readonly CodexMode[] = ['ask', 'bypass', 'plan'] as co
 export const CODEX_MODE_LABELS: Record<CodexMode, string> = {
   ask: 'Ask permissions',
   bypass: 'Bypass permissions',
-  plan: 'Plan mode',
+  plan: '计划模式',
 }
 
 /** One word, for the "Approve and run (Ask)" button and the composer trigger. */

@@ -13,7 +13,7 @@ const btnNo = 'flex items-center gap-1 px-2.5 py-1 rounded t-micro font-medium t
 
 const VIA_WORD: Record<string, string> = {
   local: 'read',
-  'exa-reader': 'read via Exa',
+  'exa-reader': '通过 Exa 读取',
   browser: 'browser',
   'search-snippet': 'snippet only',
 }
@@ -21,7 +21,7 @@ const VIA_WORD: Record<string, string> = {
 export function WebSourceCards({ cards }: { cards: SourceCard[] }) {
   if (cards.length === 0) return null
   return (
-    <ol data-testid="web-source-cards" aria-label="Sources" className="mt-1 mb-1.5 flex flex-wrap gap-1.5 max-w-2xl">
+    <ol data-testid="web-source-cards" aria-label="来源" className="mt-1 mb-1.5 flex flex-wrap gap-1.5 max-w-2xl">
       {cards.map((c) => (
         <li key={`${c.n}-${c.url}`}>
           <button
@@ -39,7 +39,7 @@ export function WebSourceCards({ cards }: { cards: SourceCard[] }) {
               </span>
             </span>
             {c.suspect
-              ? <AlertTriangle size={11} className="shrink-0 text-red-500" aria-label="This page contains text addressed to an AI" />
+              ? <AlertTriangle size={11} className="shrink-0 text-red-500" aria-label="此页面包含面向 AI 的文本" />
               : <ExternalLink size={10} className="shrink-0 text-gray-400 opacity-0 group-hover:opacity-100" />}
           </button>
         </li>
@@ -52,10 +52,10 @@ export function WebUrlAsk({ req }: { req: WebUrlRequest }) {
   const answer = useWebUrlConfirmStore((s) => s.answer)
   if (req.kind === 'action') return <BrowserActionAsk req={req} answer={answer} />
   return (
-    <div role="group" aria-label="Open a web address" data-testid="web-url-ask" className={`${box} px-3 py-2.5`}>
+    <div role="group" aria-label="打开网页地址" data-testid="web-url-ask" className={`${box} px-3 py-2.5`}>
       <div className="flex items-center gap-1.5">
         <Link2 size={13} className="shrink-0 text-gray-500 dark:text-gray-400" />
-        <p className="t-body font-medium text-gray-900 dark:text-gray-100">Open this address?</p>
+        <p className="t-body font-medium text-gray-900 dark:text-gray-100">打开此地址？</p>
       </div>
       <p className="mt-1 t-body break-all text-gray-900 dark:text-gray-100" data-testid="web-url-ask-url">{req.url}</p>
       <p className="mt-0.5 t-micro text-gray-600 dark:text-gray-400">{req.reason}</p>
@@ -77,10 +77,10 @@ export function WebUrlAsk({ req }: { req: WebUrlRequest }) {
  *  comes from Rust's look at the element, never from the model's words. */
 function BrowserActionAsk({ req, answer }: { req: WebUrlRequest; answer: (id: string, allow: boolean) => void }) {
   return (
-    <div role="group" aria-label="Allow an action in the LU browser" data-testid="browser-act-ask" className={`${box} px-3 py-2.5`}>
+    <div role="group" aria-label="允许在 LU 浏览器中执行操作" data-testid="browser-act-ask" className={`${box} px-3 py-2.5`}>
       <div className="flex items-center gap-1.5">
         <AppWindow size={13} className="shrink-0 text-gray-500 dark:text-gray-400" />
-        <p className="t-body font-medium text-gray-900 dark:text-gray-100">Do this in the LU browser?</p>
+        <p className="t-body font-medium text-gray-900 dark:text-gray-100">在 LU 浏览器中执行？</p>
       </div>
       <p className="mt-1 t-body break-words text-gray-900 dark:text-gray-100" data-testid="browser-act-ask-what">{req.url}</p>
       {req.host && <p className="mt-0.5 t-micro text-gray-600 dark:text-gray-400">on {req.host}</p>}

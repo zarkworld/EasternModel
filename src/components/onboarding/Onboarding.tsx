@@ -243,11 +243,11 @@ export function Onboarding() {
       {isTauri && (
         <div data-tauri-drag-region className="fixed top-0 left-0 right-0 h-8 z-50 flex items-center justify-end select-none">
           {!isMacOS() && (<>
-            <button onClick={handleMinimize} className={winBtn} aria-label="Minimize"><Minus size={ICON_SM} /></button>
+            <button onClick={handleMinimize} className={winBtn} aria-label="最小化"><Minus size={ICON_SM} /></button>
             {!ownWindow && (
-              <button onClick={handleMaximize} className={winBtn} aria-label="Maximize"><Square size={ICON_SM} /></button>
+              <button onClick={handleMaximize} className={winBtn} aria-label="最大化"><Square size={ICON_SM} /></button>
             )}
-            <button onClick={handleClose} className={`${winBtn} hover:bg-red-500 hover:text-white`} aria-label="Close"><XIcon size={ICON_SM} /></button>
+            <button onClick={handleClose} className={`${winBtn} hover:bg-red-500 hover:text-white`} aria-label="关闭"><XIcon size={ICON_SM} /></button>
           </>)}
         </div>
       )}
@@ -292,7 +292,7 @@ export function Onboarding() {
                 Der Zusatz „by LU Labs" bleibt eine Stufe kleiner, damit die
                 Groesse dem Namen gehoert und nicht der ganzen Zeile. */}
             <h1 className="text-[1.5rem] leading-[1.21] font-semibold tracking-tight">
-              LU <span className="text-[12px] font-normal opacity-60 align-middle">by LU Labs</span>
+              LU <span className="text-[12px] font-normal opacity-60 align-middle">由 LU Labs 提供</span>
             </h1>
             <p className={`text-[12px] leading-relaxed ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
               Private, local AI chat that works right away. No extra software to install. Your chats stay on your machine.
@@ -390,15 +390,15 @@ export function Onboarding() {
             exit={{ opacity: 0, y: -20 }}
           >
             <div className="w-3 h-3 rounded-full bg-green-400 mx-auto" />
-            <h2 className="text-base font-semibold">You're all set!</h2>
+            <h2 className="text-base font-semibold">一切就绪！</h2>
             <p className={`text-[12px] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
               {pulledModels.length > 0
                 ? `${pulledModels.length} model${pulledModels.length > 1 ? 's' : ''} installed. You're ready to go.`
                 : selectedBackend === BUILTIN_BACKEND_ID
-                ? 'The LU Engine is ready. Install a model anytime from the Models tab.'
+                ? 'LU 引擎已就绪。随时可在模型页安装模型。'
                 : detectedBackends.length > 0
                 ? `Connected to ${detectedBackends.find(b => b.id === selectedBackend)?.name || detectedBackends[0].name}. You're ready to go.`
-                : 'You can configure backends and install models anytime from Settings and the Models tab.'}
+                : '随时可在设置和模型页配置后端并安装模型。'}
             </p>
             <button onClick={finish} className={primaryBtn} disabled={handover.phase === 'running'}>
               {handover.phase === 'running' ? 'Opening LU…' : <>Get Started <ArrowRight size={14} /></>}

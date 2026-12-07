@@ -12,10 +12,10 @@
  * The one filled button of every state stands in the fixed footer of the
  * page, so it is on screen without scrolling on every phone and at every
  * text size; next to it at most one quiet second button. Per store:
- *  - open: "Get LU Cloud" opens the sheet of the three plans, the plans also
+ *  - open: "获取 LU Cloud" opens the sheet of the three plans, the plans also
  *    stand as rows on the page;
- *  - play: "Create account", the one sentence about buying, without a link;
- *  - appstore: "Sign in", no price, no plan, no other place to buy, and no
+ *  - play: "创建账户", the one sentence about buying, without a link;
+ *  - appstore: "登录", no price, no plan, no other place to buy, and no
  *    number before sign in (decision D2).
  */
 import { useState, type ReactNode } from 'react'
@@ -198,7 +198,7 @@ export default function CloudGatePage() {
           </>
         )
       }
-      // App Store: "Sign in" alone. An account made here cannot use LU Cloud without a purchase elsewhere (risk A2, D3).
+      // App Store: "登录" alone. An account made here cannot use LU Cloud without a purchase elsewhere (risk A2, D3).
       if (outwardNone(purchase)) return signIn(true)
       return (
         <>

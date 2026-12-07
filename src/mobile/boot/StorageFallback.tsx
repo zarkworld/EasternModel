@@ -7,7 +7,7 @@
  * does not have to remove anything here.
  *
  * Three cases:
- *   quota       localStorage is full: a toast with "Manage storage"
+ *   quota       localStorage is full: a toast with "管理存储"
  *   nowhere     a store could not be written at all: a line that stays until
  *               a write works again
  *   elsewhere   a write took the slower way and is safe: one quiet toast

@@ -24,8 +24,8 @@ export function CloudOutageBanner() {
       <button
         onClick={dismiss}
         className="self-center shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 transition-opacity"
-        aria-label="Dismiss. It comes back when LU Cloud posts a new update."
-        title="Dismiss. It comes back when LU Cloud posts a new update."
+        aria-label="忽略。LU Cloud 发布新更新时会再次出现。"
+        title="忽略。LU Cloud 发布新更新时会再次出现。"
       >
         <X size={11} />
       </button>

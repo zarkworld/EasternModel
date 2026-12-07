@@ -75,7 +75,7 @@ function StarterCard({ model, fit, recommended, selected, installed, locked, onP
             {recommended ? <Tag accent>{S.common.recommended}</Tag> : null}
             {installed ? <Tag>{S.common.installed}</Tag> : null}
             {model.thinking ? <Tag>{S.models.tagThinking}</Tag> : null}
-            {/* The same marks as the card of the catalogue: this card showed "Thinking" alone (acceptance Android 8 GB, B14). */}
+            {/* The same marks as the card of the catalogue: this card showed "思考中" alone (acceptance Android 8 GB, B14). */}
             {model.agent === true ? (
               <span style={{ display: 'contents' }} data-testid="m-onboarding-model-tools">
                 <Tag>{S.models.tagTools}</Tag>

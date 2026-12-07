@@ -16,9 +16,9 @@ import type { VoiceLine, VoiceToolLine } from '../../lib/voice/session-state'
 const hintCls = 't-micro leading-relaxed text-gray-500 dark:text-gray-400'
 
 const PHASE_TEXT: Record<ComputerTask['phase'], string> = {
-  looking: 'Looking at the screen',
-  deciding: 'Choosing the next step',
-  acting: 'Acting',
+  looking: '正在查看屏幕',
+  deciding: '正在选择下一步',
+  acting: '正在执行',
 }
 
 /** The step of the running screen task, in a few words. */
@@ -139,7 +139,7 @@ export function ComputerActivity({ className = '' }: { className?: string }) {
   return (
     <div className={`space-y-2 ${className}`} data-testid="computer-activity">
       {task && <TaskProgress task={task} />}
-      {items.length === 0 && !task && <p className={hintCls}>Nothing was done on the screen yet.</p>}
+      {items.length === 0 && !task && <p className={hintCls}>屏幕上尚未执行任何操作。</p>}
       {items.map((item) => item.kind === 'thought' ? (
         <div key={item.key} data-role="thought">
           <VoiceThought line={item.line} />
@@ -151,7 +151,7 @@ export function ComputerActivity({ className = '' }: { className?: string }) {
       ) : item.kind === 'text' ? (
         <p key={item.key} data-role="text" className="t-micro leading-relaxed text-gray-600 whitespace-pre-wrap break-words">{item.text}</p>
       ) : (
-        <div key={item.key} role="group" aria-label="Tools">
+        <div key={item.key} role="group" aria-label="工具">
           <ToolCallBand calls={item.calls} />
         </div>
       ))}

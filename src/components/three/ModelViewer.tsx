@@ -20,25 +20,25 @@ import {
 } from '../../api/blender'
 
 export const VIEWER_TEXT = {
-  hint: 'Drag to turn. Scroll to zoom.',
-  hintTouch: 'Drag to turn. Pinch to zoom.',
-  turn: 'Turn by itself',
-  looks: { color: 'Color', clay: 'Clay', wireframe: 'Wireframe' } as Record<MeshLook, string>,
-  backdrop: 'Light or dark background',
-  reset: 'Reset view',
-  fullscreen: 'Full screen',
+  hint:'拖动旋转。滚轮缩放。',
+  hintTouch: '拖动旋转。双指缩放。',
+  turn: '自动旋转',
+  looks: { color: '颜色', clay: 'Clay', wireframe: '线框' } as Record<MeshLook, string>,
+  backdrop: '浅色或深色背景',
+  reset: '重置视图',
+  fullscreen: '全屏',
   download: 'Download',
-  loading: 'Opening your model…',
-  heavy: 'This model is too heavy to show here. You can still download it.',
-  showAnyway: 'Show it anyway',
-  noWebgl: 'The 3D view needs graphics acceleration, and it is off on this device. You can still download the model.',
-  saveFailed: 'This format could not be made from this model. The GLB download still works.',
+  loading: '正在打开你的模型…',
+  heavy: '此模型太大，无法在此展示。你仍可以下载它。',
+  showAnyway: '仍然显示',
+  noWebgl: '3D 视图需要图形加速，而此设备上它是关闭的。你仍可以下载模型。',
+  saveFailed: '无法用此模型生成该格式。GLB 下载仍可用。',
   // Only a server that says the file is gone may say "expired" (C3D 3.1.4).
-  gone: 'This model is no longer stored. It may have expired.',
-  signedOut: 'Sign in to LU Cloud again to open this model.',
-  unreachable: 'The model could not be fetched right now.',
-  tryAgain: 'Try again',
-  showFailed: 'This model could not be shown. You can still download it.',
+  gone: '此模型已不再存储，可能已过期。',
+  signedOut: '请重新登录 LU Cloud 以打开此模型。',
+  unreachable: '暂时无法获取该模型。',
+  tryAgain: '重试',
+  showFailed: '无法展示此模型。你仍可以下载它。',
 }
 
 /** What the view says when there are no bytes. */
@@ -225,7 +225,7 @@ export default function ModelViewer({ item, className, onFullscreen, touch }: Mo
 
   const turnBtn = <Btn touch={touch} title={VIEWER_TEXT.turn} pressed={turning} onClick={() => setTurning((t) => !t)} testid="mv-turn"><RefreshCw size={14} /></Btn>
   const looks = (
-    <div className="flex gap-px rounded-lg bg-black/50 backdrop-blur overflow-hidden" role="group" aria-label="Look">
+    <div className="flex gap-px rounded-lg bg-black/50 backdrop-blur overflow-hidden" role="group" aria-label="外观">
       {LOOKS.map((l) => (
         <button
           key={l}

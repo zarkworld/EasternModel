@@ -107,7 +107,7 @@ function usePhoneVoices(): { phone: PhoneVoices | null; lookAgain: () => void } 
 /** The preview sentence is English. Without a picked voice the phone is told so, or a German phone reads it with its German voice. */
 const PREVIEW_LANG = 'en-US'
 
-/** So many voices of the language of the phone are listed before "Show all". */
+/** So many voices of the language of the phone are listed before "显示全部". */
 const NEAR_VOICES_MAX = 6
 
 export default function VoicePage() {
@@ -208,7 +208,7 @@ export default function VoicePage() {
   const cloudState = status === 'probing' ? 'probing' : !signedIn ? 'signed-out' : cloudUsable ? 'ready' : 'no-plan'
   const dictation = dictationState({ probing: status === 'probing', signedIn, cloudUsable, micDenied, online })
 
-  // The voices of this phone: those of its language first, the rest behind "Show all". The picked one is always in sight.
+  // The voices of this phone: those of its language first, the rest behind "显示全部". The picked one is always in sight.
   const language = typeof navigator !== 'undefined' ? navigator.language : ''
   const sorted = sortVoicesFor(phone?.voices ?? [], language)
   const near = sorted.near.length > 0 ? sorted.near.slice(0, NEAR_VOICES_MAX) : (phone?.voices ?? []).slice(0, NEAR_VOICES_MAX)

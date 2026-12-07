@@ -155,7 +155,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
         }
       }
       if (!ok) {
-        setDownloadError('Cannot reach Ollama (localhost:11434). Open the Ollama app or run `ollama serve`, then retry.')
+        setDownloadError('无法连接 Ollama（localhost:11434）。打开 Ollama 应用或运行 `ollama serve`，然后重试。')
         return
       }
     }
@@ -168,7 +168,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
     if (useBuiltinPath) {
       destDir = await luEngineDownloadDir()
       if (!destDir) {
-        setDownloadError('Could not create the LU Engine model folder. Check app permissions and retry.')
+        setDownloadError('无法创建 LU 引擎模型文件夹。请检查应用权限后重试。')
         return
       }
     } else if (!useOllamaPath) {
@@ -180,7 +180,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
       // zaehlt die `useState` des Ordners).
       destDir = settingsOverride || (await detectProviderModelPath(providers.openai?.name || 'LM Studio'))
       if (!destDir) {
-        setDownloadError('Could not determine model directory. Please check app permissions, or set a custom path in Settings → Models.')
+        setDownloadError('无法确定模型目录。请检查应用权限，或在 设置 → 模型 中设置自定义路径。')
         return
       }
     }
@@ -505,11 +505,11 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
           ueber einer Liste eigener Modelle waere schlicht gelogen. */}
       <div className="text-center mb-3">
         <h2 className="text-base font-semibold mb-1">
-          {hatEigeneModelle ? 'Pick your chat model' : 'Pick a starter model'}
+          {hatEigeneModelle ? '选择你的聊天模型' : '选择一个入门模型'}
         </h2>
         <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
           {hatEigeneModelle
-            ? 'Choose the model LU should open with. You can switch anytime from the picker next to the message box.'
+            ? '选择 LU 启动时使用的模型。随时可以在消息框旁的选择器中切换。'
             : 'One small model to get you running. You can browse and install more from the Models tab once you\'re in.'}
         </p>
       </div>
@@ -523,7 +523,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
           dieselbe Sache. */}
       {hatEigeneModelle && (
         <div className="space-y-1.5">
-          <p className={`t-micro ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Models you already have</p>
+          <p className={`t-micro ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>你已有的模型</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[30vh] overflow-y-auto scrollbar-thin pr-1">
             {(installedModels ?? []).map((choice) => {
               const gewaehlt = activeModel === choice.id
@@ -560,11 +560,11 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
         <div className="flex gap-4 justify-center">
           <button onClick={() => setModelSubTab('uncensored')} className={`flex items-center gap-2 transition-all ${modelSubTab === 'uncensored' ? 'opacity-100' : 'opacity-40 hover:opacity-70'}`}>
             <div className={`w-1 h-4 rounded-full ${modelSubTab === 'uncensored' ? 'bg-red-500' : 'bg-red-500/50'}`} />
-            <span className="text-[0.65rem] font-semibold uppercase tracking-wider">Unfiltered</span>
+            <span className="text-[0.65rem] font-semibold uppercase tracking-wider">无过滤</span>
           </button>
           <button onClick={() => setModelSubTab('mainstream')} className={`flex items-center gap-2 transition-all ${modelSubTab === 'mainstream' ? 'opacity-100' : 'opacity-40 hover:opacity-70'}`}>
             <div className={`w-1 h-4 rounded-full ${modelSubTab === 'mainstream' ? 'bg-blue-500' : 'bg-blue-500/50'}`} />
-            <span className="text-[0.65rem] font-semibold uppercase tracking-wider">Mainstream</span>
+            <span className="text-[0.65rem] font-semibold uppercase tracking-wider">主流</span>
           </button>
         </div>
       )}
@@ -576,7 +576,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
               Downloading <span className="font-mono font-medium">{currentModel?.label || pullingModel}</span>...
             </p>
           </div>
-          <p className={`text-[0.6rem] mb-1.5 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{currentDownload?.status || 'Starting...'}</p>
+          <p className={`text-[0.6rem] mb-1.5 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{currentDownload?.status || '启动中…'}</p>
           {currentDownload?.total ? (
             <>
               <ProgressBar progress={progress} />
@@ -595,7 +595,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
       {/* Nur wenn darueber schon eine Liste steht: sonst haette der
           Bildschirm eine Zwischenueberschrift ueber seinem einzigen Inhalt. */}
       {hatEigeneModelle && (
-        <p className={`t-micro ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Or install another one</p>
+        <p className={`t-micro ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>或安装另一个</p>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[50vh] overflow-y-auto scrollbar-thin pr-1">
@@ -615,7 +615,7 @@ export function ModelsStep({ skin, scan, fleet, step, setStep, pulledModels, set
           const advisory = sharedMemory
             ? sharedMemoryAdvisory(model, systemVRAM)
             : systemVRAM !== null && systemVRAM < model.vramGB
-              ? 'Full GPU offload may not fit. Use CPU/offload settings or skip local setup.'
+              ? '完整 GPU 卸载可能装不下。请使用 CPU/卸载设置，或跳过本地配置。'
               : ''
           return (
             <button

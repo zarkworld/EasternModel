@@ -3,7 +3,7 @@
  *
  * The app wide level of every tool group a phone has (parts/permission-groups.ts),
  * the two limits of a sub agent, the Agent mode intro and the reset.
- * With a chat model that runs on this phone the row "Sub agents" is locked with
+ * With a chat model that runs on this phone the row "子代理" is locked with
  * its reason and the two limits are not shown (lib/phone-sub-agents.ts).
  * Terminal, Desktop, Image and Video have no tools on a phone and are not listed.
  */

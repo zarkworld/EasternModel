@@ -1,12 +1,12 @@
 /**
  * A1 Welcome. Route /welcome, first step of the onboarding, strand 4.
  *
- * Says what LU is on a phone and offers the way in. A1.1 "Get started" goes
+ * Says what LU is on a phone and offers the way in. A1.1 "开始使用" goes
  * to A2. A1.2 "I have an LU Cloud account" opens the account page (E2) as a
  * page of the flow; once the user is signed in the flow moves on to A2,
  * where "Skip, use Cloud only" is offered.
  *
- * "Restoring your chats" after a lost WebView storage is shown by the boot
+ * "正在恢复你的聊天" after a lost WebView storage is shown by the boot
  * (boot/index.tsx) before this page exists, so it has no state here.
  */
 import { useEffect, useRef } from 'react'

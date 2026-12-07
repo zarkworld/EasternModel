@@ -51,7 +51,7 @@ export function HubLine({ children, className, ...rest }: { children: ReactNode;
 const PHOTO = '__photo'
 
 /** "→ Bean ▾": the character a person or the portrait becomes. The list is
- *  the characters with a picture, then "Upload a photo…", which takes any
+ *  the characters with a picture, then "上传照片…", which takes any
  *  photo without saving it. */
 export function CharacterPick({ name, image, onCharacter, onPhoto, label, disabled, inputData }: {
   name: string | null
@@ -67,13 +67,13 @@ export function CharacterPick({ name, image, onCharacter, onPhoto, label, disabl
   const list = useHubList().filter((c) => !!c.image || (c.photos?.length ?? 0) > 0)
   const file = useRef<HTMLInputElement>(null)
   const picked = list.find((c) => c.name === name)
-  const current = name ?? (image ? 'Photo' : null)
+  const current = name ?? (image ? '照片' : null)
   const options: SelectOption[] = [
     ...list.map((c) => ({ value: c.key, label: c.name, sublabel: c.meta, lead: <HubAvatar name={c.name} image={c.image} size={18} /> })),
-    { value: PHOTO, label: 'Upload a photo…', lead: <Plus size={14} className="hub-dim" /> },
+    { value: PHOTO, label: '上传照片…', lead: <Plus size={14} className="hub-dim" /> },
   ]
   // The closed field shows what is set; a photo that is not a listed
-  // character shows as "Photo" with its own picture.
+  // character shows as "照片" with its own picture.
   if (current && !picked) options.unshift({ value: '__current', label: current, lead: <HubAvatar name={current} image={image} size={20} /> })
   return (
     <span className="flex shrink-0 items-center gap-2.5">
@@ -93,7 +93,7 @@ export function CharacterPick({ name, image, onCharacter, onPhoto, label, disabl
           textClassName="w-[92px] hub-fs-14 font-medium"
           ariaLabel={label}
           align="right"
-          placeholder="Choose"
+          placeholder="选择"
           value={picked?.key ?? (current ? '__current' : '')}
           options={options.map((o) => (o.value === picked?.key ? { ...o, lead: <HubAvatar name={o.label} image={picked?.image} size={20} /> } : o))}
           onChange={(v) => {

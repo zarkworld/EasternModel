@@ -8,14 +8,14 @@ import { formatBytes } from './formatters'
 
 export const PLACE_LABEL: Record<PlaceId, string> = {
   models: 'Models (LU Engine)',
-  comfyModels: 'ComfyUI models',
+  comfyModels: 'ComfyUI 模型',
   gallery: 'Gallery',
   runtime: 'Voice engine and Python',
 }
 
 export const GROUP_LABEL: Record<ItemGroup, string> = {
   models: 'LU Engine models',
-  comfyModels: 'ComfyUI models',
+  comfyModels: 'ComfyUI 模型',
   gallery: 'Gallery pictures and videos',
   runtime: 'Voice engine, read-aloud voices and LU\'s Python',
 }
@@ -107,7 +107,7 @@ export function enoughSpace(plan: StoragePlan, wanted: number): boolean {
 
 /** What the confirmation says before a single file moves. */
 export function moveConfirmText(plan: StoragePlan, onWindows: boolean): string {
-  const bin = onWindows ? 'Recycle Bin' : 'Trash'
+  const bin = onWindows ? '回收站' : '回收站'
   const stops = plan.stops.length ? `LU stops ${plan.stops.join(' and ')} first; ${plan.stops.length === 1 ? 'it starts' : 'they start'} again the next time you use ${plan.stops.length === 1 ? 'it' : 'them'}. ` : ''
   return `${stops}Files on the same drive are renamed. Files going to another drive are copied, checked, and only then removed from the old place, so every file is always in one place at least. A file that is already in the new folder is never replaced, both copies stay. Nothing else is deleted, and empty old folders stay. The voice engine and LU's Python are copied, started once from the new folder, and then the old folders go to the ${bin}. A large move can take a while; you can cancel between files.`
 }

@@ -58,7 +58,7 @@ export function CompactThresholdInput() {
 
   return (
     <input
-      aria-label="Auto-compact at"
+      aria-label="自动压缩阈值"
       type="number"
       value={draft ?? String(stored)}
       disabled={disabled}

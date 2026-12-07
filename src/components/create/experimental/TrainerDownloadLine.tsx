@@ -32,7 +32,7 @@ export function TrainerDownloadLine() {
     return (
       <div className="flex flex-col items-center gap-1.5 w-full max-w-full">
         <div className="flex items-center justify-center gap-2 max-w-full" data-testid="trainer-download-line">
-          <span className="t-label text-gray-500 truncate" title={job.phase}>{stopping ? 'Stopping…' : jobLine(job)}</span>
+          <span className="t-label text-gray-500 truncate" title={job.phase}>{stopping ? '停止中…' : jobLine(job)}</span>
           {job.canCancel && !stopping && (
             <button
               type="button"

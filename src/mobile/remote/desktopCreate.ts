@@ -938,7 +938,7 @@ interface RawAnswer {
 async function rawGet(ch: DesktopChannel, path: string, kind: string, signal?: AbortSignal): Promise<RawAnswer> {
   const callId = `computer-${kind}-${newClientRequestId()}`
   const onAbort = () => void ch.invoke('remote_sealed_cancel', { callId }).catch(() => {})
-  if (signal?.aborted) throw new ComputerCreateError('aborted', 'Stopped.')
+  if (signal?.aborted) throw new ComputerCreateError('aborted', '已停止。')
   signal?.addEventListener('abort', onAbort, { once: true })
   try {
     const answer = (await ch.invoke('remote_sealed_request', {

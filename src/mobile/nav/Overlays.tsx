@@ -18,7 +18,7 @@ function SheetSlot({ entry, isTop, depth }: { entry: SheetEntry; isTop: boolean;
   const broken = (retry?: () => void) => (
     <Sheet title={title}>
       <ErrorState
-        title="This could not be shown"
+        title="无法显示"
         testid="m-sheet-error"
         actions={
           <>

@@ -1,7 +1,7 @@
 /**
  * Settings → Agent → Allowed commands (CA K4).
  *
- * The commands the user said "always allow here" for, per folder, with a way
+ * The commands the user said "此处始终允许" for, per folder, with a way
  * to take each one back. Nothing is added from this screen: a rule only comes
  * from the user's own click on a waiting command.
  */
@@ -9,7 +9,7 @@ import { X } from 'lucide-react'
 import { useCommandRulesStore } from '../../stores/commandRulesStore'
 
 function scopeLabel(scope: string): string {
-  return scope.startsWith('chat:') ? 'One chat’s own folder' : scope
+  return scope.startsWith('chat:') ? '单个对话自己的文件夹' : scope
 }
 
 export function CommandRulesSettings() {
@@ -23,7 +23,7 @@ export function CommandRulesSettings() {
         Commands that run without asking, because you chose “Always allow … here” on one of them. They only apply in that folder, every part of a combined command must be on the list, and dangerous commands stay blocked whatever this list says.
       </div>
       {scopes.length === 0 ? (
-        <div className="t-micro text-gray-500">None yet.</div>
+        <div className="t-micro text-gray-500">暂无。</div>
       ) : (
         scopes.map((scope) => (
           <div key={scope} className="rounded border border-gray-200 dark:border-white/10 p-2">

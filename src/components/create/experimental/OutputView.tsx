@@ -139,7 +139,7 @@ export function GeneratingView() {
         <BatchQueue />
         {preview && (
           <figure className="flex-1 min-h-0 flex items-center gap-4" data-testid="render-live-preview">
-            <img src={preview} alt="Live preview of the video being rendered" className="h-full min-h-0 w-auto max-h-56 max-w-[22rem] rounded-lg border border-white/10 object-contain" />
+            <img src={preview} alt="正在渲染的视频实时预览" className="h-full min-h-0 w-auto max-h-56 max-w-[22rem] rounded-lg border border-white/10 object-contain" />
             {/* C45 (Discord 05.11.): read as a broken video preview.
                 ComfyUI decodes one frame of the video latent per step, never
                 the motion, so the caption says it is a still on purpose. */}
@@ -153,7 +153,7 @@ export function GeneratingView() {
             No preview picture for this run. ComfyUI sends one from its December 2025 versions on, and not for every model. The video shows here when it is done.
           </p>
         )}
-        <p className="t-body text-gray-300 tracking-wide">{progressText || 'Generating…'}</p>
+        <p className="t-body text-gray-300 tracking-wide">{progressText || '生成中…'}</p>
         {isLoading && !isMlxImageHost() && <ColdLoadLine />}
         {scenes && <SceneProgress />}
         {progress > 0 && !scenes && (
@@ -276,23 +276,23 @@ export function ResultView({ item, onFullscreen, onShowPrompt, onSendToEditor, o
         )}
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {onSendToEditor && item.type === 'image' && !item.unavailable && (
-            <IconBtn title="Edit with mask" onClick={onSendToEditor}><Wand2 size={14} /></IconBtn>
+            <IconBtn title="用蒙版编辑" onClick={onSendToEditor}><Wand2 size={14} /></IconBtn>
           )}
           {onAnimate && item.type === 'image' && !item.unavailable && (
-            <IconBtn title="Animate this image" onClick={onAnimate}><Film size={14} /></IconBtn>
+            <IconBtn title="让此图片动起来" onClick={onAnimate}><Film size={14} /></IconBtn>
           )}
           {onSaveCharacter && isVideo && !item.unavailable && (
-            <IconBtn title="Use frames of this video for a character" onClick={onSaveCharacter}><UserRoundPlus size={14} /></IconBtn>
+            <IconBtn title="使用此视频的帧创建角色" onClick={onSaveCharacter}><UserRoundPlus size={14} /></IconBtn>
           )}
           <IconBtn
-            title={item.unavailable ? 'Download needs the local engine' : 'Download'}
+            title={item.unavailable ? '下载需要本地引擎' : '下载'}
             disabled={item.unavailable}
             onClick={download}
           >
             <Download size={14} />
           </IconBtn>
           {!isAudio && (
-            <IconBtn title="Fullscreen" onClick={onFullscreen}><Maximize2 size={14} /></IconBtn>
+            <IconBtn title="全屏" onClick={onFullscreen}><Maximize2 size={14} /></IconBtn>
           )}
           {/* Discord 2026-09-28 (#feature-requests "DELETE BUTTON"):
               delete from the big view too, not only from the tile's corner.
@@ -324,7 +324,7 @@ export function ResultView({ item, onFullscreen, onShowPrompt, onSendToEditor, o
             <button
               type="button"
               onClick={onShowPrompt ?? onFullscreen}
-              title="Show the prompt and settings of this result"
+              title="显示此结果的提示词和设置"
               className="shrink-0 underline underline-offset-2 hover:text-gray-300"
               data-testid="result-prompt-open"
             >

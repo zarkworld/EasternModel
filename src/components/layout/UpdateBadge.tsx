@@ -55,13 +55,13 @@ export function UpdateBadge() {
   // the badge says what it wants in words. It still collapses to the icon on a
   // narrow window, where the header has no room for a label.
   const label = isDownloaded
-    ? 'Restart to update'
+    ? '重启以更新'
     : isDownloading
       ? `Updating ${downloadProgress}%`
       : isInstalling
-        ? 'Installing'
+        ? '正在安装'
         : isError
-          ? 'Update failed'
+          ? '更新失败'
           : `Update to v${latestVersion}`
 
   return (
@@ -79,7 +79,7 @@ export function UpdateBadge() {
                 : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10'
         }`}
         title={
-          isDownloaded ? 'Update ready, click to restart'
+          isDownloaded ? '更新就绪，点击重启'
             : isDownloading ? `Downloading update... ${downloadProgress}%`
               : `Update available: v${latestVersion}`
         }
@@ -138,17 +138,17 @@ export function UpdateBadge() {
                     : isError ? 'text-red-700 dark:text-red-400/70'
                       : 'text-emerald-700 dark:text-emerald-400/70'
               }`}>
-                {isDownloaded ? 'Ready to Install'
-                  : isDownloading ? 'Downloading Update'
+                {isDownloaded ? '可以安装'
+                  : isDownloading ? '正在下载更新'
                     : isInstalling ? 'Installing...'
-                      : isError ? 'Update Error'
-                        : 'Update Available'}
+                      : isError ? '更新错误'
+                        : '有可用更新'}
               </span>
               {!isDownloading && !isInstalling && (
                 <button
                   onClick={(e) => { e.stopPropagation(); dismissUpdate(); setOpen(false) }}
                   className="p-0.5 rounded text-gray-600 hover:text-gray-300 transition-colors"
-                  title="Dismiss"
+                  title="忽略"
                 >
                   <X size={12} />
                 </button>
@@ -179,7 +179,7 @@ export function UpdateBadge() {
                   <span className="text-[0.55rem] text-gray-500">
                     {/* The steps of LU's own install have a name instead of a
                         percentage; the plugin's download has only the bar. */}
-                    {progressNote ?? (isDownloaded ? 'Download complete' : `${downloadProgress}%`)}
+                    {progressNote ?? (isDownloaded ? '下载完成' : `${downloadProgress}%`)}
                   </span>
                   {totalBytes > 0 && (
                     <span className="text-[0.55rem] text-gray-600">

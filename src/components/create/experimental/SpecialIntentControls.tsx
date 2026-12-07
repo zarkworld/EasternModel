@@ -144,7 +144,7 @@ export function CharacterDownload({ lora }: { lora: CloudLora }) {
         disabled={busy}
         className={cn('flex items-center gap-1 p-1', busy ? 'text-gray-400' : 'text-gray-600 hover:text-gray-200')}
         title={busy ? `Saving the .safetensors file${percent === null ? '…' : `, ${percent}%`}` : 'Download the .safetensors file'}
-        aria-label="Download character"
+        aria-label="下载角色"
         data-testid="character-download"
       >
         {busy ? <Loader2 size={11} className="animate-spin" /> : <Download size={11} />}
@@ -155,8 +155,8 @@ export function CharacterDownload({ lora }: { lora: CloudLora }) {
           onClick={() => { setCancelling(true); running.abort() }}
           disabled={cancelling}
           className={cn('p-1', cancelling ? 'text-gray-500' : 'text-gray-600 hover:text-red-400')}
-          title={cancelling ? 'Cancelling the download…' : 'Cancel the download'}
-          aria-label="Cancel download"
+          title={cancelling ? '正在取消下载…' : '取消下载'}
+          aria-label="取消下载"
           data-testid="character-download-cancel"
         >
           <X size={11} />
@@ -195,18 +195,18 @@ function CharacterPanel() {
         <div className="hub-train">
           <TrainHead
             now="train"
-            title={trainImages.length < MIN_TRAIN_IMAGES ? `Add ${MIN_TRAIN_IMAGES - trainImages.length} more photos` : !triggerWord.trim() ? 'Type a trigger word' : 'Ready to train'}
+            title={trainImages.length < MIN_TRAIN_IMAGES ? `Add ${MIN_TRAIN_IMAGES - trainImages.length} more photos` : !triggerWord.trim() ? '输入触发词' : '可以开始训练'}
             line={<>{trainImages.length}/{maxTrainImages(backend)} photos added{trainImages.length < MIN_TRAIN_IMAGES ? `, need at least ${MIN_TRAIN_IMAGES}` : ''}</>}
           />
           <TrainWord
             value={triggerWord}
             onChange={setTriggerWord}
-            label="Trigger word"
-            placeholder="Trigger word, e.g. davechar"
-            help="You type this word in a prompt to get this face."
+            label="触发词"
+            placeholder="触发词，例如 davechar"
+            help="在提示词中输入这个词即可得到这张脸。"
             after={<TriggerWordNote />}
           />
-          <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : 'Type a trigger word first.'} />
+          <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : '请先输入触发词。'} />
           {/* Said before the training, not after it (3.0.8): only a Z-Image
               character can come to this computer. */}
           <p data-testid="cloud-train-family-note" className={`w-full text-center t-micro ${HINWEIS_TEXT.ruhig}`}>
@@ -227,7 +227,7 @@ function CloudCharacterNotes() {
     <p className="hub-dim pt-3 text-center hub-fs-125" data-testid="character-use-hint">
       {selectedCharacter
         ? <>Put “{selectedCharacter.triggerWord}” in your prompt to summon the character.</>
-        : 'Pick a character in the head line, or train one from photos.'}
+        : '在首行选择一个角色，或用照片训练一个。'}
     </p>
   )
 }
@@ -267,7 +267,7 @@ function TrainerPathField({
   )
 }
 
-// Z5 (box-gruen/b, e2e Windows, 18.09.2026): "Reinstall trainer" hat bisher
+// Z5 (box-gruen/b, e2e Windows, 18.09.2026): "重装训练器" hat bisher
 // install_character_trainer im selben Moment ausgeloest, in dem der Knopf
 // geklickt wurde, ohne Bestaetigung, ohne Chance, vorher zu sehen, was
 // passiert. Die Rust-Seite loescht `<root>` dabei NICHT (siehe Doc-Kommentar
@@ -298,7 +298,7 @@ function TrainerReinstallModal({
   onConfirm: () => void
 }) {
   return (
-    <Modal open={open} onClose={onClose} title="Reinstall the trainer?">
+    <Modal open={open} onClose={onClose} title="重新安装训练器？">
       <div className="space-y-4 text-sm text-gray-200">
         <p className="t-body leading-relaxed text-gray-300">
           This sets up the trainer's Python environment again: PyTorch and musubi-tuner get reinstalled. Your training photos and downloaded base models are not touched. Setup needs about 3 GB of downloads, same as the first install.
@@ -412,7 +412,7 @@ function LocalTrainControls() {
   // field was pre-filled and they clear it on purpose), stop overwriting
   // their edit with the backend's current root on every poll.
   const [pathTouched, setPathTouched] = useState(false)
-  // Z5 (box-gruen/b): der Bestaetigungsdialog vor "Reinstall trainer".
+  // Z5 (box-gruen/b): der Bestaetigungsdialog vor "重装训练器".
   const [reinstallOpen, setReinstallOpen] = useState(false)
 
   const refresh = useCallback(() => {
@@ -449,7 +449,7 @@ function LocalTrainControls() {
   const installPath = pathTouched ? typedPath : status?.customized ? status.root : (status?.suggestedRoot ?? '')
 
   // A base-file download outlives this panel. Leave the tab and come back and
-  // the button read "Download base files" again with no note, while the 19 GB
+  // the button read "下载基础文件" again with no note, while the 19 GB
   // kept flowing in the tray (Phase G, Windows box, 06.09.2026). On mount the
   // meter picks a running download back up, and the poll below carries on.
   useEffect(() => {
@@ -484,7 +484,7 @@ function LocalTrainControls() {
         if (pct !== null) {
           setBasePct(pct)
           const line = bytes && bytes.total > 0
-            ? trainDownloadLine('Downloading base files', bytes.done, bytes.total, bytes.speed)
+            ? trainDownloadLine('正在下载基础文件', bytes.done, bytes.total, bytes.speed)
             : `Downloading base files (${pct}% of ${aboutSize(baseBytes(fetching.length ? fetching : files))})...`
           setNote([line, ...startProblems.current.map((p) => `Did not start: ${p}`)].join('\n'))
           return
@@ -494,7 +494,7 @@ function LocalTrainControls() {
         const s = await characterTrainerStatus(baseRef.current).catch(() => null)
         if (s) setStatus(s)
         if (failed) {
-          setNote(failed.error ?? 'Download failed. Check your connection and retry.')
+          setNote(failed.error ?? '下载失败。请检查网络后重试。')
           setBusy(null)
         } else if (s?.basesReady) {
           setNote(null)
@@ -511,9 +511,9 @@ function LocalTrainControls() {
 
   const runInstall = async (path: string) => {
     setBusy('install')
-    setNote('Setting up the trainer...')
+    setNote('正在配置训练器…')
     try { await installCharacterTrainer(path.trim() || undefined) } catch (e) {
-      setNote(e instanceof Error ? e.message : 'Install could not start.')
+      setNote(e instanceof Error ? e.message:'安装无法启动。')
       setBusy(null)
     }
   }
@@ -540,7 +540,7 @@ function LocalTrainControls() {
   const startBases = async () => {
     if (!status) return
     setBusy('bases')
-    setNote('Starting the downloads...')
+    setNote('正在开始下载…')
     const missing = missingTrainerBases(status, trainBaseId)
     // Same tray registration the Create install cards do: without it the header
     // Downloads tray reads "No active downloads" through a multi GB transfer and
@@ -562,7 +562,7 @@ function LocalTrainControls() {
         else if (r?.status === 'exists') alreadyThere.push(f)
         else startProblems.current.push(`${f.label}: ${r?.error ?? 'the download did not start.'}`)
       } catch (e) {
-        startProblems.current.push(`${f.label}: ${e instanceof Error ? e.message : 'the download did not start.'}`)
+        startProblems.current.push(`${f.label}: ${e instanceof Error ? e.message:'下载未能开始。'}`)
       }
       dl.startPolling()
     }
@@ -585,14 +585,14 @@ function LocalTrainControls() {
   if (!status.envReady || (busy === 'install' && status.install.status === 'installing')) {
     return (
       <div className="hub-train">
-        <TrainHead now="trainer" title="Set up the trainer" line="A one-time setup. Training then runs on your graphics card." />
+        <TrainHead now="trainer" title="设置训练器" line="一次性设置。之后训练在你的显卡上运行。" />
         <TrainerDownloadLine />
         <Button size="lg" variant="primary" icon={Download} loading={busy === 'install'} disabled={busy === 'install'} onClick={startInstall}>
-          {busy === 'install' ? 'Setting up…' : 'Set up trainer'}
+          {busy === 'install' ? 'Setting up…' : '配置训练器'}
         </Button>
         {note && <div role="status" tabIndex={0} className="hub-dim hub-fs-125 max-w-[460px] max-h-40 overflow-y-auto select-text whitespace-pre-wrap text-center break-words">{note}</div>}
         {busy !== 'install' && (
-          <TrainMore label="Install location">
+          <TrainMore label="安装位置">
             <TrainerPathField
               value={installPath}
               onChange={(v) => { setTypedPath(v); setPathTouched(true) }}
@@ -619,14 +619,14 @@ function LocalTrainControls() {
       <div className="hub-train">
         <TrainHead now="bases" title={`Download the ${base.label} base model`} line={missingBasesLine(missingBases, trainBaseId)} />
         <Button size="lg" variant="primary" icon={Download} loading={busy === 'bases'} disabled={busy === 'bases'} onClick={startBases}>
-          {busy === 'bases' ? 'Downloading…' : 'Download base files'}
+          {busy === 'bases' ? '下载中…' : '下载基础文件'}
         </Button>
         {/* K5 Blocker 3 (Opus review of `4fda5a0a`): these bytes go through
             download_model, which follows your configured model folder
             (Settings, ComfyUI), not the trainer folder set on the previous
             screen. Said here so the setup does not read as one place for
             everything the trainer downloads. */}
-        <span className="hub-dim hub-fs-125">Goes to your configured model folder (Settings, ComfyUI).</span>
+        <span className="hub-dim hub-fs-125">将放入你配置的模型文件夹（设置、ComfyUI）。</span>
         {base.license && <span className="hub-dim hub-fs-125 max-w-[460px] text-center" data-testid="train-base-license">{base.license.note}</span>}
         {busy === 'bases' && basePct !== null && <div className="w-full max-w-[360px]" data-testid="train-base-bar"><ProgressBar progress={basePct} /></div>}
         {note && <div role="status" tabIndex={0} className="hub-dim hub-fs-125 max-w-[460px] max-h-40 overflow-y-auto select-text whitespace-pre-wrap text-center break-words">{note}</div>}
@@ -639,8 +639,8 @@ function LocalTrainControls() {
   const word = trainKind === 'style' ? 'style' : 'character'
   const short = Math.max(0, MIN_TRAIN_IMAGES - trainImages.length)
   const title = short > 0 ? `Add ${short} more ${short === 1 ? 'photo' : 'photos'}`
-    : !triggerWord.trim() ? (trainKind === 'style' ? 'Name this style' : 'Type a trigger word')
-    : 'Ready to train'
+    : !triggerWord.trim() ? (trainKind === 'style' ? 'Name this style' : '输入触发词')
+    : '可以开始训练'
   return (
     <div className="hub-train">
       <TrainHead
@@ -652,11 +652,11 @@ function LocalTrainControls() {
         value={triggerWord}
         onChange={setTriggerWord}
         label={trainKind === 'style' ? 'Style name' : 'Trigger word'}
-        placeholder={trainKind === 'style' ? STYLE_NAME_PLACEHOLDER : 'Trigger word, e.g. davechar'}
+        placeholder={trainKind === 'style' ? STYLE_NAME_PLACEHOLDER : '触发词，例如 davechar'}
         help={trainKind === 'style' ? 'The name this style has in your LoRA list.' : 'You type this word in a prompt to get this face.'}
         after={<TriggerWordNote />}
       />
-      <TrainRow label="Quality">
+      <TrainRow label="质量">
         <Segmented
           size="sm"
           layoutId="train-steps"
@@ -665,7 +665,7 @@ function LocalTrainControls() {
           options={presets.map((p) => ({ value: String(p.steps), label: p.label }))}
         />
       </TrainRow>
-      <TrainRow label="Graphics memory">
+      <TrainRow label="显存">
         <Segmented
           size="sm"
           layoutId="train-vram"
@@ -695,7 +695,7 @@ function LocalTrainControls() {
         </div>
       )}
       {note && <div role="status" tabIndex={0} className="hub-dim hub-fs-125 max-w-[460px] max-h-40 overflow-y-auto select-text whitespace-pre-wrap text-center break-words">{note}</div>}
-      <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : 'Type a trigger word first.'} />
+      <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : '请先输入触发词。'} />
       {!isGenerating && (
         <TrainMore open={trainKind === 'style'}>
           <TrainKindPicker />
@@ -714,7 +714,7 @@ function LocalTrainControls() {
             disabled={busy === 'install'}
             className="hub-muted hub-fs-125 underline underline-offset-2 disabled:opacity-50"
           >
-            {busy === 'install' ? 'Reinstalling…' : 'Reinstall trainer'}
+            {busy === 'install' ? 'Reinstalling…' : '重装训练器'}
           </button>
         </TrainMore>
       )}
@@ -757,7 +757,7 @@ function MacTrainControls() {
   }, [isGenerating, trainBaseId])
 
   if (failed) {
-    return <div className="t-label text-gray-600 text-center" data-testid="mac-train-note">The trainer could not be asked whether it is ready. Restart the app and try again.</div>
+    return <div className="t-label text-gray-600 text-center" data-testid="mac-train-note">无法询问训练器是否就绪。请重启应用后重试。</div>
   }
   if (!status) {
     return <div className="t-label text-gray-600 text-center">Checking the trainer…</div>
@@ -779,13 +779,13 @@ function MacTrainControls() {
   // GH #194: without Z-Image Turbo this used to be the whole tab, one grey
   // line under a photo strip that still took photos, and no trigger field.
   // The inputs stay now; the missing install sits above them with its
-  // button, like "Download base files" of the Windows trainer.
+  // button, like "下载基础文件" of the Windows trainer.
   const missing = macTrainMissing(status, trainBaseId)
   return (
     <div className="hub-train" data-testid="mac-train-controls">
       <TrainHead
         now={missing ? 'bases' : 'train'}
-        title={missing ? 'Install Z-Image Turbo' : trainImages.length < MIN_TRAIN_IMAGES ? `Add ${MIN_TRAIN_IMAGES - trainImages.length} more photos` : !triggerWord.trim() ? 'Type a trigger word' : 'Ready to train'}
+        title={missing ? '安装 Z-Image Turbo' : trainImages.length < MIN_TRAIN_IMAGES ? `Add ${MIN_TRAIN_IMAGES - trainImages.length} more photos` : !triggerWord.trim() ? '输入触发词' : '可以开始训练'}
         line={`${trainImages.length} of ${maxTrainImages('local')} ${trainKind === 'style' ? 'pictures' : 'photos'}${trainImages.length < MIN_TRAIN_IMAGES ? `, need at least ${MIN_TRAIN_IMAGES}` : ''}.`}
       />
       {missing && (
@@ -800,11 +800,11 @@ function MacTrainControls() {
         value={triggerWord}
         onChange={setTriggerWord}
         label={trainKind === 'style' ? 'Style name' : 'Trigger word'}
-        placeholder={trainKind === 'style' ? STYLE_NAME_PLACEHOLDER : 'Trigger word, e.g. davechar'}
+        placeholder={trainKind === 'style' ? STYLE_NAME_PLACEHOLDER : '触发词，例如 davechar'}
         help={trainKind === 'style' ? 'The name this style has in your LoRA list.' : 'You type this word in a prompt to get this face.'}
         after={<TriggerWordNote />}
       />
-      <TrainRow label="Quality">
+      <TrainRow label="质量">
         <Segmented
           size="sm"
           layoutId="train-steps"
@@ -813,7 +813,7 @@ function MacTrainControls() {
           options={presets.map((p) => ({ value: String(p.steps), label: p.label }))}
         />
       </TrainRow>
-      <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : 'Type a trigger word first.'} />
+      <TrainStart hint={trainImages.length < MIN_TRAIN_IMAGES ? `Add at least ${MIN_TRAIN_IMAGES} photos first.` : '请先输入触发词。'} />
       {!isGenerating && (
         <TrainMore open={trainKind === 'style'}>
           <TrainKindPicker />
@@ -856,10 +856,10 @@ function LocalCharacterNotes() {
       {!selectedCharacter && (isMlxImageHost() ? (
         <span className="hub-dim" data-testid="mac-no-characters">
           A trained character is a file named {'char_<name>_<model>.safetensors'} in the LoRA folder.{' '}
-          <button onClick={() => { void openMlxLoraFolder().catch(() => undefined) }} className="underline hub-muted">Open the LoRA folder</button>
+          <button onClick={() => { void openMlxLoraFolder().catch(() => undefined) }} className="underline hub-muted">打开 LoRA 文件夹</button>
         </span>
       ) : (
-        <span className="hub-dim">Pick a character in the head line, or train one from photos.</span>
+        <span className="hub-dim">在标题行选择角色，或用照片训练一个。</span>
       ))}
       {selectedCharacter && !block && (
         <span className="hub-dim" data-testid="character-use-hint">
@@ -922,16 +922,16 @@ export function LocalCharacterDelete({ file, trigger }: { file: string; trigger:
       <button
         onClick={() => setAsking(true)}
         className="flex items-center gap-1 p-1 text-gray-600 hover:text-red-400"
-        title="Delete character"
+        title="删除角色"
         aria-label={`Delete character ${trigger}`}
         data-testid="local-character-delete"
       >
         <Trash2 size={11} /> Delete
       </button>
-      <Modal open={asking} onClose={() => { if (!deleting) setAsking(false) }} title="Delete character">
+      <Modal open={asking} onClose={() => { if (!deleting) setAsking(false) }} title="删除角色">
         <p className="text-[0.7rem] text-gray-600 dark:text-gray-300 mb-3">
           Delete the character <span className="text-gray-900 dark:text-white font-mono">{trigger}</span>?
-          Its file moves to the {isMacOS() ? 'Trash' : 'Recycle Bin'}, so you can put it back from there.
+          Its file moves to the {isMacOS() ? '回收站' : '回收站'}, so you can put it back from there.
         </p>
         <ModalActions>
           <ModalButton variant="quiet" onClick={() => setAsking(false)} disabled={deleting}>
@@ -943,11 +943,11 @@ export function LocalCharacterDelete({ file, trigger }: { file: string; trigger:
             disabled={deleting}
             data-testid="local-character-delete-confirm"
           >
-            {deleting ? 'Deleting…' : 'Delete'}
+            {deleting ? '删除中…' : '删除'}
           </ModalButton>
         </ModalActions>
       </Modal>
-      <Modal open={!!deleteError} onClose={() => setDeleteError(null)} title="Delete failed">
+      <Modal open={!!deleteError} onClose={() => setDeleteError(null)} title="删除失败">
         <p className="text-[0.7rem] text-red-500 dark:text-red-400 mb-3">{deleteError}</p>
         <ModalActions>
           <ModalButton onClick={() => setDeleteError(null)}>
@@ -981,9 +981,9 @@ function LipsyncControls() {
   return (
     <div className="flex flex-col" data-talk-controls>
       {macLocal && <MacTalkingPart />}
-      {needsClip ? <DrivingVideoLine empty="Add the clip to re-sync" label="Clip" /> : <PortraitLine empty="Add portrait" />}
+      {needsClip ? <DrivingVideoLine empty="添加短片以重新同步" label="短片" /> : <PortraitLine empty="添加肖像" />}
       <HubLine>
-        <span className="hub-text w-[110px] shrink-0">Voice</span>
+        <span className="hub-text w-[110px] shrink-0">语音</span>
         <span className="flex-1" />
         <VoiceChip
           flat
@@ -994,7 +994,7 @@ function LipsyncControls() {
           onClear={() => { setAudioInput(null); setVoiceFromJob(null) }}
         />
         {(audioInput || voiceFromJob) && (
-          <button onClick={() => { setAudioInput(null); setVoiceFromJob(null) }} className="hub-dim p-1" title="Remove the voice" aria-label="Remove the voice">
+          <button onClick={() => { setAudioInput(null); setVoiceFromJob(null) }} className="hub-dim p-1" title="移除语音" aria-label="移除语音">
             <X size={12} />
           </button>
         )}
@@ -1015,8 +1015,8 @@ function MacTalkingWords() {
       value={words}
       onChange={(e) => setWords(e.target.value)}
       maxLength={600}
-      aria-label="What the voice says"
-      placeholder="What does the voice say? Optional, the lips follow the words better with it"
+      aria-label="语音说的话"
+      placeholder="语音说什么？可选，提供后唇形匹配更准确"
       className="t-control w-full max-w-[520px] px-2.5 h-[var(--control-h-sm)] rounded-md bg-white/[0.03] border border-white/[0.06] text-gray-200 placeholder-gray-600 focus:outline-none focus:border-white/15"
     />
   )
@@ -1066,7 +1066,7 @@ function MacTalkingPart() {
         Talking Character runs on {name} and needs one more download for it, {entry.mlxVideo?.talkingGB ?? 11.3} GB.
       </p>
       <Button size="sm" variant="secondary" icon={Download} loading={busy} disabled={busy} onClick={() => void get()}>
-        {busy ? (line ?? 'Starting the download…') : 'Get Talking Character'}
+        {busy ? (line ?? '正在开始下载…') : '获取说话角色'}
       </Button>
       {failed && <p role="alert" className={cn('t-label text-center', HINWEIS_TEXT.fehler)}>{failed}</p>}
     </div>
@@ -1146,11 +1146,11 @@ function VoiceChip({
         )}
       >
         {!flat && <Mic size={12} />}
-        <span className="max-w-[150px] truncate">{value ?? 'Add voice'}</span>
+        <span className="max-w-[150px] truncate">{value ?? '添加语音'}</span>
         {flat && <ChevronDown size={13} className="hub-dim" />}
       </button>
       {value && (
-        <button onClick={onClear} className="p-1 text-gray-500 hover:text-gray-300" title="Remove voice" aria-label="Remove voice">
+        <button onClick={onClear} className="p-1 text-gray-500 hover:text-gray-300" title="移除语音" aria-label="移除语音">
           <X size={11} />
         </button>
       )}
@@ -1175,7 +1175,7 @@ function VoiceChip({
                 </button>
                 {!isCloud && localTracks.length > 0 && (
                   <div className="pt-1 border-t border-white/[0.06]">
-                    <div className="t-label text-gray-600 px-2.5 py-1">Your tracks</div>
+                    <div className="t-label text-gray-600 px-2.5 py-1">你的音轨</div>
                     <div className="max-h-36 overflow-y-auto scrollbar-thin">
                       {localTracks.map((g) => (
                         <button
@@ -1183,13 +1183,13 @@ function VoiceChip({
                           onClick={() => {
                             fetchGalleryItemBlob(g)
                               .then((blob) => onAudioFile(new File([blob], speechFileName(g.prompt), { type: blob.type || 'audio/wav' })))
-                              .catch(() => useCreateStore.getState().setError('That track is not on this computer any more.'))
+                              .catch(() => useCreateStore.getState().setError('该音轨已不在这台电脑上。'))
                             setOpen(false)
                           }}
                           className="w-full flex items-center gap-2 t-control text-gray-300 px-2.5 py-1.5 rounded-md hover:bg-white/[0.06]"
                         >
                           <AudioLines size={12} />
-                          <span className="truncate">{g.prompt || 'Your track'}</span>
+                          <span className="truncate">{g.prompt || '你的音轨'}</span>
                         </button>
                       ))}
                     </div>
@@ -1205,19 +1205,19 @@ function VoiceChip({
                 )}
                 {isCloud && audioItems.length > 0 && (
                   <div className="pt-1 border-t border-white/[0.06]">
-                    <div className="t-label text-gray-600 px-2.5 py-1">Your generated audio</div>
+                    <div className="t-label text-gray-600 px-2.5 py-1">你生成的音频</div>
                     <div className="max-h-36 overflow-y-auto scrollbar-thin">
                       {audioItems.map((g) => (
                         <button
                           key={g.id}
                           onClick={() => {
-                            onPickVoice(g.jobId as string, g.prompt.slice(0, 40) || 'Generated audio')
+                            onPickVoice(g.jobId as string, g.prompt.slice(0, 40) || '生成的音频')
                             setOpen(false)
                           }}
                           className="w-full flex items-center gap-2 t-control text-gray-300 px-2.5 py-1.5 rounded-md hover:bg-white/[0.06]"
                         >
                           <AudioLines size={12} />
-                          <span className="truncate">{g.prompt || 'Generated audio'}</span>
+                          <span className="truncate">{g.prompt || '生成的音频'}</span>
                         </button>
                       ))}
                     </div>
@@ -1229,7 +1229,7 @@ function VoiceChip({
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="What should the character say?"
+                  placeholder="角色应该说什么？"
                   rows={2}
                   className="w-full t-control px-2.5 py-1.5 rounded-md bg-white/[0.03] border border-white/[0.06] text-gray-200 placeholder-gray-600 focus:outline-none focus:border-white/15 resize-none"
                 />
@@ -1240,8 +1240,8 @@ function VoiceChip({
                     value={mode}
                     onChange={(v) => setMode(v as 'speak' | 'design')}
                     options={[
-                      { value: 'speak', label: 'Voice' },
-                      { value: 'design', label: 'Describe' },
+                      { value: 'speak', label:'语音' },
+                      { value: 'design', label:'描述' },
                     ]}
                   />
                   {mode === 'speak' ? (
@@ -1258,7 +1258,7 @@ function VoiceChip({
                     <input
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      placeholder="warm narrator, slight rasp…"
+                      placeholder="温暖旁白，略带沙哑…"
                       className="t-control flex-1 min-w-0 px-2 h-[var(--control-h-sm)] rounded-md bg-white/[0.03] border border-white/[0.06] text-gray-200 placeholder-gray-600 focus:outline-none"
                     />
                   )}
@@ -1351,7 +1351,7 @@ function MusicControls() {
         {length && (
           <div className="w-56">
             <Slider
-              label="Length"
+              label="长度"
               min={length.min}
               max={length.max}
               step={length.step}
@@ -1374,7 +1374,7 @@ function MusicControls() {
                 : 'bg-white/[0.03] border-white/[0.06] text-gray-400 hover:text-gray-200',
             )}
           >
-            <Music2 size={12} /> {second.is === 'lyrics' ? 'Lyrics' : 'Style'}
+            <Music2 size={12} /> {second.is === 'lyrics' ? '歌词' : 'Style'}
           </button>
         ) : (
           <span className="t-control text-gray-500">
@@ -1385,7 +1385,7 @@ function MusicControls() {
           <button
             onClick={() => setGuideOpen((o) => !o)}
             aria-expanded={guideOpen}
-            title="Lead the track with one you have: follow it, take its style, or make seconds of it again"
+            title="用你已有的音轨引导：跟随、借鉴风格或重新生成片段"
             className={cn(
               't-control flex items-center gap-1.5 px-2.5 h-[var(--control-h-sm)] rounded-md border transition-colors',
               guideOpen || musicGuide
@@ -1459,10 +1459,10 @@ function MusicControls() {
             <textarea
               value={secondValue}
               onChange={(e) => setSecondValue(e.target.value)}
-              aria-label={second.is === 'lyrics' ? 'Lyrics' : 'Style'}
+              aria-label={second.is === 'lyrics' ? '歌词' : 'Style'}
               placeholder={second.is === 'lyrics'
-                ? 'Your lyrics. [Verse] and [Chorus] markers make them sing best…'
-                : 'Genre, mood, tempo, voice…'}
+                ? '你的歌词。用 [Verse] 和 [Chorus] 标记效果最好…'
+                : '风格、情绪、速度、人声…'}
               rows={second.is === 'lyrics' ? 3 : 1}
               className="w-full t-control px-2.5 py-1.5 rounded-md bg-white/[0.03] border border-white/[0.06] text-gray-200 placeholder-gray-600 focus:outline-none focus:border-white/15 resize-none"
             />
@@ -1536,7 +1536,7 @@ function LocalExtendControls() {
       const blob = await fetchGalleryItemBlob(g)
       const url = URL.createObjectURL(blob)
       return { url, revoke: () => URL.revokeObjectURL(url), blob }
-    }, g.prompt.slice(0, 40) || 'Local video')
+    }, g.prompt.slice(0, 40) || '本地视频')
 
   const fromFile = (f: File) =>
     adopt(async () => {
@@ -1571,13 +1571,13 @@ function LocalExtendControls() {
         >
           <Film size={12} />
           <span className="max-w-[220px] truncate">
-            {busy ? 'Reading last frame…' : value ? `Continues: ${value}` : 'Pick the clip to extend'}
+            {busy ? '正在读取末帧…' : value ? `Continues: ${value}` : '选择要延长的片段'}
           </span>
         </button>
         {value && (
           <button
             onClick={() => { setSource(null); setExtendClip(null); setPickedLabel(null) }}
-            className="p-1 text-gray-500 hover:text-gray-300" title="Clear" aria-label="Clear"
+            className="p-1 text-gray-500 hover:text-gray-300" title="清除" aria-label="清除"
           >
             <X size={11} />
           </button>
@@ -1599,7 +1599,7 @@ function LocalExtendControls() {
               >
                 <Upload size={12} /> Upload a video file
               </button>
-              {clips.length > 0 && <div className="t-label text-gray-600 px-2.5 py-1 border-t border-white/[0.06] mt-1">Your local videos</div>}
+              {clips.length > 0 && <div className="t-label text-gray-600 px-2.5 py-1 border-t border-white/[0.06] mt-1">你的本地视频</div>}
               {clips.map((g) => (
                 <button
                   key={g.id}
@@ -1607,7 +1607,7 @@ function LocalExtendControls() {
                   className="w-full flex items-center gap-2 t-control text-gray-300 px-2.5 py-1.5 rounded-md hover:bg-white/[0.06]"
                 >
                   <Film size={12} />
-                  <span className="truncate">{g.prompt || 'Local video'}</span>
+                  <span className="truncate">{g.prompt || '本地视频'}</span>
                 </button>
               ))}
             </motion.div>
@@ -1642,11 +1642,11 @@ function CloudExtendControls() {
         >
           <Film size={12} />
           <span className="max-w-[200px] truncate">
-            {extendSource ? extendSource.label : 'Pick one of your cloud videos'}
+            {extendSource ? extendSource.label:'选择一个你的云端视频'}
           </span>
         </button>
         {extendSource && (
-          <button onClick={() => setExtendSource(null)} className="p-1 text-gray-500 hover:text-gray-300" title="Clear" aria-label="Clear">
+          <button onClick={() => setExtendSource(null)} className="p-1 text-gray-500 hover:text-gray-300" title="清除" aria-label="清除">
             <X size={11} />
           </button>
         )}
@@ -1710,13 +1710,13 @@ function PortraitLine({ empty }: { empty: string }) {
   const name = hubPortraitName(source?.url)
   return (
     <HubLine data-portrait-line>
-      <span className="hub-text w-[110px] shrink-0">Character</span>
+      <span className="hub-text w-[110px] shrink-0">角色</span>
       {!source && <span className="hub-dim">{empty}</span>}
       <span className="flex-1" />
       <CharacterPick
         name={name}
         image={source?.url ?? null}
-        label="Character image"
+        label="角色图片"
         onPhoto={(f) => { void loadImageRef(f).then(setSource) }}
         onCharacter={(c) => {
           void hubPortrait(c).then((r) => { if (r) setSource(r) })
@@ -1724,7 +1724,7 @@ function PortraitLine({ empty }: { empty: string }) {
         }}
       />
       {source && (
-        <button onClick={() => setSource(null)} className="hub-dim p-1" title="Remove" aria-label="Remove the character image">
+        <button onClick={() => setSource(null)} className="hub-dim p-1" title="移除" aria-label="移除角色图片">
           <X size={12} />
         </button>
       )}
@@ -1774,9 +1774,9 @@ function MotionControls() {
   // whose moves it copies, the sound.
   return (
     <div className="flex flex-col" data-motion-controls>
-      <PortraitLine empty="Add character image" />
-      <DrivingVideoLine empty="Add driving video (dance/pose)" label="Motion video" />
-      {videoInput && <p className="hub-dim pb-1 text-center hub-fs-12">Your character copies the moves of this video.</p>}
+      <PortraitLine empty="添加角色图片" />
+      <DrivingVideoLine empty="添加驱动视频（舞蹈/姿态）" label="动作视频" />
+      {videoInput && <p className="hub-dim pb-1 text-center hub-fs-12">你的角色将模仿此视频的动作。</p>}
       {cloud && <SoundControls intent="motion" people={1} clipSeconds={videoSeconds} withPrice />}
     </div>
   )
@@ -1833,12 +1833,12 @@ function SoundControls({ intent, people, clipSeconds, withPrice = false }: {
   return (
     <div className="w-full" data-sound-controls={intent}>
       <HubLine className="flex-wrap gap-y-1 py-1.5">
-        <span className="hub-text w-[42px] shrink-0">Sound</span>
+        <span className="hub-text w-[42px] shrink-0">声音</span>
         <span className="contents hub-seg">
         <Segmented
           size="sm"
           layoutId={`sound-${intent}`}
-          ariaLabel="Sound"
+          ariaLabel="声音"
           className="max-w-full flex-wrap"
           value={sound}
           onChange={(v) => setSound(v as SoundChoice)}
@@ -1849,13 +1849,13 @@ function SoundControls({ intent, people, clipSeconds, withPrice = false }: {
         />
         </span>
         {blocked && (
-          <span className="hub-dim hub-fs-11" data-sound-note="lipsync-blocked">{blocked === LIPSYNC_ONE_PERSON ? 'one person only' : blocked}</span>
+          <span className="hub-dim hub-fs-11" data-sound-note="lipsync-blocked">{blocked === LIPSYNC_ONE_PERSON ? '仅限一人' : blocked}</span>
         )}
       </HubLine>
       {active && (
         <div className="hub-line space-y-1.5 border-b py-2" data-sound-lipsync>
           <div className="flex flex-wrap items-center gap-2.5 hub-fs-14">
-            <span className="hub-text w-[42px] shrink-0">Voice</span>
+            <span className="hub-text w-[42px] shrink-0">语音</span>
             <VoiceChip
               flat
               audioName={audioInput?.name ?? null}
@@ -1871,19 +1871,19 @@ function SoundControls({ intent, people, clipSeconds, withPrice = false }: {
               </span>
             )}
           </div>
-          <p className="hub-dim hub-fs-125">After the video, a second step puts the new voice in and moves the lips to it.</p>
+          <p className="hub-dim hub-fs-125">视频生成后，第二步会加入新语音并让嘴型与之匹配。</p>
           {cut && (
             <p className="hub-dim hub-fs-125" data-sound-note="cut">
               Your voice is {Math.round(audioSeconds!)} s, the clip {Math.round(clipSeconds!)} s. The voice is cut to the clip.
             </p>
           )}
           <details className="hub-dim hub-fs-125">
-            <summary className="cursor-pointer select-none">Lip sync model</summary>
+            <summary className="cursor-pointer select-none">唇形同步模型</summary>
             <div className="mt-1.5">
               <Segmented
                 size="sm"
                 layoutId={`lipsync-model-${intent}`}
-                ariaLabel="Lip sync model"
+                ariaLabel="唇形同步模型"
                 value={LIPSYNC_STEP_MODELS.includes(lipModel) ? lipModel : LIPSYNC_STEP_DEFAULT}
                 onChange={(v) => setLipModel(v)}
                 options={LIPSYNC_STEP_MODELS.map((m) => ({ value: m, label: m === 'latentsync' ? 'LatentSync (recommended)' : 'Lipsync-2' }))}
@@ -2006,7 +2006,7 @@ export function SwapControls({ oneClick, local }: {
         <>
           <UploadLine
             icon={<Film size={15} />}
-            label="Add the original video"
+            label="添加原始视频"
             accept="video/mp4,video/webm,video/quicktime"
             onFile={(f) => setVideoInput(mediaRefFrom(f))}
             note={local ? `the first ${limits.max} s` : `${limits.min} to ${limits.max} s`}
@@ -2142,8 +2142,8 @@ function LocalSwap() {
   useEffect(() => { does.current = { generate, cancel } })
   useEffect(() => {
     setSwap(isGenerating
-      ? { label: 'Create', ready: false, running: true, cancel: () => { void does.current.cancel() }, run: () => {} }
-      : { label: 'Create', ready: !problem, hint: problem ?? undefined, run: () => { void does.current.generate() } })
+      ? { label:'创作', ready: false, running: true, cancel: () => { void does.current.cancel() }, run: () => {} }
+      : { label:'创作', ready: !problem, hint: problem ?? undefined, run: () => { void does.current.generate() } })
   }, [isGenerating, problem, setSwap])
   useEffect(() => () => setSwap(null), [setSwap])
   return <SwapControls local />
@@ -2170,11 +2170,11 @@ function PersonPlace({ rows, index, disabled, onLater }: {
         onChange={(v) => onLater(v === 'later-left' ? 'left' : v === 'later-right' ? 'right' : null)}
         options={[
           { value: '', label: rows.length === 1 ? 'main person (or tap in the frame)' : 'tap in the first frame' },
-          { value: 'later-left', label: 'comes in later from the left' },
-          { value: 'later-right', label: 'comes in later from the right' },
+          { value: 'later-left', label:'稍后从左侧进入' },
+          { value: 'later-right', label:'稍后从右侧进入' },
         ]}
       />
-      {disabled && <span className="sr-only">Locked while a run is going</span>}
+      {disabled && <span className="sr-only">运行期间已锁定</span>}
     </span>
   )
 }
@@ -2204,11 +2204,11 @@ function SwapMore() {
     <>
       {resolutions.length > 1 && (
         <div className="flex items-center gap-2.5 hub-fs-125">
-          <span className="hub-muted w-[80px]">Resolution</span>
+          <span className="hub-muted w-[80px]">分辨率</span>
           <Segmented
             size="sm"
             layoutId="swap-resolution"
-            ariaLabel="Resolution"
+            ariaLabel="分辨率"
             value={resolution}
             onChange={(v) => setOptions({ ...options, resolution: v })}
             options={resolutions.map((r) => ({ value: r, label: r }))}
@@ -2263,8 +2263,8 @@ export function CharacterMore({ bare = false }: { bare?: boolean } = {}) {
             .catch(() => {})
         }}
         className="p-1 text-gray-600 hover:text-red-400"
-        title="Delete character"
-        aria-label="Delete character"
+        title="删除角色"
+        aria-label="删除角色"
       >
         <Trash2 size={11} />
       </button>
@@ -2287,7 +2287,7 @@ function TrainReplaceDialog() {
   const answer = useTrainReplaceStore((s) => s.answer)
   useEffect(() => useTrainReplaceStore.getState().mount(), [])
   return (
-    <Modal open={!!pending} onClose={() => answer('rename')} title="Replace character?">
+    <Modal open={!!pending} onClose={() => answer('rename')} title="替换角色？">
       <p className="t-micro text-gray-600 dark:text-gray-300 mb-3">
         A character named <span className="text-gray-900 dark:text-white font-mono">{pending}</span> already exists on this computer.
         Training with the same trigger word replaces its file when the run ends, and the old character is gone.

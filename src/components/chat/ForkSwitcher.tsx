@@ -22,11 +22,11 @@ export function ForkSwitcher({ forkKey, index, total, onSwitch, align }: {
       role="group"
       aria-label={`Version ${index + 1} of ${total}`}
     >
-      <button type="button" className={btn} disabled={!onSwitch || index <= 0} onClick={() => onSwitch?.(forkKey, index - 1)} aria-label="Previous version" title="Previous version">
+      <button type="button" className={btn} disabled={!onSwitch || index <= 0} onClick={() => onSwitch?.(forkKey, index - 1)} aria-label="上一版本" title="上一版本">
         <ChevronLeft size={12} />
       </button>
       <span className="tabular-nums">{index + 1}/{total}</span>
-      <button type="button" className={btn} disabled={!onSwitch || index >= total - 1} onClick={() => onSwitch?.(forkKey, index + 1)} aria-label="Next version" title="Next version">
+      <button type="button" className={btn} disabled={!onSwitch || index >= total - 1} onClick={() => onSwitch?.(forkKey, index + 1)} aria-label="下一版本" title="下一版本">
         <ChevronRight size={12} />
       </button>
     </div>

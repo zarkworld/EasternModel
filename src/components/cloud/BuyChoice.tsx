@@ -34,17 +34,17 @@ export function buyChoiceCards(packEur: number | null): { order: CheckoutOrder; 
   return [
     {
       order: 'sub',
-      title: 'Subscription',
+      title:'订阅',
       price: `${eur(CLOUD_PITCH.hostedMonthlyEUR)} / month`,
-      note: 'Cancel anytime',
+      note:'随时取消',
       button: 'Subscribe',
     },
     {
       order: 'pack',
-      title: 'Credit pack',
+      title:'额度包',
       price: packEur !== null ? `${eur(packEur)} once` : 'One payment',
-      note: 'No subscription',
-      button: 'Buy pack',
+      note:'无订阅',
+      button: '购买套餐',
     },
   ]
 }

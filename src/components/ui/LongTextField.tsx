@@ -226,8 +226,8 @@ function ExpandedEditor({
                   step(e.shiftKey ? -1 : 1)
                 }
               }}
-              placeholder="Find (Ctrl+F)"
-              aria-label="Find in text"
+              placeholder="查找（Ctrl+F）"
+              aria-label="在文本中查找"
               data-testid="long-text-find"
               className="lu-fokus-am-kasten min-w-0 flex-1 bg-transparent text-xs text-gray-200 placeholder-gray-500 focus:outline-none"
             />
@@ -235,9 +235,9 @@ function ExpandedEditor({
               {query ? (matches.length ? `${shown + 1} / ${matches.length}` : 'no match') : ''}
             </span>
           </label>
-          <button type="button" aria-label="Previous match" onClick={() => step(-1)} disabled={!matches.length}
+          <button type="button" aria-label="上一个匹配" onClick={() => step(-1)} disabled={!matches.length}
             className="rounded p-1 text-gray-400 hover:bg-white/10 disabled:opacity-40"><ChevronUp size={14} /></button>
-          <button type="button" aria-label="Next match" onClick={() => step(1)} disabled={!matches.length}
+          <button type="button" aria-label="下一个匹配" onClick={() => step(1)} disabled={!matches.length}
             className="rounded p-1 text-gray-400 hover:bg-white/10 disabled:opacity-40"><ChevronDown size={14} /></button>
         </div>
         {/* The current hit is drawn behind the text: a selection in a text
@@ -271,7 +271,7 @@ function ExpandedEditor({
         </div>
         <div className="flex items-center justify-between gap-2 t-micro text-gray-500">
           <span data-testid="long-text-count">{lengthLine(deferred, tokens)}</span>
-          <span>Tokens are estimated. Changes apply right away.</span>
+          <span>token 数为估算值。改动立即生效。</span>
         </div>
       </div>
     </Modal>

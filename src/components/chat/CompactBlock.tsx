@@ -19,7 +19,7 @@ function tokens(n: number): string {
  *
  * Built like a tool-call row and not like a banner: a compaction is a step
  * the app took, not news. While the summary is written it reads
- * "Compacting conversation…" with the same shimmer as a running tool, after
+ * "正在压缩对话…" with the same shimmer as a running tool, after
  * that "Compacted, 28.9K → 17.9K", the payload before and after in the
  * counter's own units. Up to 3.0.8 it was a pill between two rules plus a
  * sentence of its own, and in a long Agent run nobody saw either (David,
@@ -37,7 +37,7 @@ export function CompactBlock({ cut }: Props) {
   const canOpen = sections.length > 0
 
   const label = running
-    ? 'Compacting conversation…'
+    ? '正在压缩对话…'
     : `Compacted, ${tokens(cut.before)} → ${tokens(cut.after)}`
 
   return (

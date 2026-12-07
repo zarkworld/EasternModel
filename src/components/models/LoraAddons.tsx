@@ -55,7 +55,7 @@ export function LoraAddons({ search = '' }: { search?: string }) {
     } catch (err) {
       setMessage({ text: `${bundle.name}: ${err instanceof Error ? err.message : String(err)}`, failed: true })
     }
-    // The tile stays on "Installing" until the download row is in the store,
+    // The tile stays on "正在安装" until the download row is in the store,
     // so it never flips back to Get for the length of one poll.
     await useDownloadStore.getState().refresh().catch(() => {})
     setStarting(null)
@@ -78,7 +78,7 @@ export function LoraAddons({ search = '' }: { search?: string }) {
 
   return (
     <section className={skin.cls.group} data-testid="lora-addons">
-      <skin.Head place="addons" title="Ready to install" count={shown.length} />
+      <skin.Head place="addons" title="准备安装" count={shown.length} />
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
         {shown.map((bundle) => (
           <skin.BundleTile

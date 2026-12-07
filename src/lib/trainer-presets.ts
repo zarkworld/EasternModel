@@ -24,8 +24,8 @@ export interface TrainPreset {
 
 export const TRAIN_PRESETS: TrainPreset[] = [
   { steps: 400, label: 'Quick' },
-  { steps: 1200, label: 'Standard' },
-  { steps: 2400, label: 'Thorough' },
+  { steps: 1200, label:'标准' },
+  { steps: 2400, label:'详尽' },
 ]
 
 /**
@@ -66,7 +66,7 @@ export function trainStepsNote(steps: number, presets: TrainPreset[] = TRAIN_PRE
 export type TrainVramPreset = 'standard' | 'low-vram'
 
 export const TRAIN_VRAM_PRESETS: { value: TrainVramPreset; label: string }[] = [
-  { value: 'standard', label: 'Normal' },
+  { value: 'standard', label:'正常' },
   { value: 'low-vram', label: 'Low VRAM' },
 ]
 

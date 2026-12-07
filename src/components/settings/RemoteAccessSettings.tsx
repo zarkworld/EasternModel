@@ -9,18 +9,18 @@ import { Globe, KeyRound, Shield, Smartphone, Tag, Trash2 } from 'lucide-react'
 
 /** The five rights of a paired phone, in the order the panel shows them. */
 const DEVICE_RIGHTS: { key: keyof DeviceRights; label: string }[] = [
-  { key: 'chat', label: 'Chat' },
-  { key: 'agent', label: 'Web tools' },
-  { key: 'files', label: 'Files' },
-  { key: 'terminal', label: 'Terminal' },
-  { key: 'create', label: 'Create' },
+  { key: 'chat', label:'聊天' },
+  { key: 'agent', label:'网页工具' },
+  { key: 'files', label:'文件' },
+  { key: 'terminal', label:'终端' },
+  { key: 'create', label:'创作' },
 ]
 
 /** "3 min ago", "Oct 17": when a paired phone was last seen. Pure + exported for tests. */
 export function lastSeenLabel(unixSeconds: number, nowMs: number = Date.now()): string {
   if (!unixSeconds) return 'never'
   const diff = Math.max(0, Math.floor(nowMs / 1000) - unixSeconds)
-  if (diff < 60) return 'just now'
+  if (diff < 60) return '刚刚'
   if (diff < 3600) return `${Math.floor(diff / 60)} min ago`
   if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`
   return new Date(unixSeconds * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -39,16 +39,16 @@ export function announceLine(a: AnnounceInfo, anywhere: boolean, nowMs: number =
   const at = (unix: number) => new Date(unix * 1000).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
   switch (a.state) {
     case 'ok':
-      return { text: `Findable from anywhere. Address last announced ${a.lastOkAt ? at(a.lastOkAt) : 'just now'}.`, failed: false }
+      return { text: `Findable from anywhere. Address last announced ${a.lastOkAt ? at(a.lastOkAt) : '刚刚'}.`, failed: false }
     case 'announcing':
-      return { text: 'Announcing the address of this computer...', failed: false }
+      return { text:'正在公布此电脑的地址…', failed: false }
     case 'failed': {
       const wait = a.nextTryAt ? Math.max(0, Math.ceil((a.nextTryAt * 1000 - nowMs) / 60000)) : null
       const again = wait === null ? '' : wait <= 1 ? ' Trying again in a moment.' : ` Trying again in ${wait} min.`
       return { text: `The address could not be announced: ${a.error ?? 'unknown error'}${again}`, failed: true }
     }
     case 'idle':
-      return { text: 'Not findable yet: the address is announced once Remote runs with Internet.', failed: false }
+      return { text:'尚不可发现：地址会在「远程」联网运行时公布。', failed: false }
     default:
       return null
   }
@@ -108,7 +108,7 @@ export function RemoteAccessSettings() {
   return (
     <div className="space-y-3">
       <p className="text-[0.55rem] text-gray-600">
-        Remote access is now controlled from the <span className="text-gray-400 font-medium">Remote</span> tab in the sidebar. Use <span className="text-gray-400 font-medium">Dispatch</span> to start a remote chat session.
+        Remote access is now controlled from the <span className="text-gray-400 font-medium">远程</span> tab in the sidebar. Use <span className="text-gray-400 font-medium">分发</span> to start a remote chat session.
       </p>
 
       {/* GitHub #19: the phone's tab name. The Rust server writes it into
@@ -116,7 +116,7 @@ export function RemoteAccessSettings() {
       <div className="space-y-1">
         <div className="flex items-center gap-1.5">
           <Tag size={12} className="text-gray-500" />
-          <label htmlFor="remote-page-title" className="t-micro font-medium text-gray-400">Tab name on your phone</label>
+          <label htmlFor="remote-page-title" className="t-micro font-medium text-gray-400">手机上的标签页名称</label>
         </div>
         <input
           id="remote-page-title"
@@ -139,20 +139,20 @@ export function RemoteAccessSettings() {
       <div className="space-y-2">
         <div className="flex items-center gap-1.5">
           <Shield size={12} className="text-gray-500" />
-          <span className="text-[0.65rem] font-medium text-gray-400">Permissions</span>
+          <span className="text-[0.65rem] font-medium text-gray-400">权限</span>
         </div>
         {([
-          { key: 'filesystem' as const, label: 'Filesystem Access', desc: 'Agent file read/write (sandboxed to the chat workspace)' },
+          { key: 'filesystem' as const, label:'文件系统访问', desc: 'Agent file read/write (sandboxed to the chat workspace)' },
           // The two engine-named scopes read differently per platform: macOS
           // has no ComfyUI to install or start, so naming it here would grant
           // the phone a power this machine does not have.
-          { key: 'downloads' as const, label: 'Downloads & Installs', desc: isMlxImageHost() ? 'Model downloads, engine install' : 'Model downloads, ComfyUI/Ollama install' },
-          { key: 'process_control' as const, label: 'Process Control', desc: isMlxImageHost() ? 'Start/stop the local engines' : 'Start/stop ComfyUI, Ollama' },
-          { key: 'shell' as const, label: 'Shell & Code Execution', desc: 'Run shell commands + code from your phone. Risky, leave OFF unless you trust the network.' },
+          { key: 'downloads' as const, label:'下载与安装', desc: isMlxImageHost() ? 'Model downloads, engine install' : 'Model downloads, ComfyUI/Ollama install' },
+          { key: 'process_control' as const, label:'进程控制', desc: isMlxImageHost() ? 'Start/stop the local engines' : 'Start/stop ComfyUI, Ollama' },
+          { key: 'shell' as const, label:'Shell 与代码执行', desc: 'Run shell commands + code from your phone. Risky, leave OFF unless you trust the network.' },
           // Create over the desktop (lib/remote-create-runner.ts): the phone
           // sends a prompt, this computer renders, the phone gets only its own
           // results back.
-          { key: 'create' as const, label: 'Create', desc: 'Let paired phones make images and videos on this computer' },
+          { key: 'create' as const, label:'创作', desc: 'Let paired phones make images and videos on this computer' },
         ]).map(({ key, label, desc }) => (
           <div key={key} className="flex items-center justify-between">
             <div>
@@ -183,12 +183,12 @@ export function RemoteAccessSettings() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Globe size={12} className="text-gray-500" />
-              <span className="t-micro font-medium text-gray-400">Reach this computer from anywhere</span>
+              <span className="t-micro font-medium text-gray-400">从任意位置访问此电脑</span>
             </div>
             <button
               role="switch"
               aria-checked={sealedInfo.anywhere}
-              aria-label="Reach this computer from anywhere"
+              aria-label="从任意位置访问此电脑"
               onClick={() => void setAnywhere(!sealedInfo.anywhere)}
               className={`w-8 h-4 rounded-full transition-colors relative ${sealedInfo.anywhere ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`}
             >
@@ -210,18 +210,18 @@ export function RemoteAccessSettings() {
           {legacy.needsConsent && (
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="t-micro text-gray-700 dark:text-gray-300">Browser page and older phones</p>
+                <p className="t-micro text-gray-700 dark:text-gray-300">浏览器页面与旧版手机</p>
                 <p className="t-micro text-gray-500 dark:text-gray-600">
                   {legacy.until
                     ? `Open until ${new Date(legacy.until * 1000).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}. The six-digit code still shows only while the QR panel is open.`
-                    : 'Closed while phones are paired. Open it for 30 minutes when you need the browser page or the code login of an older LU app.'}
+                    : '手机配对时关闭。需要浏览器页面或旧版 LU 应用的验证码登录时，可开启 30 分钟。'}
                 </p>
               </div>
               <button
                 onClick={() => void setLegacyAccess(!legacy.until)}
                 className="t-micro px-1.5 py-0.5 rounded border border-gray-300 dark:border-white/10 text-gray-500 hover:text-gray-300 shrink-0"
               >
-                {legacy.until ? 'Close now' : 'Allow for 30 min'}
+                {legacy.until ? '立即关闭' : '允许 30 分钟'}
               </button>
             </div>
           )}
@@ -239,8 +239,8 @@ export function RemoteAccessSettings() {
             <div key={dev.device_id} className="space-y-1 py-1">
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="t-micro text-gray-700 dark:text-gray-300 truncate"><bdi>{dev.name || 'Phone'}</bdi></p>
-                  <p className="t-micro text-gray-500 dark:text-gray-600 truncate" title="The same ID as in the pairing request on this computer and in the LU app.">
+                  <p className="t-micro text-gray-700 dark:text-gray-300 truncate"><bdi>{dev.name || '手机'}</bdi></p>
+                  <p className="t-micro text-gray-500 dark:text-gray-600 truncate" title="与此电脑上配对请求及 LU 应用中的 ID 相同。">
                     {deviceDetails(dev)}
                   </p>
                 </div>
@@ -251,12 +251,12 @@ export function RemoteAccessSettings() {
                   }}
                   disabled={forgetting === dev.device_id}
                   className="t-micro px-1.5 py-0.5 rounded hover:bg-red-500/15 text-gray-500 hover:text-red-400 disabled:opacity-40 shrink-0"
-                  title="Disconnect this phone. It has to pair again."
+                  title="断开此设备，需要重新配对。"
                 >
                   Disconnect
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1" role="group" aria-label={`Rights of ${dev.name || 'this phone'}`}>
+              <div className="flex flex-wrap gap-1" role="group" aria-label={`Rights of ${dev.name || '此手机'}`}>
                 {DEVICE_RIGHTS.map(({ key, label }) => (
                   <button
                     key={key}
@@ -271,8 +271,8 @@ export function RemoteAccessSettings() {
             </div>
           ))}
           <div className="space-y-1 pt-1">
-            <p className="t-micro text-gray-500 dark:text-gray-600">New phones start with</p>
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Rights of newly paired phones">
+            <p className="t-micro text-gray-500 dark:text-gray-600">新设备初始为</p>
+            <div className="flex flex-wrap gap-1" role="group" aria-label="新配对设备的权限">
               {DEVICE_RIGHTS.map(({ key, label }) => (
                 <button
                   key={key}
@@ -289,8 +289,8 @@ export function RemoteAccessSettings() {
             <KeyRound size={12} className="text-gray-500 shrink-0 mt-px" />
             <p className="t-micro text-gray-500 dark:text-gray-600">
               {sealedInfo.storage === 'file'
-                ? 'The key of this computer is stored in a file on this computer, readable only by your user.'
-                : 'The key of this computer is stored in the system keychain.'}
+                ? '此电脑的密钥保存在本机文件中，仅你的用户可读。'
+                : '此电脑的密钥保存在系统钥匙串中。'}
             </p>
           </div>
         </div>
@@ -315,7 +315,7 @@ export function RemoteAccessSettings() {
                 onClick={() => handleDisconnect(dev.id)}
                 disabled={disconnecting === dev.id}
                 className="p-1 hover:bg-red-500/15 rounded text-gray-500 dark:text-gray-600 hover:text-red-400 disabled:opacity-40"
-                title="Disconnect"
+                title="断开连接"
               >
                 <Trash2 size={11} />
               </button>

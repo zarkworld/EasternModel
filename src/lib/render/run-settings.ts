@@ -64,28 +64,28 @@ export function runSettings(item: RunSettingsSource): RunSetting[] {
   const out: RunSetting[] = []
   const tool = !!item.intent && TOOL_INTENTS.has(item.intent)
   const model = tool ? item.toolModel : item.model
-  if (model?.trim()) out.push({ label: 'Model', value: prettyModel(model.trim()) })
+  if (model?.trim()) out.push({ label:'模型', value: prettyModel(model.trim()) })
   // B40: each LoRA with the strength it ran at, right under the model it
   // steered. A tool runs no diffusion model, so it has none.
   if (!tool) {
     for (const l of item.loras ?? []) {
-      if (l?.name?.trim() && Number.isFinite(l.strength)) out.push({ label: 'LoRA', value: `${prettyModel(l.name.trim().split(/[\\/]/).pop() ?? l.name)} · ${cfgText(l.strength)}` })
+      if (l?.name?.trim() && Number.isFinite(l.strength)) out.push({ label:'LoRA', value: `${prettyModel(l.name.trim().split(/[\\/]/).pop() ?? l.name)} · ${cfgText(l.strength)}` })
     }
   }
   // A track: the model and its seed, the one value a music run takes that
   // makes it again (the Mac's engine runs its own steps and guidance).
   if (item.type === 'audio') {
-    if (typeof item.seed === 'number' && Number.isFinite(item.seed) && item.seed > 0) out.push({ label: 'Seed', value: String(item.seed) })
+    if (typeof item.seed === 'number' && Number.isFinite(item.seed) && item.seed > 0) out.push({ label:'种子', value: String(item.seed) })
     return out
   }
   const sliders = !(item.intent && NO_SLIDER_INTENTS.has(item.intent))
-  if (sliders && positive(item.steps)) out.push({ label: 'Steps', value: String(item.steps) })
+  if (sliders && positive(item.steps)) out.push({ label:'步骤', value: String(item.steps) })
   if (sliders && positive(item.cfgScale)) out.push({ label: 'CFG', value: cfgText(item.cfgScale) })
-  if (sliders && positive(item.steps) && item.sampler?.trim()) out.push({ label: 'Sampler', value: item.sampler.trim() })
+  if (sliders && positive(item.steps) && item.sampler?.trim()) out.push({ label:'采样器', value: item.sampler.trim() })
   if (!tool && typeof item.seed === 'number' && Number.isFinite(item.seed) && (item.seed > 0 || positive(item.steps))) {
-    out.push({ label: 'Seed', value: String(item.seed) })
+    out.push({ label:'种子', value: String(item.seed) })
   }
-  if (positive(item.width) && positive(item.height)) out.push({ label: 'Size', value: `${item.width}×${item.height}` })
+  if (positive(item.width) && positive(item.height)) out.push({ label:'大小', value: `${item.width}×${item.height}` })
   return out
 }
 

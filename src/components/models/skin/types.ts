@@ -9,7 +9,7 @@ import type { LoraManagerProps } from '../LoraManager'
 import type { ModelSkinName } from './which'
 
 /** The hover text of the GGUF file button, the same in both faces (D17). */
-export const ADD_GGUF_TITLE = 'Use a GGUF file from your drive as a chat model on the LU Engine'
+export const ADD_GGUF_TITLE = '用你磁盘上的 GGUF 文件作为 LU 引擎的聊天模型'
 
 export type RailKey = 'text' | 'image' | 'video' | 'lora' | 'music'
 export type ModelsTab = 'installed' | 'discover'

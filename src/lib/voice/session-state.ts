@@ -424,7 +424,7 @@ export function startLabel(step: VoiceStartStep | null, coldStart: boolean, elap
     case 'microphone':
       return 'Waiting for the microphone'
     case 'engine':
-      if (!coldStart) return 'Starting voice'
+      if (!coldStart) return '正在启动语音'
       return elapsedSecs < 8
         ? 'Loading the speech models'
         : 'Loading the speech models. The first start after opening the app takes up to a minute.'
@@ -441,7 +441,7 @@ export function startLabel(step: VoiceStartStep | null, coldStart: boolean, elap
       // as fast as every later one.
       return elapsedSecs < 20 ? 'Getting ready' : 'Getting ready. A local model reads its instructions once per session.'
     default:
-      return 'Starting voice'
+      return '正在启动语音'
   }
 }
 
@@ -462,7 +462,7 @@ export function startTimeout(step: VoiceStartStep | null): { ms: number; message
   if (step === 'permission') {
     return {
       ms: VOICE_CONSENT_TIMEOUT_MS,
-      message: `Voice did not start because the system window "${WHOLE_COMPUTER_WINDOW_TITLE}" was not answered. It may be behind other windows. Answer it and start again, or set "Where it may work" to "Workspace only".`,
+      message: `Voice did not start because the system window "${WHOLE_COMPUTER_WINDOW_TITLE}" was not answered. It may be behind other windows. Answer it and start again, or set "Where it may work" to "仅工作区".`,
     }
   }
   return {

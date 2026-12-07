@@ -93,12 +93,12 @@ export function StaleModelsBanner() {
         ) : pending.length === 0 ? (
           <>
             <Check size={10} />
-            <span>Queued</span>
+            <span>排队中</span>
           </>
         ) : (
           <>
             <RefreshCw size={10} />
-            <span>Refresh all</span>
+            <span>全部刷新</span>
           </>
         )}
       </button>
@@ -111,8 +111,8 @@ export function StaleModelsBanner() {
            jedem Start wieder weg), und niemand hat die Beschriftung
            mitgenommen. Wer sie las, erwartete den Hinweis am naechsten Tag
            wieder und bekam ihn nie. */
-        aria-label="Dismiss. It comes back only when a different model goes stale."
-        title="Dismiss. It comes back only when a different model goes stale."
+        aria-label="忽略。只有其他模型过期时才会再次出现。"
+        title="忽略。只有其他模型过期时才会再次出现。"
       >
         <X size={11} />
       </button>

@@ -123,7 +123,7 @@ export function createSupport(
   models: ReadonlyArray<ModelRow> = useModelStore.getState().models,
 ): CreateSupport {
   if (!live) return { shown: false, available: false, reason: '' }
-  if (!activeModel) return { shown: true, available: false, reason: 'Pick a model first.' }
+  if (!activeModel) return { shown: true, available: false, reason: '请先选择模型。' }
   if (!toolsOf(activeModel, models)) {
     return { shown: true, available: false, reason: 'This model cannot call tools. Pick another one to use Create.' }
   }

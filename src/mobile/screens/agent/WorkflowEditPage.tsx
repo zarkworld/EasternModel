@@ -83,7 +83,7 @@ function Builder({ id, workflow }: { id: string; workflow: AgentWorkflow | null 
     const store = useAgentWorkflowStore.getState()
     const fields = { name: draft.name.trim(), description: draft.description.trim(), steps: draft.steps }
     if (workflow) store.updateWorkflow(workflow.id, fields)
-    else store.addWorkflow({ ...fields, icon: 'Workflow', variables: {}, isBuiltIn: false })
+    else store.addWorkflow({ ...fields, icon: '工作流', variables: {}, isBuiltIn: false })
     drafts.discard(id)
     toast(S.saved, { testid: 'workflow-saved' })
     leave()

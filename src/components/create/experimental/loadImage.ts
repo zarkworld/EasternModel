@@ -31,7 +31,7 @@ function decodeImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('the image could not be decoded, use PNG, JPG or WebP'))
+    img.onerror = () => reject(new Error('图片无法解码，请使用 PNG、JPG 或 WebP'))
     img.src = url
   })
 }

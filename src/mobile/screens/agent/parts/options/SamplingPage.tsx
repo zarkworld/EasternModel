@@ -4,7 +4,7 @@ import type { ChatSettings } from './chat-settings'
 
 const S = T.options.samplingPage
 
-/** Largest "Max length" the slider offers. 0 means the model decides. */
+/** Largest "最大长度" the slider offers. 0 means the model decides. */
 export const MAX_LENGTH_TOP = 8192
 export const MAX_LENGTH_STEP = 256
 

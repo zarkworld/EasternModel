@@ -6,7 +6,7 @@
  * the two arrow buttons), K7.7 playback of video and sound with the
  * system's time line, K7.8 Enhance video (cloud clips only), K7.9 Prompt
  * (opens the prompt, with Copy). Where the store rules ask for it there is
- * "Report".
+ * "报告".
  * The id "source" shows the current source image of K1 (K1.18).
  * A 3D model (3.1.0) shows the 3D view: drag turns it, two fingers zoom.
  */

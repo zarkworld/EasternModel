@@ -166,10 +166,10 @@ export function CharacterHub({ stage, onOpenGallery }: Props) {
       <div className="hub-page" data-hub-training>
         <div className="hub-line flex h-[35px] shrink-0 items-center justify-center gap-2 border-b hub-fs-13">
           <button type="button" onClick={backFromTraining} className="hub-muted flex items-center gap-1" data-hub-back>
-            <ChevronLeft size={13} />{fromNew ? 'Photos and name' : 'Characters'}
+            <ChevronLeft size={13} />{fromNew ? '照片与名称' : '角色'}
           </button>
           <span className="hub-dim" aria-hidden>/</span>
-          <span className="hub-text font-medium">Train a model</span>
+          <span className="hub-text font-medium">训练模型</span>
         </div>
         <div className="hub-train-scroll">
           <div className="hub-center">
@@ -227,7 +227,7 @@ export function CharacterHub({ stage, onOpenGallery }: Props) {
   return (
     <HubCharactersContext.Provider value={list}>
       {/* The column of the prompt window under it (index.css, .lu-hub-row). */}
-      <section className="lu-hub hub-column" data-character-hub={step} aria-label="Character">
+      <section className="lu-hub hub-column" data-character-hub={step} aria-label="角色">
         {body}
       </section>
     </HubCharactersContext.Provider>
@@ -256,13 +256,13 @@ function useStageSlot({ step, training, action, current, oneClick, setupCard }: 
   useEffect(() => { onStage.current = current; start.current = generate }, [current, generate])
   const slot = useMemo<HubStageSlot | null>(() => {
     if (training || oneClick) return null
-    const wait = (hint: string): HubStageSlot => ({ placeholder: 'Describe a new picture of your character', run: { label: 'Create', ready: false, hint, run: () => {} } })
+    const wait = (hint: string): HubStageSlot => ({ placeholder:'描述你角色的新图片', run: { label:'创作', ready: false, hint, run: () => {} } })
     if (step === 'new') return wait('Save the character first.')
     if (step === 'who') return wait('Create a character first.')
     // The card of a one-time download says it all: no second line over the window.
-    if (setupCard) return { run: { label: 'Create', ready: false, run: () => {} } }
+    if (setupCard) return { run: { label:'创作', ready: false, run: () => {} } }
     if (action !== 'image') return null
-    if (!key) return wait('Pick a character for Image. A photo is enough for Swap and Motion.')
+    if (!key) return wait('为图片选择角色。换脸和动作只需一张照片。')
     const placeholder = `Describe a new picture of ${name}`
     if (photoCharacter) {
       // No LoRA to run: the window runs an Edit with the photos, right here.
@@ -274,7 +274,7 @@ function useStageSlot({ step, training, action, current, oneClick, setupCard }: 
       return {
         placeholder,
         run: {
-          label: 'Create',
+          label:'创作',
           ready: prompt,
           run: () => {
             void openStageAction('image', onStage.current).then((err) => {
@@ -304,7 +304,7 @@ function StageClip() {
     <p className="hub-muted flex min-h-8 shrink-0 items-center justify-center gap-1.5 hub-fs-12" data-hub-clip>
       <Film size={13} className="hub-dim shrink-0" />
       <span className="min-w-0 truncate">{videoInput.name}</span>
-      <button type="button" onClick={() => setVideoInput(null)} className="hub-dim p-0.5" title="Remove the video" aria-label="Remove the video">
+      <button type="button" onClick={() => setVideoInput(null)} className="hub-dim p-0.5" title="移除视频" aria-label="移除视频">
         <X size={12} />
       </button>
     </p>

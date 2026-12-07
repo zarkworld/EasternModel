@@ -98,7 +98,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
 
   const handlePullEmbeddings = async () => {
     if (!isTauri) {
-      setEmbeddingsError('Embedding install requires the desktop app. Running in a browser preview.')
+      setEmbeddingsError('安装嵌入模型需要桌面应用。当前在浏览器预览中运行。')
       return
     }
     setEmbeddingsPulling(true)
@@ -113,7 +113,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
     if (embedsViaBundled) {
       try {
         const destDir = await detectProviderModelPath(BUILTIN_BACKEND_ID)
-        if (!destDir) throw new Error('Could not resolve the LU Engine models folder.')
+        if (!destDir) throw new Error('无法解析 LU 引擎模型文件夹。')
         const { downloadUrl, filename, sizeGB } = ONBOARDING_EMBED_MODEL
         dlStore.getState().setMeta(filename, downloadUrl, 'gguf', destDir)
         const expectedBytes = sizeGB ? Math.round(sizeGB * 1_073_741_824) : undefined
@@ -151,7 +151,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
         }
       }
       if (!ok) {
-        setEmbeddingsError('Cannot reach Ollama (localhost:11434). Start Ollama and retry.')
+        setEmbeddingsError('无法连接 Ollama（localhost:11434）。启动 Ollama 后重试。')
         setEmbeddingsPulling(false)
         return
       }
@@ -172,7 +172,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
   return (
     <>
       <div className="text-center mb-2">
-        <h2 className="text-base font-semibold mb-1">Document Chat (optional)</h2>
+        <h2 className="text-base font-semibold mb-1">文档聊天（可选）</h2>
         <p className={`text-[0.7rem] ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
           Drop a PDF, Word doc, or text file into chat and the model can answer questions about it. Needs a small embedding model.
         </p>
@@ -182,7 +182,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
         <div className={`p-3 rounded-lg border ${isDark ? 'bg-green-500/10 border-green-500/20' : 'bg-green-50 border-green-200'}`}>
           <div className="flex items-center gap-2 justify-center">
             <Check size={14} className="text-green-600 dark:text-green-400" />
-            <span className="text-[0.7rem] font-medium">Embedding model already installed, Document Chat is ready.</span>
+            <span className="text-[0.7rem] font-medium">嵌入模型已安装，文档聊天已就绪。</span>
           </div>
         </div>
       )}
@@ -196,7 +196,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
                 Standard embedding model from Nomic AI. Used purely on-device to chunk and retrieve your documents, never sent anywhere.
               </p>
               <p className={`text-[0.55rem] mt-0.5 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
-                {embedsViaBundled ? '84 MB · bundled engine, runs on any CPU' : '274 MB · runs on any CPU'}
+                {embedsViaBundled ? '84 MB · 内置引擎，任何 CPU 都能跑' : '274 MB · 任何 CPU 都能跑'}
               </p>
             </div>
           </div>
@@ -207,7 +207,7 @@ export function EmbeddingsStep({ skin, scan, fleet, step, setStep }: EmbeddingsS
               <p className={`text-[0.55rem] ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
                 {embeddingsProgress.total > 0
                   ? `${formatBytes(embeddingsProgress.completed)} / ${formatBytes(embeddingsProgress.total)}`
-                  : 'Starting…'}
+                  : '启动中…'}
               </p>
             </div>
           )}

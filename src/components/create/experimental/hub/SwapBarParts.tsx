@@ -43,7 +43,7 @@ export function SwapLength({ videoSeconds, disabled }: { videoSeconds: number | 
     <Select
       variant="text"
       textClassName="h-[27px] px-1.5 hub-fs-125 hub-muted"
-      ariaLabel="Length"
+      ariaLabel="长度"
       value={String(value)}
       maxHeight={240}
       options={seconds.map((v) => ({ value: String(v), label: `${v} s` }))}

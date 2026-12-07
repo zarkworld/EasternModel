@@ -78,7 +78,7 @@ import {
  * arrangement the web app describes in the web app.
  */
 const FIELDS = [
-  { key: 'temperature', label: 'Temperature', min: 0, max: TEMPERATURE_MAX, step: 0.05 },
+  { key: 'temperature', label:'温度', min: 0, max: TEMPERATURE_MAX, step: 0.05 },
   { key: 'topP', label: 'Top P', min: 0, max: 1, step: 0.01 },
 ] as const
 
@@ -104,10 +104,10 @@ export function normalizeMaxTokens(raw: string): number {
 /** The close button's accessible name. Word for word the same string as in the
  *  web app (the web app), which a parity test there re-reads from
  *  this file: one close button on Windows, Mac and the web app. */
-export const SAMPLING_CLOSE_LABEL = 'Close sampling settings'
+export const SAMPLING_CLOSE_LABEL = '关闭采样设置'
 
 /** What the popup is called for a screen reader. Same string in both apps. */
-export const SAMPLING_DIALOG_LABEL = 'Sampling settings'
+export const SAMPLING_DIALOG_LABEL = '采样设置'
 
 /** Panel width, in the same 248 px the web app gives it. */
 const PANEL_WIDTH = 248
@@ -115,7 +115,7 @@ const PANEL_WIDTH = 248
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /** Accessible name of the think budget field, shared with its tests. */
-export const THINK_BUDGET_LABEL = 'Think budget'
+export const THINK_BUDGET_LABEL = '思考预算'
 
 /**
  * Think budget row (D12). Global like the Think button beside the popup, so
@@ -146,7 +146,7 @@ function ThinkBudgetRow() {
           disabled={!supported}
           value={draft ?? String(budget)}
           aria-label={THINK_BUDGET_LABEL}
-          title="Most tokens the model may spend thinking while Think is on. 0 = auto. Applies to every chat."
+          title="开启「思考」时模型最多可用于思考的 token 数。0 = 自动。适用于所有对话。"
           onChange={(e) => {
             const raw = e.target.value
             const next = raw.trim() === '' ? 0 : normalizeThinkBudget(Number(raw))
@@ -300,7 +300,7 @@ export function SamplingControls() {
         // Word for word the web app's trigger (the web app),
         // so the button has one name on Windows,
         // Mac and the web app instead of being read out as a bare number.
-        title="Sampling for this chat"
+        title="此聊天的采样设置"
         aria-label={`Sampling: temperature ${value.temperature}`}
         // Opens, never closes. A trigger that also closed made the panel
         // disappear under the pointer on the second click.
@@ -318,7 +318,7 @@ export function SamplingControls() {
         {changed && (
           <span
             className={`ml-1 ${isHighTemperature(value.temperature) ? HINWEIS_TEXT.fehler : HINWEIS_TEXT.ruhig}`}
-            title={isHighTemperature(value.temperature) ? 'Temperature is high, answers may be random text' : 'Changed from the defaults'}
+            title={isHighTemperature(value.temperature) ? '温度过高，回答可能是随机文本' : '已从默认值修改'}
             data-testid="sampling-changed-marker"
           >
             {isHighTemperature(value.temperature) ? '!' : '*'}
@@ -408,14 +408,14 @@ export function SamplingControls() {
           )}
 
           <label className="flex items-center gap-2">
-            <span className="w-20 shrink-0 text-gray-400">Max tokens</span>
+            <span className="w-20 shrink-0 text-gray-400">最大令牌数</span>
             <input
               type="number"
               className="min-w-0 flex-1 rounded border border-gray-700 bg-transparent px-1 py-0.5"
               min={0}
               step={128}
               value={draft ?? String(value.maxTokens)}
-              aria-label="Max tokens"
+              aria-label="最大令牌数"
               onChange={(e) => {
                 const raw = e.target.value
                 const next = normalizeMaxTokens(raw)
@@ -449,7 +449,7 @@ export function SamplingControls() {
                   </div>
                   <div className="text-gray-500 break-words">
                     {line.values.map((v, i) => (
-                      <span key={v.label} title={v.sent ? undefined : 'This backend does not read this value, it is not sent.'}>
+                      <span key={v.label} title={v.sent ? undefined : '此后端不读取此值，不会发送。'}>
                         {i > 0 && ' · '}
                         <span>{v.label} {v.text}{v.sent ? '' : ' (not sent)'}</span>
                       </span>
@@ -461,7 +461,7 @@ export function SamplingControls() {
           )}
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-gray-500">Reasoning models accept these and react less to them.</span>
+            <span className="text-gray-500">推理模型接受这些参数，但反应较小。</span>
             <button
               type="button"
               className="text-gray-400 underline disabled:opacity-40"
@@ -469,7 +469,7 @@ export function SamplingControls() {
               title={
                 ownSampling
                   ? undefined
-                  : 'This chat has no values of its own yet, it already follows the Settings page.'
+                  : '此聊天尚无独立设置，当前跟随设置页。'
               }
               onClick={() => {
                 setDraft(null)

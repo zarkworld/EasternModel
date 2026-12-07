@@ -93,7 +93,7 @@ export function LoraLinkPanel({ destDir, mac = false, installed }: Props) {
           onChange={(e) => setLink(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') void check() }}
           placeholder="https://civitai.com/models/... or https://huggingface.co/.../file.safetensors"
-          aria-label="LoRA link"
+          aria-label="LoRA 链接"
           spellCheck={false}
           className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-sm text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-white/20"
         />
@@ -114,20 +114,20 @@ export function LoraLinkPanel({ destDir, mac = false, installed }: Props) {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-gray-900 dark:text-white break-words">{info.name}</p>
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 t-micro text-gray-500 dark:text-gray-400">
-                <dt>Base model</dt>
+                <dt>基础模型</dt>
                 <dd className="text-gray-700 dark:text-gray-200">{familyLabel(info)}</dd>
-                <dt>Size</dt>
-                <dd className="tabular-nums text-gray-700 dark:text-gray-200">{info.sizeBytes ? formatBytes(info.sizeBytes) : 'Not stated'}</dd>
-                <dt>File</dt>
+                <dt>大小</dt>
+                <dd className="tabular-nums text-gray-700 dark:text-gray-200">{info.sizeBytes ? formatBytes(info.sizeBytes) : '未说明'}</dd>
+                <dt>文件</dt>
                 <dd className="font-mono break-all text-gray-700 dark:text-gray-200">{info.filename}</dd>
-                <dt>Check</dt>
-                <dd className="text-gray-700 dark:text-gray-200">{info.sha256 ? 'SHA256 from the host, checked after the download' : 'The host states no SHA256, the file is not checked'}</dd>
+                <dt>检查</dt>
+                <dd className="text-gray-700 dark:text-gray-200">{info.sha256 ? '来自主机的 SHA256，下载后校验' : '主机未提供 SHA256，文件不做校验'}</dd>
               </dl>
             </div>
             <button
               onClick={() => openExternal(info.pageUrl)}
-              title="View page"
-              aria-label="View page"
+              title="查看页面"
+              aria-label="查看页面"
               className="lu-control lu-control--icon shrink-0"
             >
               <ExternalLink size={ICON_SM} />
@@ -140,7 +140,7 @@ export function LoraLinkPanel({ destDir, mac = false, installed }: Props) {
           {nameTaken && (
             <Hinweis ton="fehler">A file called {info.filename} is already in the LoRA folder. Nothing was downloaded.</Hinweis>
           )}
-          {noFolder && <Hinweis ton="fehler">The LoRA folder could not be read, so there is nowhere to put the file.</Hinweis>}
+          {noFolder && <Hinweis ton="fehler">无法读取 LoRA 文件夹，因此无处存放文件。</Hinweis>}
 
           {busy && row && (
             <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export function LoraLinkPanel({ destDir, mac = false, installed }: Props) {
 
           {!busy && !done && !nameTaken && !noFolder && (
             <button onClick={() => { void download() }} disabled={waiting} className="lu-primary lu-control">
-              {waiting ? <Loader2 size={ICON_SM} className="animate-spin" /> : <Download size={ICON_SM} />} {warnings.length > 0 ? 'Download anyway' : 'Download'}
+              {waiting ? <Loader2 size={ICON_SM} className="animate-spin" /> : <Download size={ICON_SM} />} {warnings.length > 0 ? '仍然下载' : 'Download'}
               {info.sizeBytes ? ` (${formatBytes(info.sizeBytes)})` : ''}
             </button>
           )}

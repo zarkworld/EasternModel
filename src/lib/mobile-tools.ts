@@ -78,7 +78,7 @@ const MOBILE_DESCRIPTIONS: Record<string, string> = {
     + 'For content search use file_search.',
   run_workflow:
     'Execute a saved agent workflow by name. Runs a nested ReAct with a pre-built step chain. '
-    + 'USE for repeatable multi-step tasks: "Research Topic", "Summarize URL", plus any user-created workflows. '
+    + 'USE for repeatable multi-step tasks: "研究主题", "总结链接", plus any user-created workflows. '
     + 'DO NOT call from inside another workflow tool, depth is capped at 5. '
     + 'input answers the first user_input step or fails fast; else seeds user_input/last_output.',
 }

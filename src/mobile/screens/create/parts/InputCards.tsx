@@ -54,7 +54,7 @@ function AddCard(props: { icon: typeof ImagePlus; title: string; sub: string; ac
   )
 }
 
-/** K1.18: the source image with remove, and "Paint mask" for Edit and Erase. */
+/** K1.18: the source image with remove, and "涂抹蒙版" for Edit and Erase. */
 export function SourceCard({ f, title, sub, disabled }: { f: CreateFacts; title?: string; sub?: string; disabled: boolean }) {
   const source = f.source
   const allowsMask = toolAllowsMask(f.tool)

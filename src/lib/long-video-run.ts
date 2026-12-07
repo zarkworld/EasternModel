@@ -115,7 +115,7 @@ function newestVideo(before: Set<string>, gallery: readonly ClipItem[]): ClipIte
 export async function runLongVideo(plan: LongVideoPlan, start: LongRunStart, deps: LongRunDeps): Promise<ClipItem | null> {
   const total = plan.sections.length
   const scenes = start.scenePrompts && start.scenePrompts.length === total ? start.scenePrompts : null
-  const label = (i: number) => `${scenes ? 'Scene' : 'Section'} ${i + 1} of ${total}`
+  const label = (i: number) => `${scenes ? '场景' : 'Section'} ${i + 1} of ${total}`
   const words = (i: number): Record<string, unknown> => (scenes ? { prompt: scenes[i] } : {})
   let current: ClipItem | null = null
   let blob: Blob | null = start.clip ?? null
@@ -127,7 +127,7 @@ export async function runLongVideo(plan: LongVideoPlan, start: LongRunStart, dep
   const runAndTake = async (override: Record<string, unknown>, opts: Parameters<LongRunDeps['run']>[1]): Promise<ClipItem> => {
     const before = new Set(deps.gallery().map((g) => g.id))
     await deps.run(override, opts)
-    if (deps.aborted()) throw new LongRunStopped('Stopped.')
+    if (deps.aborted()) throw new LongRunStopped('已停止。')
     const err = deps.error()
     if (err) throw new LongRunStopped(err)
     const made = newestVideo(before, deps.gallery())
@@ -150,7 +150,7 @@ export async function runLongVideo(plan: LongVideoPlan, start: LongRunStart, dep
   }
 
   for (; index < total; index++) {
-    if (deps.aborted()) throw new LongRunStopped('Stopped.')
+    if (deps.aborted()) throw new LongRunStopped('已停止。')
     if (current) blob = await deps.fetchBlob(current)
     if (!blob) throw new LongRunStopped('The clip so far could not be read.')
     const name = await deps.upload(blob, `lu_long_${Date.now()}_${index + 1}.mp4`)

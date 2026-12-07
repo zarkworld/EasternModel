@@ -3,7 +3,7 @@ import { InlineToggle, ROW_LABEL } from './InlineToggle'
 import { readShellSandbox, setShellSandbox, type ShellSandboxStatus } from '../../lib/agent-core/shell-sandbox'
 
 /** The row title. The Rust note on a blocked command names it (agent_sandbox.rs, BLOCK_NOTE). */
-export const SANDBOX_LABEL = 'Run agent commands in a sandbox'
+export const SANDBOX_LABEL = '在沙盒中运行代理命令'
 export const SANDBOX_NETWORK_LABEL = 'Block the internet for agent commands'
 
 const HINT = 't-micro text-gray-500 dark:text-gray-500 leading-relaxed pt-0.5'
@@ -43,7 +43,7 @@ export function AgentSandboxSetting() {
       <>
         <div className="flex items-center justify-between py-0.5">
           <span className={ROW_LABEL}>{SANDBOX_LABEL}</span>
-          <span className="t-micro text-gray-500">Not available</span>
+          <span className="t-micro text-gray-500">不可用</span>
         </div>
         <div className={HINT}>{status.note}</div>
       </>

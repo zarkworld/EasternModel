@@ -41,7 +41,7 @@ const TEXTS = {
   },
   micHintLocal: {
     desktop: 'Speech-to-text is not installed. Install faster-whisper in Settings → Voice & Remote.',
-    mobile: 'Dictation runs on LU Cloud on this device. Sign in to your LU Cloud account to use it.',
+    mobile: '此设备上的听写通过 LU Cloud 运行。请登录你的 LU Cloud 账号以使用。',
   },
 
   // ── Chat and Agent (hooks/useAgentChat.ts, hooks/useChat.ts) ───────────
@@ -195,7 +195,7 @@ export const PLATFORM_TEXTS: Readonly<Record<PlatformTextKey, Wording>> = TEXTS
 export const MOBILE_TEXT = {
   /** The loop stop of the engine on a phone (lib/repetition-stop.ts, LoopStop). The desktop engine has no such stop. */
   repeatedOutput: 'Generation stopped because the model on this device kept repeating the same text. Ask again, or pick a larger model. Very small models get stuck this way.',
-  dictationNeedsCloud: 'Dictation runs on LU Cloud on this device. Sign in to your LU Cloud account to use it.',
+  dictationNeedsCloud: '此设备上的听写通过 LU Cloud 运行。请登录你的 LU Cloud 账号以使用。',
   dictationStoppedInBackground: 'Recording stopped because LU left the screen. Your recording is kept, tap retry to transcribe it.',
   readAloudNeedsCloud: 'Read aloud runs on LU Cloud on this device. Sign in to your LU Cloud account to use it.',
   dictationNeedsConsent: 'Dictation sends your recording to LU Cloud. Nothing was recorded, because you have not agreed to that.',

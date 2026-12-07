@@ -12,16 +12,16 @@ import { useHubRun } from './hubRun'
 export type TrainStep = 'trainer' | 'bases' | 'train'
 
 const STEPS: { id: TrainStep | 'photos'; label: string }[] = [
-  { id: 'photos', label: 'Photos' },
-  { id: 'trainer', label: 'Trainer' },
-  { id: 'bases', label: 'Base model' },
-  { id: 'train', label: 'Train' },
+  { id: 'photos', label:'照片' },
+  { id: 'trainer', label:'训练器' },
+  { id: 'bases', label:'基础模型' },
+  { id: 'train', label:'训练' },
 ]
 
 export function TrainSteps({ now }: { now: TrainStep }) {
   const at = STEPS.findIndex((s) => s.id === now)
   return (
-    <ol className="hub-train-steps hub-fs-125" aria-label="Training steps" data-hub-train-steps={now}>
+    <ol className="hub-train-steps hub-fs-125" aria-label="训练步数" data-hub-train-steps={now}>
       {STEPS.map((s, i) => (
         <li key={s.id} className={cn('inline-flex items-center gap-1.5', i < at ? 'hub-muted' : i === at ? 'hub-text font-medium' : 'hub-dim')} data-state={i < at ? 'done' : i === at ? 'now' : 'next'} aria-current={i === at ? 'step' : undefined}>
           {i > 0 && <ArrowRight size={12} className="hub-dim mr-1" aria-hidden />}
@@ -78,22 +78,22 @@ export function TrainRow({ label, children }: { label: string; children: ReactNo
 }
 
 /** The one main button of the page, right under the settings: the same place
- *  as "Set up trainer". The run itself is the Composer's. */
+ *  as "配置训练器". The run itself is the Composer's. */
 export function TrainStart({ hint }: { hint?: string }) {
   const start = useHubRun((s) => s.trainStart)
   if (!start) return null
-  if (start.running) return <Button variant="danger" size="lg" icon={X} onClick={start.cancel}>Cancel</Button>
+  if (start.running) return <Button variant="danger" size="lg" icon={X} onClick={start.cancel}>取消</Button>
   return (
     <span className="inline-flex" title={start.ready ? undefined : hint}>
       <Button variant="primary" size="lg" icon={Sparkles} disabled={!start.ready} onClick={start.run}>
-        {start.price ? `Start training · ${start.price}` : 'Start training'}
+        {start.price ? `Start training · ${start.price}` : '开始训练'}
       </Button>
     </span>
   )
 }
 
 /** What most people never need, folded away. */
-export function TrainMore({ label = 'More options', open, children }: { label?: string; open?: boolean; children: ReactNode }) {
+export function TrainMore({ label='更多选项', open, children }: { label?: string; open?: boolean; children: ReactNode }) {
   return (
     <details className="hub-train-more w-full max-w-[460px]" open={open} data-hub-train-more>
       <summary className="hub-dim inline-flex cursor-pointer select-none items-center gap-1 hub-fs-125">

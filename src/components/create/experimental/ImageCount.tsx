@@ -19,7 +19,7 @@ export function ImageCount() {
   return (
     <div className="pb-3">
       <Slider
-        label="Images" min={1} max={MAX_IMAGE_COUNT} step={1} value={count} onChange={setCount}
+        label="图像" min={1} max={MAX_IMAGE_COUNT} step={1} value={count} onChange={setCount}
         format={(v) => (v > 1 && run ? `${v}, ${run.cost} credits in all` : String(v))}
       />
     </div>

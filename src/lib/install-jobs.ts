@@ -66,7 +66,7 @@ export function jobLine(job: InstallJob): string {
   if (job.status === 'cancelled') return 'Stopped'
   if (job.status === 'complete') return 'Complete'
   if (job.status === 'error') return job.phase || 'The install did not finish.'
-  return job.phase || 'Working…'
+  return job.phase || '处理中…'
 }
 
 /**

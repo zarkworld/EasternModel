@@ -212,7 +212,7 @@ export function ChatLookScope({ variant, className, children }: ScopeProps) {
             type="button"
             onClick={() => { setZoom(1); setBadge(Date.now()) }}
             className="absolute right-3 top-2 z-20 rounded-full lu-elevated px-2 py-0.5 t-micro text-gray-700 dark:text-gray-200"
-            title="Reset the text size (Ctrl/Cmd + 0)"
+            title="重置文字大小（Ctrl/Cmd + 0）"
             data-testid="chat-zoom-badge"
           >
             {Math.round(zoom * 100)}%{zoom !== 1 ? ' · Reset' : ''}

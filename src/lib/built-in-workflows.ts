@@ -13,28 +13,28 @@ function step(type: WorkflowStep['type'], label: string, overrides: Partial<Work
 
 const researchTopic: AgentWorkflow = {
   id: 'builtin-research-topic',
-  name: 'Research Topic',
-  description: 'Search the web, fetch the best result, and summarize it',
+  name: '研究主题',
+  description: '搜索网络，抓取最佳结果并总结',
   icon: 'Search',
   steps: [
-    step('user_input', 'Enter topic', { userInputPrompt: 'What topic should I research?' }),
-    step('tool', 'Search the web', {
+    step('user_input', '输入主题', { userInputPrompt: '要研究什么主题？' }),
+    step('tool', '搜索网络', {
       toolName: 'web_search',
       toolArgTemplates: { query: '{{user_input}}' },
     }),
-    step('prompt', 'Pick best URL', {
+    step('prompt', '选择最佳链接', {
       prompt: 'Based on the search results below, pick the single best URL to read for comprehensive information about "{{user_input}}".\n\nSearch results:\n{{last_output}}\n\nRespond with ONLY the URL, nothing else.',
       allowedTools: [],
     }),
-    step('tool', 'Fetch page content', {
+    step('tool', '抓取页面内容', {
       toolName: 'web_fetch',
       toolArgTemplates: { url: '{{last_output}}' },
     }),
-    step('prompt', 'Summarize findings', {
+    step('prompt', '总结发现', {
       prompt: 'Summarize the following content about "{{user_input}}" in a clear, structured way. Use bullet points for key facts.\n\nContent:\n{{last_output}}',
       allowedTools: [],
     }),
-    step('memory_save', 'Save to memory', {
+    step('memory_save', '保存到记忆', {
       memorySave: {
         type: 'reference',
         titleTemplate: 'Research: {{user_input}}',
@@ -53,16 +53,16 @@ const researchTopic: AgentWorkflow = {
 
 const summarizeUrl: AgentWorkflow = {
   id: 'builtin-summarize-url',
-  name: 'Summarize URL',
-  description: 'Fetch a URL and generate a concise summary',
+  name: '总结链接',
+  description: '抓取链接并生成简洁摘要',
   icon: 'FileText',
   steps: [
-    step('user_input', 'Enter URL', { userInputPrompt: 'Enter the URL to summarize:' }),
-    step('tool', 'Fetch page', {
+    step('user_input', '输入链接', { userInputPrompt: '输入要总结的链接：' }),
+    step('tool', '抓取页面', {
       toolName: 'web_fetch',
       toolArgTemplates: { url: '{{user_input}}' },
     }),
-    step('prompt', 'Generate summary', {
+    step('prompt', '生成摘要', {
       prompt: 'Provide a concise summary of this page content. Include key points as bullet points.\n\nURL: {{user_input}}\n\nContent:\n{{last_output}}',
       allowedTools: [],
     }),
@@ -77,9 +77,9 @@ const summarizeUrl: AgentWorkflow = {
 
 const codeReview: AgentWorkflow = {
   id: 'builtin-code-review',
-  name: 'Code Review',
-  description: 'Read a file and provide a code review',
-  icon: 'Code',
+  name: '代码审查',
+  description: '读取文件并给出代码审查',
+  icon: '代码',
   steps: [
     step('user_input', 'Enter file path', { userInputPrompt: 'Enter the file path to review:' }),
     step('tool', 'Read file', {

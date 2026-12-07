@@ -7,9 +7,9 @@ import { Plus } from 'lucide-react'
 import { Button } from '../../ui/Button'
 
 const STEPS = [
-  { title: 'Add photos of one face', line: '4 to 30 photos, or frames from a video in your gallery.' },
-  { title: 'Give it a name', line: 'Saved right away. Train it later for the best likeness.' },
-  { title: 'Use it', line: 'Image, Swap, Motion and Talk. In Chat too.' },
+  { title:'添加同一张脸的照片', line: '4 to 30 photos, or frames from a video in your gallery.' },
+  { title:'给它起个名字', line: '已立即保存。之后可训练以获得最像的效果。' },
+  { title:'使用', line: '图片、换脸、动作和说话。聊天中也可用。' },
 ]
 
 export function HubEmpty({ onCreate }: { onCreate: () => void }) {
@@ -24,7 +24,7 @@ export function HubEmpty({ onCreate }: { onCreate: () => void }) {
         ))}
       </ol>
       <div className="pt-5">
-        <span data-hub-create><Button variant="primary" size="lg" icon={Plus} onClick={onCreate}>Create a character</Button></span>
+        <span data-hub-create><Button variant="primary" size="lg" icon={Plus} onClick={onCreate}>创建角色</Button></span>
       </div>
     </div>
   )

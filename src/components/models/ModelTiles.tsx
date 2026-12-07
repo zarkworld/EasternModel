@@ -82,10 +82,10 @@ export function computeFit(sizeGB: number | undefined, vramGb: number | null): F
 // betrifft alle vier Punkte gleich und wird hier nicht einseitig fuer einen
 // davon repariert.)
 export const FIT_META: Record<Fit, { dot: string; label: string; title: string }> = {
-  fits: { dot: 'bg-emerald-500/80', label: 'Runs on your PC', title: 'Fits fully in your GPU memory. Fast.' },
-  tight: { dot: 'bg-sky-500/80', label: 'Tight fit', title: 'Barely fits. Parts may spill to RAM and slow it down.' },
-  big: { dot: 'bg-orange-500/80', label: 'Runs on CPU, slower', title: 'Bigger than your GPU memory, so most of it runs on CPU and RAM. It works, just slower.' },
-  unknown: { dot: 'bg-gray-400 dark:bg-gray-600', label: '', title: 'Hardware not detected yet.' },
+  fits: { dot: 'bg-emerald-500/80', label:'在你的电脑上运行', title:'完全装入显存。速度快。' },
+  tight: { dot: 'bg-sky-500/80', label:'勉强够用', title:'勉强装下。部分可能溢出到内存而变慢。' },
+  big: { dot: 'bg-orange-500/80', label:'在 CPU 上运行，较慢', title:'大于显存，因此大部分在 CPU 和内存上运行。可用，只是更慢。' },
+  unknown: { dot: 'bg-gray-400 dark:bg-gray-600', label: '', title:'尚未检测到硬件。' },
 }
 
 /** `sharedMemory`: a machine with one memory pool (a Mac). The dot keeps its
@@ -126,7 +126,7 @@ export function FitHint({ fit, compact = false, sharedMemory = false }: { fit: F
 //             house with its edge showing, because on a card a control stands
 //             alone and without an edge it reads as a label. Open and pressed
 //             still come from ARIA, so the look cannot drift from the state.
-//   ACTION    exactly one per tile, "Get" or "Use": `.lu-tonal`.
+//   ACTION    exactly one per tile, "获取" or "Use": `.lu-tonal`.
 //
 // Why the action is tinted. Until this redesign Get was neutral, filled and
 // edged, and the reasoning stood here: 53 tiles are on screen at once, 53
@@ -244,23 +244,23 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     key: 'agent',
     Icon: Wrench,
-    label: 'Tools',
-    title: 'Tool calling. Works in Agent Mode',
+    label:'工具',
+    title:'工具调用。可用于代理模式',
     has: (m) => !!m.agent,
   },
   {
     key: 'vision',
     Icon: Eye,
-    label: 'Images',
-    title: 'Understands images (vision)',
+    label:'图像',
+    title:'理解图像（视觉）',
     has: (m) => m.tags.some(t => /vision/i.test(t)),
   },
   {
     key: 'lightweight',
     Icon: Feather,
-    label: 'No GPU',
-    title: 'Runs on 8 GB RAM, CPU only. No GPU needed',
-    shared: { label: 'Light', title: 'Light enough for a Mac with 8 GB of memory' },
+    label:'无 GPU',
+    title:'8 GB 内存即可运行，仅用 CPU。无需 GPU',
+    shared: { label:'浅色', title:'8 GB 内存的 Mac 也能轻松运行' },
     has: (m) => !!m.lightweight,
   },
 ] as const
@@ -290,8 +290,8 @@ export function CapIcons({ model, sharedMemory = false }: { model: DiscoverModel
 export function HotMark() {
   return (
     <span
-      title="Hot right now"
-      aria-label="Hot right now"
+      title="当前热门"
+      aria-label="当前热门"
       role="img"
       className="shrink-0 text-gray-400 dark:text-gray-500"
     >
@@ -505,7 +505,7 @@ export function ModelTile(props: ModelTileProps) {
         <button
           onClick={() => onInfo(sel)}
           className="lu-control lu-control--icon -mr-1.5 -mt-1"
-          title="Details"
+          title="详情"
           aria-label={`Details for ${groupTitle}`}
         >
           <Info size={ICON_SM} />
@@ -551,7 +551,7 @@ export function ModelTile(props: ModelTileProps) {
               aria-haspopup="listbox"
               aria-expanded={pickerOpen}
               aria-label={`Size and quality for ${groupTitle}`}
-              title="Choose a size / quality"
+              title="选择尺寸 / 质量"
             >
               {variantLabel(sel)} · {selSize} GB
               <ChevronDown size={ICON_SM} className={`transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
@@ -618,7 +618,7 @@ export function ModelTile(props: ModelTileProps) {
               <button
                 onClick={() => onOpenUrl(sel.url!)}
                 className={TILE_CONTROL}
-                title="View on HuggingFace"
+                title="在 HuggingFace 查看"
                 aria-label={`View ${groupTitle} on HuggingFace`}
               >
                 <ExternalLink size={ICON_SM} /> View
@@ -630,7 +630,7 @@ export function ModelTile(props: ModelTileProps) {
             <button
               onClick={() => onUse!(sel)}
               className={TILE_ACTION}
-              title="Installed. Load it in the chat and start the engine if it is not running."
+              title="已安装。在聊天中加载它，如果引擎未运行则启动它。"
               aria-label={`Use ${sel.name}`}
             >
               <Check size={ICON_SM} /> Use
@@ -645,7 +645,7 @@ export function ModelTile(props: ModelTileProps) {
             </span>
           ) : action === 'downloading' ? (
             <span className={TILE_BUSY}>
-              <Loader2 size={ICON_SM} className="animate-spin" /> {dl?.status === 'waiting' ? 'Waiting…' : 'Downloading…'}
+              <Loader2 size={ICON_SM} className="animate-spin" /> {dl?.status === 'waiting' ? 'Waiting…' : '下载中…'}
             </span>
           ) : (
             <button
@@ -712,7 +712,7 @@ export function UninstallButton({ onClick, name, className = TILE_CONTROL }: { o
     <button
       onClick={onClick}
       className={`${className} lu-control--icon`}
-      title="Uninstall: shows every file and the space it frees before anything is deleted"
+      title="卸载：在删除前显示所有文件及可释放的空间"
       aria-label={`Uninstall ${name}`}
       data-testid="bundle-uninstall"
     >
@@ -745,7 +745,7 @@ export function CheckFilesButton({ onClick, label, name, className = TILE_CONTRO
     <button
       onClick={onClick}
       className={label ? className : 'lu-control lu-control--icon'}
-      title="Check files: compare every file with the catalog and repair the broken ones"
+      title="检查文件：将每个文件与目录比对并修复损坏项"
       aria-label={`Check files of ${name}`}
       data-check-files={name}
     >
@@ -846,7 +846,7 @@ export function BundleTile(props: BundleTileProps) {
           <button
             onClick={() => onOpenUrl(bundle.url!)}
             className="lu-control lu-control--icon -mr-1.5 -mt-1"
-            title="View on HuggingFace"
+            title="在 HuggingFace 查看"
             aria-label={`View ${bundle.name} on HuggingFace`}
           >
             <ExternalLink size={ICON_SM} />
@@ -883,14 +883,14 @@ export function BundleTile(props: BundleTileProps) {
               <button
                 onClick={onRetry}
                 className="flex items-center gap-1 h-[var(--control-h-sm)] px-2 rounded-lg bg-red-100 dark:bg-red-500/15 hover:bg-red-200 dark:hover:bg-red-500/25 text-red-700 dark:text-red-400 t-micro font-medium transition-colors"
-                title="Retry failed downloads"
+                title="重试失败的下载"
               >
                 <RefreshCw size={ICON_SM} /> Retry
               </button>
               <button
                 onClick={onClear}
                 className={TILE_CONTROL}
-                title="Clear this failed download so you can start over or pick another model"
+                title="清除此失败的下载，以便重新开始或选择其他模型"
               >
                 <X size={ICON_SM} /> Clear
               </button>
@@ -930,7 +930,7 @@ export function HardwareChip({ vramGb, ramGb, sharedMemory = false, surface = CH
     return (
       <span
         className={surface}
-        title="The memory of this Mac, shared by processor and graphics. Used for the 'runs on this Mac' hints. Models are never hidden because of it."
+        title="The memory of this Mac, shared by processor and graphics. Used for the '在此 Mac 上运行' hints. Models are never hidden because of it."
         data-hardware-chip="shared"
       >
         <HardDrive size={ICON_SM} className="text-gray-400" />
@@ -941,23 +941,23 @@ export function HardwareChip({ vramGb, ramGb, sharedMemory = false, surface = CH
   return (
     <span
       className={surface}
-      title="Detected hardware. Used for the 'runs on your PC' hints. Models are never hidden because of it."
+      title="检测到的硬件，用于「可在本机运行」提示。不会因此隐藏任何模型。"
     >
       <HardDrive size={ICON_SM} className="text-gray-400" />
-      {/* A side we could not measure says so. A user (GH #123) read "62 GB GPU"
+      {/* A side we could not measure says so. A user (GH #123) read "62 GB 显存"
           off this chip on a 16 GB card, because the number behind it was his
           system RAM; the source of that is fixed in api/comfyui.ts, and this is
-          the other half. Leaving the half out entirely reads as "no GPU", and
+          the other half. Leaving the half out entirely reads as "无 GPU", and
           an unmeasured GPU is not the same thing as an absent one. Beide
           Haelften stehen also immer, und der Trenner dazwischen braucht keine
           Bedingung mehr. */}
       {vramGb
         ? <span className="tabular-nums">{Math.round(vramGb)} GB GPU</span>
-        : <span>GPU unknown</span>}
+        : <span>GPU 未知</span>}
       <span className="opacity-40">·</span>
       {ramGb
         ? <span className="tabular-nums">{Math.round(ramGb)} GB RAM</span>
-        : <span>RAM unknown</span>}
+        : <span>内存未知</span>}
     </span>
   )
 }
@@ -979,20 +979,20 @@ export function HardwareFoot({ vramGb, ramGb, sharedMemory = false }: { vramGb: 
   if (sharedMemory) {
     const pool = ramGb ?? vramGb
     return (
-      <div title="The memory of this Mac, shared by processor and graphics. Used for the 'runs on this Mac' hints. Models are never hidden because of it.">
-        <p className="t-label text-gray-500 dark:text-gray-400">This Mac</p>
+      <div title="The memory of this Mac, shared by processor and graphics. Used for the '在此 Mac 上运行' hints. Models are never hidden because of it.">
+        <p className="t-label text-gray-500 dark:text-gray-400">这台 Mac</p>
         <p className="mt-2" data-hardware-chip="shared"><Figure gb={pool!} unit="memory" /></p>
       </div>
     )
   }
   return (
-    <div title="Detected hardware. Used for the 'runs on your PC' hints. Models are never hidden because of it.">
-      <p className="t-label text-gray-500 dark:text-gray-400">This PC</p>
+    <div title="检测到的硬件，用于「可在本机运行」提示。不会因此隐藏任何模型。">
+      <p className="t-label text-gray-500 dark:text-gray-400">这台电脑</p>
       <p className="mt-2">
-        {vramGb ? <Figure gb={vramGb} unit="GPU" /> : <span className="text-xs text-gray-500 dark:text-gray-400">GPU unknown</span>}
+        {vramGb ? <Figure gb={vramGb} unit="GPU" /> : <span className="text-xs text-gray-500 dark:text-gray-400">GPU 未知</span>}
       </p>
       <p className="mt-1 text-xs tabular-nums text-gray-500 dark:text-gray-400">
-        {ramGb ? <span>{Math.round(ramGb)} GB RAM</span> : <span>RAM unknown</span>}
+        {ramGb ? <span>{Math.round(ramGb)} GB RAM</span> : <span>内存未知</span>}
       </p>
     </div>
   )

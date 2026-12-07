@@ -20,7 +20,7 @@ import { TOOLBAR_LABEL_TEXT } from './AgentModeToggle'
  *
  * Runde 2 (19.09.2026, derselbe Tag): drei Nachbesserungen aus der Abnahme,
  * plus ein Nachtrag desselben Tages.
- *   1. Die gruene "No credits"-Marke UEBER dem Eingabefeld ist weg, dieses
+ *   1. Die gruene "无额度"-Marke UEBER dem Eingabefeld ist weg, dieses
  *      Etikett hier ersetzt sie. Der Nachtrag ging weiter: die ganze Zeile
  *      ueber dem Eingabefeld (auch "No Filter") ist geloescht, nicht nur
  *      entkoppelt. In der Modellauswahl selbst bleiben beide Marken stehen
@@ -88,18 +88,18 @@ const PANEL_MARGIN = 8
 const PANEL_GAP = 6
 
 /** The close button's accessible name, mirrored in the web app. */
-export const FLASH_NOTICE_CLOSE_LABEL = 'Close Flash usage details'
+export const FLASH_NOTICE_CLOSE_LABEL = '关闭 Flash 用量详情'
 
 /** The trigger's own label per state, mirrored in the web app. */
-export const FLASH_NOTICE_LABEL_FREE = 'Using no credits'
-export const FLASH_NOTICE_LABEL_CREDITS = 'Using credits'
+export const FLASH_NOTICE_LABEL_FREE = '不使用额度'
+export const FLASH_NOTICE_LABEL_CREDITS = '使用额度'
 
 /** The popup's own heading per state, mirrored in the web app: names WHY the
  *  trigger reads what it reads, instead of leaving the reader to infer it
  *  from a wall of text. */
-export const FLASH_NOTICE_HEADING_FREE = 'Flash models use no credits'
-export const FLASH_NOTICE_HEADING_UNPAID = 'Flash models need a paid plan'
-export const FLASH_NOTICE_HEADING_EXHAUSTED = "Today's free allowance is used"
+export const FLASH_NOTICE_HEADING_FREE = 'Flash 模型不消耗额度'
+export const FLASH_NOTICE_HEADING_UNPAID = 'Flash 模型需要付费方案'
+export const FLASH_NOTICE_HEADING_EXHAUSTED = "今日免费额度已用完"
 
 /**
  * Where the panel's left edge lands, clamped into the window.
@@ -322,7 +322,7 @@ export function FlashChatNotice() {
         aria-haspopup="dialog"
         aria-controls={panelId}
         data-testid="flash-chat-notice-trigger"
-        title="Flash usage for this chat"
+        title="此聊天的 Flash 用量"
         // Dieselbe Schriftgroesse und Grundlinie wie "Agent" daneben
         // (AgentModeToggle.tsx), damit die beiden Etiketten in der Leiste wie
         // ein Satz aussehen statt wie zwei verschiedene Schriften.
@@ -388,9 +388,9 @@ export function FlashChatNotice() {
                   {policy.dailyTokens.toLocaleString('en-US')} input and output tokens per day, free of credits.
                   Resets at 00:00 UTC.
                 </li>
-                <li>One free request at a time per account.</li>
-                <li>API keys always use credits.</li>
-                <li>A request beyond the allowance uses credits instead.</li>
+                <li>每个账户一次只能有一个免费请求。</li>
+                <li>API 密钥始终消耗积分。</li>
+                <li>超出额度的请求将改为消耗积分。</li>
                 <li>
                   Free requests: up to {policy.defaultMaxOutput.toLocaleString('en-US')} output tokens,{' '}
                   {policy.requestSeconds} seconds.
@@ -402,7 +402,7 @@ export function FlashChatNotice() {
               </p>
               {notice?.billing === 'credits' && (
                 <p role="alert" className="mt-1.5 text-gray-700 dark:text-gray-200">
-                  {notice.ok ? 'This request uses credits instead of the free Flash allowance.' : 'This request requires credits. No generation started.'}
+                  {notice.ok ? '此请求使用额度，而非免费的 Flash 配额。' : '此请求需要额度。未开始生成。'}
                   {' '}Its token budget exceeds the available allowance.
                 </p>
               )}

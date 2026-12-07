@@ -32,7 +32,7 @@ export function SeparateComfyInstall({ currentPath, onInstall, disabled, buttonC
     try {
       chosen = await backendCall<string | null>('pick_folder')
     } catch (e) {
-      setError(withDetail('The folder picker did not open.', e))
+      setError(withDetail('文件夹选择器没有打开。', e))
       return
     }
     if (!chosen) return

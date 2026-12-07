@@ -87,7 +87,7 @@ function TaskRow({ task, now }: { task: AgentTask; now: number }) {
         {task.status === 'running' || task.status === 'queued' ? (
           <button
             onClick={() => cancel(task.id)}
-            title="Stop this agent"
+            title="停止此智能体"
             data-testid="agent-task-cancel"
             className="p-0.5 rounded text-gray-400 hover:text-red-400 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
           >
@@ -143,7 +143,7 @@ function ElsewhereBar({ byConv, activeConvId }: {
       </span>
       <button
         onClick={() => { for (const [id] of elsewhere) cancelAll(id) }}
-        title="Stop every running agent in other chats"
+        title="停止其他聊天中的所有运行中智能体"
         data-testid="agent-panel-elsewhere-stop-all"
         className="p-1 rounded hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
       >
@@ -299,7 +299,7 @@ export function AgentPanel() {
           window.addEventListener('pointermove', onMove)
           window.addEventListener('pointerup', onUp)
         }}
-        title="Drag to resize"
+        title="拖动以调整大小"
         data-testid="agent-panel-resize-handle"
         className="absolute left-0 top-0 h-full w-1 -ml-0.5 z-10 cursor-col-resize hover:bg-blue-500/40 active:bg-blue-500/60 transition-colors"
       />
@@ -312,7 +312,7 @@ export function AgentPanel() {
         {laufend > 0 && (
           <button
             onClick={() => cancelAll(convId)}
-            title="Stop every running agent"
+            title="停止所有运行中的智能体"
             data-testid="agent-panel-stop-all"
             className="p-1 rounded text-gray-400 hover:text-red-400 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
           >
@@ -321,7 +321,7 @@ export function AgentPanel() {
         )}
         <button
           onClick={() => setCollapsed(true)}
-          title="Hide background agents"
+          title="隐藏后台智能体"
           data-testid="agent-panel-collapse"
           className="p-1 rounded hover:bg-gray-100 dark:hover:bg-white/5 text-gray-400 dark:text-gray-600 transition-colors shrink-0"
         >

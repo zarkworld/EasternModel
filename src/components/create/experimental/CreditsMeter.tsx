@@ -50,7 +50,7 @@ export function CreditsMeter() {
   if (state.kind === 'insufficient') {
     return upsell(
       state.remaining <= 0
-        ? 'Out of credits, top up'
+        ? '额度已用完，去充值'
         : `Needs ${state.cost} credits (${state.remaining} left)`,
       'credits',
     )
@@ -73,7 +73,7 @@ export function CreditsMeter() {
   const trainingPackRun = op === 'lora-train' && cost > 0 && topup >= cost
   const trainingTail =
     op === 'lora-train' && quota.trainings
-      ? ` (${quota.trainings.remaining} of ${quota.trainings.limit} included trainings left${trainingPackRun ? '; paid credits unlock more' : ''})`
+      ? ` (${quota.trainings.remaining} of ${quota.trainings.limit} included trainings left${trainingPackRun ? '；付费额度可解锁更多' : ''})`
       : ''
 
   return (

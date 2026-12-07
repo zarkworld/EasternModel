@@ -45,7 +45,7 @@ export function StudioParams({ model }: { model: string }) {
           <div key={key} className={isCompactField(schema) ? undefined : 'col-span-2'}>
             <SchemaControl
               name={key}
-              title={styleOption?.option === key ? (styleOption.is === 'style' ? 'Style' : 'Lyrics') : undefined}
+              title={styleOption?.option === key ? (styleOption.is === 'style' ? 'Style' : '歌词') : undefined}
               schema={schema}
               value={studioShownValue(model, options, key)}
               disabled={isGenerating}
@@ -54,7 +54,7 @@ export function StudioParams({ model }: { model: string }) {
           </div>
         ))}
       </div>
-      {!fields.length && <p className="t-body text-gray-500">This model has no extra settings.</p>}
+      {!fields.length && <p className="t-body text-gray-500">此模型没有额外设置。</p>}
     </div>
   )
 }

@@ -39,7 +39,7 @@ export function ReaPluginRow() {
       onToggle={() => updateSettings({ reaPluginEnabled: !enabled })}
       switchLabel={REA_PLUGIN.title}
       switchTestId="plugins-rea-switch"
-      switchTitle={enabled ? 'Stop REA' : `${REA_PLUGIN.title}: tools for Agent and Code that take apart apps and files (${REA_PLUGIN.license})`}
+      switchTitle={enabled ? '停止 REA' : `${REA_PLUGIN.title}: tools for Agent and Code that take apart apps and files (${REA_PLUGIN.license})`}
     >
       {line || ghidraLine ? (
         <>

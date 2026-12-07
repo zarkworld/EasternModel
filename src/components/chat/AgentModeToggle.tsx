@@ -40,7 +40,7 @@ export function AgentModeToggle() {
   // ONE source of truth for "can this model drive tools", the same function the
   // run itself asks. This toggle used to re-derive it, and the copy went stale:
   //   1. a run PROVED it rejects tools (reactive cache, cloud 405 / ollama
-  //      "does not support tools") → disabled, even if the name looks capable
+  //      "不支持工具调用") → disabled, even if the name looks capable
   //   2. server-declared capability (supports_tools): for a CLOUD model false
   //      still means disabled up front, so nobody eats a mid-run 400 on the
   //      models without function calling (Hermes 3, Euryale, …)
@@ -120,10 +120,10 @@ export function AgentModeToggle() {
         disabled={!isCompatible}
         title={
           !isCompatible
-            ? 'This model is not agent-compatible'
+            ? '此模型不支持智能体'
             : isActive
-              ? 'Agent Mode is on. Click to turn off'
-              : 'Agent Mode is off. Click to turn on'
+              ? '智能体模式已开启。点击关闭'
+              : '智能体模式已关闭。点击开启'
         }
         className={
           `flex items-center gap-1 px-2 py-0.5 rounded border transition-colors ${TOOLBAR_LABEL_TEXT} ` +
@@ -135,11 +135,11 @@ export function AgentModeToggle() {
         }
       >
         <Bot size={9} />
-        <span>Agent</span>
+        <span>智能体</span>
       </button>
 
       {/* New Chat Required Modal */}
-      <Modal open={showNewChatModal} onClose={() => { setShowNewChatModal(false); setNeverShowChecked(false) }} title="New Chat Required" ariaLabel="New chat required">
+      <Modal open={showNewChatModal} onClose={() => { setShowNewChatModal(false); setNeverShowChecked(false) }} title="需要新建聊天" ariaLabel="需要新建聊天">
         <div className="space-y-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }}

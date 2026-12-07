@@ -178,7 +178,7 @@ export const IMPORT_HINT = {
   video: '[Video not included in the import]',
   file: '[File not included in the import]',
   attachment: (name: string, image: boolean) =>
-    `[${image ? 'Image' : 'Attachment'} not included in the import: ${name}]`,
+    `[${image ? '图像' : 'Attachment'} not included in the import: ${name}]`,
 } as const
 
 /**

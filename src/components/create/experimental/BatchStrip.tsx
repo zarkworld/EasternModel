@@ -110,9 +110,9 @@ export function BatchStrip() {
           buttons do not fit one line there, so the line breaks between two
           buttons and never inside a label. */}
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
-        <Button variant="ghost" icon={ImagePlus} loading={loading} disabled={full} onClick={pickFiles}>Add more images</Button>
-        <Button variant="ghost" icon={FolderOpen} disabled={loading || full} onClick={pickFolder}>Add a folder</Button>
-        {on && <Button variant="ghost" icon={X} onClick={clearBatch}>Clear list</Button>}
+        <Button variant="ghost" icon={ImagePlus} loading={loading} disabled={full} onClick={pickFiles}>添加更多图片</Button>
+        <Button variant="ghost" icon={FolderOpen} disabled={loading || full} onClick={pickFolder}>添加文件夹</Button>
+        {on && <Button variant="ghost" icon={X} onClick={clearBatch}>清空列表</Button>}
       </div>
       {on && (
         <p className="t-body text-gray-500 text-center max-w-sm" data-testid="batch-count">
@@ -144,7 +144,7 @@ export function UseOriginalButton() {
       variant="ghost"
       icon={RotateCcw}
       onClick={() => setSource(original)}
-      title={`Put ${original.name || 'the original image'} back as the image to work on`}
+      title={`Put ${original.name || '原图'} back as the image to work on`}
     >
       Use the original
     </Button>

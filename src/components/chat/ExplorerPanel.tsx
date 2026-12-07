@@ -157,7 +157,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
       setListings((prev) => ({ ...prev, [dir]: listing }))
       if (dir === root) setError(null)
     } catch (e) {
-      if (dir === root) setError(e instanceof Error ? e.message : 'Failed to read directory')
+      if (dir === root) setError(e instanceof Error ? e.message:'读取目录失败')
       setListings((prev) => ({ ...prev, [dir]: EMPTY_LISTING }))
     } finally {
       setBusy((b) => b.filter((p) => p !== dir))
@@ -171,7 +171,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
   // settings.defaultWorkspace (see api/agents/workspace-validate.ts). It
   // survives an app restart in the browser's own storage, so a fresh install,
   // cleared data, or a moved allowlist file can leave it pointing at a folder
-  // Rust no longer accepts, the very same "pick it again to allow it" dead end
+  // Rust no longer accepts, the very same "再次选择以允许" dead end
   // Fehler D closed for the picker itself. `rememberedFolderRefusal` asks
   // BEFORE the first `fs_list` of a session, so the header shows the real
   // reason instead of a bare "Failed to read directory".
@@ -227,7 +227,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
   // `asWorkspace: true` laesst die Rust-Seite einen Ordner, den sie nicht als
   // Arbeitsordner annimmt, MELDEN statt den Pfad zurueckzugeben, als waere
   // nichts gewesen. Vorher landete so ein Ordner in der Kopfzeile, und jede
-  // Dateioperation darunter antwortete mit "pick it again to allow it", also
+  // Dateioperation darunter antwortete mit "再次选择以允许", also
   // genau mit dem, was der Nutzer gerade getan hatte. Ein abgelehnter Ordner
   // wird deshalb GAR NICHT gesetzt.
   //
@@ -243,7 +243,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
   const pickFolder = async () => {
     setPickError(null)
     if (!isTauri()) {
-      const typed = window.prompt('Enter folder path:', root || (isMacOS() ? '/Users/' : 'C:\\Users'))
+      const typed = window.prompt('输入文件夹路径：', root || (isMacOS() ? '/Users/' : 'C:\\Users'))
       if (typed) setWorkingDirectory(typed)
       return
     }
@@ -288,7 +288,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
       <div className="w-7 shrink-0 flex flex-col items-center py-1 border-l border-gray-200 dark:border-white/[0.04] bg-gray-50 dark:bg-white/[0.01]">
         <button
           onClick={() => setExplorerCollapsed(false)}
-          title="Show the explorer"
+          title="显示文件浏览器"
           data-testid="explorer-expand"
           className="p-1 rounded text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
         >
@@ -297,7 +297,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
         {planHasSomething && (
           <button
             onClick={() => setExplorerCollapsed(false)}
-            title="A plan is waiting for your approval"
+            title="有计划等待你批准"
             data-testid="explorer-plan-waiting"
             className={`mt-1 p-1 rounded transition-colors hover:bg-gray-100 dark:hover:bg-white/5 ${
               planWaiting ? 'text-lu-accent' : 'text-gray-400 dark:text-gray-500'
@@ -322,7 +322,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
       {/* Drag handle on the panel edge. */}
       <div
         onPointerDown={startDrag}
-        title="Drag to resize"
+        title="拖动以调整大小"
         data-testid="explorer-resize-handle"
         className="absolute left-0 top-0 h-full w-1 -ml-0.5 z-10 cursor-col-resize hover:bg-white/10 active:bg-white/20 transition-colors"
       />
@@ -332,14 +332,14 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
           onClick={pickFolder}
           disabled={!!lockReason}
           data-testid="explorer-pick-folder"
-          title={lockTitle || root || 'Pick the folder the agent works in'}
+          title={lockTitle || root || '选择代理工作的文件夹'}
           className="flex-1 disabled:opacity-40 min-w-0 flex items-center gap-1 px-1.5 py-1 rounded bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 transition-colors text-left"
         >
           <FolderOpen size={10} className="text-gray-500 shrink-0" />
           {root ? (
             <span className="text-[0.5rem] text-gray-700 dark:text-gray-300 font-mono truncate flex-1">{root}</span>
           ) : (
-            <span className="text-[0.5rem] text-gray-400 dark:text-gray-600 flex-1">Select folder...</span>
+            <span className="text-[0.5rem] text-gray-400 dark:text-gray-600 flex-1">选择文件夹...</span>
           )}
         </button>
         {root && (
@@ -347,7 +347,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
             onClick={removeFolder}
             disabled={!!lockReason}
             data-testid="explorer-remove-folder"
-            aria-label="Remove the working directory"
+            aria-label="移除工作目录"
             title={
               lockTitle ||
               `Remove this folder. The agent falls back to ${fallbackLabel} until you pick a new one.`
@@ -360,14 +360,14 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
         <button
           onClick={refresh}
           disabled={!root}
-          title="Refresh"
+          title="刷新"
           className="p-1 rounded hover:bg-gray-100 dark:hover:bg-white/5 text-gray-400 dark:text-gray-600 disabled:opacity-30 transition-colors shrink-0"
         >
           <RefreshCw size={10} className={loadingRoot ? 'animate-spin' : ''} />
         </button>
         <button
           onClick={() => setExplorerCollapsed(true)}
-          title="Hide the explorer"
+          title="隐藏文件浏览器"
           data-testid="explorer-collapse"
           className="p-1 rounded hover:bg-gray-100 dark:hover:bg-white/5 text-gray-400 dark:text-gray-600 transition-colors shrink-0"
         >
@@ -392,7 +392,7 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
 
       <div className={`overflow-y-auto scrollbar-thin p-1 ${selected ? 'max-h-[45%] shrink-0' : 'flex-1 min-h-0'}`}>
         {/* R2-15: der leere Zustand stand VOR der Fehlerzeile. Wird ein Ordner
-            abgelehnt, bleibt `root` leer, also gewann "No folder picked." und
+            abgelehnt, bleibt `root` leer, also gewann "未选择文件夹。" und
             der Grund verschwand ungelesen. Der Nutzer sah einen Klick, der
             nichts tat, und den einzigen Satz, der ihm haette sagen koennen,
             warum, bekam er nie. Der Fehler steht deshalb zuerst. */}
@@ -409,12 +409,12 @@ export function ExplorerPanel({ onApprovePlan }: Props) {
             className="text-[0.5rem] text-gray-400 dark:text-gray-600 px-1 py-2 leading-relaxed"
           >
             No folder picked. The agent works in {fallbackLabel} until you
-            click "Select folder..." above.
+            click "选择文件夹..." above.
           </p>
         ) : !rootListing ? (
-          <p className="text-[0.5rem] text-gray-400 dark:text-gray-600 px-1 py-2">Loading...</p>
+          <p className="text-[0.5rem] text-gray-400 dark:text-gray-600 px-1 py-2">加载中...</p>
         ) : rows.length === 0 ? (
-          <p className="text-[0.5rem] text-gray-400 dark:text-gray-600 px-1 py-2">Empty directory</p>
+          <p className="text-[0.5rem] text-gray-400 dark:text-gray-600 px-1 py-2">空目录</p>
         ) : (
           <>
             <ListingHints listing={rootListing} depth={0} />

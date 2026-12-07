@@ -63,7 +63,7 @@ export function ABCompare() {
         <div className="flex items-center gap-3 justify-self-start">
           <button
             onClick={() => { setComparing(false); reset() }}
-            aria-label="Back"
+            aria-label="返回"
             className="p-1 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
           >
             <ArrowLeft size={14} />
@@ -79,10 +79,10 @@ export function ABCompare() {
           <select
             value={modelA}
             onChange={(e) => setModelA(e.target.value)}
-            aria-label="Model A"
+            aria-label="模型 A"
             className="px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/30 t-micro text-red-300 focus:outline-none"
           >
-            <option value="">Model A</option>
+            <option value="">模型 A</option>
             {textModels.map(m => (
               <option key={m.name} value={m.name}>{displayModelName(m.name)}</option>
             ))}
@@ -91,10 +91,10 @@ export function ABCompare() {
           <select
             value={modelB}
             onChange={(e) => setModelB(e.target.value)}
-            aria-label="Model B"
+            aria-label="模型 B"
             className="px-2 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 t-micro text-blue-300 focus:outline-none"
           >
-            <option value="">Model B</option>
+            <option value="">模型 B</option>
             {textModels.map(m => (
               <option key={m.name} value={m.name}>{displayModelName(m.name)}</option>
             ))}
@@ -108,7 +108,7 @@ export function ABCompare() {
         {/* Model A column */}
         <div className="flex-1 flex flex-col border-r border-white/5">
           <div className="px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
-            <span className="t-micro font-medium text-red-400">{modelA ? displayModelName(modelA) : 'Select Model A'}</span>
+            <span className="t-micro font-medium text-red-400">{modelA ? displayModelName(modelA) : '选择模型 A'}</span>
             {statsA && (
               <div className="flex items-center gap-2 text-[0.5rem] text-gray-500 lu-hud-num">
                 <span className="flex items-center gap-0.5"><Zap size={8} />{statsA.tokensPerSec.toFixed(1)} t/s</span>
@@ -140,7 +140,7 @@ export function ABCompare() {
         {/* Model B column */}
         <div className="flex-1 flex flex-col">
           <div className="px-3 py-1.5 border-b border-white/5 flex items-center justify-between">
-            <span className="t-micro font-medium text-blue-400">{modelB ? displayModelName(modelB) : 'Select Model B'}</span>
+            <span className="t-micro font-medium text-blue-400">{modelB ? displayModelName(modelB) : '选择模型 B'}</span>
             {statsB && (
               <div className="flex items-center gap-2 text-[0.5rem] text-gray-500 lu-hud-num">
                 <span className="flex items-center gap-0.5"><Zap size={8} />{statsB.tokensPerSec.toFixed(1)} t/s</span>
@@ -177,20 +177,20 @@ export function ABCompare() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-            aria-label="Prompt for both models"
-            placeholder={modelA && modelB ? 'Same prompt, two models...' : 'Select both models first'}
+            aria-label="两个模型共用的提示词"
+            placeholder={modelA && modelB ? '相同提示词，两个模型...' : '请先选择两个模型'}
             disabled={!modelA || !modelB || isStreaming}
             className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-[0.7rem] text-white placeholder-gray-500 focus:outline-none focus:border-white/25 disabled:opacity-40"
           />
           {isStreaming ? (
-            <button onClick={stopCompare} aria-label="Stop" className="px-3 py-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors">
+            <button onClick={stopCompare} aria-label="停止" className="px-3 py-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors">
               <Square size={14} />
             </button>
           ) : (
             <button
               onClick={handleSend}
               disabled={!input.trim() || !modelA || !modelB}
-              aria-label="Send to both models"
+              aria-label="发送给两个模型"
               className="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors disabled:opacity-30"
             >
               <Send size={14} />

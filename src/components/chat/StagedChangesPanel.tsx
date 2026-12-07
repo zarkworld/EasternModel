@@ -173,19 +173,19 @@ export function StagedChangesPanel({ chatId }: Props) {
           className="shrink-0 px-1.5 py-1 rounded t-micro font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/[0.06] transition-colors"
           data-testid="staged-changes-review"
         >
-          {expanded ? 'Hide' : 'Review'}
+          {expanded ? 'Hide' : '检查'}
         </button>
         <button
           onClick={rejectAll}
-          title="Reject all"
-          aria-label="Reject all"
+          title="全部拒绝"
+          aria-label="全部拒绝"
           // Closed on a phone the bar is "N changes waiting, Review, Apply all";
           // Reject all joins once the list is open.
           className={`shrink-0 items-center gap-1 px-1.5 py-1 rounded t-micro font-medium text-gray-600 ${expanded ? 'flex' : 'hidden sm:flex'} hover:text-red-700 hover:bg-red-50 dark:text-gray-300 dark:hover:text-red-300 dark:hover:bg-red-500/10 transition-colors`}
           data-testid="reject-all"
         >
           <X size={12} />
-          <span className="hidden sm:inline">Reject all</span>
+          <span className="hidden sm:inline">全部拒绝</span>
         </button>
         <button
           onClick={applyAll}
@@ -263,7 +263,7 @@ function StagedFile({ change, busy, error, onAccept, onReject, onDecide }: {
         <button
           onClick={onReject}
           disabled={busy}
-          title="Reject file"
+          title="拒绝文件"
           aria-label={`Reject ${displayPath(change.path)}`}
           className="shrink-0 p-1 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15 disabled:opacity-50"
           data-testid="staged-change-reject"
@@ -273,7 +273,7 @@ function StagedFile({ change, busy, error, onAccept, onReject, onDecide }: {
         <button
           onClick={onAccept}
           disabled={busy}
-          title={rejected > 0 ? 'Apply the rest' : 'Accept file'}
+          title={rejected > 0 ? '应用其余' : '接受文件'}
           aria-label={`Accept ${displayPath(change.path)}`}
           className="shrink-0 p-1 rounded text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/15 disabled:opacity-50"
           data-testid="staged-change-accept"
@@ -288,7 +288,7 @@ function StagedFile({ change, busy, error, onAccept, onReject, onDecide }: {
         </div>
       )}
       {hunks.length === 0 && (
-        <div className="px-2 py-1 t-micro text-gray-500 dark:text-gray-400">No visible change (line endings only).</div>
+        <div className="px-2 py-1 t-micro text-gray-500 dark:text-gray-400">无可见变化（仅换行符不同）。</div>
       )}
       {visible.map((h) => (
         <HunkBlock
@@ -351,7 +351,7 @@ function HunkBlock({ hunk, single, decision, busy, onDecide }: {
             <button
               onClick={() => onDecide('rejected')}
               disabled={busy}
-              aria-label={single ? 'Reject this change' : `Reject ${hunkLabel(hunk).toLowerCase()}`}
+              aria-label={single ? '拒绝此更改' : `Reject ${hunkLabel(hunk).toLowerCase()}`}
               className="px-1.5 py-0.5 rounded t-micro font-medium text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-500/15 disabled:opacity-50"
               data-testid="hunk-reject"
             >
@@ -360,7 +360,7 @@ function HunkBlock({ hunk, single, decision, busy, onDecide }: {
             <button
               onClick={() => onDecide('accepted')}
               disabled={busy}
-              aria-label={single ? 'Accept this change' : `Accept ${hunkLabel(hunk).toLowerCase()}`}
+              aria-label={single ? '接受此更改' : `Accept ${hunkLabel(hunk).toLowerCase()}`}
               className="px-1.5 py-0.5 rounded t-micro font-medium text-emerald-800 bg-emerald-100 hover:bg-emerald-200 dark:text-emerald-200 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 disabled:opacity-50"
               data-testid="hunk-accept"
             >
@@ -393,7 +393,7 @@ function DiffRow({ line }: { line: HunkLine }) {
       <span className={`w-3 shrink-0 select-none ${tone.sign}`}>{sign}</span>
       <span className="whitespace-pre">
         {line.text || ' '}
-        {line.noNewline && <span className={`pl-2 t-micro ${DIFF_LINE_NO}`}>no newline at end</span>}
+        {line.noNewline && <span className={`pl-2 t-micro ${DIFF_LINE_NO}`}>末尾无换行符</span>}
       </span>
     </div>
   )

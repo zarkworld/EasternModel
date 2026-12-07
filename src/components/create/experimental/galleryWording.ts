@@ -11,18 +11,18 @@ import type { DeleteFate } from '../../../lib/gallery-trash'
 export function unavailableLine(gone: boolean, mac: boolean): string {
   if (mac) {
     return gone
-      ? 'This file is no longer on this Mac.'
-      : 'This render is on this Mac, but its file could not be read just now.'
+      ? '此文件已不在这台 Mac 上。'
+      : '此渲染在这台 Mac 上，但刚才无法读取其文件。'
   }
   return gone
-    ? 'This file is no longer in the ComfyUI output folder.'
+    ? '此文件已不在 ComfyUI 输出文件夹中。'
     : 'This render lives on the local engine, which isn\'t reachable right now. It shows up again as soon as ComfyUI is running.'
 }
 
 /** The same state as a tooltip on a gallery tile. */
 export function unavailableTitle(gone: boolean, mac: boolean): string {
-  if (mac) return gone ? 'No longer on this Mac' : 'Local render, but its file could not be read'
-  return gone ? 'No longer in the ComfyUI output folder' : "Local render, but the local engine isn't reachable"
+  if (mac) return gone ? '已不在这台 Mac 上' : '本地渲染，但无法读取其文件'
+  return gone ? '已不在 ComfyUI 输出文件夹中' : "Local render, but the local engine isn't reachable"
 }
 
 /**
@@ -34,7 +34,7 @@ export function unavailableTitle(gone: boolean, mac: boolean): string {
 export function deleteTitle(mac: boolean, fate: DeleteFate): string {
   if (fate === 'cloud') return 'Delete (only from this gallery, the cloud copy stays)'
   if (fate === 'entry') return 'Delete (only from the gallery)'
-  return mac ? 'Delete (moves the file to the Trash)' : 'Delete (moves the file to the Recycle Bin)'
+  return mac ? '删除（将文件移到废纸篓）' : '删除（将文件移到回收站）'
 }
 
 /**

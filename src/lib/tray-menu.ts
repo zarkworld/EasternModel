@@ -45,7 +45,7 @@ export function planName(tier: string): string {
 
 export function cloudTrayStatus(c: TrayCloudInput): TrayStatus {
   if (c.probing) {
-    return { lines: [{ text: 'LU Cloud · Connecting…' }, { text: 'Plan …', dot: 'grey' }, { text: 'Credits …' }], action: 'plan' }
+    return { lines: [{ text: 'LU Cloud · Connecting…' }, { text: 'Plan …', dot: 'grey' }, { text: '额度 …' }], action: 'plan' }
   }
   if (!c.signedIn) {
     return {
@@ -91,7 +91,7 @@ const STATE_WORDS: Record<TrayModelState, { word: string; dot: TrayDot } | null>
 export function localTrayStatus(l: TrayLocalInput): TrayStatus {
   const lines: TrayLine[] = [{ text: l.engine ? `Local · ${l.engine}` : 'Local' }]
   if (!l.model) {
-    lines.push({ text: 'No model selected', dot: 'grey' })
+    lines.push({ text: '未选择模型', dot: 'grey' })
   } else {
     const s = STATE_WORDS[l.state]
     lines.push(s ? { text: `${l.model} · ${s.word}`, dot: s.dot } : { text: l.model })

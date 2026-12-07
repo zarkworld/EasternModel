@@ -19,7 +19,7 @@
  * Nothing here starts a run, a recovery or a poll: the scaffold does that
  * once in boot/wiring.ts. This file only reads what they left behind.
  *
- * DESIGN.md 5.5 offers "Continue answer". With one cut answer the button
+ * DESIGN.md 5.5 offers "继续回答". With one cut answer the button
  * says exactly that and goes through `continueInterruptedReply` below, which
  * asks the chat strand to ask the model again (`continueReply` in
  * screens/chat/parts/controller.ts). The chat is opened by that call.
@@ -189,7 +189,7 @@ function canGoOn(conversationId: string): boolean {
 }
 
 /**
- * "Continue answer": the chat strand opens the chat and asks again for the
+ * "继续回答": the chat strand opens the chat and asks again for the
  * answer that was cut. Where it has nothing to ask again (the chat is gone,
  * an answer is running, the error is one that asking again does not repair)
  * the chat is opened and the user goes on there. `askAgain: false` only opens
@@ -282,14 +282,14 @@ export function ResumeNotice() {
     writeSeen(withSeen(readSeen(), opened))
   }, [all, openChatId])
 
-  // "Not saved" is the more urgent line, and the two share the place above the pages.
+  // "未保存" is the more urgent line, and the two share the place above the pages.
   if (found.length === 0 || hidden) return null
 
   const first = found[0]
   const alreadyThere = found.length === 1 && openChatId === first.conversationId
   // One cut answer: the button names what it is for. Several: it only leads to the first chat.
   const single = found.length === 1
-  // Round 10: "Continue answer" only where the answer really goes on (the engine of this phone, a plain chat).
+  // Round 10: "继续回答" only where the answer really goes on (the engine of this phone, a plain chat).
   // Anywhere else the step under the answer is "Regenerate", which throws the part away. That is not a thing
   // to do from a notice above another page: the button then only opens the chat.
   const goesOn = single && first.partial && canGoOn(first.conversationId)

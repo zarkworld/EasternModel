@@ -37,10 +37,10 @@ export const STEP_ORDER: Step[] = ['welcome', 'backends', 'comfyui', 'models', '
  * Absicht (siehe Kopf).
  */
 export const WORK_STEPS: { step: Step; label: string }[] = [
-  { step: 'backends', label: 'Engine' },
-  { step: 'comfyui', label: 'Image & video' },
-  { step: 'models', label: 'Model' },
-  { step: 'embeddings', label: 'Documents' },
+  { step: 'backends', label:'引擎' },
+  { step: 'comfyui', label:'图像与视频' },
+  { step: 'models', label:'模型' },
+  { step: 'embeddings', label:'文档' },
 ]
 
 /**
@@ -76,7 +76,7 @@ export function wizardProgress(step: Step, skipComfyUI: boolean): WizardProgress
   const total = steps.length
   if (step === 'welcome') return null
   if (step === 'done') {
-    return { position: null, total, caption: 'Setup complete', filled: total }
+    return { position: null, total, caption:'设置完成', filled: total }
   }
   const at = steps.findIndex((s) => s.step === step)
   // Ein Schritt, den diese Plattform ueberspringt (comfyui auf dem Mac), darf

@@ -296,7 +296,7 @@ function CreateExperimentalInner() {
       lipsync: lipsyncModelList, motion: motionModelList, upscale: upscaleModelList,
     }),
   })
-  // While ComfyUI starts, "ComfyUI is starting up." is the one voice; the
+  // While ComfyUI starts, "ComfyUI 正在启动。" is the one voice; the
   // load error "is not running" said the opposite in red next to it
   // (3.0.4 Gegenprobe 8).
   //
@@ -306,7 +306,7 @@ function CreateExperimentalInner() {
   // under "ComfyUI is not running. Start it from Settings or wait for
   // auto-start." (how-to recording 12.10.2026). It belongs to the local lane.
   // 3D on a Mac runs its own engine (commands/mesh3d.rs): the state of the
-  // image engine is its business only for "From text", which paints first.
+  // image engine is its business only for "从文本", which paints first.
   const threeDOwnEngine = intent === '3d' && isMlxImageHost() && threeDWay !== 'text'
   // Sound (3.1.4) speaks through the voice loop and gives a clip its sound on
   // the video engine: the state of the image engine is none of its business.
@@ -417,7 +417,7 @@ function CreateExperimentalInner() {
       </AnimatePresence>
 
       {/* CPU-mode warning, persistent while LU's ComfyUI runs with --cpu.
-          Without it a user sees "Ready to generate" and then a bare 20-minute
+          Without it a user sees "可以生成" and then a bare 20-minute
           timeout (RX 7900 XTX). Local renders only, cloud jobs
           never touch the local ComfyUI.
 
@@ -489,13 +489,13 @@ function CreateExperimentalInner() {
           {corsFixError
             ? corsFixError
             : corsFixing
-              ? 'Restarting ComfyUI with the fix… this takes a moment.'
-              : 'Your ComfyUI blocks direct loads (v0.19+), so previews use a slower fallback.'}
+              ? '正在应用修复并重启 ComfyUI… 稍等片刻。'
+              : '你的 ComfyUI 阻止直接加载（v0.19+），因此预览使用较慢的备用方式。'}
           {!corsFixing && (
             <button
               onClick={() => { void fixCorsForMe() }}
               disabled={isGenerating}
-              title={isGenerating ? 'Waiting for the current generation to finish' : 'LU restarts ComfyUI with the CORS flag for you'}
+              title={isGenerating ? '等待当前生成完成' : 'LU 会替你带 CORS 参数重启 ComfyUI'}
               className="ml-1.5 underline underline-offset-2 whitespace-nowrap opacity-80 hover:opacity-100 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Let me do it for you!
@@ -509,7 +509,7 @@ function CreateExperimentalInner() {
       {/* Cloud gallery retention (2026-07-24). Cloud renders live on our
           servers, not on this machine, so the gallery is not permanent storage.
           Cloud mode only. One time ever: no close X and no auto-hide, the only
-          way out is the explicit "Do not show again", and it stays dismissed
+          way out is the explicit "不再显示", and it stays dismissed
           across updates (persisted in lu_cloud_notice). */}
       {shouldShowRetentionNotice(backend, retentionNoticeSeen) && (
         <Hinweis icon={<Cloud size={12} className="shrink-0 mt-px" />} className="px-4 py-2 shrink-0">

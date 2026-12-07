@@ -70,13 +70,13 @@ export function AppleHardwareInfo() {
         A Mac has one chip and one pool of memory that processor and graphics share, so there is no graphics card to pick. Models run on Metal.
       </Hinweis>
       <div className="rounded-lg border border-gray-200 dark:border-white/[0.06] p-2.5 space-y-1.5">
-        <Row label="Chip" value={hw === null ? 'Detecting' : hw.chip ?? 'Apple Silicon'} testId="apple-hardware-chip" />
+        <Row label="芯片" value={hw === null ? 'Detecting' : hw.chip ?? 'Apple Silicon'} testId="apple-hardware-chip" />
         <Row
-          label="Memory"
+          label="内存"
           value={hw === null ? 'Detecting' : hw.memoryGb !== null ? `${hw.memoryGb} GB, shared by processor and graphics` : 'Not detected'}
           testId="apple-hardware-memory"
         />
-        <Row label="Graphics" value="Metal" testId="apple-hardware-graphics" />
+        <Row label="显卡" value="Metal" testId="apple-hardware-graphics" />
       </div>
     </div>
   )

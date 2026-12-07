@@ -173,7 +173,7 @@ export function truncate(str: string, maxLength: number): string {
  * Nachkommastelle, damit er nicht auf die naechste Stufe gerundet aussieht.
  */
 export function formatContextWindow(n: number): string {
-  if (n <= 0) return 'Auto'
+  if (n <= 0) return '自动'
   if (n % 1024 === 0) return `${n / 1024}K`
   if (n < 1024) return String(n)
   return `${(n / 1024).toFixed(1)}K`

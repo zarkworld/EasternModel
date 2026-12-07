@@ -162,7 +162,7 @@ export function HowItWorks({ topic, variant, placement = 'above', markSize = 11 
       muted
       playsInline
       data-testid={big ? 'howto-video-large' : 'howto-video'}
-      title={big ? undefined : 'Double-click to enlarge'}
+      title={big ? undefined : '双击放大'}
       onLoadedMetadata={(e) => {
         const at = resumeAt.current
         if (at > 0 && at < e.currentTarget.duration) e.currentTarget.currentTime = at
@@ -214,8 +214,8 @@ export function HowItWorks({ topic, variant, placement = 'above', markSize = 11 
           {filmHeader('Close', () => setOpen(false), !failed && (
             <button
               onClick={() => resize(true, cardRef.current?.querySelector('video') ?? null)}
-              aria-label="Enlarge video"
-              title="Enlarge"
+              aria-label="放大视频"
+              title="放大"
               data-testid="howto-enlarge"
               className="p-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
             >
@@ -261,11 +261,11 @@ export function HowItWorks({ topic, variant, placement = 'above', markSize = 11 
             aria-label={`${entry.title}, enlarged`}
             className="flex max-h-full w-full max-w-[1280px] flex-col rounded-xl p-3 lu-dialog"
           >
-            {filmHeader('Close enlarged video', () => setLarge(false), (
+            {filmHeader('关闭放大的视频', () => setLarge(false), (
               <button
                 onClick={() => resize(false, largeRef.current?.querySelector('video') ?? null)}
-                aria-label="Shrink video"
-                title="Shrink"
+                aria-label="缩小视频"
+                title="缩小"
                 className="p-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
               >
                 <Minimize2 size={12} />

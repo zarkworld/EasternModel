@@ -30,7 +30,7 @@ export function ScreenShotStrip({ callId, className = '' }: Props) {
 
   return (
     <>
-      <ul className={`flex items-stretch gap-1.5 overflow-x-auto scrollbar-thin ${className}`} aria-label="Screenshots" data-testid="screen-shots">
+      <ul className={`flex items-stretch gap-1.5 overflow-x-auto scrollbar-thin ${className}`} aria-label="截图" data-testid="screen-shots">
         {shots.map((shot) => (
           <li key={shot.id} className="shrink-0">
             {shot.url ? (

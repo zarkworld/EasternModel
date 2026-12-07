@@ -91,7 +91,7 @@ export function curlBeispiel(base: string, token: string, modell: string): strin
 export function clientFelder(base: string, token: string): Array<{ feld: string; wert: string }> {
   return [
     { feld: 'Base URL', wert: base },
-    { feld: 'API Key', wert: token },
+    { feld: 'API 密钥', wert: token },
   ]
 }
 
@@ -255,7 +255,7 @@ export function nutzungZeilen(u: LocalApiNutzung, jetzt: number): Array<{ feld: 
     { feld: 'Running now', wert: zahl(u.active) },
     { feld: 'Tokens in', wert: zahl(u.promptTokens) },
     { feld: 'Tokens out', wert: zahl(u.completionTokens) },
-    { feld: 'Last model', wert: u.lastModel ? `${u.lastModel}, ${vorWieLangem(u.lastAt ?? jetzt, jetzt)}` : 'none yet' },
+    { feld: '上一个模型', wert: u.lastModel ? `${u.lastModel}, ${vorWieLangem(u.lastAt ?? jetzt, jetzt)}` : 'none yet' },
   ]
 }
 

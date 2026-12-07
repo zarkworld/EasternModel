@@ -69,9 +69,9 @@ interface Props {
 // row, comes from the face the page wears (skin/classic.tsx, skin/mac.tsx):
 // the row is one structure with two looks.
 const TYPE_CONFIG = {
-  text: { label: 'Text', icon: MessageSquare },
-  image: { label: 'Image', icon: Image },
-  video: { label: 'Video', icon: Video },
+  text: { label:'文本', icon: MessageSquare },
+  image: { label:'图像', icon: Image },
+  video: { label:'视频', icon: Video },
 }
 
 /** The Create tab a specialised video file runs in. These files are not
@@ -105,7 +105,7 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
   // Was die stehende Engine ueber DIESE Zeile aussagt.
   //
   // Sie bedient nur ihre eigenen Zeilen. Ollama und LM Studio antworten
-  // weiter, waehrend sie ruht: eine Ollama-Kachel mit "Not running" waere eine
+  // weiter, waehrend sie ruht: eine Ollama-Kachel mit "未运行" waere eine
   // Falschmeldung ueber ein laufendes Backend, und sie traf genau den Kunden,
   // der die LU Engine nie gestartet hat. Wessen Zeile das ist, beantwortet
   // dieselbe Funktion, die auf der Models-Seite den Use-Knopf verteilt.
@@ -151,25 +151,25 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
           weiter ACTIVE und sah ansonsten aus wie jede gesunde Kachel. "Es gibt
           keinen Zustand gestoppt, abgestuerzt oder aehnliches, keinen
           Fehlertext, keine eigene Farbe, keinen eigenen Knopf." Auf derselben
-          Maschine meldete Settings binnen einer Sekunde "Engine not running".
+          Maschine meldete Settings binnen einer Sekunde "引擎未运行".
           Das Abzeichen sagt jetzt dasselbe, und in derselben Sprache. */}
       {isActive && (
         engineStopped ? (
           <span
             data-testid="model-card-stopped"
-            title="This is your pick, but the LU Engine is not running. Use starts it."
+            title="这是你选择的模型，但 LU 引擎未运行。点击「使用」将启动它。"
             className={look.stopped}
           >
             Not running
           </span>
         ) : (
-          <span className={look.active}>Active</span>
+          <span className={look.active}>活动</span>
         )
       )}
 
       {/* A14: a copy LU's refusal-removal tool made. */}
       {refusalsRemoved && (
-        <span data-testid="model-card-refusals-removed" className={look.mark} title="LU removed the refusals of this copy. The original model is listed separately.">
+        <span data-testid="model-card-refusals-removed" className={look.mark} title="LU 已移除此副本的拒答限制。原始模型单独列出。">
           refusals removed
         </span>
       )}
@@ -206,10 +206,10 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
             disabled={useBusy}
             data-testid="model-card-use"
             className={look.use}
-            title="Load this model on the LU Engine and use it for chat"
+            title="在 LU 引擎上加载此模型并用于聊天"
           >
             {useBusy && <Loader2 size={look.useSpinnerSize} className="animate-spin" />}
-            {useBusy ? 'Loading…' : 'Use'}
+            {useBusy ? '加载中…' : '使用'}
           </button>
         )}
         {onUnload && !useBusy && (
@@ -218,10 +218,10 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
             disabled={unloadBusy}
             data-testid="model-card-unload"
             className={look.use}
-            title="Stop the LU Engine and free the memory this model holds"
+            title="停止 LU 引擎并释放此模型占用的内存"
           >
             {unloadBusy && <Loader2 size={look.useSpinnerSize} className="animate-spin" />}
-            {unloadBusy ? 'Unloading…' : 'Unload'}
+            {unloadBusy ? '正在卸载…' : '卸载'}
           </button>
         )}
         {/* A model that could take images and has no image part installed:
@@ -232,7 +232,7 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
             onClick={(e) => { e.stopPropagation(); actions.removeRefusals?.() }}
             data-testid="model-card-remove-refusals"
             className={look.info}
-            title="Remove refusals: make a copy of this model that refuses fewer requests"
+            title="移除拒答：创建此模型的副本，减少拒绝的请求"
             aria-label={`Remove refusals from ${displayModelName(model.name)}`}
           >
             <ShieldOff size={ICON_SM} />
@@ -246,7 +246,7 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
         <button
           onClick={(e) => { e.stopPropagation(); actions.info() }}
           className={look.info}
-          title={infoTitle ?? 'Details'}
+          title={infoTitle ?? '详情'}
         >
           <Info size={ICON_SM} />
         </button>
@@ -254,7 +254,7 @@ export function ModelCard({ model, isActive, onSelect, onDelete, onInfo, infoTit
           <button
             onClick={(e) => { e.stopPropagation(); actions.remove() }}
             className={look.remove}
-            title="Delete"
+            title="删除"
           >
             <Trash2 size={ICON_SM} />
           </button>

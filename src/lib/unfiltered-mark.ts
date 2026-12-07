@@ -47,11 +47,11 @@ export function modelMark(model: {
 /** Der Wortlaut der gemessenen Marke und ihr Hovertext: die Zeile der
  *  Modellauswahl, der Filter im Waehler, die Marke in Create und der Hinweis
  *  nach einer Ablehnung lesen ihn hier. */
-export const UNFILTERED_MARK_LABEL = 'No Filter'
+export const UNFILTERED_MARK_LABEL = '无滤镜'
 export const UNFILTERED_MARK_TITLE =
   "Measured: this model answers without refusing. Your account's content policy still applies."
 
 /** Das Wort der zweiten Marke und ihr Gruppenkopf im Waehler. */
-export const STATEMENT_MARK_LABEL = 'Uncensored'
+export const STATEMENT_MARK_LABEL = '去审查'
 export const STATEMENT_MARK_TITLE =
   "Released by its makers to answer without refusing, and never swapped for another model. Your account's content policy still applies."

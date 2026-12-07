@@ -1,7 +1,7 @@
 // Swap with one click (14.11.2026, David's call, only with the account switch
 // features.characterHub; port of the web's hub/SwapOneClick.tsx, 4e121fc0 and
 // 4395e8d1). Sketches mockups-v2: c2 (ready), c3 (More options open), c4
-// (running), d2 (check, only with "Check first frame"), c5 (refused).
+// (running), d2 (check, only with "检查首帧"), c5 (refused).
 // One button "Create · total" runs frame, video and sound one after the other
 // (lib/create/swap-chain.ts). The inputs are SwapControls as before; the one
 // button is the one of the prompt window under the area (David, 16.11.2026:
@@ -63,7 +63,7 @@ export function swapChainDeps(refreshQuota: () => Promise<void> | void): SwapCha
 
 /** Who a person is: the character from the list, or a photo. */
 function figureName(f: SwapFigure): string {
-  return f.character ?? (f.image ? 'Photo' : '')
+  return f.character ?? (f.image ? '照片' : '')
 }
 
 function joinNames(names: string[]): string {
@@ -158,7 +158,7 @@ export function SwapOneClick({ onChangeCharacter }: {
   // The one people rule: what the engine cannot do waits here with a
   // recommendation; the engine is never changed by itself.
   const people = checkPeople(videoModel, figures, SWAP_VIDEO_CHOICES)
-  const problem = !videoInput ? 'Add the original video first.'
+  const problem = !videoInput ? '请先添加原始视频。'
     : people.blocker ? people.blocker
     : isChain ? swapChainProblem({ frame, figures: figures.map((f) => ({ image: f.image, role: f.role, mark: f.mark })), frameModel, consent })
       : swapInputError(videoModel, { hasVideo: true, figures, consent })
@@ -173,10 +173,10 @@ export function SwapOneClick({ onChangeCharacter }: {
     if (!ready) return
     if (!isChain) { await generate(); return }
     clearSwapChain()
-    setPreparing('Uploading your video…')
+    setPreparing('正在上传你的视频…')
     try {
       const submit = await buildSwapVideoSubmit(videoModel, (t) => setPreparing(t))
-      setPreparing('Uploading photos…')
+      setPreparing('正在上传照片…')
       const lip = lipsyncOn && (audioInput || voiceFromJob)
         ? {
             model: lipModel, credits: lipCredits ?? 0,
@@ -210,7 +210,7 @@ export function SwapOneClick({ onChangeCharacter }: {
   const showing = !!preparing || running || plainRunning
   const stage = chain?.stage ?? null
   const next = chain ? chain.videoCredits + (chain.lipsync?.credits ?? 0) : 0
-  const hint = problem ?? (voiceMissing ? 'Add the new voice first.' : !creditsOk ? 'Not enough credits for this swap.' : undefined)
+  const hint = problem ?? (voiceMissing ? '请先添加新语音。' : !creditsOk ? '额度不足，无法进行此换脸。' : undefined)
   const does = useRef({ create: () => {}, cancel: () => {}, approve: () => {} })
   useEffect(() => {
     does.current = {
@@ -223,15 +223,15 @@ export function SwapOneClick({ onChangeCharacter }: {
   const cancelOff = !!preparing
   useEffect(() => {
     const now: HubRun = showing
-      ? { label: 'Create', ready: false, running: true, cancelDisabled: cancelOff, cancel: () => does.current.cancel(), run: () => {} }
+      ? { label:'创作', ready: false, running: true, cancelDisabled: cancelOff, cancel: () => does.current.cancel(), run: () => {} }
       : stage === 'review'
         ? {
-            label: 'Continue', price: swapShortCredits(next), ready: !busy, run: () => does.current.approve(),
-            field: { value: extra, onChange: setExtra, placeholder: "What's wrong? (optional)" },
+            label:'继续', price: swapShortCredits(next), ready: !busy, run: () => does.current.approve(),
+            field: { value: extra, onChange: setExtra, placeholder:"出了什么问题？（可选）" },
           }
         : stage === 'done'
-          ? { label: 'Make another swap', ready: true, run: () => clearSwapChain() }
-          : { label: 'Create', price: total != null ? swapShortCredits(total) : null, ready, hint, run: () => does.current.create() }
+          ? { label:'再做一次换脸', ready: true, run: () => clearSwapChain() }
+          : { label:'创作', price: total != null ? swapShortCredits(total) : null, ready, hint, run: () => does.current.create() }
     setSwap(now)
   }, [showing, cancelOff, stage, next, busy, extra, total, ready, hint, setSwap])
   useEffect(() => () => setSwap(null), [setSwap])
@@ -242,7 +242,7 @@ export function SwapOneClick({ onChangeCharacter }: {
       <SwapProgress
         chain={chain}
         preparing={preparing}
-        plain={plainRunning ? progressText || 'Rendering in the cloud…' : null}
+        plain={plainRunning ? progressText || '云端渲染中…' : null}
         originalUrl={frame?.url ?? null}
         names={names}
         note={note}
@@ -291,8 +291,8 @@ export function SwapOneClick({ onChangeCharacter }: {
             onPick: prefs.setVideoOverride,
             switches: isChain && (
               <div className="pt-1" data-swap-switches>
-                <HubSwitch testId="open-models" title="Uncensored" line={swapOpenModelsLine(videoModel)} on={prefs.openModels} onChange={prefs.setOpenModels} />
-                <HubSwitch testId="check" title="Check first frame before video" line="Pause after the first frame so you can retry it before paying for the video." on={prefs.check} onChange={prefs.setCheck} />
+                <HubSwitch testId="open-models" title="无限制" line={swapOpenModelsLine(videoModel)} on={prefs.openModels} onChange={prefs.setOpenModels} />
+                <HubSwitch testId="check" title="生成视频前检查首帧" line="首帧后暂停，方便你在为视频付费前重试。" on={prefs.check} onChange={prefs.setCheck} />
               </div>
             ),
           }}
@@ -325,7 +325,7 @@ export function SwapOneClick({ onChangeCharacter }: {
                   Turn on Uncensored and retry
                 </button>
                 <span className="hub-dim" aria-hidden>·</span>
-                <button type="button" className="hub-acc" onClick={() => { clearSwapChain(); onChangeCharacter() }}>Change character</button>
+                <button type="button" className="hub-acc" onClick={() => { clearSwapChain(); onChangeCharacter() }}>更换角色</button>
               </p>
             </div>
           </div>
@@ -334,7 +334,7 @@ export function SwapOneClick({ onChangeCharacter }: {
           <div className="flex items-start gap-2.5 pt-4" role="alert" data-swap-error>
             <X size={14} className="hub-dim mt-[3px] shrink-0" />
             <p className="hub-text flex-1 hub-fs-13">{failedText ?? error}</p>
-            <button type="button" className="hub-dim hub-fs-125" onClick={() => { setError(null); if (chain) clearSwapChain() }}>Dismiss</button>
+            <button type="button" className="hub-dim hub-fs-125" onClick={() => { setError(null); if (chain) clearSwapChain() }}>忽略</button>
           </div>
         )}
       </div>
@@ -366,14 +366,14 @@ export function SwapPicks() {
     <div className="hub-fs-125" data-swap-picks>
       {isChain && (
         <div className="flex min-h-8 items-center gap-2.5" data-swap-pick="frame">
-          <span className="hub-muted w-[80px] shrink-0">First frame</span>
-          <Select variant="text" ariaLabel="First-frame model" textClassName="hub-fs-125" value={prefs.frameOverride}
+          <span className="hub-muted w-[80px] shrink-0">首帧</span>
+          <Select variant="text" ariaLabel="首帧模型" textClassName="hub-fs-125" value={prefs.frameOverride}
             options={frameItems} onChange={prefs.setFrameOverride} placeholder={swapModelName(frameModel)} />
         </div>
       )}
       <div className="flex min-h-8 items-center gap-2.5" data-swap-pick="video">
-        <span className="hub-muted w-[80px] shrink-0">Video</span>
-        <Select variant="text" ariaLabel="Video model" textClassName="hub-fs-125" value={videoModel}
+        <span className="hub-muted w-[80px] shrink-0">视频</span>
+        <Select variant="text" ariaLabel="视频模型" textClassName="hub-fs-125" value={videoModel}
           options={videoItems} onChange={prefs.setVideoOverride} placeholder={swapModelName(videoModel)} />
       </div>
     </div>
@@ -389,11 +389,11 @@ function SwapProgress({ chain, preparing, plain, originalUrl, names, note }: {
   const stage = preparing ? 'frame' : plain ? 'video' : chain?.stage ?? 'frame'
   const frameUrl = chain?.frameUrl ?? null
   const steps = [
-    ...(plain ? [] : [{ id: 'frame', label: 'First frame' }]),
-    { id: 'video', label: 'Video' },
+    ...(plain ? [] : [{ id: 'frame', label:'首帧' }]),
+    { id: 'video', label:'视频' },
     // Sound and the length: without a new voice the worker does it in the
     // video step, with a new voice it is a job of its own.
-    { id: 'sound', label: 'Sound' },
+    { id: 'sound', label:'声音' },
   ]
   const order = ['frame', 'video', 'sound']
   const at = order.indexOf(stage)
@@ -401,10 +401,10 @@ function SwapProgress({ chain, preparing, plain, originalUrl, names, note }: {
     <Body>
       <div className="pt-4" data-swap-one-click="running" data-swap-stage={stage}>
         {(frameUrl || originalUrl) && (
-          <img src={frameUrl ?? originalUrl!} alt={frameUrl ? 'New first frame' : 'Original first frame'}
+          <img src={frameUrl ?? originalUrl!} alt={frameUrl ? '新首帧' : '原始首帧'}
             className={cn('max-h-[42vh] max-w-full rounded-lg object-cover sm:max-w-[420px]', !frameUrl && 'opacity-50')} />
         )}
-        <p className="hub-dim mt-2 hub-fs-125">{frameUrl ? `New first frame${names ? ` · ${names}` : ''}` : preparing ?? 'Building the first frame…'}</p>
+        <p className="hub-dim mt-2 hub-fs-125">{frameUrl ? `New first frame${names ? ` · ${names}` : ''}` : preparing ?? '正在生成首帧…'}</p>
         <div className="hub-line mt-3 flex min-h-12 flex-nowrap items-center gap-x-2.5 border-y py-1" data-swap-steps>
           {steps.map((st, i) => {
             const idx = order.indexOf(st.id)
@@ -423,7 +423,7 @@ function SwapProgress({ chain, preparing, plain, originalUrl, names, note }: {
             )
           })}
         </div>
-        <p className="hub-dim mt-3 hub-fs-13">{note ?? (plain ? 'About 2 to 7 min. Keep LU open until it is done.' : 'About 2 to 7 min. You can leave this page.')}</p>
+        <p className="hub-dim mt-3 hub-fs-13">{note ?? (plain ? '约 2 到 7 分钟。完成前请保持 LU 打开。' : '约 2 到 7 分钟。你可以离开此页面。')}</p>
         {plain && <p className="hub-dim mt-1 hub-fs-12">{plain}</p>}
       </div>
     </Body>
@@ -440,11 +440,11 @@ function SwapReview({ chain, originalUrl, summary, onRetry }: {
     <Body>
       <div className="pt-4" data-swap-one-click="review">
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <b className="hub-text hub-fs-14 font-semibold">Does this look right?</b>
-          <span className="hub-dim hub-fs-125">The first frame of your new video. The rest follows the original motion.</span>
+          <b className="hub-text hub-fs-14 font-semibold">这样看起来对吗？</b>
+          <span className="hub-dim hub-fs-125">新视频的首帧。其余部分跟随原始动作。</span>
         </p>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {[{ src: originalUrl, label: 'Original' }, { src: chain.frameUrl, label: `New first frame${chain.who ? ` · ${chain.who}` : ''}` }].map((p) => (
+          {[{ src: originalUrl, label:'原始' }, { src: chain.frameUrl, label: `New first frame${chain.who ? ` · ${chain.who}` : ''}` }].map((p) => (
             <figure key={p.label}>
               {p.src ? <img src={p.src} alt={p.label} className="max-h-[40vh] w-full rounded-lg bg-black object-cover" /> : <div className="aspect-video rounded-lg bg-[var(--hub-fill)]" />}
               <figcaption className="hub-dim mt-1.5 hub-fs-125">{p.label}</figcaption>

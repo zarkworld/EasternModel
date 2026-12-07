@@ -23,7 +23,7 @@ function useNow(): { kind: StatusKind; word: string } {
   const prompt = useComputerStore((s) => s.prompt)
   const paused = useComputerStore((s) => s.paused)
   if (paused) return { kind: 'approval', word: 'Paused' }
-  if (prompt) return { kind: 'approval', word: 'Waiting for your answer' }
+  if (prompt) return { kind: 'approval', word: '等待你的回答' }
   const face = toolFace(COMPUTER_TASK_TOOL_NAME)
   return { kind: face.kind, word: task ? taskStepText(task) : face.word }
 }
@@ -66,8 +66,8 @@ function PanelGrip() {
       className="lu-computer-grip"
       data-testid="computer-grip"
       data-corner={corner}
-      aria-label="Move the panel to another corner"
-      title="Move the panel: press for the next corner, or drag toward a corner"
+      aria-label="将面板移到另一个角落"
+      title="移动面板：点击切换到下一个角落，或拖动到角落"
       onPointerDown={(event) => {
         if (event.button !== 0) return
         from.current = { x: event.clientX, y: event.clientY }
@@ -169,7 +169,7 @@ export function ComputerPauseView({ layout }: { layout: 'fullscreen' | 'panel' }
       ref={box}
       role="alertdialog"
       aria-modal="true"
-      aria-label="LU has paused"
+      aria-label="LU 已暂停"
       data-testid="computer-pause"
       data-layout={layout}
       className={`flex flex-col gap-3 p-4 text-left ${layout === 'fullscreen' ? 'lu-dialog lu-computer-enter w-full max-w-lg max-h-[85%] rounded-2xl' : 'lu-computer-enter h-full w-full min-h-0'}`}
@@ -182,9 +182,9 @@ export function ComputerPauseView({ layout }: { layout: 'fullscreen' | 'panel' }
       <div className="shrink-0 flex items-start gap-2.5">
         <StatusGlyph tone="edge" kind="approval" size={20} className="shrink-0 mt-px" />
         <div className="min-w-0">
-          <h2 className="t-title text-gray-900 dark:text-white">LU has paused</h2>
+          <h2 className="t-title text-gray-900 dark:text-white">LU 已暂停</h2>
           <p className="t-body text-gray-600 mt-0.5">
-            <span data-testid="computer-pause-why">{why ?? (asked ? 'You asked LU to wait.' : 'You moved the mouse or pressed a key.')}</span> LU does nothing until you choose.
+            <span data-testid="computer-pause-why">{why ?? (asked ? '你让 LU 等待。' : '你移动了鼠标或按了键。')}</span> LU does nothing until you choose.
           </p>
         </div>
       </div>
@@ -203,16 +203,16 @@ export function ComputerPauseView({ layout }: { layout: 'fullscreen' | 'panel' }
           value={note}
           maxLength={MAX_PAUSE_NOTE_CHARS}
           onChange={(event) => setNote(event.target.value)}
-          aria-label="Instruction for LU"
-          placeholder="Add an instruction for LU (optional)"
+          aria-label="给 LU 的指令"
+          placeholder="添加给 LU 的指令（可选）"
           data-testid="computer-pause-note"
           className="w-full h-[var(--control-h-md)] rounded-lg bg-transparent border border-gray-200 dark:border-white/10 px-2.5 t-body text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600"
         />
         <div className="lu-computer-answers">
-          <ModalButton data-autofocus disabled={busy} onClick={() => answer(false)}>Take over</ModalButton>
-          <ModalButton variant="primary" type="submit" disabled={busy}>Let it continue</ModalButton>
+          <ModalButton data-autofocus disabled={busy} onClick={() => answer(false)}>接管</ModalButton>
+          <ModalButton variant="primary" type="submit" disabled={busy}>让它继续</ModalButton>
         </div>
-        <p className={hintCls}>Escape takes over.</p>
+        <p className={hintCls}>按 Esc 接管。</p>
       </form>
     </div>
   )

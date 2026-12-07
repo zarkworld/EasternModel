@@ -66,10 +66,10 @@ export function orderMedia(order: Order): OrderMedia[] {
 }
 
 /** The sentence in place of a result the server no longer has. */
-export const RESULT_EXPIRED = 'This result is no longer stored. Results are kept for 7 days.'
+export const RESULT_EXPIRED = '此结果已不再保存。结果保留 7 天。'
 
 /** The line under an order that waits for the OK, next to the Beta mark. */
-export const CREATE_ORDER_BETA_LINE = 'Create in chat is new. Read the order before you start it.'
+export const CREATE_ORDER_BETA_LINE = '聊天内创作是新功能。开始前请先阅读说明。'
 
 /** How often one result may ask for a new address after a load error. */
 const RESIGN_EVERY_MS = 30_000

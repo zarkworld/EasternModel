@@ -19,9 +19,9 @@ export interface ComposerProps extends Testable {
   onDictate?: () => void
   /** Something other than text makes the message sendable (an attachment). */
   hasAttachment?: boolean
-  /** Send is not possible right now, with the reason for the accessible name ("No internet"). */
+  /** Send is not possible right now, with the reason for the accessible name ("无网络"). */
   sendBlocked?: string
-  /** Name of the send button, default "Send". Create uses "Create". */
+  /** Name of the send button, default "发送". Create uses "Create". */
   sendLabel?: string
   /** What sending costs, written as data-m-risk on the send button ("paid" while a cloud model is chosen). */
   risk?: Risk
@@ -182,7 +182,7 @@ export function composerSlot(input: { running?: boolean; text: string; hasAttach
  * Send is never under the keyboard (ui/room.ts).
  */
 export function Composer(props: ComposerProps) {
-  const { value, onChange, label = 'Message', placeholder, onSend, running, onStop, onDictate, hasAttachment, sendBlocked, sendLabel = 'Send', status, attachments, tune, attach, action, cloud, replaceField, disabled, idPrefix = 'm-chat', risk, micRisk, dictation, micHold } = props
+  const { value, onChange, label='消息', placeholder, onSend, running, onStop, onDictate, hasAttachment, sendBlocked, sendLabel = '发送', status, attachments, tune, attach, action, cloud, replaceField, disabled, idPrefix = 'm-chat', risk, micRisk, dictation, micHold } = props
   const ref = useRef<HTMLTextAreaElement>(null)
   const slot = composerSlot({ running, text: value, hasAttachment, canDictate: !!onDictate || !!micHold, dictation })
   const canSend = value.trim().length > 0 || !!hasAttachment
@@ -246,7 +246,7 @@ export function Composer(props: ComposerProps) {
               key="stop"
               type="button"
               className="m-send m-send--stop"
-              aria-label="Stop"
+              aria-label="停止"
               data-testid={`${idPrefix}-stop`}
               onPointerDown={keepFocus}
               onMouseDown={keepFocus}

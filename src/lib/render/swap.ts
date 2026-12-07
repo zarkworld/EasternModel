@@ -386,7 +386,7 @@ export function swapFramePrompt(roles: readonly string[], extra?: string, opts: 
     one
       ? "Use the hair of the person from the second image and remove all of the original person's hair completely, even long hair."
       : "Use each new person's own hair from their image and remove all of the original people's hair completely, even long hair.",
-    one ? 'No headset, no microphone.' : 'No headsets, no microphones.',
+    one ? '没有耳机，也没有麦克风。' : 'No headsets, no microphones.',
     rest, fix,
   ].filter(Boolean).join(' ')
 }
@@ -411,7 +411,7 @@ function swapFrameOpenPrompt(who: readonly string[], fix: string): string {
     one
       ? `Keep ${who[0]} exactly where they are, with the same body, pose, head angle, head size, hands, clothing, mouth position, lighting, colors, camera angle, framing, distance and background.`
       : 'Keep every person in the first image exactly where they are, with the same body, pose, head angle, head size, hands, clothing, mouth position, lighting, colors, camera angle, framing, distance and background.',
-    one ? 'No headset, no microphone.' : 'No headsets, no microphones. Every other person stays unchanged.',
+    one ? '没有耳机，也没有麦克风。' : 'No headsets, no microphones. Every other person stays unchanged.',
     one ? 'It must look like the same raw phone video frame, just with the other face.' : 'It must look like the same raw phone video frame, just with the other faces.',
     fix,
   ].filter(Boolean).join(' ')

@@ -51,7 +51,7 @@ export function CivitaiApiKeySetting() {
     <div className="space-y-2 py-1">
       <div className="flex items-center gap-1.5">
         <KeyRound size={12} className="text-gray-500" />
-        <span className="t-micro text-gray-800 dark:text-gray-200">CivitAI API key</span>
+        <span className="t-micro text-gray-800 dark:text-gray-200">CivitAI API 密钥</span>
       </div>
       <div className="t-micro text-gray-500 leading-relaxed">
         Used for the CivitAI search on the Models page and for the downloads it starts. Most CivitAI
@@ -69,7 +69,7 @@ export function CivitaiApiKeySetting() {
           placeholder={CIVITAI_KEY_PLACEHOLDER}
           spellCheck={false}
           autoComplete="off"
-          aria-label="CivitAI API key"
+          aria-label="CivitAI API 密钥"
           className="flex-1 min-w-0 px-2 py-1 rounded bg-transparent border border-white/8 t-micro text-gray-700 dark:text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
         <button
@@ -77,7 +77,7 @@ export function CivitaiApiKeySetting() {
           className="px-2.5 py-1 rounded-md t-micro font-medium inline-flex items-center gap-1 bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors"
         >
           {saved && <Check size={11} />}
-          {saved ? 'Saved' : 'Save'}
+          {saved ? '已保存' : '保存'}
         </button>
         {apiKey && (
           <button

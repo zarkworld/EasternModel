@@ -261,7 +261,7 @@ async function withMacMemory<T>(watch: LaneWatch, run: () => Promise<T>): Promis
   const { evictChatBackendsForRender, restoreChatBackendsAfterRender } = await import('../api/vram-handoff')
   let eviction: Awaited<ReturnType<typeof evictChatBackendsForRender>> | null = null
   try {
-    watch.report(null, 'Freeing memory for the model')
+    watch.report(null, '正在为模型释放内存')
     eviction = await evictChatBackendsForRender().catch(() => null)
     return await run()
   } finally {
@@ -279,7 +279,7 @@ export async function runLaneOnMac(job: LaneJob, watch: LaneWatch): Promise<stri
         const { cutOutOnMac } = await import('../api/mlx-image')
         watch.report(0.3, 'Cutting out the subject')
         const made = await cutOutOnMac(source)
-        return fileLine('Image', made.localPath)
+        return fileLine('图像', made.localPath)
       }
       case 'upscale': {
         if (!source) return 'Error: Add an image to enhance.'
@@ -290,7 +290,7 @@ export async function runLaneOnMac(job: LaneJob, watch: LaneWatch): Promise<stri
           signal: watch.signal,
           onStep: (step, of) => watch.report(of > 0 ? step / of : null, `Enhancing ${scale}x, step ${step} of ${of}`),
         }))
-        return fileLine('Image', made.localPath)
+        return fileLine('图像', made.localPath)
       }
       case 'edit':
       case 'image-to-image':
@@ -304,7 +304,7 @@ export async function runLaneOnMac(job: LaneJob, watch: LaneWatch): Promise<stri
             { prompt: job.prompt, lyrics: job.lyrics ?? '', seconds, seed: job.seed ?? -1 },
             { signal: watch.signal, onProgress: (percent, text) => watch.report(percent / 100, text) },
           ))
-          return fileLine('Music', track.output, job.prompt)
+          return fileLine('音乐', track.output, job.prompt)
         } catch (e) {
           if (e instanceof music.MusicRunCancelled) return 'Music generation cancelled.'
           throw e
@@ -351,7 +351,7 @@ async function macEdit(job: LaneJob, inputs: LaneInput[], watch: LaneWatch): Pro
     signal: watch.signal,
     onStep: (step, of) => watch.report(of > 0 ? step / of : null, `Step ${step} of ${of}`),
   }))
-  return fileLine('Image', made.localPath, job.prompt)
+  return fileLine('图像', made.localPath, job.prompt)
 }
 
 // ── ComfyUI ──────────────────────────────────────────────────────────────
@@ -417,14 +417,14 @@ export async function runLaneOnComfy(job: LaneJob): Promise<string> {
         const tooLarge = upscaleTooLargeLine(source?.width ?? 0, source?.height ?? 0, factor)
         if (tooLarge) return `Error: ${tooLarge}`
         return await vramHandoffLane({
-          kind: 'image', label: 'Image', model, prompt: '',
+          kind: 'image', label:'图像', model, prompt: '',
           build: () => dyn.buildLocalUpscaleWorkflow({ image: name, model, factor, sourceWidth: source?.width ?? 0, sourceHeight: source?.height ?? 0 }),
         }, job.conversation_id)
       }
       case 'removebg': {
         if (!name) return 'Error: Add an image to remove its background.'
         return await vramHandoffLane({
-          kind: 'image', label: 'Image', model: '', prompt: '',
+          kind: 'image', label:'图像', model: '', prompt: '',
           build: () => dyn.buildDynamicWorkflow({
             prompt: '', negativePrompt: '', model: '', sampler: '', scheduler: '', steps: 1, cfgScale: 1,
             width: source?.width ?? 1024, height: source?.height ?? 1024, seed: 0, batchSize: 1,
@@ -441,7 +441,7 @@ export async function runLaneOnComfy(job: LaneJob): Promise<string> {
         const d = comfy.MODEL_TYPE_DEFAULTS[type] ?? comfy.MODEL_TYPE_DEFAULTS.unknown
         const seconds = Math.min(COMFY_MUSIC_MAX, Math.max(COMFY_MUSIC_MIN, Math.round(job.duration ?? MUSIC_DEFAULT_SECONDS)))
         return await vramHandoffLane({
-          kind: 'video', label: 'Music', model, prompt: job.prompt,
+          kind: 'video', label:'音乐', model, prompt: job.prompt,
           build: () => dyn.buildLocalOpWorkflow({
             op: 'music', model, prompt: job.prompt, negativePrompt: '',
             seed: job.seed ?? -1, steps: d.steps, cfgScale: d.cfg, sampler: d.sampler, scheduler: d.scheduler,

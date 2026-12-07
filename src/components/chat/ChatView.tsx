@@ -303,10 +303,10 @@ export function ChatView() {
     ? (appMode === 'cloud'
         // Cloud versteckt die Modellansicht (lokale Hardware ist dort
         // bedeutungslos), ein Knopf dorthin waere ein toter Klick.
-        ? { subline: 'The hosted catalogue is still loading.', cta: null }
+        ? { subline: '云端目录仍在加载。', cta: null }
         : {
-            subline: 'No model is installed yet. That is the one thing this box cannot do for you.',
-            cta: { label: 'Install a model', run: () => setView('models') },
+            subline: '还没有安装任何模型。这是这台机器唯一帮不了你的事。',
+            cta: { label:'安装模型', run: () => setView('models') },
           })
     : !activeModel
       // Der Waehler steht IM Composer und oeffnet nach oben. Der alte Satz
@@ -315,14 +315,14 @@ export function ChatView() {
       // Satz ueber die 7B-Regel waere dort eine Auskunft ueber nichts.
       ? {
           subline: appMode === 'cloud'
-            ? 'Choose a model below.'
-            : 'Choose a model below. Automatic picks require a known size of at least 7B.',
+            ? '在下方选择一个模型。'
+            : '在下方选择模型。自动选择要求已知体积至少为 7B。',
           cta: null,
         }
       // Der Modellname steht auf einer EIGENEN Zeile und wird gekuerzt: er ist
       // haeufig 50+ Zeichen lang (`hf.co/DevQuasar/huihui-ai_Qwen3-4B-abliterated-GGUF`),
       // und im Fliesstext liess er die Zeile dreimal umbrechen.
-      : { subline: 'Type below to start.', note: modelDisplayLabel(models, activeModel), cta: null }
+      : { subline: '在下方输入即可开始。', note: modelDisplayLabel(models, activeModel), cta: null }
 
   return (
     <div className="h-full flex flex-col min-w-0">
@@ -349,7 +349,7 @@ export function ChatView() {
         <div className="flex-1 flex flex-col min-w-0 relative">
           {/* 3.0.4 Gegenprobe on the Windows box (02.10.2026): the Code area
               with no conversation fell through to the chat landing page, which
-              says "Type below to start." over a composer the Code area hides,
+              says "在下方输入即可开始。" over a composer the Code area hides,
               so there was nothing to type into until New Chat. The Code view
               has its own composer and its first send creates the code
               conversation (useCodex), so it serves the empty state too. */}
@@ -454,7 +454,7 @@ export function ChatView() {
                     height={56}
                     className={`${MONOGRAM_INVERT} opacity-90`}
                   />
-                  <h1 className="t-display text-gray-900 dark:text-gray-100">Ask LU anything</h1>
+                  <h1 className="t-display text-gray-900 dark:text-gray-100">向 LU 提问</h1>
                   <p className="t-body text-gray-500 max-w-[40ch]">{landing.subline}</p>
                   {noChatsYet && <HandbookLink />}
                   {landing.note && (
@@ -593,7 +593,7 @@ export function ChatView() {
                           height={56}
                           className={`${MONOGRAM_INVERT} opacity-90`}
                         />
-                        <h1 className="t-display text-gray-900 dark:text-gray-100">Ask LU anything</h1>
+                        <h1 className="t-display text-gray-900 dark:text-gray-100">向 LU 提问</h1>
                         <p className="t-body text-gray-500 max-w-[40ch]">{landing.subline}</p>
                         {noChatsYet && <HandbookLink />}
                         {landing.note && (
@@ -721,7 +721,7 @@ export function ChatView() {
                         <button
                           onClick={() => setExportOpen(!exportOpen)}
                           className={`${HEADER_CHIP} border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 text-gray-500`}
-                          title="Export chat"
+                          title="导出聊天"
                         >
                           <Download size={10} />
                         </button>
@@ -739,7 +739,7 @@ export function ChatView() {
                                     if (!conv) return
                                     const result = await exportConversation(conv, fmt, useSettingsStore.getState().personas)
                                     if (result.status === 'error') {
-                                      setExportToast(result.error ?? 'Could not export chat.')
+                                      setExportToast(result.error ?? '无法导出聊天。')
                                     } else if (result.status === 'saved' && result.path) {
                                       setExportToast(`Saved to ${result.path}.${missingImagesNote(result.missing)}`)
                                     } else if (result.status === 'downloaded') {
@@ -764,11 +764,11 @@ export function ChatView() {
                     <div className="mx-3 mb-1.5 flex items-center justify-between gap-2 px-2.5 py-1 rounded border border-green-500/25 bg-green-500/5 text-[0.6rem]">
                       <div className="flex items-center gap-1.5 text-green-400">
                         <Radio size={10} className="animate-pulse" />
-                        <span className="font-medium">Live</span>
+                        <span className="font-medium">实时</span>
                         <span className="text-green-500/60">
                           {mobileConnectedCount > 0
                             ? `, ${mobileConnectedCount} mobile${mobileConnectedCount === 1 ? '' : 's'} connected`
-                            : ', ready for mobile'}
+                            : '，已可连接手机'}
                         </span>
                         {mobileConnectedCount === 0 && (
                           <button
@@ -782,7 +782,7 @@ export function ChatView() {
                       <button
                         onClick={handleRemoteReactivate}
                         disabled={remoteLoading}
-                        title="Regenerate passcode, keep this chat"
+                        title="重新生成密码，保留此聊天"
                         className="flex items-center gap-1 px-1.5 py-0.5 rounded text-blue-400 hover:bg-blue-500/15 border border-blue-500/20 transition-all disabled:opacity-50"
                       >
                         <RefreshCw size={9} className={remoteLoading ? 'animate-spin' : ''} />
@@ -802,9 +802,9 @@ export function ChatView() {
                       <div className={'flex flex-col gap-0.5 min-w-0 ' + (remoteError ? 'text-red-400' : 'text-gray-500')}>
                         <div className="flex items-center gap-1.5">
                           <Radio size={10} />
-                          <span className="font-medium">Server stopped</span>
+                          <span className="font-medium">服务器已停止</span>
                           <span className={remoteError ? 'text-red-400/70' : 'text-gray-500/70'}>
-                            {remoteError ? ', last attempt failed' : ', restart to reconnect mobile'}
+                            {remoteError ? '，上次尝试失败' : '，重启以重新连接手机'}
                           </span>
                         </div>
                         {/* #29: surface the actual reason (port in use,
@@ -821,7 +821,7 @@ export function ChatView() {
                         {remoteError && (
                           <button
                             onClick={remoteClearError}
-                            title="Dismiss error"
+                            title="忽略错误"
                             className="p-0.5 rounded text-red-400/70 hover:text-red-300 hover:bg-red-500/15 transition-colors"
                           >
                             <X size={9} />
@@ -830,7 +830,7 @@ export function ChatView() {
                         <button
                           onClick={handleRemoteReactivate}
                           disabled={remoteLoading}
-                          title="Start a fresh server and reattach this chat"
+                          title="启动新服务器并重新连接此聊天"
                           className={
                             'flex items-center gap-1 px-2 py-0.5 rounded transition-all disabled:opacity-50 font-medium ' +
                             (remoteError
@@ -839,7 +839,7 @@ export function ChatView() {
                           }
                         >
                           <RefreshCw size={9} className={remoteLoading ? 'animate-spin' : ''} />
-                          {remoteError ? 'Retry' : 'Restart'}
+                          {remoteError ? 'Retry' : '重启'}
                         </button>
                       </div>
                     </div>
@@ -934,7 +934,7 @@ export function ChatView() {
                           Farbe des Controls, sonst traegt ein neutrales
                           Control wieder einen Akzent von sich aus. */}
                       <Wrench size={11} />
-                      <span>Tools</span>
+                      <span>工具</span>
                       <ChevronDown size={9} className={`transition-transform ${toolsDropdownOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {toolsDropdownOpen && (
@@ -1005,7 +1005,7 @@ function HandbookLink() {
       data-testid="chat-handbook"
       className="t-control text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 underline underline-offset-2 transition-colors"
     >
-      New here? The handbook explains LU step by step
+      新来的？使用手册会一步步教你用 LU
     </button>
   )
 }

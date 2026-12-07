@@ -49,8 +49,8 @@ export function SpeakerButton({ text }: Props) {
           ? "text-blue-500 dark:text-blue-400 bg-blue-500/10"
           : "text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10")
       }
-      title={isSpeaking ? "Stop speaking" : "Read aloud"}
-      aria-label={isSpeaking ? "Stop speaking" : "Read aloud"}
+      title={isSpeaking ? "停止朗读" : "朗读"}
+      aria-label={isSpeaking ? "停止朗读" : "朗读"}
     >
       {isSpeaking ? <VolumeX size={12} /> : <Volume2 size={12} />}
     </button>
@@ -61,7 +61,7 @@ export function SpeakerButton({ text }: Props) {
           {setup.bytesTotal > 0 && ` ${formatBytes(setup.bytesDone)} of ${formatBytes(setup.bytesTotal)}.`}
           {setup.offer && setup.offer.bytes > 0 && ` About ${formatBytes(setup.offer.bytes)} in all.`}
         </span>
-        <button onClick={cancelReadAloudSetup} className="underline hover:text-gray-300">Cancel</button>
+        <button onClick={cancelReadAloudSetup} className="underline hover:text-gray-300">取消</button>
       </span>
     )}
     {!setup && setupError && (

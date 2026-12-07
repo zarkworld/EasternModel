@@ -20,17 +20,17 @@ export const DEFAULT_CLOUD_VOICE = 'Wise_Woman'
 
 export const CLOUD_VOICES: readonly CloudVoice[] = [
   { id: 'Wise_Woman', label: 'Wise Woman' },
-  { id: 'Calm_Woman', label: 'Calm Woman' },
-  { id: 'Lively_Girl', label: 'Lively Girl' },
-  { id: 'Lovely_Girl', label: 'Lovely Girl' },
-  { id: 'Sweet_Girl_2', label: 'Sweet Girl' },
-  { id: 'Friendly_Person', label: 'Friendly Person' },
-  { id: 'Deep_Voice_Man', label: 'Deep Voice Man' },
-  { id: 'Casual_Guy', label: 'Casual Guy' },
-  { id: 'Patient_Man', label: 'Patient Man' },
-  { id: 'Determined_Man', label: 'Determined Man' },
-  { id: 'Elegant_Man', label: 'Elegant Man' },
-  { id: 'Young_Knight', label: 'Young Knight' },
+  { id: 'Calm_Woman', label:'平静女声' },
+  { id: 'Lively_Girl', label:'活泼女声' },
+  { id: 'Lovely_Girl', label:'可爱女声' },
+  { id: 'Sweet_Girl_2', label:'甜美女声' },
+  { id: 'Friendly_Person', label:'友善声音' },
+  { id: 'Deep_Voice_Man', label:'低沉男声' },
+  { id: 'Casual_Guy', label:'随性男声' },
+  { id: 'Patient_Man', label:'耐心男声' },
+  { id: 'Determined_Man', label:'坚定男声' },
+  { id: 'Elegant_Man', label:'优雅男声' },
+  { id: 'Young_Knight', label:'年轻骑士' },
 ]
 
 /** The saved voice, or the default when the saved id is not one of the list. */

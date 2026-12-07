@@ -32,7 +32,7 @@ interface Props {
   panelPad?: string
   /** Name for screen readers. Needed when there is no visible title
    *  (`title=""` or `hideHeader`); given next to a visible title, it wins
-   *  over that title. Without it the dialog is named by `title`, or "Dialog". */
+   *  over that title. Without it the dialog is named by `title`, or "对话框". */
   ariaLabel?: string
   /** Review B2 (Runde 2, 20.09.2026): das Standardverhalten (AnimatePresence
    *  plus `{open && children}`) baut die Kinder beim Schliessen VOLLSTAENDIG
@@ -181,7 +181,7 @@ export function Modal({ open, onClose, title, titleMark, children, hideHeader, m
       onClick={onClose}
       data-dialog-close
       className="absolute top-3 right-3 z-10 flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-      aria-label="Close"
+      aria-label="关闭"
     >
       <X size={16} />
     </button>
@@ -195,7 +195,7 @@ export function Modal({ open, onClose, title, titleMark, children, hideHeader, m
         onClick={onClose}
         data-dialog-close
         className="-mr-1.5 flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] shrink-0 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-        aria-label="Close"
+        aria-label="关闭"
       >
         <X size={16} />
       </button>
@@ -219,7 +219,7 @@ export function Modal({ open, onClose, title, titleMark, children, hideHeader, m
   }
   const dialogA11y = hasVisibleTitle && !ariaLabel
     ? { 'aria-labelledby': titleId }
-    : { 'aria-label': ariaLabel || title || 'Dialog' }
+    : { 'aria-label': ariaLabel || title || '对话框' }
 
   if (keepMounted) {
     // Kein AnimatePresence, kein Unmount: dieselbe montiert-und-ausgeblendet

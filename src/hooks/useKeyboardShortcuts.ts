@@ -256,7 +256,7 @@ export interface ShortcutEntry {
 }
 
 export const SHORTCUTS: readonly ShortcutEntry[] = [
-  { id: 'command-palette', keys: 'Ctrl+K', description: 'Command palette' },
+  { id: 'command-palette', keys: 'Ctrl+K', description:'命令面板' },
   { id: 'new-conversation', keys: 'Ctrl+N', description: 'New conversation' },
   { id: 'focus-chat-input', keys: 'Ctrl+L', description: 'Focus chat input' },
   { id: 'export-chat', keys: 'Ctrl+E', description: 'Export chat as Markdown' },

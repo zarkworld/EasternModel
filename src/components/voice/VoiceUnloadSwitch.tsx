@@ -16,8 +16,8 @@ export function unloadTitle(memoryBytes: number | null, withModel: boolean): str
 
 /** What it says after the click. */
 export function unloadedWords(result: { freedBytes: number | null; modelUnloaded: boolean; gone: boolean }): string {
-  if (!result.gone) return 'Voice could not be unloaded. Try again.'
-  const freed = result.freedBytes && result.freedBytes > 0 ? `${formatBytes(result.freedBytes)} freed.` : 'Its memory is free again.'
+  if (!result.gone) return '无法卸载语音。请重试。'
+  const freed = result.freedBytes && result.freedBytes > 0 ? `${formatBytes(result.freedBytes)} freed.` : '其内存已释放。'
   return `Voice is unloaded. ${freed}${result.modelUnloaded ? ' The chat model is unloaded too.' : ''}`
 }
 
@@ -88,7 +88,7 @@ export function VoiceUnloadSwitch() {
         >
           <span className="lu-light-switch__rocker" aria-hidden />
           <span className="t-micro tabular-nums text-gray-600 dark:text-gray-300">
-            {busy ? 'Unloading' : loaded.bytes ? formatBytes(loaded.bytes) : 'Loaded'}
+            {busy ? '正在卸载' : loaded.bytes ? formatBytes(loaded.bytes) : '已加载'}
           </span>
         </button>
       )}

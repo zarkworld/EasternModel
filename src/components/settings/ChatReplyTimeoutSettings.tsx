@@ -20,12 +20,12 @@ export function ChatReplyTimeoutSettings() {
         Seconds a chat waits for the first word of an answer from a local backend before LU gives up. Loading a large model or reading a very long prompt can take longer than the default of 10 minutes. Off waits as long as the connection stays open. Stop always ends the wait.
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Chat reply timeout (s)</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">聊天回复超时（秒）</span>
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-1 text-[0.65rem] text-gray-500">
             <input
               type="checkbox"
-              aria-label="Chat reply timeout off"
+              aria-label="聊天回复超时已关闭"
               checked={off}
               onChange={(e) => {
                 setDraft(null)
@@ -35,7 +35,7 @@ export function ChatReplyTimeoutSettings() {
             Off
           </label>
           <input
-            aria-label="Chat reply timeout (s)"
+            aria-label="聊天回复超时（秒）"
             type="number"
             disabled={off}
             value={off ? '' : (draft ?? String(stored))}

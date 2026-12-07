@@ -15,17 +15,17 @@ export function ChatRecallToggle() {
   const lane = useEmbedLane(true)
   const usable = lane !== null && laneIsOnThisMachine(lane.lane)
   const why = lane === null
-    ? 'Checking for a local embedding model…'
+    ? '正在检查本地嵌入模型…'
     : lane.lane === 'ollama-remote'
-      ? 'Your Ollama runs on another computer. Recall only runs on this one, so it stays off.'
+      ? '你的 Ollama 运行在另一台电脑上。「回忆」只在本机运行，因此保持关闭。'
       : lane.lane === 'none'
-        ? 'Needs a local embedding model (nomic-embed-text). Install it from Document Chat.'
+        ? '需要本地嵌入模型（nomic-embed-text）。请从文档聊天中安装。'
         : ''
 
   return (
     <div data-testid="chat-recall-setting" data-usable={usable ? 'yes' : 'no'}>
       <InlineToggle
-        label="Recall older messages"
+        label="回忆更早的消息"
         enabled={on && usable}
         onChange={() => { if (usable || on) updateSettings({ chatRecall: !on }) }}
       />

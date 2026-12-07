@@ -63,11 +63,11 @@ export function ContextBreakdownPanel({
   return (
     <section
       data-testid="context-breakdown"
-      aria-label="What fills the context window"
+      aria-label="上下文窗口被什么占用"
       className={`${showSystem ? "w-[22rem]" : "w-60"} max-w-full px-2 pt-1 pb-1.5 flex flex-col gap-1`}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="t-label text-gray-400">Context use</span>
+        <span className="t-label text-gray-400">上下文占用</span>
         <span data-testid="context-breakdown-total" className="t-micro lu-hud-num text-gray-600 dark:text-gray-300">
           {about ? 'about ' : ''}{tokensText(breakdown.total)} of {formatContextWindow(window)}
         </span>
@@ -97,7 +97,7 @@ export function ContextBreakdownPanel({
                 data-testid="context-system-toggle"
                 aria-expanded={showSystem}
                 onClick={() => setShowSystem((v) => !v)}
-                title={showSystem ? 'Hide the system prompt' : 'Show the system prompt the last request sent'}
+                title={showSystem ? '隐藏系统提示词' : '显示上次请求发送的系统提示词'}
                 className="flex min-w-0 items-center gap-0.5 text-left text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
               >
                 {showSystem ? <ChevronDown size={10} className="shrink-0" /> : <ChevronRight size={10} className="shrink-0" />}
@@ -125,12 +125,12 @@ export function ContextBreakdownPanel({
             {sentSystem.text.trim() ? (
               <pre className="max-h-48 overflow-y-auto scrollbar-thin whitespace-pre-wrap wrap-anywhere select-text font-mono text-[0.55rem] leading-relaxed text-gray-600 dark:text-gray-300">{sentSystem.text}</pre>
             ) : (
-              <span className="block text-gray-500">The last request had no system prompt.</span>
+              <span className="block text-gray-500">上次请求没有系统提示词。</span>
             )}
           </li>
         )}
         <li data-testid="context-row-free" className="grid grid-cols-[1fr_3rem_3.25rem] items-center gap-2 t-micro">
-          <span className="text-gray-400">Free</span>
+          <span className="text-gray-400">免费</span>
           <span className="h-1 rounded-full bg-gray-100 dark:bg-white/[0.07] overflow-hidden">
             <span
               className="block h-full rounded-full bg-gray-200 dark:bg-white/20"
@@ -147,11 +147,11 @@ export function ContextBreakdownPanel({
           : ''}
         {about
           ? anyUnknown
-            ? 'Estimated from this chat. The rest shows after the first step.'
-            : 'Estimated from this chat.'
+            ? '依据本对话估算。其余部分在第一步之后显示。'
+            : '依据本对话估算。'
           : breakdown.since > 0
-            ? 'From the last step that was sent, plus the chat since.'
-            : 'From the last step that was sent.'}
+            ? '来自已发送的最后一步，加上此后的对话。'
+            : '来自已发送的最后一步。'}
       </p>
     </section>
   )

@@ -28,7 +28,7 @@ import { HINWEIS_TEXT } from '../../lib/hinweis'
 function errorText(e: unknown): string {
   if (typeof e === 'string') return e
   if (e instanceof Error) return e.message
-  return 'Something went wrong. Try again.'
+  return '出错了，请重试。'
 }
 
 const BUTTON =
@@ -109,7 +109,7 @@ export function RuntimeFolderSetting() {
 
   return (
     <div className="space-y-2 py-1 border-t border-white/5 mt-2 pt-2" data-testid="runtime-folder-setting">
-      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">Voice and Python folder</p>
+      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">语音与 Python 文件夹</p>
       <div className="text-[0.6rem] text-gray-500 leading-relaxed">
         Where LU keeps the voice engine, the read-aloud voices and its own Python. Leave it empty and LU uses its app data folder. Choosing a folder moves nothing: new installs go there, and what is installed keeps working where it is until you move it.
       </div>
@@ -120,8 +120,8 @@ export function RuntimeFolderSetting() {
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => { if (draft !== null) void commit(draft) }}
           onKeyDown={(e) => { if (e.key === 'Enter' && draft !== null) void commit(draft) }}
-          placeholder={status ? `LU's app data folder: ${status.defaultFolder}` : "LU's app data folder"}
-          aria-label="Voice and Python folder"
+          placeholder={status ? `LU's app data folder: ${status.defaultFolder}` : "LU 的应用数据文件夹"}
+          aria-label="语音与 Python 文件夹"
           disabled={moving}
           className="flex-1 px-2 py-1 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-700 dark:text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
@@ -161,13 +161,13 @@ export function RuntimeFolderSetting() {
         <div className="space-y-1.5" data-testid="runtime-folder-confirm">
           <p className="t-micro text-gray-500 leading-relaxed">{moveConfirmText(isWindows())}</p>
           <div className="flex gap-2">
-            <button onClick={() => void move()} className={BUTTON}>Move now</button>
-            <button onClick={() => setConfirming(false)} className="px-2.5 py-1 rounded-md text-[0.6rem] text-gray-500">Cancel</button>
+            <button onClick={() => void move()} className={BUTTON}>立即移动</button>
+            <button onClick={() => setConfirming(false)} className="px-2.5 py-1 rounded-md text-[0.6rem] text-gray-500">取消</button>
           </div>
         </div>
       )}
       {moving && (
-        <p className="t-micro text-gray-500" role="status">Moving the files. This can take several minutes.</p>
+        <p className="t-micro text-gray-500" role="status">正在移动文件，可能需要几分钟。</p>
       )}
       {outcomes && outcomes.length > 0 && (
         <ul className="space-y-1" data-testid="runtime-folder-outcomes">

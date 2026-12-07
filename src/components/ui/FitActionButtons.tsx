@@ -1,5 +1,5 @@
 /**
- * The buttons under the LU Engine's fit sentence (3.0.8, A25): "Context 16K",
+ * The buttons under the LU Engine's fit sentence (3.0.8, A25): "上下文 16K",
  * "KV q8_0". One click saves the setting and restarts the engine with it
  * (api/engine-fit-apply.ts). Drawn wherever the sentence is: the model menu in the
  * chat, the standing line on the Models page, and Settings, LU Engine.

@@ -54,7 +54,7 @@ export function AddImageInput({ model, label, variant = 'row' }: Props) {
   return (
     <span className="inline-flex items-center gap-1 mr-1" title={part.error ?? undefined}>
       {control}
-      {part.error && !part.downloading && <span className="t-micro text-red-400 whitespace-nowrap">Download failed</span>}
+      {part.error && !part.downloading && <span className="t-micro text-red-400 whitespace-nowrap">下载失败</span>}
     </span>
   )
 }

@@ -55,11 +55,11 @@ export type Mesh3dPhase = 'load' | 'cutout' | 'shape' | 'paint' | 'save'
 
 /** What the progress line says for each phase (plan 1.8). */
 export const MESH3D_PHASE_TEXT: Record<Mesh3dPhase, string> = {
-  load: 'Getting the model ready…',
-  cutout: 'Cutting out your object…',
-  shape: 'Building the shape…',
-  paint: 'Painting the surface…',
-  save: 'Saving your model…',
+  load: '正在准备模型…',
+  cutout: '正在抠出你的物体…',
+  shape: '正在构建形状…',
+  paint: '正在绘制表面…',
+  save: '正在保存模型…',
 }
 
 /** The line under the progress bar: the phase in the app's words, and the
@@ -71,4 +71,4 @@ export function mesh3dRunLine(progress: { phase?: string | null }, elapsedSec: n
 }
 
 /** The words for a picture in which no object was found (`NO_OBJECT`). */
-export const MESH3D_NO_OBJECT = 'LU could not find a clear object in this picture. Try one with a plain background.'
+export const MESH3D_NO_OBJECT = 'LU 在这张图片中找不到清晰的物体。请试试背景简洁的图片。'

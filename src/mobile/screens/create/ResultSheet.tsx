@@ -5,7 +5,7 @@
  * K8.4 Animate, K8.5 Extend (video only), K8.6 Save as character (sub page:
  * up to five frames of a clip, a name, Save), K8.7 Use as source,
  * K8.8 Delete (asks first), K8.9 Close is the close button of the sheet.
- * Sound gets "Use as voice". Every result has "Report" where the store
+ * Sound gets "Use as voice". Every result has "报告" where the store
  * rules ask for it.
  */
 import { useEffect, useRef, useState } from 'react'
@@ -216,7 +216,7 @@ export default function ResultSheet() {
           />
         ) : null}
         {isImage || isVideo ? <Row icon={UserRoundPlus} title={T.result.saveCharacter} subtitle={T.result.saveCharacterSub} onPress={() => pushSub('character')} testid="m-create-result-save-character" el="K8.6" /> : null}
-        {isImage ? <Row icon={ImageDown} title={T.result.useSource} subtitle={sub2('source')} disabled={locked} onPress={() => void toTool('source', 'edit')} testid="m-create-result-use-source" el="K8.7" /> : null}
+        {isImage ? <Row icon={ImageDown} title={T.result.useSource} subtitle={sub2('来源')} disabled={locked} onPress={() => void toTool('source', 'edit')} testid="m-create-result-use-source" el="K8.7" /> : null}
       </ListGroup>
       <ListGroup>
         {storePolicy().reportContent ? <Row icon={Flag} title={T.policy.report} chevron={false} onPress={() => reportItem(item)} testid="m-create-result-report-row" /> : null}

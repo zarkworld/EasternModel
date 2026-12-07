@@ -9,11 +9,11 @@ import type { MemoryType } from '../../types/agent-mode'
 
 const STEP_TYPE_LABELS: Record<WorkflowStepType, string> = {
   prompt: 'Prompt',
-  tool: 'Tool',
+  tool: '工具',
   condition: 'Condition',
   loop: 'Loop',
-  user_input: 'User Input',
-  memory_save: 'Save to Memory',
+  user_input: '用户输入',
+  memory_save: '保存到记忆',
 }
 
 // Sechs Schrittarten, sechs Toenungen. Das ist eine Sortierhilfe und keine
@@ -108,7 +108,7 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
           <ArrowLeft size={14} />
         </button>
         <h3 className="text-[12px] font-semibold text-white">
-          {workflowId ? 'Edit Workflow' : 'New Workflow'}
+          {workflowId ? '编辑工作流' : '新建工作流'}
         </h3>
       </div>
 
@@ -117,20 +117,20 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Workflow name"
+          placeholder="工作流名称"
           className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[0.7rem] text-gray-200 placeholder-gray-600 focus:outline-none focus:border-white/20"
         />
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Description"
+          placeholder="描述"
           className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[0.7rem] text-gray-400 placeholder-gray-600 focus:outline-none focus:border-white/20"
         />
       </div>
 
       {/* Steps */}
       <div className="space-y-1.5">
-        <p className="t-micro text-gray-500 uppercase tracking-wider">Steps</p>
+        <p className="t-micro text-gray-500 uppercase tracking-wider">步骤</p>
 
         {steps.map((step, index) => (
           <div key={step.id} className={`rounded-lg border ${STEP_TYPE_COLORS[step.type]} transition-colors`}>
@@ -163,7 +163,7 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
                 <input
                   value={step.label}
                   onChange={(e) => updateStep(step.id, { label: e.target.value })}
-                  placeholder="Step label"
+                  placeholder="步骤标签"
                   className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 placeholder-gray-600 focus:outline-none mt-2"
                 />
 
@@ -172,7 +172,7 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
                   <textarea
                     value={step.prompt || ''}
                     onChange={(e) => updateStep(step.id, { prompt: e.target.value })}
-                    placeholder="Prompt text (use {{variable}} for interpolation)"
+                    placeholder="提示词文本（用 {{variable}} 做插值）"
                     rows={3}
                     className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 placeholder-gray-600 focus:outline-none focus:border-white/25 transition-colors resize-none"
                   />
@@ -185,7 +185,7 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
                       onChange={(e) => updateStep(step.id, { toolName: e.target.value })}
                       className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 focus:outline-none"
                     >
-                      <option value="">Select tool...</option>
+                      <option value="">选择工具...</option>
                       {AGENT_TOOL_DEFS.map(t => (
                         <option key={t.name} value={t.name}>{t.name}</option>
                       ))}
@@ -211,7 +211,7 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
                   <input
                     value={step.userInputPrompt || ''}
                     onChange={(e) => updateStep(step.id, { userInputPrompt: e.target.value })}
-                    placeholder="Prompt shown to user"
+                    placeholder="向用户显示的提示"
                     className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 placeholder-gray-600 focus:outline-none"
                   />
                 )}
@@ -223,15 +223,15 @@ export function WorkflowBuilder({ workflowId, onSave, onCancel }: WorkflowBuilde
                       onChange={(e) => updateStep(step.id, { memorySave: { ...step.memorySave!, type: e.target.value as MemoryType } })}
                       className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 focus:outline-none"
                     >
-                      <option value="user">User</option>
-                      <option value="feedback">Feedback</option>
-                      <option value="project">Project</option>
-                      <option value="reference">Reference</option>
+                      <option value="user">用户</option>
+                      <option value="feedback">反馈</option>
+                      <option value="project">项目</option>
+                      <option value="reference">参考</option>
                     </select>
                     <input
                       value={step.memorySave?.titleTemplate || ''}
                       onChange={(e) => updateStep(step.id, { memorySave: { ...step.memorySave!, titleTemplate: e.target.value } })}
-                      placeholder="Title template: Research: {{user_input}}"
+                      placeholder="标题模板：Research: {{user_input}}"
                       className="w-full px-2 py-1 rounded bg-white/5 border border-white/10 t-micro text-gray-300 placeholder-gray-600 focus:outline-none"
                     />
                   </>

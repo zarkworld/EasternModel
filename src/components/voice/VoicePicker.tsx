@@ -53,7 +53,7 @@ export function VoiceDownloadStrip({ ask, current, download, fetching, onYes, on
           {voiceLabel(ask.name)} is not on this computer yet. Download it now? {formatBytes(ask.bytes)}.
         </p>
         <div className="flex gap-2">
-          <ModalButton variant="primary" onClick={onYes}>Download</ModalButton>
+          <ModalButton variant="primary" onClick={onYes}>下载</ModalButton>
           <ModalButton variant="quiet" onClick={onNo}>Keep {voiceLabel(current)}</ModalButton>
         </div>
       </div>
@@ -80,7 +80,7 @@ export function VoiceDownloadStrip({ ask, current, download, fetching, onYes, on
         <span role="status" className="min-w-0 truncate t-micro font-mono text-gray-500 dark:text-gray-400">
           {download && download.bytesTotal > 0 ? bytesLine(download) : `Downloading ${voiceLabel(fetching)}`}
         </span>
-        <ModalButton variant="quiet" onClick={onCancel}>Cancel</ModalButton>
+        <ModalButton variant="quiet" onClick={onCancel}>取消</ModalButton>
       </div>
     </div>
   )

@@ -13,7 +13,7 @@
  *   Aufbau: drei Gruppen. Unterseiten oeffnen im selben Blatt mit Zurueck-Pfeil in der Blattkopfzeile.
  *   Elemente Gruppe 1 (Schalter, wirken sofort):
  *   - C5.1 "Agent mode" (Zusatz "Let the model use tools step by step"): schaltet je Chat. Beim ersten Einschalten
- *   zeigt eine Unterseite die Einfuehrung mit "Turn on" und "Not now".
+ *   zeigt eine Unterseite die Einfuehrung mit "开启" und "Not now".
  *   - C5.2 "Thinking": schaltet. Bei Modellen, die immer denken, gesperrt an mit dem Zusatz "Always on for this
  *   model". Bei Modellen ohne Denken nicht gezeigt.
  *   - C5.3 "Reasoning effort" (nur wenn Thinking an ist): Segment Low, Medium, High, Max.
@@ -21,7 +21,7 @@
  *   holen.
  *   - C5.5 "Write files" (Zusatz "Let the model save files into this chat"): schaltet das Werkzeug Datei
  *   schreiben.
- *   - C5.6 "Small model mode" (nur lokal): schaltet das schlanke Werkzeugprofil.
+ *   - C5.6 "小模型模式" (nur lokal): schaltet das schlanke Werkzeugprofil.
  *   Elemente Gruppe 2 (fuehren auf Unterseiten):
  *   - C5.7 "Persona": Unterseite mit Schalter "Use a persona in this chat", Radioliste der Personas und "Manage
  *   personas" (E6).
@@ -33,7 +33,7 @@
  *   Elemente Gruppe 3:
  *   - C5.12 "Sampling": Unterseite mit Reglern Temperature, Top P, Max length und "Reset to defaults".
  *   - C5.13 "Context window": Unterseite mit Fuellstand als Balken, Auswahl der Fenstergroesse (nur Werte, die das
- *   Geraet traegt) und "Compact now".
+ *   Geraet traegt) und "立即压缩".
  *   - C5.14 "Permissions for this chat": Unterseite mit je einer Zeile pro Werkzeuggruppe (Web, Files, Memory,
  *   Workflows, Sub agents) und Segment Blocked, Ask, Auto. "Use app defaults" setzt zurueck.
  *   - C5.15 "Set a goal": Unterseite mit Textfeld und "Set goal" (entspricht `/goal`).
@@ -160,7 +160,7 @@ function FirstPage({ chatKey: key }: { chatKey: string }) {
   const filesOn = fileLevel !== 'blocked'
   const groupModels = conversation?.groupModels
   const groupCount = isGroupChat(groupModels) ? groupModels.length : 0
-  // The reason a model without tools gets: for a model of this phone the catalogue decided, and "Small model mode" does not change that.
+  // The reason a model without tools gets: for a model of this phone the catalogue decided, and "小模型模式" does not change that.
   // No model with the Tools mark fits this phone: "Pick a model with the Tools mark" would send the user to a list
   // without one. The row says why, and the row below it leads to the models that work (small iPhone, K5).
   const { device } = useDevice()

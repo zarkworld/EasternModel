@@ -26,7 +26,7 @@ function Lightbox({ src, prompt, onClose }: { src: string; prompt?: string; onCl
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Image preview"
+      aria-label="图片预览"
       onClick={onClose}
       className="lu-on-dark fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
     >
@@ -41,7 +41,7 @@ function Lightbox({ src, prompt, onClose }: { src: string; prompt?: string; onCl
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label="关闭"
         className="absolute right-4 top-4 rounded-full bg-neutral-700 p-2 text-neutral-100 hover:bg-neutral-600"
       >
         <X size={16} />
@@ -98,7 +98,7 @@ function AudioTrack({ media }: { media: CreateMediaView }) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? 'Pause' : 'Play'}
+        aria-label={playing ? '暂停' : 'Play'}
         className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-full bg-lu-accent text-gray-950 transition-colors hover:bg-lu-accent-hover"
       >
         {playing ? <Pause size={14} className="fill-current" /> : <Play size={14} className="ml-0.5 fill-current" />}
@@ -124,7 +124,7 @@ export function CreateMedia({ media }: { media: CreateMediaView }) {
   return (
     <figure className="w-full max-w-[440px] overflow-hidden rounded-xl border border-white/[0.06] bg-white dark:bg-lu-panel">
       {media.kind === 'image' && (
-        <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in bg-black/40" aria-label="Open image">
+        <button type="button" onClick={() => setZoom(true)} className="block w-full cursor-zoom-in bg-black/40" aria-label="打开图片">
           <img src={media.url} alt={media.title} className="mx-auto block max-h-[420px] w-auto max-w-full object-contain" />
         </button>
       )}
@@ -151,8 +151,8 @@ export function CreateMedia({ media }: { media: CreateMediaView }) {
         <button
           type="button"
           onClick={() => void download(media.url, fileName(media))}
-          aria-label="Download"
-          title="Download"
+          aria-label="下载"
+          title="下载"
           className="shrink-0 rounded-md p-1 text-gray-500 transition-colors hover:bg-white/10 hover:text-gray-900 dark:hover:text-gray-200"
         >
           <Download size={12} />

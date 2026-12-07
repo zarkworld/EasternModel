@@ -48,7 +48,7 @@ function ListShell({ label, children }: { label: string; children: React.ReactNo
 /** Geometrie von SettingsPage: h-full scroll → max-w-lg, Kopf + Tab-Leiste. */
 export function SettingsSkeleton() {
   return (
-    <Shell label="Loading settings">
+    <Shell label="加载设置">
       <div className="h-full overflow-hidden">
         <div className="max-w-lg mx-auto px-4 py-4">
           <div className="flex items-center gap-2 mb-4">
@@ -80,7 +80,7 @@ export function SettingsSkeleton() {
 /** Geometrie von ModelManager: h-full flex → schmale Kategorie-Schiene + Raster. */
 export function ModelManagerSkeleton() {
   return (
-    <Shell label="Loading models">
+    <Shell label="加载模型中">
       <div className="h-full flex overflow-hidden">
         <aside className="shrink-0 w-12 lg:w-36 border-r border-gray-200 dark:border-white/[0.06] bg-gray-50/60 dark:bg-white/[0.015] flex flex-col py-3 px-1.5 lg:px-2 gap-1">
           {[0, 1, 2].map((i) => (
@@ -113,7 +113,7 @@ export function ModelManagerSkeleton() {
 /** Geometrie von BenchmarkView: h-full scroll → max-w-2xl, Kopfzeile + Tabelle. */
 export function BenchmarkSkeleton() {
   return (
-    <Shell label="Loading benchmark">
+    <Shell label="加载基准测试">
       <div className="h-full overflow-hidden">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <div className="flex items-center gap-2 mb-4">
@@ -143,7 +143,7 @@ export function BenchmarkSkeleton() {
  */
 export function CreateSkeleton() {
   return (
-    <Shell label="Loading create">
+    <Shell label="加载创建页">
       <div className="relative h-full w-full flex flex-col bg-white dark:bg-lu-canvas overflow-hidden">
         <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-gray-200 dark:border-white/[0.06]">
           {[56, 56, 56, 56].map((w, i) => (
@@ -170,7 +170,7 @@ export function CreateSkeleton() {
  */
 export function OnboardingSkeleton() {
   return (
-    <Shell label="Loading setup">
+    <Shell label="加载安装程序">
       <div className="h-screen w-screen flex items-center justify-center p-4 bg-[#161616]">
         <div className="fixed top-10 left-1/2 -translate-x-1/2 flex gap-1.5">
           {[0, 1, 2, 3].map((i) => (
@@ -237,7 +237,7 @@ export function ModelGridSkeleton() {
  */
 function ModelGridSkeletonClassic() {
   return (
-    <ListShell label="Loading models">
+    <ListShell label="加载模型中">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
@@ -271,7 +271,7 @@ function ModelGridSkeletonClassic() {
  */
 function ModelGridSkeletonMac() {
   return (
-    <ListShell label="Loading models">
+    <ListShell label="加载模型中">
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
@@ -308,7 +308,7 @@ function ModelGridSkeletonMac() {
  */
 export function CivitaiResultsSkeleton() {
   return (
-    <ListShell label="Searching CivitAI">
+    <ListShell label="正在搜索 CivitAI">
       <div className="space-y-2">
         {[0, 1, 2].map((i) => (
           <div
@@ -343,7 +343,7 @@ export function CivitaiResultsSkeleton() {
  */
 export function ModelPickerSkeleton() {
   return (
-    <ListShell label="Loading model list">
+    <ListShell label="加载模型列表">
       <div className="py-1">
         {[58, 51, 44, 37, 30].map((w, i) => (
           <div key={i} className="flex items-center gap-2 px-2.5 py-[5px] mx-1">
@@ -363,7 +363,7 @@ export function ModelPickerSkeleton() {
  */
 export function ImportScanSkeleton() {
   return (
-    <ListShell label="Scanning for local models">
+    <ListShell label="正在扫描本地模型">
       <div className="space-y-1">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-2">
@@ -381,7 +381,7 @@ export function ImportScanSkeleton() {
 /** Geometry of VoiceView: a 40px header row, then the centered main button. */
 export function VoiceSkeleton() {
   return (
-    <Shell label="Loading voice">
+    <Shell label="加载语音">
       <div className="h-full flex flex-col">
         <div className="flex items-center justify-between h-10 px-4">
           <Bar className="w-10 h-3" />

@@ -100,7 +100,7 @@ export function CodexModeDropdown({ openUpward = false }: { openUpward?: boolean
         aria-expanded={open}
         title={
           runActive
-            ? 'A run is in flight. A change here applies to the next message.'
+            ? '有运行正在进行。此处的更改将在下一条消息生效。'
             : CODEX_MODE_DESCRIPTIONS[current]
         }
         // whitespace-nowrap: this trigger grows when a run starts (the dot, or
@@ -163,11 +163,11 @@ export function CodexModeDropdown({ openUpward = false }: { openUpward?: boolean
                     <span className="min-w-0">
                       <span className="flex items-center gap-1">
                         <span className="text-[0.55rem] font-medium">{CODEX_MODE_LABELS[mode]}</span>
-                        {isActive && <span className="text-[0.45rem] text-gray-400">active</span>}
+                        {isActive && <span className="text-[0.45rem] text-gray-400">活动中</span>}
                         {isPending && (
                           // Wie am Ausloeser: in der Farbe des Modus, um
                           // den es geht, nicht in einer Warnfarbe.
-                          <span className={`text-[0.45rem] ${MODE_ACCENT[mode]}`}>next</span>
+                          <span className={`text-[0.45rem] ${MODE_ACCENT[mode]}`}>下一步</span>
                         )}
                       </span>
                       <span className="block text-[0.5rem] leading-snug text-gray-400">

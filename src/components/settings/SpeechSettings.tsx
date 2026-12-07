@@ -50,29 +50,29 @@ const ttsReducer = makeProbeReducer<TtsProbe>()
 // (/api/voice/tts) forwards the id verbatim as voice_id and only validates the
 // character set; default is Wise_Woman.
 const CLOUD_TTS_VOICES: { id: string; label: string }[] = [
-  { id: 'Wise_Woman', label: 'Wise Woman, default' },
-  { id: 'Calm_Woman', label: 'Calm Woman' },
-  { id: 'Lively_Girl', label: 'Lively Girl' },
-  { id: 'Lovely_Girl', label: 'Lovely Girl' },
-  { id: 'Sweet_Girl_2', label: 'Sweet Girl' },
-  { id: 'Friendly_Person', label: 'Friendly Person' },
-  { id: 'Deep_Voice_Man', label: 'Deep Voice Man' },
-  { id: 'Casual_Guy', label: 'Casual Guy' },
-  { id: 'Patient_Man', label: 'Patient Man' },
-  { id: 'Determined_Man', label: 'Determined Man' },
-  { id: 'Elegant_Man', label: 'Elegant Man' },
-  { id: 'Young_Knight', label: 'Young Knight' },
+  { id: 'Wise_Woman', label:'智慧女声，默认' },
+  { id: 'Calm_Woman', label:'平静女声' },
+  { id: 'Lively_Girl', label:'活泼女声' },
+  { id: 'Lovely_Girl', label:'可爱女声' },
+  { id: 'Sweet_Girl_2', label:'甜美女声' },
+  { id: 'Friendly_Person', label:'友善声音' },
+  { id: 'Deep_Voice_Man', label:'低沉男声' },
+  { id: 'Casual_Guy', label:'随性男声' },
+  { id: 'Patient_Man', label:'耐心男声' },
+  { id: 'Determined_Man', label:'坚定男声' },
+  { id: 'Elegant_Man', label:'优雅男声' },
+  { id: 'Young_Knight', label:'年轻骑士' },
 ]
 
 // Curated local neural (Piper) voices the user can pick. Selecting one not yet
 // on disk downloads it (~63 MB). Ids match rhasspy/piper-voices.
 const PIPER_VOICES: { id: string; label: string }[] = [
-  { id: 'en_US-lessac-medium', label: 'Lessac, US, neutral' },
-  { id: 'en_US-amy-medium', label: 'Amy, US, female' },
-  { id: 'en_US-ryan-high', label: 'Ryan, US, male (high)' },
-  { id: 'en_US-hfc_female-medium', label: 'HFC, US, female' },
-  { id: 'en_GB-alba-medium', label: 'Alba, UK, female' },
-  { id: 'en_GB-northern_english_male-medium', label: 'Northern, UK, male' },
+  { id: 'en_US-lessac-medium', label:'美国中性音 Lessac' },
+  { id: 'en_US-amy-medium', label:'美国女声 Amy' },
+  { id: 'en_US-ryan-high', label:'美国男声 Ryan（高音）' },
+  { id: 'en_US-hfc_female-medium', label:'美国女声 HFC' },
+  { id: 'en_GB-alba-medium', label:'英国女声 Alba' },
+  { id: 'en_GB-northern_english_male-medium', label:'英国北部，男声' },
 ]
 
 export function SpeechSettings() {
@@ -167,11 +167,11 @@ export function SpeechSettings() {
         } catch { /* transient — keep polling */ }
         if (s.status === 'complete') break
         if (s.status === 'error') {
-          whisperDo({ type: 'installFailed', error: withInstallerOutput('Installing speech to text did not finish.', s.error) })
+          whisperDo({ type: 'installFailed', error: withInstallerOutput('语音转文字安装未完成。', s.error) })
           break
         }
         if (Date.now() - start > 600_000) {
-          whisperDo({ type: 'installFailed', error: 'Install is taking unusually long, check the logs / try again.' })
+          whisperDo({ type: 'installFailed', error: '安装耗时异常长，请查看日志或重试。' })
           break
         }
       }
@@ -203,11 +203,11 @@ export function SpeechSettings() {
         } catch { /* transient — keep polling */ }
         if (s.status === 'complete') break
         if (s.status === 'error') {
-          ttsDo({ type: 'installFailed', error: withInstallerOutput('Installing read aloud did not finish.', s.error) })
+          ttsDo({ type: 'installFailed', error: withInstallerOutput('朗读功能安装未完成。', s.error) })
           break
         }
         if (Date.now() - start > 600_000) {
-          ttsDo({ type: 'installFailed', error: 'Install is taking unusually long, check the logs / try again.' })
+          ttsDo({ type: 'installFailed', error: '安装耗时异常长，请查看日志或重试。' })
           break
         }
       }
@@ -252,12 +252,12 @@ export function SpeechSettings() {
       </p>
       {/* Voice is not offered in cloud mode, so the choice covers dictation only. */}
       <MicrophoneSetting coversVoice={false} />
-      <InlineToggle label="Enable read-aloud" enabled={voiceSettings.ttsEnabled} onChange={() => voiceSettings.updateVoiceSettings({ ttsEnabled: !voiceSettings.ttsEnabled })} icon={<Volume2 size={11} className="text-gray-500" />} />
+      <InlineToggle label="启用朗读" enabled={voiceSettings.ttsEnabled} onChange={() => voiceSettings.updateVoiceSettings({ ttsEnabled: !voiceSettings.ttsEnabled })} icon={<Volume2 size={11} className="text-gray-500" />} />
       {voiceSettings.ttsEnabled && (
-        <InlineToggle label="Auto-read new responses" enabled={voiceSettings.autoReadAloud} onChange={() => voiceSettings.updateVoiceSettings({ autoReadAloud: !voiceSettings.autoReadAloud })} icon={<Volume2 size={11} className="text-gray-500" />} />
+        <InlineToggle label="自动朗读新回复" enabled={voiceSettings.autoReadAloud} onChange={() => voiceSettings.updateVoiceSettings({ autoReadAloud: !voiceSettings.autoReadAloud })} icon={<Volume2 size={11} className="text-gray-500" />} />
       )}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[0.7rem] text-gray-500">Voice</span>
+        <span className="text-[0.7rem] text-gray-500">语音</span>
         <select
           value={voiceSettings.cloudTtsVoice}
           onChange={(e) => voiceSettings.updateVoiceSettings({ cloudTtsVoice: e.target.value })}
@@ -283,7 +283,7 @@ export function SpeechSettings() {
           ? <Loader2 size={11} className="animate-spin text-gray-500" />
           : whisper.probe?.available ? <Check size={11} className="text-green-500" /> : <X size={11} className="text-red-500" />}
         <Mic size={11} className="text-gray-400" />
-        <span className="text-gray-700 dark:text-gray-200 font-medium">Speech-to-Text</span>
+        <span className="text-gray-700 dark:text-gray-200 font-medium">语音转文字</span>
         <span className="text-gray-500">faster-whisper</span>
       </span>
       {needsInstall(whisper) && (
@@ -291,10 +291,10 @@ export function SpeechSettings() {
           onClick={() => void handleInstallWhisper()}
           disabled={whisper.installing}
           className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.6rem] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/25 transition-colors disabled:opacity-50"
-          title="Download + install faster-whisper so the microphone works"
+          title="下载并安装 faster-whisper 以启用麦克风"
         >
           {whisper.installing ? <Loader2 size={9} className="animate-spin" /> : <Download size={9} />}
-          {whisper.installing ? 'Installing…' : 'Download & Install'}
+          {whisper.installing ? '正在安装…' : '下载并安装'}
         </button>
       )}
     </div>
@@ -311,11 +311,11 @@ export function SpeechSettings() {
     {/* N1: dictation through an OpenAI-compatible transcription endpoint,
         e.g. Ollama serving Liquid AI LFM3 Audio, instead of faster-whisper. */}
     <EngineSwitch
-      label="Dictation"
+      label="听写"
       value={voiceSettings.sttMode}
       options={isTauri()
-        ? [['whisper', 'faster-whisper'], ['parakeet', 'Parakeet'], ['external', 'External HTTP'], ['engine', 'LU Engine']]
-        : [['whisper', 'faster-whisper'], ['external', 'External HTTP'], ['engine', 'LU Engine']]}
+        ? [['whisper', 'faster-whisper'], ['parakeet', 'Parakeet'], ['external', '外部 HTTP'], ['engine', 'LU Engine']]
+        : [['whisper', 'faster-whisper'], ['external', '外部 HTTP'], ['engine', 'LU Engine']]}
       onPick={(m) => {
         // Leaving Parakeet frees the memory its server holds (#233).
         if (voiceSettings.sttMode === 'parakeet' && m !== 'parakeet') void backendCall('parakeet_stop').catch(() => {})
@@ -345,7 +345,7 @@ export function SpeechSettings() {
           ? <Loader2 size={11} className="animate-spin text-gray-500" />
           : tts.probe?.available ? <Check size={11} className="text-green-500" /> : <X size={11} className="text-red-500" />}
         <Volume2 size={11} className="text-gray-400" />
-        <span className="text-gray-700 dark:text-gray-200 font-medium">Text-to-Speech</span>
+        <span className="text-gray-700 dark:text-gray-200 font-medium">文字转语音</span>
         <span className="text-gray-500">{voiceSettings.ttsMode === 'pocket' && isTauri() ? 'Piper neural, when Voice cannot read' : 'Piper neural'}</span>
       </span>
       {needsInstall(tts) && (
@@ -353,10 +353,10 @@ export function SpeechSettings() {
           onClick={() => void handleInstallTts()}
           disabled={tts.installing}
           className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.6rem] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/25 transition-colors disabled:opacity-50"
-          title="Download + install Piper neural TTS + a voice (~63 MB)"
+          title="下载并安装 Piper 神经 TTS 及一个音色（约 63 MB）"
         >
           {tts.installing ? <Loader2 size={9} className="animate-spin" /> : <Download size={9} />}
-          {tts.installing ? 'Installing…' : 'Download & Install'}
+          {tts.installing ? '正在安装…' : '下载并安装'}
         </button>
       )}
     </div>
@@ -380,13 +380,13 @@ export function SpeechSettings() {
       </p>
     )}
 
-    <InlineToggle label="Enable read-aloud" enabled={voiceSettings.ttsEnabled} onChange={() => voiceSettings.updateVoiceSettings({ ttsEnabled: !voiceSettings.ttsEnabled })} icon={<Volume2 size={11} className="text-gray-500" />} />
+    <InlineToggle label="启用朗读" enabled={voiceSettings.ttsEnabled} onChange={() => voiceSettings.updateVoiceSettings({ ttsEnabled: !voiceSettings.ttsEnabled })} icon={<Volume2 size={11} className="text-gray-500" />} />
     {/* Auto-read is a SEPARATE opt-in (default OFF). The toggle above only
         surfaces the per-message Speaker button; this one also reads each
         finished response aloud (#77, the old single toggle was
-        labelled "Read responses aloud" but never auto-read). */}
+        labelled "朗读回复" but never auto-read). */}
     {voiceSettings.ttsEnabled && (
-      <InlineToggle label="Auto-read new responses" enabled={voiceSettings.autoReadAloud} onChange={() => voiceSettings.updateVoiceSettings({ autoReadAloud: !voiceSettings.autoReadAloud })} icon={<Volume2 size={11} className="text-gray-500" />} />
+      <InlineToggle label="自动朗读新回复" enabled={voiceSettings.autoReadAloud} onChange={() => voiceSettings.updateVoiceSettings({ autoReadAloud: !voiceSettings.autoReadAloud })} icon={<Volume2 size={11} className="text-gray-500" />} />
     )}
     {/* Neural voice picker (Piper), replaces the old Microsoft/browser
         voices (2026-06-06). Picking one not yet on disk downloads
@@ -415,7 +415,7 @@ export function SpeechSettings() {
     {/* TTS engine — bundled Piper, or an external OpenAI-compatible HTTP
         endpoint like Kokoro-FastAPI (GitHub #58). */}
     <div className="flex items-center justify-between gap-2 pt-1">
-      <span className="text-[0.7rem] text-gray-500">Engine</span>
+      <span className="text-[0.7rem] text-gray-500">引擎</span>
       <div className="flex items-center gap-1 text-[0.6rem]">
         {(isTauri() ? (['pocket', 'piper', 'external', 'engine'] as const) : (['piper', 'external', 'engine'] as const)).map((m) => (
           <button
@@ -433,7 +433,7 @@ export function SpeechSettings() {
                 : 'text-gray-500 border-white/8 hover:text-gray-300')
             }
           >
-            {m === 'pocket' ? 'Voice' : m === 'piper' ? 'Piper neural' : m === 'external' ? 'External HTTP' : 'LU Engine'}
+            {m === 'pocket' ? 'Voice' : m === 'piper' ? 'Piper neural' : m === 'external' ? '外部 HTTP' : 'LU Engine'}
           </button>
         ))}
       </div>
@@ -463,7 +463,7 @@ export function SpeechSettings() {
           spellCheck={false}
           className="w-full px-2 py-1 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 placeholder-gray-600 focus:outline-none focus:border-white/20"
         />
-        <SettingInput value={voiceSettings.externalTtsModel} onChange={(v) => voiceSettings.updateVoiceSettings({ externalTtsModel: v })} placeholder="model (empty sends tts-1)" />
+        <SettingInput value={voiceSettings.externalTtsModel} onChange={(v) => voiceSettings.updateVoiceSettings({ externalTtsModel: v })} placeholder="模型（留空则发送 tts-1）" />
         <OllamaSpeechPreset onUse={() => voiceSettings.updateVoiceSettings({ externalTtsUrl: ollamaSpeechUrls(getOllamaBase()).tts, externalTtsModel: OLLAMA_SPEECH_MODEL, externalTtsVoice: '' })} />
         <p className="t-micro text-gray-500 leading-snug">
           Any OpenAI-compatible TTS endpoint (e.g. Kokoro-FastAPI, or Ollama 0.40.13+ with LFM3 Audio). Used for read-aloud instead of Piper. With a model and no voice, the engine speaks in the model's own voice. Stays on your machine when the endpoint is local.

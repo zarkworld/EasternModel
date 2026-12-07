@@ -45,7 +45,7 @@ export function troubleshootHinweis(fehler: unknown, imDesktop: boolean): Troubl
   if (!imDesktop && befehlFehlt(text)) {
     return {
       art: 'grenze',
-      titel: 'The diagnostics probe only runs in the desktop app. Nothing is wrong with this browser tab — it has no local backend behind it.',
+      titel: '诊断探测只在桌面应用中运行。此浏览器标签页本身没有问题 — 它背后没有本地后端。',
       detail: null,
     }
   }
@@ -55,14 +55,14 @@ export function troubleshootHinweis(fehler: unknown, imDesktop: boolean): Troubl
   if (befehlFehlt(text)) {
     return {
       art: 'fehler',
-      titel: 'This version of the app cannot run the diagnostics probe. Updating usually fixes it.',
+      titel: '此版本的应用无法运行诊断探测。更新通常可以解决。',
       detail: text,
     }
   }
 
   return {
     art: 'fehler',
-    titel: 'The diagnostics probe could not finish.',
+    titel: '诊断探测未能完成。',
     detail: text || null,
   }
 }

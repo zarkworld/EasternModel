@@ -105,7 +105,7 @@ export function AgentWorkspaceDialog({
       // `asWorkspace: true` (Fehler D): eine Wurzel, die die Rust-Seite nicht
       // annimmt, kommt jetzt als Fehler zurueck und landet im Kasten darunter,
       // statt als Pfad ausgeliefert zu werden, den spaeter jede
-      // Dateioperation mit "pick it again to allow it" beantwortet.
+      // Dateioperation mit "再次选择以允许" beantwortet.
       const res = await backendCall<string | null>('pick_folder', { asWorkspace: true })
       if (res) {
         // Commit + close right after the folder is chosen. Picking IS the
@@ -116,7 +116,7 @@ export function AgentWorkspaceDialog({
       }
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : 'Folder picker unavailable (bridge offline?)',
+        e instanceof Error ? e.message:'无法打开文件夹选择器（桥接离线？）',
       )
     }
     // Only reached on cancel/error — the dialog stays open.
@@ -148,7 +148,7 @@ export function AgentWorkspaceDialog({
       })
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : 'Folder picker unavailable (bridge offline?)',
+        e instanceof Error ? e.message:'无法打开文件夹选择器（桥接离线？）',
       )
     } finally {
       setPicking(false)
@@ -181,7 +181,7 @@ export function AgentWorkspaceDialog({
       })
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : 'Folder picker unavailable (bridge offline?)',
+        e instanceof Error ? e.message:'无法打开文件夹选择器（桥接离线？）',
       )
     } finally {
       setPicking(false)
@@ -221,12 +221,12 @@ export function AgentWorkspaceDialog({
   const phase: 'pick' | 'extras' = draft ? 'extras' : 'pick'
 
   return (
-    <Modal open={open} onClose={onClose} title={phase === 'pick' ? 'Where should the agent work?' : 'Workspace folders'} ariaLabel="Agent workspace">
+    <Modal open={open} onClose={onClose} title={phase === 'pick' ? '智能体应在何处工作？' : '工作区文件夹'} ariaLabel="代理工作区">
       <div className="space-y-4">
         <div className="space-y-1">
           <p className="text-[0.7rem] text-gray-500">
             {phase === 'pick'
-              ? 'Pick a folder to edit your real files, or use a separate workspace for this chat. You can change this later.'
+              ? '选择一个文件夹来编辑你的真实文件，或为此对话使用独立工作区。之后可以更改。'
               : 'Primary anchors relative paths, change or remove it here. Extras give the agent absolute access, perfect for "sync the API in repo-A with the client in repo-B".'}
           </p>
           <p className="text-[0.7rem] text-gray-500" data-testid="workspace-security-boundary">
@@ -246,8 +246,8 @@ export function AgentWorkspaceDialog({
           <div className="space-y-2" data-testid="agent-workspace-options">
             <WorkspaceOption
               icon={<Shield size={16} className="text-emerald-500" />}
-              title="Sandbox"
-              body="Separate folder under ~/agent-workspace/, protected by the file tool path jail."
+              title="沙盒"
+              body="~/agent-workspace/ 下的独立文件夹，受文件工具路径限制保护。"
               onClick={handleSandbox}
               disabled={picking}
             />
@@ -255,7 +255,7 @@ export function AgentWorkspaceDialog({
             {lastFolder && (
               <WorkspaceOption
                 icon={<Check size={16} className="text-blue-500" />}
-                title="Use last folder"
+                title="使用上次文件夹"
                 body={lastFolder}
                 monoBody
                 onClick={handleUseLast}
@@ -265,8 +265,8 @@ export function AgentWorkspaceDialog({
 
             <WorkspaceOption
               icon={<Folder size={16} className="text-purple-500" />}
-              title={picking ? 'Opening picker…' : 'Pick a folder…'}
-              body="Choose a real directory. The agent edits files in there directly, like the Coding Agent."
+              title={picking ? '正在打开选择器…' : '选择文件夹…'}
+              body="选择一个真实目录。代理会像编码代理那样直接在其中编辑文件。"
               onClick={handlePick}
               disabled={picking}
             />
@@ -301,8 +301,8 @@ export function AgentWorkspaceDialog({
                 type="button"
                 onClick={handleRemovePrimary}
                 disabled={picking}
-                title="Remove"
-                aria-label="Remove primary folder"
+                title="移除"
+                aria-label="移除主要文件夹"
                 className="p-1 rounded hover:bg-red-500/10 text-red-500 disabled:opacity-50"
                 data-testid="agent-workspace-remove-primary"
               >
@@ -328,7 +328,7 @@ export function AgentWorkspaceDialog({
                 </button>
                 <button
                   onClick={() => handleRemoveExtra(p)}
-                  title="Remove"
+                  title="移除"
                   className="p-1 rounded hover:bg-red-500/10 text-red-500"
                 >
                   <X size={11} />
@@ -342,7 +342,7 @@ export function AgentWorkspaceDialog({
               className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gray-50 dark:bg-white/[0.03] border border-gray-300 dark:border-white/10 text-[0.7rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] disabled:opacity-50"
               data-testid="agent-workspace-add-extra"
             >
-              <Plus size={11} /> {picking ? 'Opening picker…' : 'Add another repo'}
+              <Plus size={11} /> {picking ? '正在打开选择器…' : '添加另一个仓库'}
             </button>
 
             <label className="flex items-center gap-2 pt-1 cursor-pointer">

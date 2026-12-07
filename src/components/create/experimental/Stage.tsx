@@ -399,7 +399,7 @@ export function Stage({ hub = false, displayed, onOpenMaskEditor, onEditResult, 
  *
  * While a lane fades out, AnimatePresence keeps the card that is leaving as
  * it was last drawn, buttons and their handlers included. A click in those
- * 120 ms landed on it: Image chosen and "Download & install" pressed at once
+ * 120 ms landed on it: Image chosen and "下载并安装" pressed at once
  * started the VIDEO setup (persona walk of the Mac app, 09.10.2026, Fund 28).
  * A face that is leaving takes no click and no key any more. Nothing about
  * what is drawn changes, so this holds for every host.
@@ -426,7 +426,7 @@ export function StageLayer({ children, footRoom = false }: { children: ReactNode
  *  nothing to click, and fast answers never show even the small spinner. */
 function StageWaiting() {
   return (
-    <div data-testid="stage-pending" role="status" aria-label="Checking this tab" className="flex-1 flex items-center justify-center">
+    <div data-testid="stage-pending" role="status" aria-label="正在检查此标签页" className="flex-1 flex items-center justify-center">
       <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.3 }}>
         <Loader2 size={16} className="animate-spin text-gray-400 dark:text-gray-600" />
       </motion.span>
@@ -450,7 +450,7 @@ function teachTitle(intent: string): string {
     case 'image': return 'What do you want to create?'
     case 'video': return 'Describe a scene to animate'
     case 'edit': return 'Edit or restyle your image'
-    default: return 'Get started'
+    default: return '开始使用'
   }
 }
 
@@ -502,7 +502,7 @@ function InputSlot() {
     // containers (HEIC/AVIF/GIF) pass: loadImageRef re-encodes them to PNG,
     // and throws honestly when the WebView can't decode them.
     if (!file.type.startsWith('image/')) {
-      setError('That file type is not supported. Use PNG, JPG or WebP.')
+      setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。')
       return
     }
     setLoading(true)
@@ -529,7 +529,7 @@ function InputSlot() {
     // Scroll-safe centering: `m-auto` centres the column when there's room and
     // collapses to a scroll when the dropzone + gallery strip exceed a short
     // window (e.g. a 1366×768 laptop) — previously the parent's overflow-hidden
-    // clipped the "or pick from your gallery" strip.
+    // clipped the "或从图库中选择" strip.
     <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col">
       <div className="m-auto w-full max-w-sm flex flex-col items-center p-6">
         <div
@@ -544,7 +544,7 @@ function InputSlot() {
             if (item && !loading) void adoptFromGallery(item)
           }}
           className={cn(
-            // max-h trimmed 44vh→36vh so the "or pick from your gallery" strip
+            // max-h trimmed 44vh→36vh so the "或从图库中选择" strip
             // below stays visible without scrolling at typical window heights
             // (the 44vh drop target scaled with the window and always shoved the
             // strip just past the fold). Still scrolls gracefully on tiny windows.
@@ -561,7 +561,7 @@ function InputSlot() {
             <div className="t-title text-gray-300">{meta.id === '3d' ? THREE_D_TEXT.dropImage : meta.id === 'removebg' ? 'Drop an image to cut out' : meta.id === 'animate' ? 'Drop an image to animate' : meta.id === 'upscale' ? 'Drop an image to enhance' : 'Drop an image to edit'}</div>
             {meta.id === '3d' && <div className="t-body text-gray-500">{THREE_D_TEXT.dropImageSub}</div>}
             <div className="t-body text-gray-600">or click to browse, or paste with {PASTE_KEYS} · PNG, JPG, WebP</div>
-            {batchOffered && <div className="t-body text-gray-600">Pick several to give them all the same run</div>}
+            {batchOffered && <div className="t-body text-gray-600">多选以对它们执行相同运行</div>}
           </div>
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
         </div>
@@ -580,7 +580,7 @@ function InputSlot() {
         {referenceSlots > 0 && (
           <div className="mt-4 w-full">
             <SavedCharacterChips
-              label="or start from a saved character"
+              label="或从已保存的角色开始"
               disabled={loading}
               title={(c) => `Load the photos of ${c.name}`}
               onPick={(c) => {
@@ -595,18 +595,18 @@ function InputSlot() {
         )}
         {(galleryImages.length > 0 || original) && (
           <div className="mt-4 w-full">
-            <div className="t-label text-gray-600 mb-2 text-center">{galleryImages.length > 0 ? 'or pick from your gallery' : 'or pick the original again'}</div>
+            <div className="t-label text-gray-600 mb-2 text-center">{galleryImages.length > 0 ? '或从图库中选择' : 'or pick the original again'}</div>
             <div className="flex justify-center gap-1.5 overflow-x-auto pb-1">
               {original && (
                 <button
                   onClick={() => { if (!loading) setSource(original) }}
                   className="relative shrink-0 w-12 h-12 rounded-md overflow-hidden border border-lu-accent/60 hover:border-lu-accent transition-colors"
-                  title={`Use ${original.name || 'the original image'} again`}
-                  aria-label="Use the original image as the source"
+                  title={`Use ${original.name || '原图'} again`}
+                  aria-label="使用原图作为来源"
                   data-testid="pick-original"
                 >
                   <img src={original.url} alt="" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-0 inset-x-0 t-micro text-gray-100 bg-black/60 text-center">Original</span>
+                  <span className="absolute bottom-0 inset-x-0 t-micro text-gray-100 bg-black/60 text-center">原始</span>
                 </button>
               )}
               {galleryImages.map((g) => (
@@ -614,8 +614,8 @@ function InputSlot() {
                   key={g.id}
                   onClick={() => { if (!loading) void adoptFromGallery(g) }}
                   className="shrink-0 w-12 h-12 rounded-md overflow-hidden border border-white/10 hover:border-white/30 transition-colors"
-                  title="Use this image as the source"
-                  aria-label="Use this gallery image as the source"
+                  title="使用此图片作为来源"
+                  aria-label="使用此图库图片作为来源"
                 >
                   <img src={galleryItemUrl(g)} alt="" className="w-full h-full object-cover" onError={() => recoverGalleryUrl(g)} />
                 </button>
@@ -684,7 +684,7 @@ function SourcePreview({ onOpenMaskEditor }: { onOpenMaskEditor: () => void }) {
         <div className="relative">
           <img
             src={source.url}
-            alt="source"
+            alt="来源"
             className={cn(!maxHeight && 'max-h-[52vh]', 'max-w-full object-contain rounded-[var(--radius-panel)] border border-white/[0.06]', intent === 'removebg' && 'lu-checker')}
             style={maxHeight ? { maxHeight } : undefined}
           />
@@ -701,12 +701,12 @@ function SourcePreview({ onOpenMaskEditor }: { onOpenMaskEditor: () => void }) {
             />
           )}
           {mask && !noMask && (
-            <div className="lu-on-dark absolute top-2 left-2 t-label text-gray-300 bg-black/50 px-2 py-1 rounded-md">mask painted</div>
+            <div className="lu-on-dark absolute top-2 left-2 t-label text-gray-300 bg-black/50 px-2 py-1 rounded-md">蒙版已绘制</div>
           )}
           <button
             onClick={() => { setSource(null); setMask(null) }}
             className="lu-on-dark absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-lg bg-black/50 text-gray-300 hover:text-white"
-            title="Remove image"
+            title="移除图片"
           >
             <X size={14} />
           </button>
@@ -719,7 +719,7 @@ function SourcePreview({ onOpenMaskEditor }: { onOpenMaskEditor: () => void }) {
         {!batchOn && (
           <div className="flex items-center gap-2 mt-4">
             {meta.allowsMask && !noMask && (
-              <Button variant="secondary" icon={Wand2} onClick={onOpenMaskEditor}>{mask ? 'Edit mask' : 'Paint mask'}</Button>
+              <Button variant="secondary" icon={Wand2} onClick={onOpenMaskEditor}>{mask ? '编辑蒙版' : '涂抹蒙版'}</Button>
             )}
             <ChangeImageButton onChange={(r) => setSource(r)} />
             <UseOriginalButton />
@@ -736,16 +736,16 @@ function SourcePreview({ onOpenMaskEditor }: { onOpenMaskEditor: () => void }) {
             // 3D reads no prompt from a picture: the picture is all it needs.
             : meta.id === '3d' ? THREE_D_TEXT.stageReady
             : meta.id === 'eraser' ? (mask ? 'Mask ready. Hit Create.' : 'Paint a mask over the object to remove, then hit Create.')
-            : noMask ? 'Write the edit prompt below, then Create. This model needs no mask.'
+            : noMask ? '在下方写编辑提示词，然后点击「创作」。此模型不需要蒙版。'
             // A cloud model that edits through a mask does not start without
             // one (maskGate.ts), so the line about an empty mask is local only.
-            : localMask.block ?? (localMask.masked ? maskReadyLine(cloudFeatures) : null) ?? (needsMaskFor(intent, backend, false) ? 'Paint the area to change, write your prompt below, then Create.'
+            : localMask.block ?? (localMask.masked ? maskReadyLine(cloudFeatures) : null) ?? (needsMaskFor(intent, backend, false) ? '涂抹要修改的区域，在下方写提示词，然后点「创作」。'
             // The Mac's Edit does not restyle at a denoise as the Windows
             // graph does: without a mask the prompt edits the whole image.
             : meta.id === 'edit' && backend === 'local' && isMlxImageHost()
-              ? 'Paint an area to change just that, or leave the mask empty to edit the whole image. Write your prompt below, then Create.'
-            : meta.allowsMask ? 'Leave the mask empty to restyle the whole image, or paint an area to change just that. Write your prompt below, then Create.'
-            : 'Describe the motion below, then Create.')}
+              ? '涂抹要修改的区域，或留空蒙版编辑整张图。在下方写提示词，然后点「创作」。'
+            : meta.allowsMask ? '留空蒙版可重绘整张图，或涂抹某区域只改那里。在下方写提示词，然后点「创作」。'
+            : '在下方描述动作，然后点击「创作」。')}
         </p>
       </>
   )
@@ -780,14 +780,14 @@ function ResultInputs() {
       <div className="flex items-center gap-3">
         <img
           src={source.url}
-          alt="source"
+          alt="来源"
           className="w-16 h-16 shrink-0 rounded-lg object-cover border border-white/[0.06]"
         />
         <div className="flex flex-col items-start gap-1">
           <p className="t-body text-gray-500 max-w-[12rem]">
             {intent === 'edit' ? 'Create edits this image again.'
               : intent === 'animate' ? 'Create animates this image again.'
-              : 'Create runs on this image again.'}
+              : '「创作」会再次处理这张图。'}
           </p>
           {!batchOn && <ChangeImageButton onChange={(r) => setSource(r)} />}
           {!batchOn && <UseOriginalButton />}
@@ -808,7 +808,7 @@ function ChangeImageButton({ onChange }: { onChange: (r: Awaited<ReturnType<type
   // fine and then 415ed at submit (and a decode failure rejected unhandled).
   const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError('That file type is not supported. Use PNG, JPG or WebP.')
+      setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。')
       return
     }
     setError(null)
@@ -820,7 +820,7 @@ function ChangeImageButton({ onChange }: { onChange: (r: Awaited<ReturnType<type
   }
   return (
     <>
-      <Button variant="ghost" icon={ImagePlus} onClick={() => inputRef.current?.click()}>Change image</Button>
+      <Button variant="ghost" icon={ImagePlus} onClick={() => inputRef.current?.click()}>更换图片</Button>
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f) }} />
     </>
   )
@@ -848,11 +848,11 @@ function InstallCardBody({ run, installing, status, err, onDismiss, onCancel, ca
         <div className="flex flex-col items-center gap-1.5">
           <div className="t-control text-gray-400 flex items-center gap-2">
             <Loader2 size={14} className="animate-spin shrink-0" />
-            <span>{status || 'Installing…'}</span>
+            <span>{status || '正在安装…'}</span>
           </div>
           <button
             onClick={onCancel}
-            title={cancelTitle ?? 'Stops the setup. A download in flight is dropped, finished files stay.'}
+            title={cancelTitle ?? '停止配置。正在进行的下载会被丢弃，已完成的文件保留。'}
             className="t-control text-gray-500 hover:text-gray-300 underline underline-offset-2 transition-colors"
           >
             Cancel
@@ -861,7 +861,7 @@ function InstallCardBody({ run, installing, status, err, onDismiss, onCancel, ca
       ) : (
         startOnly
           ? <>
-              <Button variant="primary" icon={Play} onClick={run}>Start ComfyUI</Button>
+              <Button variant="primary" icon={Play} onClick={run}>启动 ComfyUI</Button>
               <ComfyAutostartToggle />
             </>
           : <Button variant="primary" icon={Download} onClick={run}>Download &amp; install</Button>
@@ -872,7 +872,7 @@ function InstallCardBody({ run, installing, status, err, onDismiss, onCancel, ca
             <AlertTriangle size={13} className="text-gray-400 shrink-0 mt-px" />
             <span className="min-w-0 break-words">{err}</span>
           </div>
-          <button onClick={onDismiss} className="absolute top-1.5 right-1.5 text-gray-500 hover:text-gray-300 transition-colors" title="Dismiss" aria-label="Dismiss">
+          <button onClick={onDismiss} className="absolute top-1.5 right-1.5 text-gray-500 hover:text-gray-300 transition-colors" title="忽略" aria-label="忽略">
             <X size={12} />
           </button>
         </div>
@@ -885,25 +885,25 @@ function InstallCardBody({ run, installing, status, err, onDismiss, onCancel, ca
 const CAP_COPY = {
   rmbg: {
     icon: Scissors,
-    title: 'Background removal needs a one-time download',
+    title:'背景移除需要一次性下载',
     description: `The AI cutout runs fully locally (ComfyUI-RMBG). This installs the node now. The ${DEFAULT_CUTOUT_MODEL_SIZE} cutout model downloads automatically on your first cutout.`,
   },
   'inpaint-nodes': {
     icon: Wand2,
-    title: 'Image editing needs ComfyUI up and running',
-    description: 'Local Edit repaints the masked area with ComfyUI’s built-in inpaint nodes. This starts ComfyUI (installing it first if needed) and verifies the nodes.',
+    title:'图像编辑需要 ComfyUI 处于运行状态',
+    description: '本地编辑用 ComfyUI 内置的局部重绘节点重绘蒙版区域。这会启动 ComfyUI（需要时先安装）并校验节点。',
   },
   dwpose: {
     icon: Film,
-    title: 'Motion control needs the pose extractor',
-    description: 'DWPose reads the skeleton out of your driving video so the character can copy it. This installs the controlnet aux node pack; the pose models download automatically on your first run.',
+    title:'动作控制需要姿态提取器',
+    description: 'DWPose 从驱动视频中提取骨骼，让角色可以模仿它。此操作会安装 controlnet aux 节点包；姿态模型会在首次运行时自动下载。',
   },
   depth: {
     icon: Clapperboard,
-    title: 'Scene to Video needs the depth extractor',
+    title:'场景转视频需要深度提取器',
     // Depth Anything V2 Small: Apache-2.0, about 100 MB, fetched by the pack
     // itself on the first run (buildSceneWorkflow names the file).
-    description: 'Depth Anything reads the depth of your scene so the camera and every shape stay where they are. This installs the controlnet aux node pack; the depth model (about 100 MB) downloads automatically on your first run.',
+    description: 'Depth Anything 读取你场景的深度，让相机和每个形状保持原位。此操作会安装 controlnet aux 节点包；深度模型（约 100 MB）会在首次运行时自动下载。',
   },
 } as const
 
@@ -911,28 +911,28 @@ const CAP_COPY = {
  *  download" with a bare spinner under it, which is what made the owner ask whether
  *  anything was happening at all. Title and description both switch. */
 const BUSY_DESCRIPTION = {
-  capability: 'This installs a small node pack and restarts ComfyUI. Cancel any time.',
+  capability: '这会安装一个小节点包并重启 ComfyUI。随时可以取消。',
   // Cancel really does throw the partial file away (cancel_download deletes the
   // .download temp), so the copy says that rather than the friendlier thing.
   // A connection that DROPS is the opposite case: that partial survives and the
   // next try resumes from it, which is what the retry line promises.
-  bundle: 'Follow it in the Downloads tray up top. You can cancel any time, which stops the download and drops what it had so far.',
+  bundle: '可在顶部的下载栏中查看。随时可以取消，取消会停止下载并丢弃已下载的部分。',
   // The MLX installer runs inside Rust and keeps going without this view, so
   // this line must not promise the Downloads tray or a real cancel.
   // Per lane: the video setup said "under Image" as well, and sent the user
   // to a rail where nothing was moving (persona walk, 09.10.2026).
   macBundle: {
-    image: 'This runs in the background and survives leaving this tab. The Model Manager shows the same progress, under Image.',
-    video: 'This runs in the background and survives leaving this tab. The Model Manager shows the same progress, under Video.',
-    motion: 'This runs in the background and survives leaving this tab.',
+    image: '这在后台运行，离开此标签页也不会中断。模型管理器在「图像」下显示相同进度。',
+    video: '这在后台运行，离开此标签页也不会中断。模型管理器在「视频」下显示相同进度。',
+    motion: '这在后台运行，离开此标签页也不会中断。',
   },
 } as const
 
 /** Where the Mac's Cancel sends the user to follow a setup it does not stop. */
 const MAC_CANCEL_TITLE = {
-  image: 'Stops showing progress here. The download itself keeps running. Follow it in Models, under Image.',
-  video: 'Stops showing progress here. The download itself keeps running. Follow it in Models, under Video.',
-  motion: 'Stops showing progress here. The download itself keeps running.',
+  image: '停止在此显示进度。下载本身会继续，可在 模型 → 图像 中查看。',
+  video: '停止在此显示进度。下载本身会继续，可在 模型 → 视频 中查看。',
+  motion: '停止在此显示进度。下载本身会继续。',
 } as const
 
 function CapabilityCard({ cap }: { cap: CreateCapability }) {
@@ -952,7 +952,7 @@ function CapabilityCard({ cap }: { cap: CreateCapability }) {
       // thing that is not obvious, that the node install itself finishes in the
       // background because there is nothing to roll back.
       throw e instanceof InstallCancelled
-        ? new Error('Cancelled. Any node install already running finishes on its own in the background.')
+        ? new Error('已取消。正在进行的节点安装会在后台自行完成。')
         : e
     }))
 
@@ -960,7 +960,7 @@ function CapabilityCard({ cap }: { cap: CreateCapability }) {
     <EmptyState
       icon={copy.icon}
       tone="accent"
-      title={installing ? 'Setting this up for you' : copy.title}
+      title={installing ? '正在为你设置' : copy.title}
       description={installing ? BUSY_DESCRIPTION.capability : copy.description}
     >
       <InstallCardBody
@@ -978,24 +978,24 @@ function CapabilityCard({ cap }: { cap: CreateCapability }) {
 const MAC_BUNDLE_COPY = {
   image: {
     icon: ImageIcon,
-    title: 'Local image generation needs a one-time setup',
+    title:'本地图像生成需要一次性设置',
     // The size is the one Settings and the Model Manager quote for the same
     // setup. A button that starts gigabytes says how many before the click.
     description: `This sets up Apple MLX on this Mac and downloads the smallest image model to start with, ${MAC_IMAGE_SETUP_SIZE} in all. More models, including unfiltered ones, are in Models, under Image.`,
   },
   video: {
     icon: Film,
-    title: 'Local video generation needs a one-time setup',
+    title:'本地视频生成需要一次性设置',
     // Before the catalogue has answered. What the card says after that is
     // `macVideoSetupCopy` (lib/mac-setup-sizes), from the model the setup
     // takes on this Mac.
-    description: 'This sets up Apple MLX video on this Mac and downloads a video model to start with. Video renders take minutes per clip, not seconds. More models are in Models, under Video.',
+    description:'这会在本机配置 Apple MLX 视频并下载一个入门视频模型。视频渲染每段需数分钟而非数秒。更多模型见 模型 → 视频。',
   },
   motion: {
     icon: Film,
-    title: 'Local motion control needs a one-time download',
+    title:'本地动作控制需要一次性下载',
     // The size of the LoRA (commands/video_motion.rs SIZE_BYTES).
-    description: 'This downloads Motion Control for LTX-2.3 (about 650 MB). Your LTX-2.3 model then follows the movement of a video, starting from your image.',
+    description:'这会下载 LTX-2.3 的动作控制（约 650 MB）。之后你的 LTX-2.3 模型会从你的图片出发，跟随视频中的动作。',
   },
 } as const
 
@@ -1006,8 +1006,8 @@ const MAC_BUNDLE_COPY = {
  *  lane's bundle is complete on disk and ComfyUI is merely not running, the
  *  card says that and offers to start it. Asked only in that situation. */
 const ALREADY_ON_DISK_COPY = {
-  title: 'Your model files are already here',
-  description: 'ComfyUI is not running, so nothing can render yet. Start ComfyUI and LU picks up the files you have, nothing on disk is downloaded again.',
+  title:'你的模型文件已就位',
+  description:'ComfyUI 未运行，暂时无法渲染。启动 ComfyUI 后 LU 会使用你已有的文件，磁盘上已存在的内容不会重复下载。',
 }
 
 /** Whether the lane's bundle is complete on disk. null while that is not
@@ -1062,40 +1062,40 @@ function useMacVideoSetupPlan(enabled: boolean, installing: boolean): MacVideoSe
 const BUNDLE_COPY = {
   image: {
     icon: ImageIcon,
-    title: 'Local image generation needs a one-time download',
-    description: 'This sets up everything for a fully local run: ComfyUI itself if it’s missing, plus the Juggernaut XL starter checkpoint (~6.5 GB). That same model also powers the local Edit tab.',
+    title:'本地图像生成需要一次性下载',
+    description: '这会为完全本地运行准备好一切：缺少时安装 ComfyUI，加上 Juggernaut XL 入门检查点（约 6.5 GB）。同一模型也驱动本地「编辑」页。',
   },
   video: {
     icon: Film,
-    title: 'Local video generation needs a one-time download',
+    title:'本地视频生成需要一次性下载',
     // Filled in per lane below: Animate and Extend need an image-to-video
     // model and get a different bundle than the plain Video tab, so a fixed
     // sentence here named a download the user was not going to get.
-    description: 'This sets up everything for a fully local run: ComfyUI itself if it’s missing, plus the starter model files.',
+    description: '这会为完全本地运行准备好一切：缺少时安装 ComfyUI，加上入门模型文件。',
   },
   audio: {
     icon: ImageIcon,
-    title: 'Local music needs a one-time download',
-    description: 'This sets up everything for fully local music: ComfyUI itself if it’s missing, plus the ACE Step 1.5 music model (~9.3 GB, runs from 6 GB VRAM). Local music is never filtered.',
+    title:'本地音乐需要一次性下载',
+    description: '这会为完全本地音乐准备好一切：缺少时安装 ComfyUI，加上 ACE Step 1.5 音乐模型（约 9.3 GB，6 GB 显存可跑）。本地音乐永不过滤。',
   },
   lipsync: {
     icon: Film,
-    title: 'Local talking characters need a one-time download',
+    title:'本地说话角色需要一次性下载',
     // What it says about the graphics card is added below from the bundle's
     // own verdict (lipsyncFitLine). The sentence that stood here said
     // "Comfortable on 12 GB VRAM" while the same bundle's card in the Model
     // Manager said "Tight on your 12 GB card".
-    description: 'This sets up the Wan 2.2 S2V model plus its audio encoder (~20 GB total).',
+    description: '这会安装 Wan 2.2 S2V 模型及其音频编码器（共约 20 GB）。',
   },
   upscale: {
     icon: Maximize2,
-    title: 'Local Enhance Image needs a one-time download',
-    description: 'This sets up everything for fully local upscaling: ComfyUI itself if it’s missing, plus the Real-ESRGAN x4plus upscale model (~67 MB, runs from 2 GB VRAM).',
+    title:'本地图像增强需要一次性下载',
+    description: '这会为完全本地放大准备好一切：缺少时安装 ComfyUI，加上 Real-ESRGAN x4plus 放大模型（约 67 MB，2 GB 显存可跑）。',
   },
   motion: {
     icon: Film,
-    title: 'Local motion control needs a one-time download',
-    description: 'This sets up the Wan VACE motion model plus its support files (~10.5 GB, runs from 8 GB VRAM). The bigger Wan Animate variant is in the Model Manager.',
+    title:'本地动作控制需要一次性下载',
+    description: '这会安装 Wan VACE 动作模型及其支持文件（约 10.5 GB，8 GB 显存可跑）。更大的 Wan Animate 版本在模型管理器中。',
   },
 } as const
 
@@ -1112,18 +1112,18 @@ function videoBundleLine(intent: string): string {
 
 const SCENE_BUNDLE_COPY = {
   icon: Clapperboard,
-  title: 'Local Scene to Video needs a one-time download',
-  description: 'This sets up Wan 2.1 VACE plus its support files (~10.5 GB, runs from 8 GB VRAM). It follows the depth of your scene and paints the look you describe over it.',
+  title:'本地场景转视频需要一次性下载',
+  description: '这会安装 Wan 2.1 VACE 及其支持文件（约 10.5 GB，8 GB 显存可跑）。它跟随你场景的深度，并把你描述的外观绘制在其上。',
 } as const
 
 /** Swap on this computer installs the Wan 2.2 Animate bundle (starterBundleFor),
  *  so the card names that bundle, read from it, not the VACE one of Motion. */
 function swapBundleCopy() {
   const b = starterBundleFor('motion', 'swap_character')
-  const what = b ? `${b.name.replace(/\s*\([^)]*\)\s*$/, '')} plus its support files (~${b.totalSizeGB} GB, ${b.vramRequired} VRAM)` : 'Wan 2.2 Animate plus its support files'
+  const what = b ? `${b.name.replace(/\s*\([^)]*\)\s*$/, '')} plus its support files (~${b.totalSizeGB} GB, ${b.vramRequired} VRAM)` : 'Wan 2.2 Animate 及其支持文件'
   return {
     icon: Film,
-    title: 'Local Swap needs a one-time download',
+    title:'本地换脸需要一次性下载',
     description: `This sets up ${what}. It puts one character into your video and keeps the original sound.`,
   }
 }
@@ -1169,7 +1169,7 @@ function ModelInstallCard({ kind, startOnly }: { kind: 'image' | 'video' | 'audi
   const run = () => startInstallRun(kind, (onStatus, signal) =>
     installModelBundle(kind, onStatus, signal).catch((e: unknown) => {
       throw e instanceof InstallCancelled
-        ? new Error('Cancelled. Files that finished are kept, the one in flight was dropped.')
+        ? new Error('已取消。已完成的文件保留，正在进行的那一个被丢弃。')
         : e
     }))
 
@@ -1177,13 +1177,13 @@ function ModelInstallCard({ kind, startOnly }: { kind: 'image' | 'video' | 'audi
     <EmptyState
       icon={copy.icon}
       tone="accent"
-      title={installing ? 'Setting this up for you' : startOnly ? ALREADY_ON_DISK_COPY.title : title}
+      title={installing ? '正在为你设置' : startOnly ? ALREADY_ON_DISK_COPY.title : title}
       description={installing ? (macKind ? BUSY_DESCRIPTION.macBundle[macKind] : BUSY_DESCRIPTION.bundle) : startOnly ? ALREADY_ON_DISK_COPY.description : description}
     >
       {elsewhere && (
         <div className="flex flex-col items-center gap-1" data-testid="video-model-under-animate">
           <p className="t-body text-gray-400 max-w-md text-balance [overflow-wrap:anywhere]">{elsewhere}</p>
-          <Button variant="ghost" onClick={() => setIntent('animate')}>Open Animate</Button>
+          <Button variant="ghost" onClick={() => setIntent('animate')}>打开动画</Button>
         </div>
       )}
       {!nothingToInstall && (
@@ -1311,17 +1311,17 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files) }}
       >
-        <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" aria-label="Add training photos"
+        <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" aria-label="添加训练照片"
           onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = '' }} />
         {trainImages.length === 0 && (
           <button onClick={() => inputRef.current?.click()} className="hub-drop hub-text hub-fs-14 flex min-h-16 w-full max-w-[460px] flex-col items-center justify-center gap-0.5 px-4 py-3">
-            <span className="font-medium">Drop {MIN_TRAIN_IMAGES} to {maxTrainImages(backend)} {style ? STYLE_DROP_TITLE : 'photos of your character here'}</span>
-            <span className="hub-dim hub-fs-125">{style ? STYLE_DROP_HINT : 'One person or character, varied angles and lighting works best'}</span>
+            <span className="font-medium">Drop {MIN_TRAIN_IMAGES} to {maxTrainImages(backend)} {style ? STYLE_DROP_TITLE : '你的角色照片'}</span>
+            <span className="hub-dim hub-fs-125">{style ? STYLE_DROP_HINT : '一人或一个角色，角度与光线多样效果最好'}</span>
           </button>
         )}
         {trainImages.length === 0 && (
           <SavedCharacterChips
-            label="or start from a saved character"
+            label="或从已保存的角色开始"
             title={(c) => `Add the ${c.photos.length} photos of ${c.name}`}
             onPick={(c) => sendPhotosToStudio(c.name, c.photos)}
           />
@@ -1334,24 +1334,24 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
               <button
                 onClick={() => removeTrainImage(img.name)}
                 className="lu-on-dark absolute right-0.5 top-0.5 grid h-4 w-4 place-items-center rounded-full bg-black/60 text-white opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
-                title="Remove"
+                title="移除"
                 aria-label={`Remove ${img.name}`}
               >
                 <X size={10} />
               </button>
             </div>
           ))}
-          <button onClick={() => inputRef.current?.click()} className="hub-train-add" title="Add photos" aria-label="Add photos"><ImagePlus size={16} /></button>
+          <button onClick={() => inputRef.current?.click()} className="hub-train-add" title="添加照片" aria-label="添加照片"><ImagePlus size={16} /></button>
         </div>}
         {captions && trainImages.length > 0 && (
-          <TrainMore label="Describe the photos (optional)">
+          <TrainMore label="描述照片（可选）">
             <p className="hub-dim hub-fs-125 max-w-[460px] text-center" data-testid="train-caption-help">{captionHelp}</p>
             {describing ? (
               <button type="button" onClick={() => describeAbort.current?.abort()} className="hub-muted hub-fs-125 inline-flex items-center gap-1 underline underline-offset-2">
                 <Loader2 size={11} className="animate-spin" />Describing {describing.done} of {describing.total}, stop
               </button>
             ) : (
-              <button type="button" onClick={describeAll} disabled={!describe?.available || isGenerating} title={describe?.hint ?? 'Checking your chat model...'} className="hub-muted hub-fs-125 underline underline-offset-2 disabled:opacity-50 disabled:no-underline">
+              <button type="button" onClick={describeAll} disabled={!describe?.available || isGenerating} title={describe?.hint ?? '正在检查你的聊天模型...'} className="hub-muted hub-fs-125 underline underline-offset-2 disabled:opacity-50 disabled:no-underline">
                 Describe photos
               </button>
             )}
@@ -1398,9 +1398,9 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
           className="flex-1 rounded-xl border-2 border-dashed border-white/10 hover:border-white/25 transition-colors flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-gray-300"
         >
           <UploadCloud size={28} />
-          <div className="t-body">Drop {MIN_TRAIN_IMAGES} to {maxTrainImages(backend)} {style ? STYLE_DROP_TITLE : 'photos of your character here'}</div>
+          <div className="t-body">Drop {MIN_TRAIN_IMAGES} to {maxTrainImages(backend)} {style ? STYLE_DROP_TITLE : '你的角色照片'}</div>
           <div className="t-label text-gray-600">
-            {style ? STYLE_DROP_HINT : 'One person or character, varied angles and lighting works best'}
+            {style ? STYLE_DROP_HINT : '一人或一个角色，角度与光线多样效果最好'}
           </div>
         </button>
       ) : null}
@@ -1429,7 +1429,7 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
                   type="button"
                   onClick={describeAll}
                   disabled={!describe?.available || isGenerating}
-                  title={describe?.hint ?? 'Checking your chat model...'}
+                  title={describe?.hint ?? '正在检查你的聊天模型...'}
                   className="t-label underline underline-offset-2 text-gray-400 hover:text-gray-200 disabled:opacity-50 disabled:no-underline disabled:hover:text-gray-400 transition-colors"
                 >
                   Describe photos
@@ -1446,8 +1446,8 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
                     <button
                       onClick={() => removeTrainImage(img.name)}
                       className="lu-on-dark absolute top-1 right-1 p-1 rounded-md bg-black/60 text-gray-300 opacity-0 group-hover:opacity-100 hover:text-white transition-opacity"
-                      title="Remove"
-                      aria-label="Remove"
+                      title="移除"
+                      aria-label="移除"
                     >
                       <X size={11} />
                     </button>
@@ -1469,8 +1469,8 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
               <button
                 onClick={() => inputRef.current?.click()}
                 className="aspect-square rounded-lg border-2 border-dashed border-white/10 hover:border-white/25 flex items-center justify-center text-gray-500 hover:text-gray-300 transition-colors"
-                title="Add photos"
-                aria-label="Add photos"
+                title="添加照片"
+                aria-label="添加照片"
               >
                 <ImagePlus size={18} />
               </button>
@@ -1478,7 +1478,7 @@ export function TrainSetBoard({ compact = false }: { compact?: boolean } = {}) {
           </div>
           <div className="t-label text-gray-500 text-center shrink-0">
             {trainImages.length}/{maxTrainImages(backend)} photos. {backend === 'cloud'
-              ? 'Training runs in the cloud and lands the character on your shelf.'
+              ? '训练在云端运行，角色会出现在你的架子上。'
               // A Mac trains with its own image engine, on Z-Image Turbo, and
               // keeps the character in the Mac's LoRA folder (api/mlx-train).
               : isMlxImageHost()

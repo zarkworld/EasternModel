@@ -18,8 +18,8 @@ import { Select, type SelectOption } from '../ui/Select'
 import { Button } from '../ui/Button'
 
 const WAYS: { value: SoundWay; label: string; title: string }[] = [
-  { value: 'speech', label: 'Speech', title: 'Your words, spoken in the voice you chose in Voice' },
-  { value: 'video', label: 'Add Sound', title: 'Sound for a silent clip, from what the clip shows' },
+  { value: 'speech', label:'语音', title:'你的文字，用你在「语音」中选择的声音朗读' },
+  { value: 'video', label:'添加声音', title:'为无声短片根据画面内容配上声音' },
 ]
 
 export function SoundTabControls() {
@@ -35,7 +35,7 @@ export function SoundTabControls() {
     <div className="space-y-2" data-sound-tab>
       {ways.length > 1 && (
         <div className="flex justify-center">
-          <Segmented<SoundWay> size="sm" layoutId="sound-way" ariaLabel="What to make" value={shown} onChange={setWay} options={WAYS.filter((w) => ways.includes(w.value))} />
+          <Segmented<SoundWay> size="sm" layoutId="sound-way" ariaLabel="要制作的内容" value={shown} onChange={setWay} options={WAYS.filter((w) => ways.includes(w.value))} />
         </div>
       )}
       {shown === 'speech' ? (
@@ -79,9 +79,9 @@ function AddSoundPart() {
     .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
     .slice(0, 30)
   const options: SelectOption[] = [
-    ...(clip?.blob ? [{ value: PICKED, label: clip.name, sublabel: 'Picked file' }] : []),
-    ...clips.map((g) => ({ value: g.localPath as string, label: galleryLabelShort(g, 44), group: 'Your clips' })),
-    { value: PICK_FILE, label: 'Pick a file…', sublabel: 'MP4, MOV or WebM' },
+    ...(clip?.blob ? [{ value: PICKED, label: clip.name, sublabel:'已选文件' }] : []),
+    ...clips.map((g) => ({ value: g.localPath as string, label: galleryLabelShort(g, 44), group: '你的片段' })),
+    { value: PICK_FILE, label: '选择文件…', sublabel: 'MP4、MOV 或 WebM' },
   ]
 
   const get = (id: string, part?: 'talking') => {
@@ -108,10 +108,10 @@ function AddSoundPart() {
         <div className="flex items-center justify-center gap-2 flex-wrap">
           <p className="t-control text-gray-400 text-center max-w-[520px]">{addSoundNeedLine(need)}</p>
           {need.kind === 'full' && modelId && (
-            <Button size="sm" icon={Download} disabled={busy} onClick={() => get(modelId, 'talking')}>Get it</Button>
+            <Button size="sm" icon={Download} disabled={busy} onClick={() => get(modelId, 'talking')}>获取</Button>
           )}
           {need.kind === 'lora' && (
-            <Button size="sm" icon={Download} disabled={busy} onClick={() => get(ADD_SOUND_ID)}>Get Add Sound</Button>
+            <Button size="sm" icon={Download} disabled={busy} onClick={() => get(ADD_SOUND_ID)}>获取添加声音</Button>
           )}
         </div>
       ) : (
@@ -120,8 +120,8 @@ function AddSoundPart() {
             <div className="w-72">
               <Select
                 size="sm"
-                ariaLabel="Clip that gets sound"
-                placeholder="Pick the clip that gets sound"
+                ariaLabel="需要配音的短片"
+                placeholder="选择要添加声音的片段"
                 options={options}
                 value={clip?.path ?? (clip?.blob ? PICKED : '')}
                 onChange={(v) => {
@@ -133,7 +133,7 @@ function AddSoundPart() {
               />
             </div>
             {clip && (
-              <button onClick={() => setClip(null)} disabled={busy} className="p-1 text-gray-500 hover:text-gray-300" title="Remove the clip" aria-label="Remove the clip">
+              <button onClick={() => setClip(null)} disabled={busy} className="p-1 text-gray-500 hover:text-gray-300" title="移除片段" aria-label="移除片段">
                 <X size={12} />
               </button>
             )}

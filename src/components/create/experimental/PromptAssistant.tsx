@@ -69,7 +69,7 @@ export function PromptAssistant({ onUse, align = 'left' }: {
     setRefining(false)
     if (out.status === 'improved') setRefined(out.prompt)
     else if (out.status === 'unchanged') setNote('The chat model kept the draft as it is.')
-    else if (!own.signal.aborted) setNote('The chat model did not answer. The draft is still yours to use.')
+    else if (!own.signal.aborted) setNote('聊天模型没有回答。原稿仍归你使用。')
   }
 
   return (
@@ -79,7 +79,7 @@ export function PromptAssistant({ onUse, align = 'left' }: {
         size="sm"
         icon={Sparkles}
         iconOnly
-        title="Prompt assistant"
+        title="提示词助手"
         onClick={() => (open ? close() : setOpen(true))}
       />
       <AnimatePresence>
@@ -96,19 +96,19 @@ export function PromptAssistant({ onUse, align = 'left' }: {
             data-family={family}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="t-label text-gray-400">Prompt assistant</span>
+              <span className="t-label text-gray-400">提示词助手</span>
               <span className="t-micro text-gray-500" title={runModel || undefined}>{FAMILY_LABEL[family]}</span>
             </div>
             <textarea
               value={keywords}
               onChange={(e) => { setKeywords(e.target.value); setRefined(null); setNote('') }}
-              placeholder="A few keywords, separated by commas: red fox, snowy forest, dusk"
+              placeholder="几个关键词，用逗号分隔：红狐、雪林、黄昏"
               rows={2}
               className="w-full resize-none rounded-md bg-white/[0.04] border border-white/[0.08] px-2 py-1.5 t-control text-gray-200 placeholder:text-gray-600 focus:outline-none focus:border-white/20"
               data-testid="prompt-assistant-keywords"
               autoFocus
             />
-            <div role="radiogroup" aria-label="Template" className="flex flex-wrap gap-1">
+            <div role="radiogroup" aria-label="模板" className="flex flex-wrap gap-1">
               {templates.map((t) => (
                 <button
                   key={t.id}
@@ -129,7 +129,7 @@ export function PromptAssistant({ onUse, align = 'left' }: {
               className={cn('rounded-md bg-black/20 px-2 py-1.5 t-control min-h-[3rem] whitespace-pre-wrap break-words', result ? 'text-gray-300' : 'text-gray-600')}
               data-testid="prompt-assistant-result"
             >
-              {result || 'The prompt appears here as you type.'}
+              {result || '输入时提示词会显示在这里。'}
             </p>
             {note && <p className="t-micro text-gray-500">{note}</p>}
             <div className="flex items-center justify-end gap-1.5">
@@ -137,12 +137,12 @@ export function PromptAssistant({ onUse, align = 'left' }: {
                 type="button"
                 disabled={!refining && (!draft || !chat.available)}
                 onClick={() => (refining ? abort.current?.abort() : void refine())}
-                title={refining ? 'Stop refining' : chat.hint}
+                title={refining ? '停止精修' : chat.hint}
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 t-control text-gray-400 hover:text-gray-200 hover:bg-white/[0.05] disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="prompt-assistant-refine"
               >
                 <Wand2 size={12} />
-                {refining ? 'Refining… (stop)' : 'Refine with chat model'}
+                {refining ? '正在精修…（停止）' : '用聊天模型精修'}
               </button>
               <button
                 type="button"

@@ -323,7 +323,7 @@ export function AppShell() {
       warInDerCloud.current = true
       oweEngineResume()
       // Kill the local engine right under a running local generation and the
-      // user sees "Connection dropped" in whichever OTHER chat, agent, code
+      // user sees "连接中断" in whichever OTHER chat, agent, code
       // or group run was using it -- 3.0.1's promise that
       // Stop in one chat never touches another cuts both ways, a silent mode
       // switch must not touch it either (Fund F3, lu-301/bau/leer2.md).
@@ -583,7 +583,7 @@ export function AppShell() {
           // front of the chats that DID survive.
           setRestoreError(
             withDetail(
-              'Your chats and settings could not be restored after the update. Nothing was deleted — the backup is still in the app data folder. Close LU and reopen it to try again; if it stays empty, keep that folder before reinstalling.',
+              '更新后无法恢复你的聊天和设置。没有删除任何内容 — 备份仍在应用数据文件夹中。关闭 LU 再打开重试；如果仍为空，请在重装前保留该文件夹。',
               e,
             ),
           )
@@ -837,7 +837,7 @@ export function AppShell() {
 
       try {
         const res = await backendCall<{ base?: string; defaultBase?: string }>('get_ollama_host')
-        // Where "Reset AI Backends" points Ollama (OLLAMA_HOST, else default).
+        // Where "重置 AI 后端" points Ollama (OLLAMA_HOST, else default).
         rememberOllamaResetBase(res?.defaultBase)
         if (!cancelled && res?.base) {
           setOllamaBase(res.base)
@@ -1251,7 +1251,7 @@ export function AppShell() {
       {/* Out-of-credits purchase prompt: opens when LU Cloud answers
           code:'credits_exhausted' (monthly budget + top-up wallet empty). */}
       <CreditsExhaustedModal />
-      {/* "One more file is needed" / "ComfyUI needs an update": asked by every
+      {/* "还需要一个文件" / "ComfyUI needs an update": asked by every
           local render, from Create and from the agent's tool in Chat, so it
           lives here and not inside Create. */}
       <RenderFixupModal />

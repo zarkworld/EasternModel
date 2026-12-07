@@ -251,12 +251,12 @@ function allPresetModels(role: StepRole): PresetModel[] {
  *  mit score_-Praefix, Chroma liest Saetze. Wer das nicht weiss, haelt das
  *  Ergebnis fuer schlechte Qualitaet und zahlt zweimal. Also steht es dran. */
 const HINTS: Record<string, string> = {
-  'preset-chroma': 'Reads full sentences. Can do photoreal and illustration. For photos, write it: start the prompt with "photorealistic" and describe the camera, the light and the lens.',
-  chroma: 'Reads full sentences. Can do photoreal and illustration. For photos, write it: start the prompt with "photorealistic" and describe the camera, the light and the lens.',
-  'preset-prefect-pony': 'Reads comma separated tags, not sentences. Start with score_9, score_8_up. Illustration, not photo.',
-  'prefect-pony': 'Reads comma separated tags, not sentences. Start with score_9, score_8_up. Illustration, not photo.',
-  'preset-neta-lumina': 'Anime and illustration. Short comma separated tags work better than long sentences.',
-  'neta-lumina': 'Anime and illustration. Short comma separated tags work better than long sentences.',
+  'preset-chroma': '读取完整句子。可生成写实照片和插画。做照片时这样写：提示词以「photorealistic」开头，并描述机位、光线和镜头。',
+  chroma: '读取完整句子。可生成写实照片和插画。做照片时这样写：提示词以「photorealistic」开头，并描述机位、光线和镜头。',
+  'preset-prefect-pony': '读取逗号分隔的标签，不读句子。以 score_9, score_8_up 开头。适合插画，不是照片。',
+  'prefect-pony': '读取逗号分隔的标签，不读句子。以 score_9, score_8_up 开头。适合插画，不是照片。',
+  'preset-neta-lumina': '动漫与插画。短的逗号分隔标签比长句更有效。',
+  'neta-lumina': '动漫与插画。短的逗号分隔标签比长句更有效。',
   // Die vier offenen Bildmodelle, die eine Horrorszene wirklich stellen.
   // Geprueft am 19.09.2026 an einem identischen Prompt mit gleichem Seed.
   'z-image': 'Reads full sentences and holds a photoreal scene. Name the room, the light and the lens.',
@@ -311,11 +311,11 @@ const HINTS: Record<string, string> = {
 
   // 02.10.2026: die Modelle aus offenen Familien. Jeder Satz sagt nur, was der
   // Anbieter selbst zum Endpunkt schreibt.
-  'ltx-2.5-t2v': 'Makes a clip with sound. Longer clips and higher resolutions cost more.',
-  'ltx-2.5-i2v': 'Makes a clip with sound. Longer clips and higher resolutions cost more.',
+  'ltx-2.5-t2v': '生成带声音的片段。片段越长、分辨率越高，费用越高。',
+  'ltx-2.5-i2v': '生成带声音的片段。片段越长、分辨率越高，费用越高。',
   'minimax-h3-video-edit': 'Say what to change. The clip keeps its movement and timing.',
-  'minimax-h3-ref': 'Your picture sets who is in the clip. Describe what they do.',
-  'wan-3.0-ref': 'Your picture sets who is in the clip. Describe what they do.',
+  'minimax-h3-ref': '你的图片决定片段里是谁。描述他们做什么。',
+  'wan-3.0-ref': '你的图片决定片段里是谁。描述他们做什么。',
   // 24.10.2026: die neuen Modelle. Jeder Satz sagt nur, was der Anbieter
   // selbst zum Endpunkt schreibt.
   'flux-3-klein': 'Fast and cheap. Higher resolutions cost more.',
@@ -326,7 +326,7 @@ const HINTS: Record<string, string> = {
   'wan-3.0-t2v': 'Describe the movement, not the mood. Say what moves and how.',
   'wan-3.0-prime-t2v': 'Describe the movement, not the mood. Say what moves and how.',
   'minimax-h3-singularity': 'Makes a clip with sound from your picture. Describe the movement.',
-  'minimax-h3-singularity-ref': 'Your picture sets who is in the clip. Describe what they do.',
+  'minimax-h3-singularity-ref': '你的图片决定片段里是谁。描述他们做什么。',
   // 3.1.3: Scene to Video, the web's lines (16.11.2026).
   'wan-3.0-video-edit': 'Keeps layout, camera and timing of your scene best. The best look.',
   'seedance-2.5-flash-video-edit': 'Nearly as faithful to your scene, with a strong look. Faster.',

@@ -25,7 +25,7 @@ function Body({ code, elements }: { code: string; elements: readonly string[] })
       <span className="m-ph-code m-mono">{code}</span>
       <div className="m-rowh m-t3">
         <Icon icon={Construction} small />
-        <span className="m-cap">This screen is not available.</span>
+        <span className="m-cap">此屏幕不可用。</span>
       </div>
       {elements.length > 0 ? (
         <>

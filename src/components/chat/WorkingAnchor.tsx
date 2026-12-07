@@ -96,7 +96,7 @@ export function WorkingAnchor({ isRunning, conversationId, awaitingApproval, loa
         <StatusChip kind={status.kind} word={status.word} detail={status.detail} seconds={elapsed} />
       </div>
       {/* B26: why the first wait lasts, while it is still the line shown, or
-          while the chat's own "Loading model" stands in for it (a local model
+          while the chat's own "加载模型" stands in for it (a local model
           keeps that word until its first token, loaded or not). Outside the
           live region: the word is announced, the sentence is read. */}
       {activity?.hint && (status.word === activity.label || status.kind === 'loading') && (

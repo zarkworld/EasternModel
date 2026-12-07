@@ -31,7 +31,7 @@ const FAMILY_MATCHERS: Array<{ family: string; test: RegExp }> = [
   { family: 'Phi',        test: /^phi-?\d|^phi_?\d/ },
   { family: 'Dolphin',    test: /^dolphin/ },
   { family: 'Yi',         test: /^yi-/ },
-  { family: 'Command',    test: /^command/ },
+  { family: '命令',    test: /^command/ },
   { family: 'Claude',     test: /^claude/ },
   { family: 'GPT / o-series', test: /^gpt-|^o1-|^o3-/ },
   { family: 'Gemini',     test: /^gemini/ },

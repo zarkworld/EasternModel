@@ -41,7 +41,7 @@ export function fillShare(used: number, window: number): { share: number; near: 
   return { share, near: share >= 0.8 }
 }
 
-/** C5.13: how full the window is, how large it is, and "Compact now". */
+/** C5.13: how full the window is, how large it is, and "立即压缩". */
 export function ContextPage({ chat }: { chat: ChatSettings }) {
   const sheet = useSheet()
   const sender = useChatSend(chat.key)

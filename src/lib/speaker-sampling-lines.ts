@@ -62,10 +62,10 @@ export function speakerSamplingLines(input: {
     const providerId = getProviderIdFromModel(model)
     const known = extraSamplersFor(targetOf?.(model) ?? providers[providerId] ?? { id: providerId })
     const values: SpeakerSamplingLine['values'] = [
-      { label: 'Temperature', text: num(core.temperature), sent: true },
+      { label:'温度', text: num(core.temperature), sent: true },
       { label: 'Top P', text: num(core.topP), sent: true },
       { label: 'Top K', text: String(extras.topK ?? settings.topK), sent: providerId !== 'lu-cloud' },
-      { label: 'Max tokens', text: core.maxTokens > 0 ? String(core.maxTokens) : 'auto', sent: true },
+      { label:'最大令牌数', text: core.maxTokens > 0 ? String(core.maxTokens) : 'auto', sent: true },
     ]
     for (const key of Object.keys(EXTRA_LABELS) as ExtraSamplerKey[]) {
       const v = extras[key]

@@ -146,7 +146,7 @@ export function Sidebar() {
    *  Handlung des Nutzers und braucht keine Rueckmeldung. */
   const loescheChatMitAnsage = (id: string, titel: string) => {
     deleteConversation(id)
-    setZuletztGeloescht(titel.trim() || 'Untitled chat')
+    setZuletztGeloescht(titel.trim() || '未命名聊天')
   }
 
   const isCodingMode = chatMode === 'codex'
@@ -525,8 +525,8 @@ export function Sidebar() {
         >
           <button
             onClick={() => setSidebarOpen(true)}
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
+            title="展开侧边栏"
+            aria-label="展开侧边栏"
             data-testid="sidebar-toggle"
             className="flex items-center justify-center w-9 h-9 rounded-md text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
           >
@@ -535,24 +535,24 @@ export function Sidebar() {
           <div className="w-6 h-px bg-gray-200 dark:bg-white/10 my-1" />
           <button
             onClick={() => { setChatMode('lu'); setActiveConversation(latestConversationOfMode(useChatStore.getState().conversations, 'lu')); setView('chat'); setDispatchPicker(false) }}
-            title="Chat"
-            aria-label="Chat"
+            title="聊天"
+            aria-label="聊天"
             className={railBtn(!isCodingMode && !isRemoteMode)}
           >
             <MessageSquare size={15} />
           </button>
           <button
             onClick={() => { setChatMode('codex'); setActiveConversation(latestConversationOfMode(useChatStore.getState().conversations, 'codex')); setView('chat'); setDispatchPicker(false) }}
-            title="Code"
-            aria-label="Code"
+            title="代码"
+            aria-label="代码"
             className={railBtn(isCodingMode)}
           >
             <Code size={15} />
           </button>
           <button
             onClick={() => { setChatMode('remote'); setActiveConversation(dispatchedConversationId); setView('chat') }}
-            title="Remote"
-            aria-label="Remote"
+            title="远程"
+            aria-label="远程"
             className={railBtn(isRemoteMode)}
           >
             <Radio size={15} />
@@ -560,8 +560,8 @@ export function Sidebar() {
           <div className="flex-1" />
           <button
             onClick={handleNewChat}
-            title={activeModel ? 'New Chat' : 'Pick or install a model first'}
-            aria-label="New Chat"
+            title={activeModel ? '新建聊天' : '请先选择或安装模型'}
+            aria-label="新建聊天"
             className="flex items-center justify-center w-9 h-9 rounded-md text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
           >
             {/* 16 statt 17: die 17 war die einzige im ganzen Baum und haette
@@ -615,7 +615,7 @@ export function Sidebar() {
               window.addEventListener('pointermove', onMove)
               window.addEventListener('pointerup', onUp)
             }}
-            title="Drag to resize"
+            title="拖动以调整大小"
             data-testid="sidebar-resize-handle"
             className="absolute right-0 top-0 h-full w-1 -mr-0.5 z-10 cursor-col-resize hover:bg-blue-500/40 active:bg-blue-500/60 transition-colors"
           />
@@ -681,8 +681,8 @@ export function Sidebar() {
             {/* Collapse back to the slim rail */}
             <button
               onClick={() => setSidebarOpen(false)}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
+              title="收起侧边栏"
+              aria-label="收起侧边栏"
               data-testid="sidebar-toggle"
               className="flex items-center justify-center w-[var(--control-h-md)] aspect-square rounded-md text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
             >
@@ -691,8 +691,8 @@ export function Sidebar() {
             {/* Chat tab */}
             <button
               onClick={() => { setChatMode('lu'); setActiveConversation(latestConversationOfMode(useChatStore.getState().conversations, 'lu')); setView('chat'); setDispatchPicker(false) }}
-              title="Chat"
-              aria-label="Chat"
+              title="聊天"
+              aria-label="聊天"
               className={`flex items-center gap-1.25 justify-center px-2.5 h-[var(--control-h-md)] rounded-[5px] font-medium transition-all flex-1 min-w-0 ${
                 !isCodingMode && !isRemoteMode
                   ? 'bg-gray-200 dark:bg-white/10 text-gray-900 dark:text-white border border-gray-300 dark:border-white/15'
@@ -700,15 +700,15 @@ export function Sidebar() {
               }`}
             >
               <MessageSquare size={11} />
-              <span>Chat</span>
+              <span>聊天</span>
             </button>
 
             {/* Code tab — direct switch to the coding agent (no dropdown).
                 Internal mode value 'codex' is kept for storage back-compat. */}
             <button
               onClick={() => { setChatMode('codex'); setActiveConversation(latestConversationOfMode(useChatStore.getState().conversations, 'codex')); setView('chat'); setDispatchPicker(false) }}
-              title="Code"
-              aria-label="Code"
+              title="代码"
+              aria-label="代码"
               className={`flex items-center gap-1.25 justify-center px-2.5 h-[var(--control-h-md)] rounded-[5px] font-medium transition-all flex-1 min-w-0 ${
                 isCodingMode
                   ? 'bg-gray-200 dark:bg-white/10 text-gray-900 dark:text-white border border-gray-300 dark:border-white/15'
@@ -716,7 +716,7 @@ export function Sidebar() {
               }`}
             >
               <Code size={11} />
-              <span>Code</span>
+              <span>代码</span>
             </button>
 
             {/* Remote tab — D-S04: der dritte Reiter trug sein Wort nur in
@@ -773,8 +773,8 @@ export function Sidebar() {
                 eine Abkuerzung ohne Anlass. */}
             <button
               onClick={() => { setChatMode('remote'); setActiveConversation(dispatchedConversationId); setView('chat') }}
-              title="Remote"
-              aria-label="Remote"
+              title="远程"
+              aria-label="远程"
               className={`flex items-center gap-1.25 justify-center px-2.5 h-[var(--control-h-md)] rounded-[5px] font-medium transition-all flex-1 min-w-0 ${
                 isRemoteMode
                   ? 'bg-gray-200 dark:bg-white/10 text-gray-900 dark:text-white border border-gray-300 dark:border-white/15'
@@ -782,7 +782,7 @@ export function Sidebar() {
               }`}
             >
               <Radio size={11} />
-              <span>Remote</span>
+              <span>远程</span>
             </button>
           </div>
 
@@ -799,7 +799,7 @@ export function Sidebar() {
                 <div className="flex items-center gap-1.25">
                   <button
                     onClick={hideQr}
-                    title="Hide QR panel (reopen via the QR icon on the chat row)"
+                    title="隐藏二维码面板（可通过聊天行的二维码图标重新打开）"
                     className="flex items-center justify-center w-6.25 h-6.25 rounded-[5px] text-gray-400 hover:bg-white/10 transition-all"
                   >
                     <X size={10} />
@@ -813,7 +813,7 @@ export function Sidebar() {
                       restart(conv?.model, CHAT_BASE_SYSTEM_PROMPT)
                     }}
                     disabled={remoteLoading}
-                    title="Restart server (keeps this chat, issues a new passcode)"
+                    title="重启服务器（保留此聊天，生成新密码）"
                     className="flex items-center gap-1.25 px-[7.5px] py-[2.5px] rounded-[5px] text-[10px] text-blue-400 hover:bg-blue-500/15 border border-blue-500/20 transition-all disabled:opacity-50"
                   >
                     <RefreshCw size={9} className={remoteLoading ? 'animate-spin' : ''} />
@@ -840,12 +840,12 @@ export function Sidebar() {
                 <div className="w-full flex flex-col items-center justify-center gap-1.25 py-5 text-center">
                   <RefreshCw size={20} className="animate-spin text-emerald-600/70 dark:text-emerald-400/70" />
                   <span className="text-[11px] text-emerald-400/80">Connecting to Cloudflare…</span>
-                  <span className="text-[9px] text-gray-500 leading-snug px-2.5">The QR appears once the tunnel is live</span>
+                  <span className="text-[9px] text-gray-500 leading-snug px-2.5">隧道建立后将显示二维码</span>
                 </div>
               ) : qrPngBase64 ? (
                 <>
                 {appQrPngBase64 && !tunnelActive && (
-                  <div className="flex justify-center gap-1.25" role="group" aria-label="QR code for">
+                  <div className="flex justify-center gap-1.25" role="group" aria-label="二维码：">
                     {(['app', 'browser'] as const).map((kind) => (
                       <button
                         key={kind}
@@ -860,7 +860,7 @@ export function Sidebar() {
                 )}
                 <button
                   onClick={() => setQrModalOpen(true)}
-                  title="Show large QR code"
+                  title="显示大二维码"
                   className="w-full flex justify-center group"
                 >
                   <div className="bg-white rounded-[5px] p-1.25 transition-all group-hover:ring-2 group-hover:ring-green-400/50 group-hover:scale-[1.04]">
@@ -891,8 +891,8 @@ export function Sidebar() {
                   <button
                     onClick={() => copyToClipboard(passcode, 'panel-passcode')}
                     className="p-[2.5px] hover:bg-white/10 rounded-[5px]"
-                    aria-label={copied === 'panel-passcode' ? 'Passcode copied' : 'Copy passcode'}
-                    title={copied === 'panel-passcode' ? 'Copied' : 'Copy passcode'}
+                    aria-label={copied === 'panel-passcode' ? '密码已复制' : '复制密码'}
+                    title={copied === 'panel-passcode' ? '已复制' : '复制密码'}
                   >
                     {copied === 'panel-passcode'
                       ? <Check size={11} className="text-gray-500" />
@@ -921,8 +921,8 @@ export function Sidebar() {
                     <button
                       onClick={() => copyToClipboard(shownAddress, 'panel-url')}
                       className="p-[2.5px] hover:bg-white/10 rounded-[5px] shrink-0"
-                      aria-label={copied === 'panel-url' ? 'Address copied' : 'Copy address'}
-                      title={copied === 'panel-url' ? 'Copied' : 'Copy address'}
+                      aria-label={copied === 'panel-url' ? '地址已复制' : '复制地址'}
+                      title={copied === 'panel-url' ? '已复制' : '复制地址'}
                     >
                       {copied === 'panel-url'
                         ? <Check size={11} className="text-gray-500" />
@@ -958,7 +958,7 @@ export function Sidebar() {
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-600" />
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder="搜索..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 /* D-S17: 31 px gemessen -> --control-h-md (32). */
@@ -1012,7 +1012,7 @@ export function Sidebar() {
               * der Browser zerlegt es. Dadurch steht die Reihenfolge in der
               * Zeile von selbst richtig — Zeile, Umbenennen, Loeschen.
               */}
-            <div role="listbox" aria-label="Conversations" className="space-y-px">
+            <div role="listbox" aria-label="对话" className="space-y-px">
             {filtered.map((conv) => {
               // Der Marker der abgesetzten Remote-Zeile — dieselbe Bedingung
               // stand dreimal in dieser Zeile (Punkt, QR-Knopf, und ab jetzt
@@ -1103,7 +1103,7 @@ export function Sidebar() {
                           Ganze zeigen. */}
                       <p className="text-[13px] truncate flex-1 min-w-0" title={conv.title}>{conv.title}</p>
                       {conv.shared && (
-                        <span title="Shared with your phone" aria-label="Shared with your phone" className="shrink-0 text-gray-500 dark:text-gray-400">
+                        <span title="已与手机共享" aria-label="已与手机共享" className="shrink-0 text-gray-500 dark:text-gray-400">
                           <Smartphone size={12} />
                         </span>
                       )}
@@ -1130,7 +1130,7 @@ export function Sidebar() {
                     {qrMarker && (
                       <button
                         onClick={(e) => { e.stopPropagation(); setQrModalOpen(true) }}
-                        title="Show QR & passcode"
+                        title="显示二维码与密码"
                         className="p-1.25 rounded-[5px] hover:bg-green-500/15 text-green-400 transition-colors"
                       >
                         <QrCode size={16} />
@@ -1217,8 +1217,8 @@ export function Sidebar() {
                     <div className={`${qrMarker ? '' : 'absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none group-hover:pointer-events-auto focus-within:pointer-events-auto group-focus-within:pointer-events-auto'} flex items-center gap-[2.5px] opacity-0 group-hover:opacity-100 focus-within:opacity-100 group-focus-within:opacity-100 transition-opacity`}>
                       <button
                         onClick={(e) => { e.stopPropagation(); setEditingId(conv.id); setEditTitle(conv.title) }}
-                        title="Rename chat"
-                        aria-label="Rename chat"
+                        title="重命名聊天"
+                        aria-label="重命名聊天"
                         className="p-1.25 rounded-[5px] hover:bg-white/10 text-gray-500 hover:text-gray-300"
                       >
                         <Edit3 size={16} />
@@ -1226,8 +1226,8 @@ export function Sidebar() {
                       {!isRemoteMode && (
                         <button
                           onClick={(e) => { e.stopPropagation(); dupliziereChat(conv.id) }}
-                          title="Duplicate chat"
-                          aria-label="Duplicate chat"
+                          title="复制聊天"
+                          aria-label="复制聊天"
                           className="p-1.25 rounded-md hover:bg-white/10 text-gray-500 hover:text-gray-300"
                         >
                           <Copy size={16} />
@@ -1235,8 +1235,8 @@ export function Sidebar() {
                       )}
                       <button
                         onClick={(e) => { e.stopPropagation(); loescheChatMitAnsage(conv.id, conv.title) }}
-                        title="Delete chat"
-                        aria-label="Delete chat"
+                        title="删除聊天"
+                        aria-label="删除聊天"
                         className="p-1.25 rounded-[5px] hover:bg-red-500/20 text-gray-500 hover:text-red-400"
                       >
                         <Trash2 size={16} />
@@ -1251,7 +1251,7 @@ export function Sidebar() {
 
             {filtered.length === 0 && (
               <p className="text-center text-gray-600 text-[12px] py-7.5">
-                {search ? 'No results' : isRemoteMode ? 'No dispatched chats' : 'No conversations'}
+                {search ? '无结果' : isRemoteMode ? '无派发的聊天' : '暂无对话'}
               </p>
             )}
           </div>
@@ -1264,13 +1264,13 @@ export function Sidebar() {
                 happened. Surface the actual reason here so the next click
                 is informed (close other LU instance, change network,
                 etc.). Only renders when no chat is dispatched, otherwise
-                ChatView's "Server stopped" banner owns this. */}
+                ChatView's "服务器已停止" banner owns this. */}
             {isRemoteMode && remoteError && !dispatchedConversationId && (
               <div className="mb-[7.5px] px-2.5 py-1.25 rounded-[5px] border border-red-500/30 bg-red-500/5 text-[11px] text-red-300/90 flex items-start gap-[7.5px]">
                 <span className="break-words flex-1 leading-snug">{remoteError}</span>
                 <button
                   onClick={() => useRemoteStore.getState().clearError()}
-                  title="Dismiss"
+                  title="忽略"
                   className="shrink-0 p-[2.5px] rounded-[5px] text-red-400/70 hover:text-red-300 hover:bg-red-500/15 transition-all"
                 >
                   <X size={11} />
@@ -1294,7 +1294,7 @@ export function Sidebar() {
                     className="w-full flex items-center justify-center gap-[7.5px] px-[12.5px] h-[var(--control-h-lg)] rounded-[8px] text-[13px] text-gray-500 hover:text-white hover:bg-white/[0.04] border border-zinc-300/40 dark:border-zinc-500/40 hover:border-zinc-300/60 dark:hover:border-zinc-400/60 transition-all disabled:opacity-40"
                   >
                     <Radio size={15} />
-                    <span>{remoteLoading ? '...' : 'Dispatch'}</span>
+                    <span>{remoteLoading ? '...' : '派发'}</span>
                   </motion.button>
                 ) : (
                   <>
@@ -1349,11 +1349,11 @@ export function Sidebar() {
                   Mass der Composer-Werkzeugleiste. */
               <button
                 onClick={handleNewChat}
-                title={activeModel ? 'Start a new chat' : 'Pick or install a model first'}
+                title={activeModel ? '开始新聊天' : '请先选择或安装模型'}
                 className="lu-primary w-full flex items-center justify-center gap-[7.5px] px-[12.5px] h-[var(--control-h-lg)] rounded-[8px] text-[13px] transition-all"
               >
                 <Plus size={15} />
-                <span>New Chat</span>
+                <span>新建聊天</span>
               </button>
             )}
           </div>
@@ -1374,7 +1374,7 @@ export function Sidebar() {
         >
           <div
             role="menu"
-            aria-label="Chat actions"
+            aria-label="聊天操作"
             className="absolute min-w-[180px] py-1.25 rounded-[8px] lu-elevated text-[14px]"
             style={{ left: Math.min(rowMenu.x, window.innerWidth - 160), top: Math.min(rowMenu.y, window.innerHeight - 120) }}
             onClick={(e) => e.stopPropagation()}
@@ -1390,7 +1390,7 @@ export function Sidebar() {
               className="w-full flex items-center gap-2.5 px-3.75 py-[7.5px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
             >
               <Edit3 size={15} />
-              <span>Rename</span>
+              <span>重命名</span>
             </button>
             {!isRemoteMode && (() => {
               const shared = rows.find((r) => r.id === rowMenu.id)?.shared ?? false
@@ -1404,7 +1404,7 @@ export function Sidebar() {
                   className="w-full flex items-center gap-2.5 px-3.75 py-[7.5px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
                 >
                   <Smartphone size={15} />
-                  <span>{shared ? 'Stop sharing with phone' : 'Continue on phone'}</span>
+                  <span>{shared ? '停止与手机共享' : '在手机上继续'}</span>
                 </button>
               )
             })()}
@@ -1418,7 +1418,7 @@ export function Sidebar() {
                 className="w-full flex items-center gap-2.5 px-3.75 py-[7.5px] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
               >
                 <Copy size={15} />
-                <span>Duplicate chat</span>
+                <span>复制聊天</span>
               </button>
             )}
             <button
@@ -1430,7 +1430,7 @@ export function Sidebar() {
               className="w-full flex items-center gap-2.5 px-3.75 py-[7.5px] text-red-500 hover:bg-red-500/10"
             >
               <Trash2 size={15} />
-              <span>Delete chat</span>
+              <span>删除聊天</span>
             </button>
           </div>
         </div>
@@ -1478,7 +1478,7 @@ export function Sidebar() {
               <button
                 onClick={() => setQrModalOpen(false)}
                 className="p-[7.5px] rounded-[5px] hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-                aria-label="Close"
+                aria-label="关闭"
               >
                 <X size={18} />
               </button>
@@ -1492,13 +1492,13 @@ export function Sidebar() {
                     exakten Wert. */}
                 <RefreshCw size={36} className="animate-spin text-emerald-700 dark:text-emerald-400/70" />
                 <span className="text-[16px] text-emerald-700 dark:text-emerald-400/90">Connecting to Cloudflare…</span>
-                <span className="text-[12px] text-gray-500">The QR appears once the tunnel is live</span>
+                <span className="text-[12px] text-gray-500">隧道建立后将显示二维码</span>
               </div>
             ) : qrPngBase64 ? (
               <div className="bg-white rounded-[10px] p-3.75 ring-1 ring-gray-200 dark:ring-0">
                 <img
                   src={`data:image/png;base64,${qrPngBase64}`}
-                  alt="QR code"
+                  alt="二维码"
                   className="w-[350px] h-[350px] block"
                   style={{ imageRendering: 'pixelated' }}
                 />
@@ -1510,8 +1510,8 @@ export function Sidebar() {
               <button
                 onClick={() => copyToClipboard(passcode, 'modal-passcode')}
                 className="p-[7.5px] rounded-[5px] hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-                aria-label={copied === 'modal-passcode' ? 'Passcode copied' : 'Copy passcode'}
-                title={copied === 'modal-passcode' ? 'Copied' : 'Copy passcode'}
+                aria-label={copied === 'modal-passcode' ? '密码已复制' : '复制密码'}
+                title={copied === 'modal-passcode' ? '已复制' : '复制密码'}
               >
                 {copied === 'modal-passcode' ? <Check size={18} /> : <Copy size={18} />}
               </button>
@@ -1529,8 +1529,8 @@ export function Sidebar() {
               <button
                 onClick={() => copyToClipboard(shownAddress, 'modal-url')}
                 className="p-1.25 rounded-[5px] hover:bg-white/10 text-gray-400 hover:text-white transition-colors shrink-0"
-                aria-label={copied === 'modal-url' ? 'Address copied' : 'Copy address'}
-                title={copied === 'modal-url' ? 'Copied' : 'Copy address'}
+                aria-label={copied === 'modal-url' ? '地址已复制' : '复制地址'}
+                title={copied === 'modal-url' ? '已复制' : '复制地址'}
               >
                 {copied === 'modal-url' ? <Check size={15} /> : <Copy size={15} />}
               </button>
@@ -1539,8 +1539,8 @@ export function Sidebar() {
             <p className="text-[12px] text-gray-500 text-center">
               {appOnlyHint && <span className="block mb-1.25">{appOnlyHint}</span>}
               {showAppQr
-                ? 'Scan the QR with the LU app, then allow the phone here. At home the app can also pair with the 6-digit code.'
-                : 'Scan the QR or enter the 6-digit code on your phone.'}
+                ? '用 LU 应用扫描二维码，然后在此允许该手机。在家时也可用 6 位验证码配对。'
+                : '扫描二维码，或在手机上输入 6 位验证码。'}
             </p>
           </motion.div>
         </motion.div>

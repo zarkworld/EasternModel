@@ -269,23 +269,23 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
           <div className="absolute top-4 left-4 right-4 z-10 flex items-start justify-between gap-2 pointer-events-none">
             <div className={cn('flex flex-wrap items-center gap-2 pointer-events-auto', full && 'hidden')}>
               {onEdit && item.type === 'image' && !item.unavailable && (
-                <TopBtn onClick={() => { onClose(); onEdit(item) }} title="Open this picture in Create, Edit">
+                <TopBtn onClick={() => { onClose(); onEdit(item) }} title="在创作、编辑中打开此图片">
                   <Wand2 size={13} /> Edit
                 </TopBtn>
               )}
               {onEdit && item.type === 'image' && !item.unavailable && (
-                <TopBtn onClick={() => setTranslatingId(item.id)} title="Translate the text in this picture, in Create, Edit">
+                <TopBtn onClick={() => setTranslatingId(item.id)} title="在创作、编辑中翻译此图片中的文字">
                   <Languages size={13} /> Translate text
                 </TopBtn>
               )}
-              <TopBtn onClick={() => setMovingId(item.id)} title="Move to folder"><FolderInput size={13} /> Move to folder</TopBtn>
+              <TopBtn onClick={() => setMovingId(item.id)} title="移动到文件夹"><FolderInput size={13} /> Move to folder</TopBtn>
               {revealWay(item) && isTauriHost && (
                 <TopBtn
                   onClick={() => {
                     setFileNote(null)
                     void revealGalleryFile(item).then((err) => { if (err) setFileNote({ id: item.id, text: err }) })
                   }}
-                  title="Show the file in Explorer or Finder"
+                  title="在资源管理器或访达中显示文件"
                 >
                   <FolderOpen size={13} /> Open file location
                 </TopBtn>
@@ -295,7 +295,7 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
               {!full && onSaveCharacter && item.type === 'video' && !item.unavailable && (
                 <TopBtn
                   onClick={() => { onClose(); onSaveCharacter(item) }}
-                  title="Take frames of this video for a training set or a saved character"
+                  title="提取此视频的帧用于训练集或保存的角色"
                 >
                   <UserRoundPlus size={13} /> Use frames for a character
                 </TopBtn>
@@ -310,30 +310,30 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
                   disabled={!enhanceOk}
                   title={
                     enhanceOk
-                      ? 'Upscale this clip to 1080p on the cloud fleet'
-                      : 'Not enough credits left this billing period for a video enhance'
+                      ? '在云端集群将此片段放大到 1080p'
+                      : '本计费周期的额度不足以进行视频增强'
                   }
                 >
                   <Sparkles size={13} /> Enhance
                 </TopBtn>
               )}
               {!full && (
-                <TopBtn onClick={() => setDeletingId(item.id)} title={deleteTitle(isMlxImageHost(), deleteFates([item.id], all)[0])} label="Delete">
+                <TopBtn onClick={() => setDeletingId(item.id)} title={deleteTitle(isMlxImageHost(), deleteFates([item.id], all)[0])} label="删除">
                   <Trash2 size={13} /> Delete
                 </TopBtn>
               )}
               {item.type !== 'audio' && (
                 <TopBtn
                   onClick={() => setFull((f) => !f)}
-                  title={full ? 'Leave fullscreen (F or Esc)' : 'Fullscreen (F)'}
-                  label={full ? 'Leave fullscreen' : 'Fullscreen'}
+                  title={full ? '退出全屏（F 或 Esc）' : '全屏（F）'}
+                  label={full ? '退出全屏' : 'Fullscreen'}
                   square
                 >
                   {full ? <Minimize size={16} /> : <Maximize size={16} />}
                 </TopBtn>
               )}
               {!full && (
-                <TopBtn onClick={onClose} title="Close" label="Close" square><X size={18} /></TopBtn>
+                <TopBtn onClick={onClose} title="关闭" label="关闭" square><X size={18} /></TopBtn>
               )}
             </div>
           </div>
@@ -361,13 +361,13 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
             <div className="contents" onClick={(e) => e.stopPropagation()}>
               <OnBody>
                 <div className="fixed inset-0 z-[90]">
-                  <Modal open onClose={() => setDeletingId(null)} title="Delete from the gallery" maxWidth="max-w-md">
+                  <Modal open onClose={() => setDeletingId(null)} title="从图库删除" maxWidth="max-w-md">
                     <div data-testid="lightbox-delete-confirm">
                       <p className="t-body text-gray-700 dark:text-gray-200">
                         {deleteConfirmLine(deleteFates([item.id], all), isMlxImageHost())}
                       </p>
                       <ModalActions>
-                        <ModalButton onClick={() => setDeletingId(null)}>Cancel</ModalButton>
+                        <ModalButton onClick={() => setDeletingId(null)}>取消</ModalButton>
                         <ModalButton
                           variant="danger"
                           onClick={() => {
@@ -387,7 +387,7 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
           {prev && onNavigate && (
             <button
               onClick={(e) => { e.stopPropagation(); onNavigate(prev) }}
-              title="Previous" aria-label="Previous"
+              title="上一页" aria-label="上一页"
               data-testid="lightbox-prev"
               className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-lg bg-white/10 text-gray-200 hover:bg-white/20"
             >
@@ -397,7 +397,7 @@ export function Lightbox({ item, onClose, onSaveCharacter, onNavigate, onEdit, p
           {next && onNavigate && (
             <button
               onClick={(e) => { e.stopPropagation(); onNavigate(next) }}
-              title="Next" aria-label="Next"
+              title="下一步" aria-label="下一步"
               data-testid="lightbox-next"
               className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-lg bg-white/10 text-gray-200 hover:bg-white/20"
             >

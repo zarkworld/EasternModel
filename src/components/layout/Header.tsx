@@ -46,17 +46,17 @@ interface NavTarget {
 }
 
 const NAV_TARGETS: readonly NavTarget[] = [
-  { id: 'chat', label: 'Chat', view: 'chat' },
-  { id: 'create', label: 'Create', view: 'create' },
+  { id: 'chat', label:'聊天', view: 'chat' },
+  { id: 'create', label:'创作', view: 'create' },
   // Voice has no cloud service yet, so with the Cloud switch on it goes the
   // way Benchmark and Models go.
-  { id: 'voice', label: 'Voice', view: 'voice', localOnly: true },
-  { id: 'compare', label: 'Compare', view: null },
-  { id: 'benchmark', label: 'Benchmark', view: 'benchmark', localOnly: true },
+  { id: 'voice', label:'语音', view: 'voice', localOnly: true },
+  { id: 'compare', label:'比较', view: null },
+  { id: 'benchmark', label:'基准测试', view: 'benchmark', localOnly: true },
   // Neurons (P11, 3.0.9) left the header in 3.1.0: it is a plugin now, with
   // a window of its own (Plugins in the composer).
-  { id: 'models', label: 'Models', view: 'models', localOnly: true },
-  { id: 'settings', label: 'Settings', view: 'settings' },
+  { id: 'models', label:'模型', view: 'models', localOnly: true },
+  { id: 'settings', label:'设置', view: 'settings' },
 ]
 
 export function Header() {
@@ -386,7 +386,7 @@ export function Header() {
         <button
           onClick={toggleSidebar}
           className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-white/5 text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors"
-          aria-label="Toggle sidebar"
+          aria-label="切换侧边栏"
         >
           <Menu size={15} />
         </button>
@@ -430,7 +430,7 @@ export function Header() {
           zusammen; was rechts steht, ist ein Zustandsanzeiger oder ein
           Schalter und klappt nie. Das Kebab steht deshalb hier, bei dem, was
           es aufnimmt, und nicht mehr drueben bei dem, was es nie aufnimmt. */}
-      <nav aria-label="Main" className="flex items-center justify-center gap-2 min-w-0 shrink">
+      <nav aria-label="主界面" className="flex items-center justify-center gap-2 min-w-0 shrink">
         {/* D-S20: EIN Breakpoint, nicht zwei. Vorher `xl` auf Create und `lg`
             ueberall sonst — dieselbe Leiste brach bei zwei verschiedenen
             Fensterbreiten, je nachdem, was gerade im Hauptbereich stand. Die
@@ -467,9 +467,9 @@ export function Header() {
             onClick={() => (showMoreMenu ? closeMoreMenu(false) : openMoreMenu())}
             aria-haspopup="menu"
             aria-expanded={showMoreMenu}
-            aria-label="Main navigation"
+            aria-label="主导航"
             className="p-1 rounded-md text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
-            title="Navigation"
+            title="导航"
           >
             <MoreVertical size={16} />
           </button>
@@ -477,7 +477,7 @@ export function Header() {
           {showMoreMenu && (
             <div
               role="menu"
-              aria-label="Main navigation"
+              aria-label="主导航"
               onPointerDown={(e) => e.stopPropagation()}
               onKeyDown={onMenuKeyDown}
               ref={moreMenuRef}
@@ -523,7 +523,7 @@ export function Header() {
             className="flex items-center gap-1 t-micro text-gray-500 dark:text-gray-400"
             title={staleError.message}
           >
-            <span>stale</span>
+            <span>已过期</span>
             <button
               onClick={handleRefreshStale}
               disabled={isRefreshing}
@@ -531,7 +531,7 @@ export function Header() {
               title={`Re-pull ${staleError.model}`}
             >
               {isRefreshing ? <Loader2 size={9} className="animate-spin" /> : <RefreshCw size={9} />}
-              <span>Refresh</span>
+              <span>刷新</span>
             </button>
             <button
               onClick={() => {
@@ -539,8 +539,8 @@ export function Header() {
                 setStaleError(null)
               }}
               className="flex items-center rounded p-[1px] hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
-              title="Dismiss"
-              aria-label="Dismiss"
+              title="忽略"
+              aria-label="忽略"
             >
               <X size={9} />
             </button>

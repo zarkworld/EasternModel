@@ -117,7 +117,7 @@ export function lipsyncSubmit(model: string, videoPath: string, audioPath: strin
       audio_path: audioPath,
       fit_audio: true,
       ...(credits != null ? { max_credits: credits } : {}),
-      label: 'Lip sync',
+      label:'唇形同步',
       ...(swap ? { swap_step: 'lipsync' as const, swap_consent: true } : {}),
     },
   }

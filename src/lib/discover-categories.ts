@@ -6,7 +6,7 @@
  * Pure, and read only from what the catalog already says about an entry
  * (its tags, flags and name), so no entry needs a new field and a test can
  * hold every catalog entry against the rules. A category is a filter, never
- * a hiding place: "All" is always there and is the default.
+ * a hiding place: "全部" is always there and is the default.
  */
 import type { DiscoverModel, ModelBundle } from '../api/model-bundles'
 
@@ -30,27 +30,27 @@ export const SMALL_CHAT_GB = 5
 
 export const TEXT_CATEGORIES: CategoryDef<DiscoverModel>[] = [
   {
-    id: 'agent', label: 'Agent & tools', hint: 'Can call tools: Agent mode, web search, files, computer control',
-    match: (m) => !!m.agent || hasTag(m.tags, 'Tools', 'Computer control'),
+    id: 'agent', label: '代理与工具', hint: '可调用工具：代理模式、网页搜索、文件、计算机控制',
+    match: (m) => !!m.agent || hasTag(m.tags, '工具', 'Computer control'),
   },
   {
-    id: 'vision', label: 'Sees images', hint: 'Can look at pictures and the screen',
-    match: (m) => hasTag(m.tags, 'Vision') || !!m.mmprojUrl,
+    id: 'vision', label: '能看图', hint: '可查看图片与屏幕',
+    match: (m) => hasTag(m.tags, '视觉') || !!m.mmprojUrl,
   },
   {
-    id: 'coding', label: 'Coding', hint: 'Made or tuned for writing code',
+    id: 'coding', label:'编码', hint: '为写代码而制作或调优',
     match: (m) => hasTag(m.tags, 'Coding') || /\b(coder|codestral|devstral|code)\b/i.test(m.name),
   },
   {
-    id: 'reasoning', label: 'Reasoning', hint: 'Thinks before it answers',
+    id: 'reasoning', label: 'Reasoning', hint:'回答前会先思考',
     match: (m) => hasTag(m.tags, 'Reasoning') || /\b(thinking|reasoning|qwq|r1)\b/i.test(m.name),
   },
   {
-    id: 'roleplay', label: 'Roleplay & stories', hint: 'Tuned for characters, roleplay and creative writing',
+    id: 'roleplay', label: '角色扮演与故事', hint: '为角色、角色扮演和创意写作调优',
     match: (m) => hasTag(m.tags, 'RP') || /\b(roleplay|role-play|storytelling|creative writing|rp)\b/i.test(text(m)),
   },
   {
-    id: 'small', label: 'Small & fast', hint: `Runs on modest hardware: ${SMALL_CHAT_GB} GB or less, or tested on a CPU`,
+    id: 'small', label: '小体积快速度', hint: `可在普通硬件上运行：${SMALL_CHAT_GB} GB 以下，或已在 CPU 上测试`,
     match: (m) => !!m.lightweight || (typeof m.sizeGB === 'number' && m.sizeGB > 0 && m.sizeGB <= SMALL_CHAT_GB),
   },
 ]
@@ -69,31 +69,31 @@ const isFast = (b: ModelBundle) => hasTag(b.tags, 'Fast', 'Turbo', 'Lightning') 
 
 export const IMAGE_CATEGORIES: CategoryDef<ModelBundle>[] = [
   {
-    id: 'generate', label: 'Text to image', hint: 'Makes a picture from a prompt (Create, Image)',
+    id: 'generate', label: '文生图', hint: '用提示词生成图片（创作 → 图像）',
     match: (b) => !isAddonBundle(b) && b.workflow !== 'upscale',
   },
   {
-    id: 'edit', label: 'Edit', hint: 'Changes a picture you give it (Create, Edit / Image to Image)',
+    id: 'edit', label:'编辑', hint: '修改你提供的图片（创作 → 编辑 / 图生图）',
     match: (b) => !isAddonBundle(b) && (hasTag(b.tags, 'Edit') || /\bedit\b/i.test(b.name)),
   },
   {
-    id: 'photo', label: 'Photorealistic', hint: 'Looks like a photo',
+    id: 'photo', label: '写实照片风', hint: '看起来像照片',
     match: (b) => hasTag(b.tags, 'Photorealistic') || /\bphoto(real|realistic)?\b/i.test(b.name),
   },
   {
-    id: 'stylized', label: 'Anime & style', hint: 'Anime, illustration and other styles',
-    match: (b) => hasTag(b.tags, 'Anime', 'Stylized', 'Style'),
+    id: 'stylized', label: '动漫与风格', hint: '动漫、插画及其他风格',
+    match: (b) => hasTag(b.tags, 'Anime', 'Stylized', '风格'),
   },
   {
-    id: 'fast', label: 'Fast', hint: 'Few steps, quick results',
+    id: 'fast', label:'快速', hint: '步数少，出图快',
     match: (b) => !isAddonBundle(b) && isFast(b),
   },
   {
-    id: 'enhance', label: 'Enhance', hint: 'Sharpens and enlarges a picture (Create, Enhance)',
+    id: 'enhance', label:'增强', hint: '锐化并放大图片（创作 → 增强）',
     match: (b) => b.workflow === 'upscale' || hasTag(b.tags, 'Upscale', 'Enhance'),
   },
   {
-    id: 'addons', label: 'Add-ons', hint: 'LoRAs, VAEs, prompt helpers and companion files for a model you have',
+    id: 'addons', label:'附加组件', hint: '为你已有模型准备的 LoRA、VAE、提示词助手和配套文件',
     match: isAddonBundle,
   },
 ]
@@ -106,35 +106,35 @@ const isVideoModel = (v: VideoItem) => !v.lane && !isAddonBundle(v.bundle)
 
 export const VIDEO_CATEGORIES: CategoryDef<VideoItem>[] = [
   {
-    id: 't2v', label: 'Text to video', hint: 'Makes a clip from a prompt (Create, Video)',
+    id: 't2v', label: '文生视频', hint: '用提示词生成短片（创作 → 视频）',
     match: (v) => isVideoModel(v) && (hasTag(v.bundle.tags, 'T2V') || !(v.bundle.i2v || hasTag(v.bundle.tags, 'I2V'))),
   },
   {
-    id: 'i2v', label: 'Image to video', hint: 'Brings a picture you give it to life (Create, Image to Video)',
+    id: 'i2v', label: '图生视频', hint: '让你提供的图片动起来（创作 → 图生视频）',
     match: (v) => isVideoModel(v) && (!!v.bundle.i2v || hasTag(v.bundle.tags, 'I2V')),
   },
   {
-    id: 'sound', label: 'With sound', hint: 'The clip comes with its own audio',
+    id: 'sound', label: '带声音', hint: '短片自带音频',
     match: (v) => isVideoModel(v) && hasTag(v.bundle.tags, 'Audio'),
   },
   {
-    id: 'music', label: 'Music', hint: 'Songs with vocals (Create, Music)',
+    id: 'music', label:'音乐', hint: '带人声的歌曲（创作 → 音乐）',
     match: (v) => v.lane === 'Music',
   },
   {
-    id: 'lipsync', label: 'Lip sync', hint: 'A portrait speaks or sings a voice (Create, Lip sync)',
+    id: 'lipsync', label:'唇形同步', hint: '人像开口说话或唱歌（创作 → 唇形同步）',
     match: (v) => v.lane === 'Lip sync',
   },
   {
-    id: 'motion', label: 'Motion', hint: 'A character copies the moves of a video (Create, Motion)',
+    id: 'motion', label: '动作', hint: '角色模仿视频中的动作（创作 → 动作）',
     match: (v) => v.lane === 'Motion',
   },
   {
-    id: 'fast', label: 'Fast', hint: 'Few steps or a light model',
+    id: 'fast', label:'快速', hint: '步数少或模型轻',
     match: (v) => !isAddonBundle(v.bundle) && (isFast(v.bundle) || hasTag(v.bundle.tags, 'Light', 'Low VRAM')),
   },
   {
-    id: 'addons', label: 'Add-ons', hint: 'Speed LoRAs and other files for a model you have',
+    id: 'addons', label:'附加组件', hint: '加速 LoRA 等为你已有模型准备的文件',
     match: (v) => isAddonBundle(v.bundle),
   },
 ]
@@ -159,12 +159,12 @@ export function categoryCounts<T>(items: readonly T[], defs: readonly CategoryDe
 export type SortId = 'recommended' | 'newest' | 'smallest' | 'largest' | 'name'
 
 export const SORTS: { id: SortId; label: string; textOnly?: true }[] = [
-  { id: 'recommended', label: 'Recommended' },
+  { id: 'recommended', label:'推荐' },
   // Only the chat catalog carries a release month.
-  { id: 'newest', label: 'Newest', textOnly: true },
-  { id: 'smallest', label: 'Smallest' },
-  { id: 'largest', label: 'Largest' },
-  { id: 'name', label: 'Name' },
+  { id: 'newest', label: '最新', textOnly: true },
+  { id: 'smallest', label: '最小' },
+  { id: 'largest', label: '最大' },
+  { id: 'name', label:'名称' },
 ]
 
 export function isSortId(v: string): v is SortId {

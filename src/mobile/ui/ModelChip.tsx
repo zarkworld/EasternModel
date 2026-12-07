@@ -14,13 +14,13 @@ export interface ModelChipProps extends Testable {
 }
 
 /** Pure: the accessible name. "Model: Gemma 3 4B. Change model" (DESIGN.md C2.6). */
-export function modelChipName(name: string | null, emptyText = 'Choose a model'): string {
+export function modelChipName(name: string | null, emptyText='选择模型'): string {
   return name ? `Model: ${name}. Change model` : emptyText
 }
 
 /** The model choice in the composer, with a dot for on device or cloud. */
 export function ModelChip(props: ModelChipProps) {
-  const { name, where, onPress, emptyText = 'Choose a model', disabled } = props
+  const { name, where, onPress, emptyText='选择模型', disabled } = props
   return (
     <button
       type="button"

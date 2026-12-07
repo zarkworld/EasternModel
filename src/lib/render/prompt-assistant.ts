@@ -26,8 +26,8 @@ export const FAMILY_LABEL: Record<PromptFamily, string> = {
   'tags-sdxl': 'SDXL (tags)',
   'tags-pony': 'Pony (score tags)',
   prose: 'Natural language',
-  video: 'Video',
-  music: 'Music',
+  video: '视频',
+  music: '音乐',
 }
 
 /** The family of the model a run is for. `modelType` is what the model list
@@ -74,25 +74,25 @@ export const TEMPLATES: Record<PromptFamily, PromptTemplate[]> = {
     { id: 'photo', label: 'Photo', pattern: 'masterpiece, best quality, {k}, photorealistic, natural lighting, sharp focus, detailed skin texture, 85mm, bokeh' },
     { id: 'anime', label: 'Anime', pattern: 'masterpiece, best quality, {k}, anime style, clean lineart, vibrant colors, detailed eyes, soft shading' },
     { id: 'fantasy', label: 'Fantasy art', pattern: 'masterpiece, best quality, {k}, fantasy art, epic composition, dramatic lighting, intricate details, concept art' },
-    { id: 'portrait', label: 'Portrait', pattern: 'masterpiece, best quality, {k}, portrait, looking at viewer, upper body, studio lighting, detailed face' },
+    { id: 'portrait', label:'竖屏', pattern: 'masterpiece, best quality, {k}, portrait, looking at viewer, upper body, studio lighting, detailed face' },
   ],
   'tags-sdxl': [
     { id: 'photo', label: 'Photo', pattern: '{k}, photograph, realistic, natural light, shallow depth of field, 50mm lens, high detail, film grain' },
-    { id: 'cinematic', label: 'Cinematic', pattern: '{k}, cinematic still, dramatic lighting, anamorphic, color graded, atmospheric, wide shot' },
+    { id: 'cinematic', label:'电影感', pattern: '{k}, cinematic still, dramatic lighting, anamorphic, color graded, atmospheric, wide shot' },
     { id: 'anime', label: 'Anime', pattern: '{k}, anime illustration, clean lineart, cel shading, vibrant colors, detailed background' },
-    { id: 'portrait', label: 'Portrait', pattern: '{k}, portrait, close-up, soft key light, rim light, detailed eyes, sharp focus' },
+    { id: 'portrait', label:'竖屏', pattern: '{k}, portrait, close-up, soft key light, rim light, detailed eyes, sharp focus' },
   ],
   'tags-pony': [
     { id: 'anime', label: 'Anime', pattern: `${PONY}, source_anime, {k}, detailed, vibrant colors` },
     { id: 'realistic', label: 'Realistic', pattern: `${PONY}, source_photo, photorealistic, {k}, natural lighting, detailed skin` },
-    { id: 'cartoon', label: 'Cartoon', pattern: `${PONY}, source_cartoon, {k}, bold outlines, flat colors` },
+    { id: 'cartoon', label:'卡通', pattern: `${PONY}, source_cartoon, {k}, bold outlines, flat colors` },
     { id: 'furry', label: 'Furry', pattern: `${PONY}, source_furry, {k}, detailed fur, expressive` },
   ],
   prose: [
     { id: 'photo', label: 'Photo', pattern: 'A photograph of {k}. Natural light, shallow depth of field, shot on a 50mm lens, sharp focus and realistic textures.' },
-    { id: 'cinematic', label: 'Cinematic', pattern: 'A cinematic film still of {k}. Dramatic lighting, anamorphic framing, rich color grading and atmospheric depth.' },
+    { id: 'cinematic', label:'电影感', pattern: 'A cinematic film still of {k}. Dramatic lighting, anamorphic framing, rich color grading and atmospheric depth.' },
     { id: 'illustration', label: 'Illustration', pattern: 'A detailed digital illustration of {k}. Clean line work, vibrant colors and painterly shading.' },
-    { id: 'portrait', label: 'Portrait', pattern: 'A close portrait of {k}. Soft key light from the side, a gentle rim light, detailed eyes, a calm neutral background.' },
+    { id: 'portrait', label:'竖屏', pattern: 'A close portrait of {k}. Soft key light from the side, a gentle rim light, detailed eyes, a calm neutral background.' },
     { id: 'product', label: 'Product', pattern: 'A studio product photo of {k} on a seamless background. Softbox lighting, crisp reflections, high detail.' },
   ],
   video: [

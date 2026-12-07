@@ -98,18 +98,18 @@ export function LongVideoControls({ model, intent }: { model: string; intent: st
     <div className="space-y-2" data-testid="long-video-controls">
       {fast && (
         <Choice<VideoSpeed>
-          label="Speed"
+          label="速度"
           value={s.steps <= 8 && s.cfgScale <= 1.5 ? 'fast' : 'quality'}
           onChange={s.setVideoSpeed}
           options={[
-            { id: 'fast', label: 'Fast · 4 steps', title: 'lightx2v speed LoRAs: 4 steps at cfg 1. Motion can come out a little calmer.' },
-            { id: 'quality', label: 'Quality', title: 'The official template without speed LoRAs. About 10 times slower.' },
+            { id: 'fast', label: '快速 · 4 步', title:'lightx2v 加速 LoRA：cfg 1 下 4 步。动作可能略显平缓。' },
+            { id: 'quality', label:'质量', title:'不含加速 LoRA 的官方模板。约慢 10 倍。' },
           ]}
         />
       )}
       {spec && scenes === 0 && (
         <Slider
-          label={extend ? 'Add' : 'Length'}
+          label={extend ? 'Add' : '时长'}
           min={0}
           max={MAX_LONG_SECONDS}
           step={1}
@@ -128,23 +128,23 @@ export function LongVideoControls({ model, intent }: { model: string; intent: st
       )}
       {spec && !extend && long && scenes === 0 && (
         <Choice<LongVideoMode>
-          label="Made as"
+          label="制作方式"
           value={s.longVideoMode}
           onChange={s.setLongVideoMode}
           options={[
-            { id: 'sections', label: 'Sections', title: `Each ${nativeSeconds} s section continues from the last frames of the one before. Best for action.` },
-            { id: 'one-pass', label: 'One pass', title: 'One run with sliding context windows. Even, but tends to repeat itself.' },
+            { id: 'sections', label:'分区', title: `Each ${nativeSeconds} s section continues from the last frames of the one before. Best for action.` },
+            { id: 'one-pass', label:'单次处理', title:'单次运行，使用滑动上下文窗口。输出均匀，但容易重复。' },
           ]}
         />
       )}
       {spec && long && scenes === 0 && (
         <p className="t-micro text-gray-500" data-testid="long-video-note">
           {extend
-            ? 'Continues from the last frames of the clip, the result is the whole clip, longer.'
+            ? '从片段最后几帧续接，结果包含整段，且更长。'
             // W59 (Discord, 23.11.2026): what the two ways are and when to
             // take which, where they are chosen.
             : s.longVideoMode === 'one-pass'
-              ? 'One pass: the whole length in one run. Keeps the scene even, but motion may repeat. Best for calm scenes.'
+              ? '单次生成：一次跑完整段长度。画面更稳定，但动作可能重复。适合平静的场景。'
               : `Sections: made in ${nativeSeconds} s pieces, each continuing from the last frames of the one before and held to the colours and sharpness of the first. Best for action. One pass keeps calm scenes more even. For a clip that moves on, use Scenes.`}
         </p>
       )}

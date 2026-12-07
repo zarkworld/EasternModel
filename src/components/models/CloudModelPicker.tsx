@@ -40,7 +40,7 @@ export const CLOUD_PICKER_MAX_HEIGHT = 520
 /** What the list is not showing in Cloud mode, and how to get it back (G20:
  *  the silence used to read as "my local models are gone"). */
 export const CLOUD_MODE_LIST_NOTE =
-  'Cloud mode shows hosted models only. Switch the app to Local mode to use Ollama, LM Studio or the LU Engine.'
+  '云模式只显示托管模型。将应用切换到本地模式即可使用 Ollama、LM Studio 或 LU 引擎。'
 
 // A full agent tool set is about 5k tokens of definitions before the
 // conversation starts, so a 4k model calls tools in Chat but cannot carry
@@ -56,8 +56,8 @@ function contextTitle(ctx: number): string | undefined {
 
 const FILTER_LABEL: Record<PickerFilter, string> = {
   marked: UNFILTERED_MARK_LABEL,
-  vision: 'Vision',
-  thinking: 'Thinking',
+  vision: '视觉',
+  thinking: '思考中',
   free: FLASH_MARK_LABEL,
 }
 
@@ -101,7 +101,7 @@ function safeRows(models: AIModel[], paidPlan: boolean | null): PickerRow[] {
   } catch (e) {
     log.error('[CloudModelPicker] building the rows threw, showing bare names', { err: e, modelCount: models.length })
     return models.filter((m) => m.type === 'text').map((model) => ({
-      name: model.name, model, label: displayModelName(model.name), family: 'Other',
+      name: model.name, model, label: displayModelName(model.name), family: '其他',
       mark: null, vision: false, thinking: null, free: null, context: null, rates: null, chatOnly: false, limitedCapacity: false, quietNote: null,
     }))
   }
@@ -138,7 +138,7 @@ function RateControl({ row, open, tabbable, popId, onToggle }: {
         // The row's name stays out of the label on purpose: the row already
         // says it, and a second button carrying it would answer to the same
         // name as the one that picks the model.
-        aria-label="Credit rates"
+        aria-label="积分费率"
         title={`Credit rates of ${row.label}`}
         aria-expanded={open}
         aria-describedby={open ? popId : undefined}
@@ -160,11 +160,11 @@ function RateControl({ row, open, tabbable, popId, onToggle }: {
             <span>{flashMarkTitle(row.free.dailyTokens)}</span>
           ) : row.rates && (
             <>
-              <h4>Credits per 1M tokens</h4>
+              <h4>每百万令牌积分</h4>
               <dl>
-                <dt>Input</dt>
+                <dt>输入</dt>
                 <dd data-rate="input">{formatCreditRate(row.rates.inputPerMillion)}</dd>
-                <dt>Output</dt>
+                <dt>输出</dt>
                 <dd data-rate="output">{formatCreditRate(row.rates.outputPerMillion)}</dd>
               </dl>
             </>
@@ -304,8 +304,8 @@ export function CloudModelPicker({
           aria-autocomplete="list"
           aria-controls={`${uid}-list`}
           aria-activedescendant={visible[cursor] ? optionId(cursor) : undefined}
-          aria-label="Search models"
-          placeholder="Search models"
+          aria-label="搜索模型"
+          placeholder="搜索模型"
           spellCheck={false}
           autoComplete="off"
           value={query}
@@ -336,8 +336,8 @@ export function CloudModelPicker({
               type="button"
               className="lu-picker-text-btn"
               onClick={note.onDismiss}
-              aria-label="Dismiss"
-              title="Dismiss"
+              aria-label="忽略"
+              title="忽略"
             >
               <X size={10} />
             </button>
@@ -346,7 +346,7 @@ export function CloudModelPicker({
       ))}
 
       {chips.length > 0 && (
-        <div className="lu-picker-chips" role="group" aria-label="Narrow the list">
+        <div className="lu-picker-chips" role="group" aria-label="缩小列表范围">
           {chips.map((f) => {
             const Icon = FILTER_ICON[f]
             return (
@@ -368,8 +368,8 @@ export function CloudModelPicker({
 
       {rows.some((r) => r.context !== null) && (
         <div className="lu-picker-cap" aria-hidden="true">
-          <span>Model</span>
-          <span>Context</span>
+          <span>模型</span>
+          <span>上下文</span>
         </div>
       )}
 
@@ -377,7 +377,7 @@ export function CloudModelPicker({
         ref={listRef}
         id={`${uid}-list`}
         role="listbox"
-        aria-label="Models"
+        aria-label="模型"
         className="lu-picker-list"
         onScroll={(e) => {
           // The rates follow their question mark while the list scrolls, and
@@ -429,7 +429,7 @@ export function CloudModelPicker({
                   {row.chatOnly && (
                     <span
                       className="t-micro lu-picker-tag"
-                      title="This model does not support tool calling, so Agent and Code mode cannot use it"
+                      title="此模型不支持工具调用，因此代理和代码模式无法使用"
                       data-mark="chat-only"
                     >
                       Chat only
@@ -480,15 +480,15 @@ export function CloudModelPicker({
                     ) : lead}
                     <span className="lu-picker-fill" />
                     <span className="lu-picker-icons">
-                      <span title={row.vision ? 'Reads images' : undefined} data-icon={row.vision ? 'vision' : undefined}>
-                        {row.vision && <Eye size={14} aria-label="Reads images" />}
+                      <span title={row.vision ? '可读取图片' : undefined} data-icon={row.vision ? 'vision' : undefined}>
+                        {row.vision && <Eye size={14} aria-label="可读取图片" />}
                       </span>
                       <span
                         title={row.thinking === 'always' ? 'Always thinks before it answers'
                           : row.thinking === 'toggle' ? 'Can think before it answers' : undefined}
                         data-icon={row.thinking ? 'thinking' : undefined}
                       >
-                        {row.thinking && <Lightbulb size={14} aria-label="Thinks before it answers" />}
+                        {row.thinking && <Lightbulb size={14} aria-label="回答前会先思考" />}
                       </span>
                     </span>
                     {/* Only a context window the server stated is printed. A
@@ -536,7 +536,7 @@ export function CloudModelPicker({
           </span>
         )}
         <span className="lu-picker-keys" aria-hidden="true">
-          <kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>Enter</kbd><kbd>Esc</kbd>
+          <kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>回车</kbd><kbd>Esc</kbd>
         </span>
       </div>
     </div>

@@ -2,7 +2,7 @@
  * SLOT in C1, filled by strand 6 (Remote and resilience).
  *
  * R1 Remote desktop is not a route. It is the second segment of /chats
- * ("On this phone" / "Remote desktop", C1.2). Strand 1 renders
+ * ("在此手机上" / "Remote desktop", C1.2). Strand 1 renders
  * <RemoteHome /> in the list area while that segment is chosen.
  *
  * From mobile-docs/design/DESIGN.md:
@@ -22,7 +22,7 @@
  *   match." Sitzung beendet (Desktop hat neu gestartet): "The desktop ended the session. Scan the new code."
  *   Die Remote-Chats bleiben lesbar.
  *
- * The sentences for "not reachable", "wrong code" and "session ended" are
+ * The sentences for "无法连接", "wrong code" and "session ended" are
  * the ones of the logic layer (remote/remoteErrors.ts), which name the next
  * step; REMOTE-PROTOKOLL.md section 10 asks the screens not to invent others.
  */
@@ -245,7 +245,7 @@ function Connected() {
   const connection = useRemote((s) => s.connection)
   const chats = useRemote((s) => s.chats)
   const features = useRemote((s) => s.features)
-  // The first time the computer is there: once "Get notified when your computer is done?".
+  // The first time the computer is there: once "电脑完成时通知你？".
   // A moment later: the connect page leaves first, and "Connected" is seen before the question.
   useEffect(() => {
     const timer = window.setTimeout(() => void offerRemoteNotices(nav.confirm), 900)

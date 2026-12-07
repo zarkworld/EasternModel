@@ -53,7 +53,7 @@ export function MlxMediaSettings() {
 
   const imageEngine = media.engines.image
   const videoEngine = media.engines.video
-  const loadedRepo = imageEngine?.modelLoaded ? (imageEngine.modelRepo ?? 'An image model') : null
+  const loadedRepo = imageEngine?.modelLoaded ? (imageEngine.modelRepo ?? '一个图像模型') : null
 
   const installed = [...media.image.models, ...media.video.models].filter((m) => m.installed)
   const installedBytes = installed.reduce((sum, m) => sum + m.sizeBytes, 0)
@@ -73,7 +73,7 @@ export function MlxMediaSettings() {
 
   const engineState = (kind: 'image' | 'video'): string => {
     if (kind === 'image') {
-      if (imageEngine?.broken) return 'The engine on this Mac is incomplete. Setting it up again repairs it.'
+      if (imageEngine?.broken) return '这台 Mac 上的引擎不完整。重新设置即可修复。'
       if (!imageEngine?.installed) {
         // Only the second engine is here. It came with a quantized pack, and
         // the first one comes with the first model that needs it.
@@ -83,10 +83,10 @@ export function MlxMediaSettings() {
       }
       // The engine's own account of why it stopped, until the next start.
       if (imageEngine.startError) return `Set up, but it stopped: ${imageEngine.startError}`
-      return imageEngine.running ? 'Set up and running.' : 'Set up. It starts with the first image.'
+      return imageEngine.running ? '已设置并正在运行。' : '已设置。首次生成图片时启动。'
     }
     if (!videoEngine?.mlxInstalled) return ENGINE_SETUP.video
-    return videoEngine.mlxVersion ? `Set up, MLX ${videoEngine.mlxVersion}.` : 'Set up.'
+    return videoEngine.mlxVersion ? `Set up, MLX ${videoEngine.mlxVersion}.` : '已设置。'
   }
 
   const engineRow = (kind: 'image' | 'video', lane: MlxLane) => (
@@ -97,7 +97,7 @@ export function MlxMediaSettings() {
         <p className={ROW_TEXT}>
           {lane.unsupported
             ?? (lane.engineInstall
-              ? (mlxProgressText(lane.engineInstall) || 'Setting up. This keeps running if you close Settings.')
+              ? (mlxProgressText(lane.engineInstall) || '正在设置。关闭设置也会继续运行。')
               : engineState(kind))}
         </p>
       </div>
@@ -132,10 +132,10 @@ export function MlxMediaSettings() {
       <div className={ROW} data-mlx-row="models">
         <Boxes size={ICON_SM} className="shrink-0 text-gray-400 dark:text-gray-500" />
         <div className="flex-1 min-w-0">
-          <p className={ROW_TITLE}>Models</p>
+          <p className={ROW_TITLE}>模型</p>
           <p className={ROW_TEXT}>
             {!media.loaded
-              ? 'Reading your installed models…'
+              ? '正在读取你已安装的模型…'
               : installed.length === 0
                 ? 'None installed yet. Image and video models are installed and removed in the Model Manager.'
                 : `${countLabel(installed.length, 'model')} installed, ${formatBytes(installedBytes)}. Install and remove them in the Model Manager.`}
@@ -155,11 +155,11 @@ export function MlxMediaSettings() {
       <div className={ROW} data-mlx-row="memory">
         <MemoryStick size={ICON_SM} className="shrink-0 text-gray-400 dark:text-gray-500" />
         <div className="flex-1 min-w-0">
-          <p className={ROW_TITLE}>Memory</p>
+          <p className={ROW_TITLE}>记忆</p>
           <p className={ROW_TEXT}>
             {loadedRepo
               ? `${loadedRepo} is loaded and holds memory. The engine lets go of it on its own after a while.`
-              : 'No image model is held in memory right now.'}
+              : '当前没有图像模型驻留内存。'}
           </p>
         </div>
         <button onClick={() => { void freeMemory() }} className="lu-control shrink-0" disabled={!loadedRepo || freeing}>
@@ -171,12 +171,12 @@ export function MlxMediaSettings() {
         <div className={ROW} data-mlx-row="storage">
           <HardDrive size={ICON_SM} className="shrink-0 text-gray-400 dark:text-gray-500" />
           <div className="flex-1 min-w-0">
-            <p className={ROW_TITLE}>Storage</p>
-            <p className={ROW_TEXT}>Video models</p>
+            <p className={ROW_TITLE}>存储</p>
+            <p className={ROW_TEXT}>视频模型</p>
             <p className="t-micro font-mono text-gray-600 dark:text-gray-300 break-all">{videoEngine.modelsRoot}</p>
             {videoEngine.outputsRoot && (
               <>
-                <p className={ROW_TEXT}>Videos you make</p>
+                <p className={ROW_TEXT}>你制作的视频</p>
                 <p className="t-micro font-mono text-gray-600 dark:text-gray-300 break-all">{videoEngine.outputsRoot}</p>
               </>
             )}
@@ -189,10 +189,10 @@ export function MlxMediaSettings() {
       <div className={ROW} data-mlx-row="loras">
         <Layers size={ICON_SM} className="shrink-0 text-gray-400 dark:text-gray-500" />
         <div className="flex-1 min-w-0">
-          <p className={ROW_TITLE}>LoRAs</p>
+          <p className={ROW_TITLE}>LoRA</p>
           <p className={ROW_TEXT}>
             {!loras.loaded
-              ? 'Reading your LoRA folder…'
+              ? '正在读取你的 LoRA 文件夹…'
               : loras.loras.length === 0
                 ? `None yet. Put .safetensors files into this folder. The LoRA stack in Create lists them for ${MAC_LORA_MODELS}.`
                 : `${countLabel(loras.loras.length, 'LoRA')} in this folder. The LoRA stack in Create lists them for ${MAC_LORA_MODELS}.`}

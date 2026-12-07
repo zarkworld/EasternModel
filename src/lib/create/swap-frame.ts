@@ -52,17 +52,17 @@ export function swapFrameCredits(width: number, height: number, people: number, 
 /** What is missing before the frame step can start, as a sentence for the
  *  customer. */
 export function swapFrameProblem(req: SwapFrameRequest): string | null {
-  if (!req.frame) return 'Add the original video first.'
+  if (!req.frame) return '请先添加原视频。'
   if (!req.figures.length || req.figures.some((f) => !f.imageUrl)) {
     const missing = req.figures.findIndex((f) => !f.imageUrl)
-    return missing <= 0 ? 'Add a photo of the new person.' : `Add a photo for person ${missing + 1}, or remove that person.`
+    return missing <= 0 ? '添加新人物照片。' : `Add a photo for person ${missing + 1}, or remove that person.`
   }
   if (req.figures.length > swapMaxPeople(req.model)) {
     return swapMaxPeople(req.model) === 1
       ? 'This model replaces one person. Use SCAIL-2 for up to 3 people, or remove the others.'
       : `This model replaces at most ${swapMaxPeople(req.model)} people.`
   }
-  if (req.figures.some((f) => f.role.length > 200)) return 'Keep each role under 200 characters.'
+  if (req.figures.some((f) => f.role.length > 200)) return '每个角色请控制在 200 字以内。'
   if (!req.consent) return SWAP_CONSENT_MISSING
   return null
 }
@@ -122,7 +122,7 @@ export interface SwapFrameDeps {
 export async function runSwapFrame(req: SwapFrameRequest, deps: SwapFrameDeps): Promise<CloudJob> {
   const problem = swapFrameProblem(req)
   if (problem) throw new Error(problem)
-  deps.onStep?.('Uploading…')
+  deps.onStep?.('正在上传…')
   const framePath = await deps.uploadInput(dataUrlToBlob(req.frame!.url), 'source')
   const figurePaths: string[] = []
   // Only head and hair as the editor's face reference, else it takes over the
@@ -130,7 +130,7 @@ export async function runSwapFrame(req: SwapFrameRequest, deps: SwapFrameDeps): 
   const crop = deps.cropFace ?? headCropPhoto
   for (const f of req.figures) figurePaths.push(await deps.uploadInput(await crop(dataUrlToBlob(f.imageUrl!)), 'source'))
   if (deps.signal?.aborted) throw new Error('Canceled.')
-  deps.onStep?.('Building the first frame…')
+  deps.onStep?.('正在生成首帧…')
   const { id } = await deps.submitCloudJob(swapFrameSubmit(framePath, figurePaths, req))
   // A Cancel during the submit found no id yet: the job just taken is
   // canceled at once, so its credits go back (as runCloudJob in engine.ts).

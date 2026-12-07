@@ -32,7 +32,7 @@ export function stripLine(watchers: readonly Watcher[], hints: readonly WatcherH
 
 /** The right-hand words of one row. Pure. */
 export function rowState(w: Watcher, now: number): string {
-  if (w.running_since) return 'running now'
+  if (w.running_since) return '正在运行'
   const last = w.runs[0]
   const lastText = last ? `last ${whenText(last.at, now)} ${last.status}` : 'not run yet'
   if (w.paused) return `paused · ${lastText}`
@@ -79,7 +79,7 @@ export function WatcherStrip() {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          title={open ? 'Hide the watchers' : 'Show the watchers'}
+          title={open ? '隐藏监视器' : '显示监视器'}
           className="flex items-center gap-1.5 px-1 py-0.5 t-micro text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors max-w-full"
         >
           <Clock3 size={10} className={`shrink-0 ${watchers.some((w) => w.running_since) ? 'text-blue-400' : ''}`} />
@@ -100,7 +100,7 @@ export function WatcherStrip() {
                 <button
                   type="button"
                   className={act}
-                  title={w.paused ? 'Resume' : 'Pause'}
+                  title={w.paused ? '继续' : '暂停'}
                   aria-label={w.paused ? `Resume ${w.name}` : `Pause ${w.name}`}
                   onClick={() => call('watchers_update', { id: w.id, patch: { paused: !w.paused } })}
                 >
@@ -110,7 +110,7 @@ export function WatcherStrip() {
               <button
                 type="button"
                 className={`${act} ${confirming === w.id ? '!text-red-500' : ''}`}
-                title={confirming === w.id ? 'Click again to delete' : 'Delete'}
+                title={confirming === w.id ? '再次点击以删除' : '删除'}
                 aria-label={confirming === w.id ? `Click again to delete ${w.name}` : `Delete ${w.name}`}
                 onClick={() => { if (confirming === w.id) { setConfirming(null); call('watchers_delete', { id: w.id }) } else setConfirming(w.id) }}
               >
@@ -123,8 +123,8 @@ export function WatcherStrip() {
               <span className="w-1.5 h-1.5 shrink-0" />
               <span className="w-24 shrink-0 tabular-nums">{h.was_next ? whenText(h.was_next, now) : '—'}</span>
               <span className="min-w-0 truncate">{h.name}</span>
-              <span className="flex-1 min-w-0 truncate">ended when LU quit, not caught up</span>
-              <button type="button" className={act} title="Dismiss" aria-label={`Dismiss the note about ${h.name}`} onClick={() => call('watchers_dismiss_hint', { id: h.id })}>
+              <span className="flex-1 min-w-0 truncate">LU 退出时结束，未赶上</span>
+              <button type="button" className={act} title="忽略" aria-label={`Dismiss the note about ${h.name}`} onClick={() => call('watchers_dismiss_hint', { id: h.id })}>
                 <X size={11} />
               </button>
             </div>

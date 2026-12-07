@@ -74,7 +74,7 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Prop
           )}
           <button
             onClick={() => setArgsOpen((v) => !v)}
-            title={argsOpen ? 'Hide arguments' : 'Show arguments'}
+            title={argsOpen ? '隐藏参数' : '显示参数'}
             className="shrink-0 p-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <ChevronDown

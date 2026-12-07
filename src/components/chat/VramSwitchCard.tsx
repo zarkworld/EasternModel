@@ -27,35 +27,35 @@ function copyFor(phase: HandoffPhase | null, kind: 'image' | 'video' | null, det
   const what = kind === 'video' ? 'video' : 'image'
   switch (phase) {
     case 'deciding':
-      return { text: 'Checking VRAM…' }
+      return { text: '正在检查显存…' }
     case 'freeing_vram':
       return {
-        text: 'Freeing VRAM for the ' + what + ' model',
+        text:'正在为以下项目释放显存' + what + ' model',
         sub: detail ? `unloading ${detail} (chat is preserved)` : 'unloading the chat model (chat is preserved)',
       }
     case 'loading_image_model':
-      return { text: `Loading the ${what} model…`, sub: 'starting ComfyUI if needed. This can take a moment' }
+      return { text: `Loading the ${what} model…`, sub: '需要时启动 ComfyUI。这可能需要一会儿' }
     case 'generating':
       return {
         text: `Generating the ${what}…`,
         // Only call it a "VRAM swap" when we actually evicted the chat model.
         // No eviction (models co-exist) → just an honest timing hint.
-        sub: evicted ? 'VRAM swap in progress, usually 30-90s (longer on a cold start)' : 'usually 30-90s (longer on a cold start)',
+        sub: evicted ? '正在交换显存，通常 30-90 秒（冷启动更久）' : 'usually 30-90s (longer on a cold start)',
       }
     case 'restoring_text':
       // Nothing was evicted → the chat model stayed resident, so don't claim a
       // restore; just show a brief "finishing" beat before done.
       return evicted
-        ? { text: 'Restoring the chat model', sub: detail ? `reloading ${detail}` : 'reloading into VRAM' }
+        ? { text:'正在恢复聊天模型', sub: detail ? `reloading ${detail}` : '正在重新加载到显存' }
         : { text: `Finishing the ${what}…` }
     case 'done':
-      return { text: evicted ? 'Chat model restored' : 'Done', done: true }
+      return { text: evicted ? '聊天模型已恢复' : '完成', done: true }
     case 'error':
       return evicted
-        ? { text: 'VRAM swap interrupted', sub: 'the chat model is being restored', done: true }
-        : { text: 'Generation interrupted', done: true }
+        ? { text:'显存切换被中断', sub: 'the chat model is being restored', done: true }
+        : { text:'生成被中断', done: true }
     default:
-      return { text: 'Working…' }
+      return { text: '处理中…' }
   }
 }
 

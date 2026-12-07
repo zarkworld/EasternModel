@@ -3,7 +3,7 @@ import { cx, riskProps, testProps, type RiskMarked, type Testable } from './comm
 import { Icon, type IconType } from './Icon'
 
 /**
- * `apple` is the button "Sign in with Apple" and nothing else: black on a light page, white on a dark one, as Apple asks.
+ * `apple` is the button "使用 Apple 登录" and nothing else: black on a light page, white on a dark one, as Apple asks.
  * `link` is a quiet offer in the accent colour without a frame, as wide as its words (round 57): the one way on
  * that is not the point of the screen, under an empty state for example. Still a 44 px target.
  */

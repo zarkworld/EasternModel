@@ -73,7 +73,7 @@ export function batchPickNote(pick: BatchPick): string | null {
   if (pick.skipped > 0) {
     parts.push(
       pick.accepted.length === 0 && pick.over === 0
-        ? 'That file type is not supported. Use PNG, JPG or WebP.'
+        ? '不支持该文件类型。请使用 PNG、JPG 或 WebP。'
         : `${pick.skipped} ${pick.skipped === 1 ? 'file is not an image and was' : 'files are not images and were'} skipped.`,
     )
   }
@@ -245,7 +245,7 @@ export async function runBatch<T extends { name: string }>(
       // this image. It stays in the list like the ones behind it.
       statuses[i] = 'waiting'
     } else {
-      const error = out.error ?? 'No result came back.'
+      const error = out.error ?? '没有返回结果。'
       statuses[i] = 'failed'
       failed.push({ name: entries[i].name, error })
       sameError = error === lastError ? sameError + 1 : 1
@@ -294,7 +294,7 @@ export function batchSummary(r: BatchReport): string | null {
   const rest = r.left === 1 ? 'The last image was' : `The other ${r.left} were`
   switch (r.stop) {
     case 'cancelled':
-      parts.push(r.left > 0 ? `Stopped. ${rest} not started.` : 'Stopped.')
+      parts.push(r.left > 0 ? `Stopped. ${rest} not started.` : '已停止。')
       break
     case 'credits':
       parts.push(`There were not enough credits to go on. ${rest} not started and nothing was charged for them.`)
@@ -312,6 +312,6 @@ export function batchSummary(r: BatchReport): string | null {
       parts.push(`The same error came back ${SAME_ERROR_LIMIT} times, so ${rest.replace(/^The/, 'the')} not started. Error: ${sentence(r.stopDetail ?? 'unknown')}`)
       break
   }
-  if (r.pending.length > 0) parts.push('What is left stays ready, hit Create to run it.')
+  if (r.pending.length > 0) parts.push('剩余部分会保持就绪，点「创作」即可运行。')
   return parts.join(' ')
 }

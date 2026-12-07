@@ -6,7 +6,7 @@ import { readEntry, writeEntry } from '../../lib/settings-stores'
 import { sameValue } from '../../lib/settings-catalog'
 
 const OUTCOME: Record<SettingsAuditRow['outcome'], string> = {
-  applied: 'changed', declined: 'declined', timeout: 'no answer', refused: 'refused', undone: 'undone', failed: 'failed',
+  applied: 'changed', declined: 'declined', timeout: '无回答', refused: 'refused', undone: 'undone', failed: 'failed',
 }
 
 const btn = 'flex items-center gap-1 px-2 py-0.5 rounded t-micro text-gray-700 dark:text-gray-300 bg-gray-500/10 hover:bg-gray-500/15 border border-gray-500/20 transition-colors'
@@ -27,7 +27,7 @@ export function AgentChangeLog() {
   const markUndone = useSettingsAuditStore((s) => s.markUndone)
   const [limit, setLimit] = useState(20)
   if (rows.length === 0) {
-    return <p className="t-micro text-gray-500 dark:text-gray-400" data-testid="agent-change-log-empty">The agent has not asked to change anything yet.</p>
+    return <p className="t-micro text-gray-500 dark:text-gray-400" data-testid="agent-change-log-empty">智能体尚未请求更改任何内容。</p>
   }
   return (
     <div data-testid="agent-change-log" className="space-y-1">
@@ -60,8 +60,8 @@ export function AgentChangeLog() {
         })}
       </ul>
       <div className="flex items-center gap-2 pt-1">
-        {rows.length > limit && <button type="button" className={btn} onClick={() => setLimit((l) => l + 50)}>Show more</button>}
-        <button type="button" className={btn} onClick={() => clear()}>Clear the list</button>
+        {rows.length > limit && <button type="button" className={btn} onClick={() => setLimit((l) => l + 50)}>显示更多</button>}
+        <button type="button" className={btn} onClick={() => clear()}>清空列表</button>
       </div>
     </div>
   )

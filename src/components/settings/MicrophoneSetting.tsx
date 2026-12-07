@@ -72,7 +72,7 @@ export function MicrophoneSetting({ coversVoice }: Props) {
     }
   }
 
-  const use = coversVoice ? 'Used for dictation in chat and for Voice.' : 'Used for dictation in chat.'
+  const use = coversVoice ? '用于聊天听写和语音。' : '用于聊天听写。'
 
   return (<>
     <div className="flex items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export function MicrophoneSetting({ coversVoice }: Props) {
         onChange={(e) => chooseMicrophone(e.target.value, mics.find((m) => m.deviceId === e.target.value)?.label ?? '')}
         className="max-w-[210px] px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 focus:outline-none disabled:opacity-50"
       >
-        <option value="">System default</option>
+        <option value="">系统默认</option>
         {mics.map((m) => <option key={m.deviceId} value={m.deviceId}>{m.label}</option>)}
         {absent && micLabel && (
           <option value={micId}>{named ? `${micLabel} (not connected)` : micLabel}</option>
@@ -97,9 +97,9 @@ export function MicrophoneSetting({ coversVoice }: Props) {
     </div>
     <p data-testid="settings-microphone-hint" className={hintCls}>
       {!supported
-        ? 'This window cannot access a microphone.'
+        ? '此窗口无法访问麦克风。'
         : absent && named
-          ? `${use} ${micLabel || 'The chosen microphone'} is not connected, so the system default is used until it is back.`
+          ? `${use} ${micLabel || '所选麦克风'} is not connected, so the system default is used until it is back.`
           : named || !listed
             ? use
             : `${use} Your microphones are listed by name once this app may use the microphone.`}

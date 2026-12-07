@@ -210,7 +210,7 @@ export async function fetchGalleryItemBlob(item: GalleryItem): Promise<Blob> {
     try {
       return await localFileBlob(item.localPath)
     } catch {
-      throw new Error('This render is no longer on disk. Pick another one, or upload the file from disk.')
+      throw new Error('此渲染已不在磁盘上。请选另一个，或从磁盘上传文件。')
     }
   }
   const tryFetch = blobFromUrl
@@ -226,7 +226,7 @@ export async function fetchGalleryItemBlob(item: GalleryItem): Promise<Blob> {
       throw new Error(platformText('cloudCopyGone'))
     }
     if (!item.remoteUrl && !item.dataUrl) {
-      throw new Error('This image lives in your local ComfyUI output, which is not running right now. Switch to Local (or start ComfyUI) to use it, or upload the file from disk.')
+      throw new Error('此图片位于你本地 ComfyUI 的输出中，而它当前未运行。切换到本地（或启动 ComfyUI）以使用它，或从磁盘上传文件。')
     }
     throw err
   }

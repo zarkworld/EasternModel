@@ -117,10 +117,10 @@ function CloudTeaserSection({ onOpen }: { onOpen: () => void }) {
           onClick={() => open()}
           data-testid="picker-lu-cloud"
           className="w-full flex items-center gap-1.5 px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors"
-          title="Runs on LU Cloud, tap to see plans"
+          title="在 LU 云端运行，点击查看套餐"
         >
           <Cloud size={10} className="text-violet-500 dark:text-violet-200 shrink-0" />
-          <span className="t-micro text-gray-500 dark:text-gray-400">LU Cloud</span>
+          <span className="t-micro text-gray-500 dark:text-gray-400">LU 云端</span>
         </button>
       ) : (
         <div className="px-2.5 pt-2 pb-0.5 flex items-center gap-1">
@@ -135,20 +135,20 @@ function CloudTeaserSection({ onOpen }: { onOpen: () => void }) {
             key={m.name}
             onClick={() => open(m.name)}
             className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors"
-            title="Runs on LU Cloud, tap to see plans"
+            title="在 LU 云端运行，点击查看套餐"
           >
             <Cloud size={10} className="text-violet-500 dark:text-violet-200 shrink-0" />
             <span className="t-micro text-gray-400 truncate">
               {('displayName' in m && m.displayName) || displayModelName(m.name)}
             </span>
-            <span className="ml-auto text-[0.5rem] text-violet-500 dark:text-violet-200">Cloud</span>
+            <span className="ml-auto text-[0.5rem] text-violet-500 dark:text-violet-200">云端</span>
           </button>
       ))}
       {cloudChat.length > 0 && cloudMore > 0 && (
         <button
           onClick={() => open()}
           className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors"
-          title="See the whole hosted catalogue"
+          title="查看完整的云端目录"
         >
           <span className="t-micro text-gray-500">
             {cloudMore} more cloud {cloudMore === 1 ? 'model' : 'models'}, see them all
@@ -292,7 +292,7 @@ function LmStudioStatusLine({ onStarted, onServerOff }: { onStarted: () => void;
     return () => { cancelled = true; clearTimeout(timer) }
   }, [])
 
-  // "Starting" is a promise with an end: a server that has not answered by
+  // "启动中" is a promise with an end: a server that has not answered by
   // then gets its Start button back. The line keeps following it either way.
   useEffect(() => {
     if (!starting) return
@@ -324,7 +324,7 @@ function LmStudioStatusLine({ onStarted, onServerOff }: { onStarted: () => void;
       // Error oder sonst etwas.
       const detail = detailOf(e)
       startAsked.current = false
-      setStartError(detail ? detail.slice(0, 80) : 'Start failed')
+      setStartError(detail ? detail.slice(0, 80) : '启动失败')
       setStarting(false)
     }
   }
@@ -357,8 +357,8 @@ function LmStudioStatusLine({ onStarted, onServerOff }: { onStarted: () => void;
 
 /** What the LM Studio line reads in each of its three states. */
 export function lmStudioLineText(modelCount: number, starting: boolean, failed: boolean): string {
-  if (starting) return 'LM Studio server starting'
-  if (failed) return 'LM Studio server did not start'
+  if (starting) return 'LM Studio 服务器正在启动'
+  if (failed) return 'LM Studio 服务器未启动'
   return `LM Studio server off, ${modelCount} ${modelCount === 1 ? 'model' : 'models'} on disk`
 }
 
@@ -367,8 +367,8 @@ export function lmStudioLineText(modelCount: number, starting: boolean, failed: 
  *  Studio takes that slot over. */
 export function lmStudioStartTitle(replacesBuiltinEngine: boolean): string {
   return replacesBuiltinEngine
-    ? 'Start the LM Studio server to pick its models here. This also makes LM Studio your local chat backend in place of the LU Engine. You can switch back under Settings, AI Backends, Providers.'
-    : 'Start the LM Studio server to pick its models here.'
+    ? '启动 LM Studio 服务即可在此选择它的模型。这还会让 LM Studio 取代 LU 引擎成为你的本地聊天后端。可在 设置 → AI 后端 → 服务商 中切换回来。'
+    : '启动 LM Studio 服务即可在此选择它的模型。'
 }
 
 // ── Badge configs ─────────────────────────────────────────────
@@ -386,8 +386,8 @@ const TYPE_LABEL: Record<string, string> = {
 }
 
 const PROVIDER_BADGE: Record<string, { label: string; color: string }> = {
-  ollama: { label: 'Ollama', color: 'text-emerald-400/70' },
-  openai: { label: 'Cloud', color: 'text-sky-400/70' },
+  ollama: { label:'Ollama', color: 'text-emerald-400/70' },
+  openai: { label:'云端', color: 'text-sky-400/70' },
   anthropic: { label: 'Claude', color: 'text-violet-400/70' },
 }
 
@@ -418,10 +418,10 @@ function getProviderBadge(model: AIModel) {
 
 // Family display order, Qwen/Gemma/Llama surface first since they're
 // the most common local-chat picks; cloud-only families (Claude/GPT)
-// come after the local ones; 'Other' always last.
+// come after the local ones; '其他' always last.
 const FAMILY_ORDER: string[] = [
   'Qwen', 'Gemma', 'Llama', 'Mistral', 'DeepSeek', 'Phi', 'Hermes',
-  'Dolphin', 'GLM', 'gpt-oss', 'Yi', 'Command',
+  'Dolphin', 'GLM', 'gpt-oss', 'Yi', '命令',
   'Claude', 'GPT / o-series', 'Gemini', 'Grok',
 ]
 
@@ -462,7 +462,7 @@ export function splitEntryRows(textModels: AIModel[]): {
   for (const m of textModels) {
     const entry = 'providerEntry' in m ? m.providerEntry : undefined
     if (!entry) { slotRows.push(m); continue }
-    const name = (('providerName' in m && m.providerName) || '').trim() || 'OpenAI compatible'
+    const name = (('providerName' in m && m.providerName) || '').trim() || 'OpenAI 兼容'
     const g = byEntry.get(entry)
     if (g) g.models.push(m)
     else byEntry.set(entry, { name, models: [m] })
@@ -633,8 +633,8 @@ export function toolBadgeTitle(model: AIModel, support: ToolSupport = 'native'):
   // small Ollama models have run Agent and Code since 2.5.3, and it is the same
   // trick LU Cloud does server-side for the unrestricted fine-tunes.
   const how = support === 'hermes'
-    ? 'Drives tools through the prompt, because this model has no native function-calling channel. Agent and Code work'
-    : 'Supports tool calling (Agent, Code, and tools in Chat)'
+    ? '通过提示词驱动工具，因为此模型没有原生函数调用通道。代理和代码可用'
+    : '支持工具调用（代理、代码，以及聊天中的工具）'
   if (ctx > 0 && ctx < TIGHT_CONTEXT) {
     // Eine Schreibweise fuer jedes Kontextfenster, aus lib/formatters. Hier
     // stand `Math.round(ctx / 1024)}k`: klein geschrieben und gerundet, also
@@ -710,7 +710,7 @@ function lmsLoadContextNow(model: AIModel): number {
 // The switch follows the rule in lib/load-switch.ts: while it loads it is its
 // own Cancel, while it unloads there is nothing to click, and while another
 // row's switch runs it is off. A cancelled load the backend has not let go of
-// is "Cancelling": not off yet, and never on.
+// is "正在取消": not off yet, and never on.
 function LoadToggle({ loaded: listed, state, onClick }: { loaded: boolean; state: LoadSwitchState; onClick: () => void }) {
   const cancels = state === 'cancel'
   const cancelling = state === 'cancelling'
@@ -727,12 +727,12 @@ function LoadToggle({ loaded: listed, state, onClick }: { loaded: boolean; state
       data-testid="load-toggle"
       data-state={cancels ? 'cancel' : cancelling ? 'cancelling' : busy ? 'busy' : loaded ? 'on' : 'off'}
       title={cancels
-        ? 'Loading. Click to cancel'
+        ? '正在加载。点击取消'
         : cancelling
-          ? 'Cancelling. Waiting until the model has left memory'
+          ? '正在取消。等待模型离开内存'
           : loaded
-            ? 'Loaded in VRAM. Click to unload (Off)'
-            : 'Not loaded. Click to load into VRAM (On)'}
+            ? '已加载到显存。点击卸载（关）'
+            : '未加载。点击加载到显存（开）'}
       className={`flex items-center gap-0.5 pl-1 pr-1.5 py-0.5 rounded text-[0.5rem] font-semibold uppercase tracking-wide transition-colors disabled:opacity-40 ${
         loaded
           ? 'text-emerald-400 bg-emerald-500/[0.12] hover:bg-emerald-500/20'
@@ -740,7 +740,7 @@ function LoadToggle({ loaded: listed, state, onClick }: { loaded: boolean; state
       }`}
     >
       {busy ? <Loader2 size={9} className="animate-spin" /> : <Power size={9} />}
-      <span>{cancels ? 'Cancel' : cancelling ? 'Cancelling' : busy ? '…' : loaded ? 'On' : 'Off'}</span>
+      <span>{cancels ? 'Cancel' : cancelling ? '正在取消' : busy ? '…' : loaded ? 'On' : '关'}</span>
     </button>
   )
 }
@@ -760,8 +760,8 @@ function SwitchNoteLine({ testId, note, onDismiss }: { testId: string; note: Swi
       <span className="flex-1 min-w-0 leading-snug">{note.text}</span>
       <button
         onClick={onDismiss}
-        aria-label="Dismiss"
-        title="Dismiss"
+        aria-label="忽略"
+        title="忽略"
         className="shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
       >
         <X size={10} />
@@ -802,12 +802,12 @@ export interface ModelSelectorProps {
 /** What the picker button reads while no chat model is picked. In Cloud mode
  *  that is the normal state of a new account: the app never picks a hosted
  *  model by itself (lib/active-model-mode). */
-const NO_MODEL_LABEL = 'Choose a model'
+const NO_MODEL_LABEL = '选择模型'
 /** The first line of the menu while nothing is picked, in the words of the
  *  web app. One wording for both reasons the line can stand there. */
-export const CHOOSE_TO_SEND = 'Choose a model to send your message.'
+export const CHOOSE_TO_SEND = '选择模型以发送消息。'
 /** Added to it, in the same line, after a send was tried without a model. */
-export const MESSAGE_IS_KEPT = 'Your text and attachments are kept.'
+export const MESSAGE_IS_KEPT = '你的文字和附件已保留。'
 /** The line when a send is waiting and the list holds no model at all. */
 export const NO_MODEL_LISTED = `Your message needs a chat model, and none is listed yet. ${MESSAGE_IS_KEPT}`
 
@@ -945,7 +945,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
   // for it (lib/lmstudio-ended-loads.ts). A model that was seen to be gone
   // after that is left out: the list may be from the second the model sat in
   // memory before the unload of a cancelled load took it, and the row read
-  // "On" for a second after "Cancelling" (hand test, 11.10.2026).
+  // "On" for a second after "正在取消" (hand test, 11.10.2026).
   const [lmsListed, setLmsListed] = useState<{ ids: Set<string>; asked: number }>({ ids: new Set(), asked: 0 })
   const setLmsLoaded = useCallback((list: Iterable<string>, asked: number) => {
     const ids = [...list]
@@ -1319,10 +1319,10 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
       await stopBundledEngine()
       const after = await readLuEnginePath()
       setLuLoadedPath(after)
-      if (after) setSelectError('The LU Engine is still running, so its model was not unloaded.')
+      if (after) setSelectError('LU 引擎仍在运行，因此其模型未被卸载。')
     } catch (e) {
       log.warn('[picker] LU Engine unload failed', { err: e })
-      setSelectError('The LU Engine did not stop, so its model may still be loaded.')
+      setSelectError('LU 引擎未停止，其模型可能仍处于加载状态。')
     } finally {
       setLuUnloading(null)
       releaseLuEngineSwap()
@@ -1334,7 +1334,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
    * that load first: the load would bring its model in right after the unload.
    * GH #235 follow-up: it frees every engine, not only Ollama (Ollama, the LU
    * Engine, LM Studio, ComfyUI's memory; lib/unload-everything.ts), and says
-   * per engine what did not go. "Unloaded" only when nothing was left.
+   * per engine what did not go. "已卸载" only when nothing was left.
    */
   const unloadAllOllama = async () => {
     if (unloading) return
@@ -1745,7 +1745,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
   // ist die Liste leer". Der Knopf darunter traegt den Weg zurueck.
   const emptyList = (
     <div className="px-2.5 py-3 text-center">
-      <p className="t-micro text-gray-600">No models available</p>
+      <p className="t-micro text-gray-600">没有可用模型</p>
       {noBackendEnabled ? (
         <>
           <p className={`mt-1 t-micro leading-snug text-left ${HINWEIS_TEXT.ruhig}`}>
@@ -1799,9 +1799,9 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
           answeredBy
             ? `The answers in this chat were written by ${answeredBy}. The next answer runs on the model picked here.`
             : activeModel ? `Model: ${activeDisplayName}, click to switch`
-              : sendNeedsModel ? 'Your message needs a chat model. Pick one here to send it.' : 'Select a chat model'
+              : sendNeedsModel ? '发送消息需要聊天模型。在此选择一个。' : '选择聊天模型'
         }
-        aria-label="Select chat model"
+        aria-label="选择聊天模型"
         aria-expanded={open}
         // Laedt gerade ein Modell: `aria-busy` statt eines eigenen blauen
         // Rezepts mit Leuchtschatten. Das Rezept faerbt die Kante mit dem
@@ -1941,7 +1941,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
               >
                 <span className="flex-1 min-w-0 leading-snug">
                   {engineSwitchNote}
-                  {/* 3.0.8 (A25): "Context 16K" / "KV q8_0" under a fit sentence. */}
+                  {/* 3.0.8 (A25): "上下文 16K" / "KV q8_0" under a fit sentence. */}
                   <FitActionButtons
                     actions={engineSwitchActions}
                     modelPath={engineSwitchActionModel}
@@ -1951,8 +1951,8 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
                 </span>
                 <button
                   onClick={() => useLuEngineSwitchStore.getState().dismiss()}
-                  aria-label="Dismiss"
-                  title="Dismiss"
+                  aria-label="忽略"
+                  title="忽略"
                   className="shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
                 >
                   <X size={10} />
@@ -1983,8 +1983,8 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
                 </span>
                 <button
                   onClick={() => { dismissEngineNoticeForSession(); setEngineNoticeHidden(true) }}
-                  aria-label="Dismiss"
-                  title="Dismiss"
+                  aria-label="忽略"
+                  title="忽略"
                   className="shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
                 >
                   <X size={10} />
@@ -2005,7 +2005,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
                 just honesty about why it looks flat. */}
             {groupingFailed && (
               <div className={`px-2.5 py-1.5 border-b border-black/5 dark:border-white/[0.06] text-[0.55rem] ${HINWEIS_TEXT.ruhig} flex items-center justify-between gap-2`}>
-                <span>Couldn't group the model list, showing it flat.</span>
+                <span>无法对模型列表分组，改为平铺显示。</span>
                 <button
                   onClick={() => void fetchModels()}
                   data-testid="model-grouping-retry"
@@ -2231,7 +2231,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
                               return (
                                 <span
                                   className={`inline-flex items-center shrink-0 ${HINWEIS_TEXT.ruhig}`}
-                                  title="This model does not support tool calling, so Agent and Code mode cannot use it"
+                                  title="此模型不支持工具调用，因此代理和代码模式无法使用"
                                 >
                                   <Ban size={9} />
                                 </span>
@@ -2325,7 +2325,7 @@ export function ModelSelector({ openUpward = false, surface = 'chat', answeredBy
                   className="w-full flex items-center justify-center gap-1.5 px-2 py-[5px] rounded t-micro text-red-600/70 dark:text-red-500/60 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/[0.06] transition-colors disabled:opacity-40"
                 >
                   {unloading ? <Loader2 size={10} className="animate-spin" /> : <Power size={10} />}
-                  <span>{unloadDone ? 'Unloaded' : unloading ? 'Unloading...' : 'Unload all models'}</span>
+                  <span>{unloadDone ? '已卸载' : unloading ? '正在卸载…' : '卸载所有模型'}</span>
                 </button>
               </div>
             )}

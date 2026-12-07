@@ -124,7 +124,7 @@ export function parseCardObject(obj: unknown): ParsedCard {
 }
 
 export function parseCardJson(text: string): ParsedCard {
-  if (utf8Length(text) > MAX_CARD_JSON_BYTES) throw new CardError('This character card is too large.')
+  if (utf8Length(text) > MAX_CARD_JSON_BYTES) throw new CardError('此角色卡太大。')
   let obj: unknown
   try {
     obj = JSON.parse(text)
@@ -174,7 +174,7 @@ async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
     total += value.length
     if (total > MAX_CARD_JSON_BYTES * 2) {
       await reader.cancel()
-      throw new CardError('This character card is too large.')
+      throw new CardError('此角色卡太大。')
     }
     parts.push(value)
   }
@@ -232,7 +232,7 @@ async function readITxt(data: Uint8Array): Promise<TextChunk | null> {
 
 function decodeBase64Json(text: string): string {
   const clean = text.replace(/\s+/g, '')
-  if (clean.length * 0.75 > MAX_CARD_JSON_BYTES) throw new CardError('This character card is too large.')
+  if (clean.length * 0.75 > MAX_CARD_JSON_BYTES) throw new CardError('此角色卡太大。')
   let bin: string
   try {
     bin = atob(clean)
@@ -266,9 +266,9 @@ export async function parseCardPng(bytes: Uint8Array): Promise<ParsedCard> {
 /** Read a picked file, PNG or JSON, by its bytes rather than its name. */
 export async function parseCardFile(bytes: Uint8Array): Promise<ParsedCard> {
   if (bytes.length === 0) throw new CardError('This file is empty.')
-  if (bytes.length > MAX_CARD_FILE_BYTES) throw new CardError('This file is larger than 20 MB.')
+  if (bytes.length > MAX_CARD_FILE_BYTES) throw new CardError('此文件大于 20 MB。')
   if (isPng(bytes)) return parseCardPng(bytes)
-  if (bytes.length > MAX_CARD_JSON_BYTES) throw new CardError('This character card is too large.')
+  if (bytes.length > MAX_CARD_JSON_BYTES) throw new CardError('此角色卡太大。')
   return parseCardJson(new TextDecoder('utf-8', { fatal: false }).decode(bytes))
 }
 

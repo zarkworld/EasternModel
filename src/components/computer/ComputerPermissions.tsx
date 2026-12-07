@@ -13,8 +13,8 @@ import {
 export const PERMISSION_POLL_MS = 1000
 
 const ROWS: { permission: ComputerPermission; name: string; what: string }[] = [
-  { permission: 'accessibility', name: 'Accessibility', what: 'To move the pointer, click and type.' },
-  { permission: 'screen_recording', name: 'Screen Recording', what: 'To see the screen.' },
+  { permission: 'accessibility', name: '辅助功能', what: '要移动指针，点击并输入。' },
+  { permission: 'screen_recording', name: '屏幕录制', what: '用于查看屏幕。' },
 ]
 
 export function permissionGranted(granted: Granted, permission: ComputerPermission): boolean {
@@ -97,12 +97,12 @@ export function ComputerPermissionRows({ granted, className = '' }: Props) {
               <p className="t-body text-gray-900 dark:text-white">{row.name}</p>
               <p className="t-micro leading-relaxed text-gray-500 dark:text-gray-400">
                 {ok
-                  ? 'Granted.'
+                  ? '已授权。'
                   : !asked.includes(row.permission)
                     ? row.what
                     : row.permission === 'screen_recording'
-                      ? 'Switch LU on in the list. macOS applies this one after LU was quit and opened again.'
-                      : 'Switch LU on in the list. LU notices by itself.'}
+                      ? '在列表中打开 LU。此项需退出并重新打开 LU 后生效。'
+                      : '在列表中打开 LU。LU 会自动感知。'}
               </p>
               {!ok && granted !== null && (
                 <button
@@ -134,4 +134,4 @@ export function ComputerPermissionRows({ granted, className = '' }: Props) {
  *  entry belongs to a copy of LU with another signature: the released app keeps
  *  its signature, and with it the permission, across updates. */
 export const PERMISSION_STALE_HINT =
-  'LU is switched on in the list, and this still says it is missing? Click Reset and ask again. macOS ties a permission to the exact copy of LU it was given to, so an entry left by an older test copy does not count for this one. If LU is not in the list afterwards, add it with the plus button.'
+  'LU 已在列表中开启，但仍提示缺失？点击重置后再次询问。macOS 把权限绑定到获得授权的那份 LU 副本上，旧测试副本留下的条目对此无效。若之后列表中仍无 LU，请用加号按钮添加。'

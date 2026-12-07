@@ -333,7 +333,7 @@ async function sha256Text(text: string): Promise<string> {
 
 /** Pure: the summary of a text mention, whole or cut at the cap with a note. */
 export function mentionTextFields(text: string): Pick<FileAttachment, 'summary' | 'textChars' | 'includedChars'> {
-  if (text.length === 0) return { summary: 'The file is empty.' }
+  if (text.length === 0) return { summary:'文件为空。' }
   if (text.length <= MENTION_TEXT_CAP) return { summary: wholeTextSummary(text), textChars: text.length }
   const held = text.slice(0, MENTION_TEXT_CAP)
   return { summary: cutTextSummary(held, text.length, 'size'), textChars: text.length, includedChars: held.length }

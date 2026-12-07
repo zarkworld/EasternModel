@@ -29,7 +29,7 @@ export function PersonaPanel() {
     e.target.value = '' // allow re-picking the same file
     if (!file) return
     try {
-      if (file.size > MAX_CARD_FILE_BYTES) throw new CardError('This file is larger than 20 MB.')
+      if (file.size > MAX_CARD_FILE_BYTES) throw new CardError('此文件大于 20 MB。')
       const bytes = new Uint8Array(await file.arrayBuffer())
       const parsed = await parseCardFile(bytes)
       const image = isPng(bytes) ? await cardImageDataUrl(bytes) : undefined
@@ -44,7 +44,7 @@ export function PersonaPanel() {
       })
     } catch (err) {
       setCardMsg({
-        text: err instanceof CardError ? err.message : 'Could not read that character card.',
+        text: err instanceof CardError ? err.message:'无法读取该角色卡。',
         error: true,
       })
     }
@@ -54,9 +54,9 @@ export function PersonaPanel() {
     try {
       const res = await saveCardExport(persona)
       if (res.status === 'saved') setCardMsg({ text: `Saved to ${res.path}.`, error: false })
-      else if (res.status === 'downloaded') setCardMsg({ text: 'Downloaded the character card.', error: false })
+      else if (res.status === 'downloaded') setCardMsg({ text:'已下载角色卡。', error: false })
     } catch {
-      setCardMsg({ text: 'Could not save the character card.', error: true })
+      setCardMsg({ text:'无法保存该角色卡。', error: true })
     }
   }
 
@@ -78,7 +78,7 @@ export function PersonaPanel() {
           </span>
           <span className="text-[0.55rem] text-gray-500 dark:text-gray-500">
             {personasEnabled
-              ? 'Active persona is available in every chat. Switch it on per chat in the Plugins menu.'
+              ? '启用人设在每个对话中可用。在插件菜单中按对话开启。'
               : 'Off: raw model, no persona prompt.'}
           </span>
         </div>
@@ -89,7 +89,7 @@ export function PersonaPanel() {
             (personasEnabled ? 'bg-green-500' : 'bg-gray-300 dark:bg-white/10')
           }
           aria-pressed={personasEnabled}
-          aria-label="Toggle personas master switch"
+          aria-label="切换人设总开关"
         >
           <span
             className={
@@ -120,7 +120,7 @@ export function PersonaPanel() {
                 {persona.card && (
                   <button
                     onClick={() => void onExport(persona)}
-                    title="Export as character card"
+                    title="导出为角色卡"
                     className="w-5 h-5 rounded-full bg-gray-600/90 text-white flex items-center justify-center hover:bg-gray-500"
                   >
                     <Download size={10} />
@@ -128,14 +128,14 @@ export function PersonaPanel() {
                 )}
                 <button
                   onClick={() => { setEditingId(persona.id); setShowEditor(false) }}
-                  title="Edit persona"
+                  title="编辑人设"
                   className="w-5 h-5 rounded-full bg-gray-600/90 text-white flex items-center justify-center hover:bg-gray-500"
                 >
                   <Pencil size={10} />
                 </button>
                 <button
                   onClick={() => { removePersona(persona.id); if (editingId === persona.id) setEditingId(null) }}
-                  title="Delete persona"
+                  title="删除人设"
                   className="w-5 h-5 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-500"
                 >
                   <Trash2 size={10} />
@@ -151,17 +151,17 @@ export function PersonaPanel() {
           <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-gray-100 dark:bg-white/5">
             <Plus size={20} className="text-gray-500" />
           </div>
-          <span className="text-xs text-gray-500">Custom</span>
+          <span className="text-xs text-gray-500">自定义</span>
         </button>
         <button
           onClick={() => cardFileRef.current?.click()}
-          title="Import a character card (PNG or JSON)"
+          title="导入角色卡（PNG 或 JSON）"
           className="flex flex-col items-center gap-2 p-4 rounded-xl bg-gray-50 dark:bg-white/[0.02] border border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/15 transition-colors cursor-pointer"
         >
           <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-gray-100 dark:bg-white/5">
             <Upload size={20} className="text-gray-500" />
           </div>
-          <span className="text-xs text-gray-500 text-center leading-tight">Import card</span>
+          <span className="text-xs text-gray-500 text-center leading-tight">导入角色卡</span>
         </button>
         <input
           ref={cardFileRef}

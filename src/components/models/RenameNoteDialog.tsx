@@ -12,13 +12,13 @@ export type RenameKind = 'lora' | 'model'
 /** What the dialog says the name is for. */
 export function renameHint(kind: RenameKind): string {
   return kind === 'lora'
-    ? 'The name is how LU shows this LoRA, here and in the LoRA stack of Create.'
-    : 'The name is how LU shows this model in the Models tab and in the download list.'
+    ? '此名称是 LU 显示该 LoRA 用的，在此处和「创作」的 LoRA 列表中都是。'
+    : '此名称是 LU 在模型页和下载列表中显示该模型用的。'
 }
 
 export function RenameNoteDialog({ name, kind, onClose }: { name: string | null; kind: RenameKind; onClose: () => void }) {
   return (
-    <Modal open={!!name} onClose={onClose} title="Rename and note">
+    <Modal open={!!name} onClose={onClose} title="重命名并备注">
       {/* Keyed by the file, so each opening starts from what is stored for it. */}
       {name && <RenameForm key={name} name={name} kind={kind} onClose={onClose} />}
     </Modal>
@@ -66,8 +66,8 @@ function RenameForm({ name, kind, onClose }: { name: string; kind: RenameKind; o
         />
       </label>
       <ModalActions>
-        <ModalButton variant="quiet" onClick={onClose}>Cancel</ModalButton>
-        <ModalButton variant="primary" type="submit" data-testid="lora-edit-save">Save</ModalButton>
+        <ModalButton variant="quiet" onClick={onClose}>取消</ModalButton>
+        <ModalButton variant="primary" type="submit" data-testid="lora-edit-save">保存</ModalButton>
       </ModalActions>
     </form>
   )

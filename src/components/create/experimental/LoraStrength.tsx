@@ -39,7 +39,7 @@ export function LoraStrength({ name, value, onChange }: Props) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="t-control text-gray-400">Strength</label>
+        <label htmlFor={id} className="t-control text-gray-400">强度</label>
         <input
           id={id}
           type="text"

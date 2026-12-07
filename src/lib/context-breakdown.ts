@@ -33,9 +33,9 @@ export const BREAKDOWN_ORDER: readonly BreakdownKey[] = [
 
 export const BREAKDOWN_LABEL: Record<BreakdownKey, string> = {
   system: 'System prompt',
-  tools: 'Tools',
+  tools: '工具',
   projectFiles: 'Project files',
-  memory: 'Memory',
+  memory: '记忆',
   conversation: 'Conversation',
   toolResults: 'Tool results',
 }

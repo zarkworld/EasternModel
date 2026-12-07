@@ -140,7 +140,7 @@ function FieldControl({ field, value, onChange, id }: {
     // the native list white with the field's light grey text on it (Win 10,
     // LU Dark), and a LoRA folder of a few hundred files had no search.
     const options: SelectOption[] = [
-      ...(field.autoByLu ? [{ value: '', label: 'Auto (LU picks a match)' }] : []),
+      ...(field.autoByLu ? [{ value: '', label:'自动（LU 自动匹配）' }] : []),
       ...c.options.map((o) => ({ value: o, label: workflowOptionText(field.inputKey, o), title: o })),
       // W74: a picture just added with Browse is not in ComfyUI's list yet.
       ...(value !== undefined && value !== '' && !c.options.includes(String(value)) ? [{ value: String(value), label: String(value), title: String(value) }] : []),
@@ -152,7 +152,7 @@ function FieldControl({ field, value, onChange, id }: {
           size="sm"
           options={options}
           searchable={c.options.length > SEARCH_FROM}
-          placeholder={field.autoByLu ? 'Auto (LU picks a match)' : 'Choose…'}
+          placeholder={field.autoByLu ? '自动（LU 自动匹配）' : '选择…'}
           value={value === undefined ? '' : String(value)}
           onChange={(v) => {
             if (v === '') return onChange(undefined)
@@ -167,7 +167,7 @@ function FieldControl({ field, value, onChange, id }: {
     <textarea id={id} rows={3} value={text} onChange={(e) => onChange(e.target.value)}
       className="w-full resize-y rounded-[var(--radius-control)] border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 t-control text-gray-200 outline-none transition-colors focus:border-white/25" />
   ) : (
-    <input id={id} type="text" className={baseFieldClass} value={text} placeholder={field.autoByLu ? 'Auto (LU picks a match)' : undefined}
+    <input id={id} type="text" className={baseFieldClass} value={text} placeholder={field.autoByLu ? '自动（LU 自动匹配）' : undefined}
       onChange={(e) => onChange(e.target.value === '' && field.autoByLu ? undefined : e.target.value)} />
   )
 }
@@ -194,7 +194,7 @@ function FieldRow({ workflowId, field, override, picture = false }: {
     <div className={cn(toggle ? 'flex items-center justify-between gap-2' : 'space-y-1')} data-testid={`wf-param-${field.nodeId}-${field.inputKey}`}>
       <label htmlFor={id} title={field.inputKey} className="flex items-center gap-1.5 t-control text-gray-400">
         {label(field.inputKey)}
-        {changed && <span className="h-1.5 w-1.5 rounded-full bg-lu-accent" aria-label="changed" title="Changed from the workflow file" />}
+        {changed && <span className="h-1.5 w-1.5 rounded-full bg-lu-accent" aria-label="已更改" title="与工作流文件不同" />}
       </label>
       {picture ? (
         <div className="flex items-start gap-1.5">
@@ -216,7 +216,7 @@ function BrowsePicture({ onPicked }: { onPicked: (name: string) => void }) {
   const [error, setError] = useState<string | null>(null)
   const take = async (file: File | undefined) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) { setError('That file type is not supported. Use PNG, JPG or WebP.'); return }
+    if (!file.type.startsWith('image/')) { setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。'); return }
     setBusy(true)
     setError(null)
     try {
@@ -232,9 +232,9 @@ function BrowsePicture({ onPicked }: { onPicked: (name: string) => void }) {
     <div className="shrink-0 flex flex-col items-end">
       <button type="button" disabled={busy} onClick={() => input.current?.click()}
         className="h-8 px-2.5 rounded-[var(--radius-control)] border border-white/[0.08] t-control text-gray-300 hover:border-white/20 disabled:opacity-50">
-        {busy ? 'Adding…' : 'Browse…'}
+        {busy ? '正在添加…' : '浏览…'}
       </button>
-      <input ref={input} type="file" accept="image/*" className="hidden" aria-label="Pick a picture for this input"
+      <input ref={input} type="file" accept="image/*" className="hidden" aria-label="为此输入选择图片"
         onChange={(e) => { void take(e.target.files?.[0]) }} />
       {error && <p role="alert" className="mt-1 max-w-[14rem] t-micro text-red-400 [overflow-wrap:anywhere]">{error}</p>}
     </div>
@@ -272,7 +272,7 @@ export function WorkflowParams({ workflow, path = 'workflow' }: { workflow: Work
   if (nodes.length === 0) return null
 
   return (
-    <section aria-label="Workflow parameters" className="mt-4 space-y-2">
+    <section aria-label="工作流参数" className="mt-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap t-label text-gray-500">
           <SlidersHorizontal size={12} className="shrink-0" />
@@ -283,7 +283,7 @@ export function WorkflowParams({ workflow, path = 'workflow' }: { workflow: Work
         <button type="button" disabled={changedTotal === 0} onClick={() => reset(workflow.id)}
           title={changedTotal > 0
             ? `Back to the values in the workflow file (${changedTotal} changed)`
-            : 'Nothing changed from the workflow file'}
+            : '与工作流文件相比没有改动'}
           className="inline-flex shrink-0 items-center gap-1 t-control text-gray-500 transition-colors hover:text-gray-300 disabled:opacity-40 disabled:hover:text-gray-500">
           <RotateCcw size={11} />
           Reset
@@ -292,7 +292,7 @@ export function WorkflowParams({ workflow, path = 'workflow' }: { workflow: Work
 
       <div className="relative">
         <Search size={12} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-600" />
-        <input type="search" aria-label="Search workflow parameters" placeholder="Search by name"
+        <input type="search" aria-label="搜索工作流参数" placeholder="按名称搜索"
           className={cn(baseFieldClass, 'pl-7')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
@@ -302,7 +302,7 @@ export function WorkflowParams({ workflow, path = 'workflow' }: { workflow: Work
         </p>
       )}
 
-      {shown.length === 0 && <p className="t-body text-gray-500">No parameter matches this search.</p>}
+      {shown.length === 0 && <p className="t-body text-gray-500">没有匹配此搜索的参数。</p>}
 
       <ul className="space-y-1">
         {shown.map((node) => {

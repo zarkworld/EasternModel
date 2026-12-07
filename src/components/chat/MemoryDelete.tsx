@@ -20,7 +20,7 @@ export const MEMORY_UNDO_MS = 10_000
 
 /** Plural that reads right for one memory and for many. */
 export function memoriesWord(n: number): string {
-  return n === 1 ? '1 memory' : `${n} memories`
+  return n === 1 ? '1 条记忆' : `${n} memories`
 }
 
 /**
@@ -70,7 +70,7 @@ export function MemoryUndoBar({ removal, failed, onUndo, onDismiss }: {
       <Trash2 size={11} className="text-red-400 shrink-0" />
       <span className="flex-1 min-w-0 truncate">
         {failed
-          ? 'Could not undo: the memory list changed (account switched).'
+          ? '无法撤销：记忆列表已改变（账号已切换）。'
           : `Deleted ${memoriesWord(removal.entries.length)}. ${removal.entries.length === 1 ? 'It is' : 'They are'} no longer sent to the model.`}
       </span>
       {!failed && (
@@ -78,7 +78,7 @@ export function MemoryUndoBar({ removal, failed, onUndo, onDismiss }: {
           <Undo2 size={11} /> Undo
         </button>
       )}
-      <button onClick={onDismiss} className="px-1.5 py-0.5 rounded text-gray-500 hover:bg-black/5 dark:hover:bg-white/10" aria-label="Dismiss">OK</button>
+      <button onClick={onDismiss} className="px-1.5 py-0.5 rounded text-gray-500 hover:bg-black/5 dark:hover:bg-white/10" aria-label="忽略">OK</button>
     </div>
   )
 }
@@ -91,11 +91,11 @@ export function MemoryDeleteConfirm({ count, all, onConfirm, onCancel }: {
   onCancel: () => void
 }) {
   return (
-    <div role="alertdialog" aria-label="Confirm delete" className="flex items-center gap-2 px-3 py-1.5 border-b border-red-500/20 bg-red-500/[0.06] t-micro text-gray-700 dark:text-gray-200 shrink-0">
+    <div role="alertdialog" aria-label="确认删除" className="flex items-center gap-2 px-3 py-1.5 border-b border-red-500/20 bg-red-500/[0.06] t-micro text-gray-700 dark:text-gray-200 shrink-0">
       <span className="flex-1 min-w-0">
         {all ? `Delete all ${memoriesWord(count)}?` : `Delete ${memoriesWord(count)}?`} You can undo right after.
       </span>
-      <button onClick={onCancel} className="px-2 py-0.5 rounded text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">Cancel</button>
+      <button onClick={onCancel} className="px-2 py-0.5 rounded text-gray-500 hover:bg-black/5 dark:hover:bg-white/10">取消</button>
       <button onClick={onConfirm} autoFocus className="flex items-center gap-1 px-2 py-0.5 rounded font-medium bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-300 hover:bg-red-500/25">
         <Trash2 size={10} /> Delete
       </button>
@@ -105,7 +105,7 @@ export function MemoryDeleteConfirm({ count, all, onConfirm, onCancel }: {
 
 /**
  * The trash button of one row. Always visible. First click arms it (red,
- * "Delete?"), the second within three seconds deletes, the same two steps as
+ * "删除？"), the second within three seconds deletes, the same two steps as
  * a chat message (D#81).
  */
 export function MemoryRowDelete({ title, onDelete }: { title: string; onDelete: () => void }) {
@@ -125,13 +125,13 @@ export function MemoryRowDelete({ title, onDelete }: { title: string; onDelete: 
   return (
     <button
       onClick={click}
-      title={armed ? 'Click again to delete' : 'Delete this memory'}
+      title={armed ? '再次点击以删除' : '删除此记忆'}
       aria-label={armed ? `Confirm delete of ${title}` : `Delete ${title}`}
       className={'shrink-0 flex items-center gap-0.5 px-1 py-0.5 rounded transition-colors ' + (armed
         ? 'text-red-500 bg-red-500/10 t-micro font-medium'
         : 'text-gray-400 dark:text-gray-500 hover:text-red-400 hover:bg-red-500/10')}
     >
-      <Trash2 size={11} />{armed && 'Delete?'}
+      <Trash2 size={11} />{armed && '删除？'}
     </button>
   )
 }

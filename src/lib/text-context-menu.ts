@@ -41,7 +41,7 @@ export const TEXT_ACTION_LABEL: Record<TextAction, string> = {
   cut: 'Cut',
   copy: 'Copy',
   paste: 'Paste',
-  delete: 'Delete',
+  delete: '删除',
   selectAll: 'Select all',
 }
 

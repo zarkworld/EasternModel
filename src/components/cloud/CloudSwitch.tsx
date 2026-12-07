@@ -75,12 +75,12 @@ export function CloudSwitch() {
     <button
       role="switch"
       aria-checked={on}
-      aria-label="Cloud"
+      aria-label="云端"
       data-armed={armed ? 'true' : undefined}
       title={on
-        ? "Cloud mode is on. Chat, image and video run on LU's hosted GPUs. Click to go back to Local."
+        ? "云模式已开启。聊天、图片和视频都在 LU 托管的 GPU 上运行。点击切回本地。"
         : armed
-          ? 'Click again to move the whole app to Cloud. Answers are then billed to your lu-labs.ai credits.'
+          ? '再次点击可将整个应用切换到云端。回答将从你的 lu-labs.ai 额度中计费。'
           // Der Schalter sagte nur, WAS er tut. Jetzt sagt er auch, wofuer.
           // Die Zahlen kommen aus lib/cloud-pitch.ts und haengen am Katalog.
           : cloudPitchLines().join('\n')}
@@ -114,7 +114,7 @@ export function CloudSwitch() {
         data-state={armed ? 'armed' : on ? 'on' : 'off'}
         className="text-[0.65rem] font-medium leading-none"
       >
-        {armed ? 'Switch to Cloud?' : 'Cloud'}
+        {armed ? '切换到云端？' : 'Cloud'}
       </span>
       <span
         aria-hidden

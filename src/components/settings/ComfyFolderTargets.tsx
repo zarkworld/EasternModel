@@ -19,17 +19,17 @@ export function ComfyFolderTargets({ path, running }: { path?: string | null; ru
   if (!targets?.shown) return null
   return (
     <div className="space-y-0.5" data-testid="comfy-folder-targets">
-      <span className="t-micro text-gray-700 dark:text-gray-400">Folders LU uses</span>
+      <span className="t-micro text-gray-700 dark:text-gray-400">LU 使用的文件夹</span>
       {targets.models.map((row) => (
         <p key={row.key} className={`t-micro break-all ${HINWEIS_TEXT.ruhig}`}>
           <span className="text-gray-700 dark:text-gray-300">{row.key}</span>: <span className="font-mono">{row.dir}</span> ({sourceLabel(row.source)})
         </p>
       ))}
       <p className={`t-micro break-all ${HINWEIS_TEXT.ruhig}`}>
-        <span className="text-gray-700 dark:text-gray-300">input</span>: <span className="font-mono">{targets.input}</span>
+        <span className="text-gray-700 dark:text-gray-300">输入</span>: <span className="font-mono">{targets.input}</span>
       </p>
       <p className={`t-micro break-all ${HINWEIS_TEXT.ruhig}`}>
-        <span className="text-gray-700 dark:text-gray-300">output</span>: <span className="font-mono">{targets.output}</span>
+        <span className="text-gray-700 dark:text-gray-300">输出</span>: <span className="font-mono">{targets.output}</span>
       </p>
       {targets.problems.map((p) => (
         <p key={p} role="note" className={`t-micro break-all ${HINWEIS_TEXT.ruhig}`}>

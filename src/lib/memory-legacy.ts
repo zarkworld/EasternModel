@@ -43,7 +43,7 @@ function guard(review: Pick<LegacyMemoryReview, 'owner' | 'collectionRevision' |
   const auth = useCloudAuthStore.getState()
   if (auth.status !== 'signed-in' || auth.user?.id !== review.owner || state.activeMemoryOwner !== review.owner ||
     state.memoryCollectionRevision !== review.collectionRevision || state.entries !== review.entries) {
-    throw new MemorySyncError('conflict', 'Memories changed. Review the previous cloud copy again.')
+    throw new MemorySyncError('conflict', '记忆已更改。请再次查看之前的云端副本。')
   }
 }
 
@@ -72,7 +72,7 @@ export async function reviewPreviousMemories(owner: string, signal?: AbortSignal
       // Jeder Eintrag der alten Kopie muss heute existieren, auch als
       // Loeschung. Sonst entfernt das Abriegeln etwas, das nirgends sonst
       // steht, und der Kunde merkt es an dem Tag, an dem er es sucht.
-      if (!row) throw new MemorySyncError('invalid', 'Import and synchronize every previous memory before finalizing.')
+      if (!row) throw new MemorySyncError('invalid', '在完成前导入并同步所有之前的记忆。')
       return { ...row, payload: row.deleted ? null : { ...decodeSyncMemory(row.payload) } }
     })
     return { ...captured, previous, current: reviewed }

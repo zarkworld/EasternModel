@@ -30,10 +30,10 @@ export function ComfyAutostartToggle() {
   }, [])
   if (!status || !status.found || status.isLocal === false || typeof status.autostart !== 'boolean') return null
   return (
-    <label className="flex items-center gap-2 t-control text-gray-400 cursor-pointer select-none" title="Also in Settings → AI Backends → ComfyUI">
+    <label className="flex items-center gap-2 t-control text-gray-400 cursor-pointer select-none" title="也可在 设置 → AI 后端 → ComfyUI 中找到">
       <input
         type="checkbox"
-        aria-label="Start ComfyUI when LU starts"
+        aria-label="启动 LU 时同时启动 ComfyUI"
         checked={status.autostart}
         onChange={async (e) => {
           const enabled = e.target.checked
@@ -46,7 +46,7 @@ export function ComfyAutostartToggle() {
         }}
         className="accent-emerald-500"
       />
-      <span>Start ComfyUI when LU starts</span>
+      <span>启动 LU 时同时启动 ComfyUI</span>
     </label>
   )
 }

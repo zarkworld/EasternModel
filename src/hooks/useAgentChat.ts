@@ -2237,7 +2237,7 @@ export function useAgentChat() {
           // W76: also the step after image_read or image_generate handed it one.
           if ((stepNo === 1 || pictureAttached) && (sendMessages as Array<{ images?: unknown[] }>).some((m) => m.images?.length)) {
             await ensureImagePartLoaded(activeModel, () =>
-              useRunActivityStore.getState().setActivity(convId, { label: 'Loading the image part of the model', kind: 'reading' }),
+              useRunActivityStore.getState().setActivity(convId, { label:'正在加载模型的图像部分', kind: 'reading' }),
             )
             pictureAttached = false
           }
@@ -3834,7 +3834,7 @@ export function useAgentChat() {
           // LU Cloud has an outage the server announced (lib/cloud-outage.ts).
           // Its sentence instead of "Agent error: ...", and the loop stops:
           // the next round would fail the same way.
-          loopHalt = 'LU Cloud outage'
+          loopHalt='LU 云端故障'
           useChatStore.getState().updateMessageContent(
             convId!, assistantMessage.id,
             (runState.content ? runState.content + '\n\n' : '') + errorMsg
@@ -3874,7 +3874,7 @@ export function useAgentChat() {
             `This model does not support thinking mode. Disable the Think button or switch to a compatible model (Qwen 3, DeepSeek-R1, Gemma 4).`
           )
         } else if ((err as { code?: string })?.code === 'credits_exhausted') {
-          loopHalt = 'out of credits'
+          loopHalt='积分不足'
           // No retry fixes an empty wallet, and on a long run this line is the
           // only thing left on screen once the dialog is dismissed. Name where
           // the plan stopped, so "it froze" reads as "it was refused" (Morgan,

@@ -4,7 +4,7 @@
  * Three cases, all from lib/storage-alerts.ts (useStorageAlerts):
  *
  *   quota      the storage of the WebView for chats ran full: a toast with
- *              "Manage storage" (opens /settings/storage). The last message
+ *              "管理存储" (opens /settings/storage). The last message
  *              is still saved at that point.
  *   nowhere    a store could not be written at all: what is on screen is
  *              not on disk. A line that STAYS, above everything, with the
@@ -17,7 +17,7 @@
  * (boot/StorageFallback.tsx) step back, so nothing shows twice.
  *
  *   - **G12 Speicher der App voll** (Toast mit Aktion): "LU is running out of space for chats." mit
- *     "Manage storage" (E14).
+ *     "管理存储" (E14).
  */
 import { useEffect, useRef } from 'react'
 import { isIOS } from '../../lib/device-kind'

@@ -39,7 +39,7 @@ export function UpscaleSizeControls() {
   const sizeOptions: SelectOption[] = [
     ...UPSCALE_FACTORS.map((x) => ({ value: `x:${x}`, label: `${x}x`, group: 'Factor' })),
     { value: CUSTOM_FACTOR, label: sizeValue === CUSTOM_FACTOR && !custom ? `${f}x` : 'Other factor…', group: 'Factor' },
-    ...UPSCALE_LONG_SIDES.map((px) => ({ value: `long:${px}`, label: longLabel(px), group: 'Long side' })),
+    ...UPSCALE_LONG_SIDES.map((px) => ({ value: `long:${px}`, label: longLabel(px), group: '长边' })),
     { value: CUSTOM_LONG, label: sizeValue === CUSTOM_LONG && !custom && longSide ? `${longSide} px` : 'Other long side…', group: 'Long side' },
   ]
   const onSize = (v: string) => {
@@ -52,7 +52,7 @@ export function UpscaleSizeControls() {
 
   const inUse = pickUpscaleModel(models, picked)
   const modelOptions: SelectOption[] = [
-    { value: AUTO, label: inUse ? `Auto: ${upscaleToolLabel(inUse)}` : 'Auto' },
+    { value: AUTO, label: inUse ? `Auto: ${upscaleToolLabel(inUse)}` : '自动' },
     ...models.map((m) => {
       const native = nativeUpscaleScale(m)
       return { value: m, label: upscaleToolLabel(m), title: m, ...(native ? { tags: [{ label: `${native}x`, tone: 'quiet' as const }] } : {}) }
@@ -61,28 +61,28 @@ export function UpscaleSizeControls() {
 
   return (
     <>
-      <Tooltip content="How large the result is: a factor per side, or the length of its longest side. Past the model's own scale (its 2x or 4x) the rest is a plain resize.">
+      <Tooltip content="结果的尺寸：每边的倍数，或最长边的长度。超出模型自身倍率（2 倍或 4 倍）的部分只是普通缩放。">
         <div className="w-28">
-          <Select size="sm" ariaLabel="Upscale size" options={sizeOptions} value={sizeValue} onChange={onSize} />
+          <Select size="sm" ariaLabel="放大尺寸" options={sizeOptions} value={sizeValue} onChange={onSize} />
         </div>
       </Tooltip>
       {(custom === 'factor' || (sizeValue === CUSTOM_FACTOR && !custom)) && (
         <InlineNumber
-          ariaLabel="Upscale factor" suffix="x" value={f} min={UPSCALE_FACTOR_MIN} max={UPSCALE_FACTOR_MAX} step={0.05}
+          ariaLabel="放大倍数" suffix="x" value={f} min={UPSCALE_FACTOR_MIN} max={UPSCALE_FACTOR_MAX} step={0.05}
           onCommit={(v) => { setFactor(v); setCustom(null) }}
         />
       )}
       {(custom === 'long' || (sizeValue === CUSTOM_LONG && !custom)) && (
         <InlineNumber
-          ariaLabel="Upscale long side" suffix="px" value={longSide ?? 3840} min={256} max={UPSCALE_MAX_SIDE} step={1}
+          ariaLabel="放大长边" suffix="px" value={longSide ?? 3840} min={256} max={UPSCALE_MAX_SIDE} step={1}
           onCommit={(v) => { setLongSide(v); setCustom(null) }}
         />
       )}
       {models.length > 1 && (
-        <Tooltip content="The upscale model from ComfyUI's models/upscale_models. Auto takes RealESRGAN x4plus when it is there.">
+        <Tooltip content="来自 ComfyUI models/upscale_models 的放大模型。选「自动」时若有 RealESRGAN x4plus 就用它。">
           <div className="w-40">
             <Select
-              size="sm" ariaLabel="Upscale model" align="right" options={modelOptions}
+              size="sm" ariaLabel="放大模型" align="right" options={modelOptions}
               value={picked && models.includes(picked) ? picked : AUTO}
               onChange={(v) => setPicked(v === AUTO ? null : v)}
             />

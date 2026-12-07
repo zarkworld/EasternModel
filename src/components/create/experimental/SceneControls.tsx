@@ -17,7 +17,7 @@ import { Tooltip } from '../ui/Tooltip'
 
 export const SCENE_VIDEO_ACCEPT = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm'
 export const SCENE_VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm']
-const UNREADABLE = 'This video could not be read. Try an MP4, MOV or WebM.'
+const UNREADABLE = '无法读取此视频。请试试 MP4、MOV 或 WebM。'
 
 /** The ratio of a clip in the plainest words: 9:16, 16:9, 1:1, else w:h. */
 export function sceneAspect(width: number, height: number): string {
@@ -50,7 +50,7 @@ function readClip(url: string): Promise<{ seconds: number; width: number; height
 
 /** Reads length, size and the first frame of the scene video once per video.
  *  When the first frame does not come, `firstFailed` says so and
- *  `retryFirst` reads it again (never "Reading" forever). */
+ *  `retryFirst` reads it again (never "读取中" forever). */
 export function useSceneClip(): { error: string | null; firstFailed: boolean; retryFirst: () => void } {
   const videoInput = useCreateStore((s) => s.videoInput)
   const clip = useCreateStore((s) => s.scene.clip)
@@ -88,7 +88,7 @@ export function SceneVideoButton() {
   const setError = useCreateStore((s) => s.setError)
   const isGenerating = useCreateStore((s) => s.isGenerating)
   const ref = useRef<HTMLInputElement>(null)
-  const label = videoInput ? 'Change scene video' : 'Add scene video'
+  const label = videoInput ? '更换场景视频' : '添加场景视频'
   return (
     <>
       <input
@@ -102,12 +102,12 @@ export function SceneVideoButton() {
           const f = e.target.files?.[0]
           e.target.value = ''
           if (!f) return
-          if (f.type && !SCENE_VIDEO_TYPES.includes(f.type)) { setError('Use an MP4, MOV or WebM video.'); return }
+          if (f.type && !SCENE_VIDEO_TYPES.includes(f.type)) { setError('请使用 MP4、MOV 或 WebM 视频。'); return }
           setError(null)
           setVideoInput(mediaRefFrom(f))
         }}
       />
-      <Tooltip content="Your grey 3D scene as a video: MP4, MOV or WebM, 2 to 10 s.">
+      <Tooltip content="把你的灰色 3D 场景转成视频：MP4、MOV 或 WebM，2 到 10 秒。">
         <Button variant="ghost" size="sm" icon={Film} iconOnly disabled={isGenerating} onClick={() => ref.current?.click()} title={label} ariaLabel={label} />
       </Tooltip>
     </>
@@ -151,23 +151,23 @@ export function SceneSettings() {
 
   return (
     <div className="space-y-1 border-b border-white/10 pb-3 mb-3" data-scene-settings>
-      <Row label="Look">
+      <Row label="外观">
         <Select
           size="sm"
-          ariaLabel="Look"
+          ariaLabel="外观"
           className="w-full"
           value={look}
-          options={[{ value: '', label: 'Your own' }, ...SCENE_TEMPLATES.map((t) => ({ value: t.id, label: t.title, sublabel: t.word }))]}
+          options={[{ value: '', label:'你自己的' }, ...SCENE_TEMPLATES.map((t) => ({ value: t.id, label: t.title, sublabel: t.word }))]}
           onChange={(v) => { setLook(v); write(v, style) }}
         />
       </Row>
-      <Row label="Style">
+      <Row label="风格">
         <Select
           size="sm"
-          ariaLabel="Style"
+          ariaLabel="风格"
           className="w-full"
           value={style}
-          options={[{ value: '', label: 'None' }, ...SCENE_STYLES.map((st) => ({ value: st.id, label: st.label }))]}
+          options={[{ value: '', label:'无' }, ...SCENE_STYLES.map((st) => ({ value: st.id, label: st.label }))]}
           onChange={(v) => { setStyle(v); write(look, v) }}
         />
       </Row>

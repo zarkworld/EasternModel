@@ -24,7 +24,7 @@ import type { DownloadProgress } from '../types/downloads'
 /** User pressed Cancel (on the card or in the Downloads tray). Rendered as a
  *  plain "Cancelled." line, never as a red failure. */
 export class InstallCancelled extends Error {
-  constructor(message = 'Cancelled.') {
+  constructor(message='Canceled.') {
     super(message)
     this.name = 'InstallCancelled'
   }

@@ -280,11 +280,11 @@ export class RemotePermissionError extends RemoteError {
 }
 
 const RIGHT_WORDS: Record<string, string> = {
-  chat: 'Chat',
+  chat: '聊天',
   agent: 'Agent mode',
   files: 'File access',
   terminal: 'The terminal',
-  create: 'Create',
+  create: '创作',
 }
 
 export class RemoteBackendError extends RemoteError {
@@ -320,7 +320,7 @@ export class RemoteConnectionLostError extends RemoteError {
 
 export class RemoteAbortedError extends RemoteError {
   constructor() {
-    super('aborted', 'Stopped.')
+    super('aborted', '已停止。')
   }
 }
 

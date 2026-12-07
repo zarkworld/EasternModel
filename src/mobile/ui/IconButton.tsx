@@ -3,7 +3,7 @@ import { Icon, type IconType } from './Icon'
 
 export interface IconButtonProps extends Testable, RiskMarked {
   icon: IconType
-  /** Required: the accessible name in words ("Back", "Chat menu"). A symbol is not a name. */
+  /** Required: the accessible name in words ("Back", "聊天菜单"). A symbol is not a name. */
   label: string
   onPress?: () => void
   /** A counter on the button. Its number goes into the name: "Downloads, 1 active". */

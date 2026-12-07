@@ -19,10 +19,10 @@ import { defineRoutes } from '../../nav/define'
 export const CREATE_ROUTES = defineRoutes({
   // K6.4: the gallery as a picker. The purpose (source, extend, voice) is part of the address.
   // K12b: prompt styles, the prompt building blocks. '/create/presets' (K12) is the list of the guided presets.
-  '/create/styles': { code: 'K12', title: 'Prompt styles', kind: 'page', tab: 'create', screen: 'create-styles', owner: 'create' },
+  '/create/styles': { code: 'K12', title:'提示词风格', kind: 'page', tab: 'create', screen: 'create-styles', owner: 'create' },
   // K12: one guided preset, step by step.
   '/create/presets/:id': { code: 'K12', title: 'Preset', kind: 'page', tab: 'create', screen: 'create-preset', owner: 'create' },
   // A17: the painted area of photo 1 of an edit on "My computer" (the editor of K9, its own owner).
-  '/create/computer-mask': { code: 'K9', title: 'Paint the area', kind: 'full', tab: 'create', screen: 'create-computer-mask', owner: 'create' },
+  '/create/computer-mask': { code: 'K9', title:'涂抹区域', kind: 'full', tab: 'create', screen: 'create-computer-mask', owner: 'create' },
   '/create/gallery/pick/:purpose': { code: 'K6', title: 'Pick from gallery', kind: 'page', tab: 'create', screen: 'create-gallery-pick', owner: 'create' },
 })

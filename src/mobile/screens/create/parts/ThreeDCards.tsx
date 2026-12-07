@@ -97,7 +97,7 @@ export async function pickVideoFor3d(maxViews: number): Promise<VideoPick> {
   return { status: 'failed', message: out.reason === 'wrong-kind' ? T.file.wrongKind.video : out.reason === 'empty' ? T.file.empty : S.videoFailed }
 }
 
-/** The video of "From video": the moments LU read from it, and which of them go. The video stays on the phone. */
+/** The video of "从视频": the moments LU read from it, and which of them go. The video stays on the phone. */
 export function ThreeDVideoCard({ f, disabled }: { f: CreateFacts; disabled: boolean }) {
   const video = useThreeDVideo()
   const [problem, setProblem] = useState<string | null>(null)

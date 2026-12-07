@@ -41,8 +41,8 @@ export interface IntentMeta {
 
 export const INTENTS: IntentMeta[] = [
   {
-    id: 'image', label: 'Image', short: 'Image', icon: ImageIcon,
-    placeholder: 'Describe your image…',
+    id: 'image', label:'图像', short: '图像', icon: ImageIcon,
+    placeholder: '描述你的图像…',
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: false,
     requiresModels: 'image',
     examples: [
@@ -59,14 +59,14 @@ export const INTENTS: IntentMeta[] = [
     // share the MaskEditor. Renamed 2.5.9: "Edit" alone hid the i2i entry for
     // the r/SD crowd who search for "image to image" (GH D#86 jendrelele /
     // A user / a user; the owner committed to making it clearer).
-    id: 'edit', label: 'Edit / Image to Image', short: 'Edit', icon: Wand2,
-    placeholder: 'Describe the new look. Leave the mask empty to restyle the whole image, or paint an area to change just that…',
+    id: 'edit', label:'编辑 / 图生图', short: 'Edit', icon: Wand2,
+    placeholder: '描述新的外观。蒙版留空则重绘整张图，或涂抹某区域只改那部分…',
     needsSource: true, needsPrompt: true, allowsMask: true, isVideo: false,
     capability: 'inpaint-nodes', requiresModels: 'image',
     examples: ['turn this photo into a watercolor painting', 'make it a snowy winter scene', 'repaint it in a neon cyberpunk style'],
   },
   {
-    id: 'removebg', label: 'Remove Background', short: 'Cutout', icon: Scissors,
+    id: 'removebg', label:'移除背景', short: '抠图', icon: Scissors,
     placeholder: '',
     needsSource: true, needsPrompt: false, allowsMask: false, isVideo: false,
     capability: 'rmbg',
@@ -85,22 +85,22 @@ export const INTENTS: IntentMeta[] = [
     // core upscale nodes over a file in models/upscale_models
     // (lib/local-upscale.ts). The Stage offers that file when none is there.
     // A Mac has no ComfyUI and keeps this a cloud tool.
-    id: 'upscale', label: 'Enhance Image', short: 'Enhance', icon: Maximize2,
+    id: 'upscale', label:'增强图像', short: 'Enhance', icon: Maximize2,
     placeholder: '',
     needsSource: true, needsPrompt: false, allowsMask: false, isVideo: false,
     cloudOnly: true, hasLocalLane: true, requiresModels: 'upscale',
     examples: [],
   },
   {
-    id: 'eraser', label: 'Erase Object', short: 'Erase', icon: Eraser,
+    id: 'eraser', label:'擦除对象', short: '擦除', icon: Eraser,
     placeholder: '',
     needsSource: true, needsPrompt: false, allowsMask: true, isVideo: false,
     cloudOnly: true,
     examples: [],
   },
   {
-    id: 'video', label: 'Video', short: 'Video', icon: Video,
-    placeholder: 'Describe the motion and the scene…',
+    id: 'video', label:'视频', short: '视频', icon: Video,
+    placeholder: '描述动作与场景…',
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: true,
     requiresModels: 'video',
     examples: ['a wave breaking on rocks in slow motion, cinematic', 'timelapse of clouds over a mountain range'],
@@ -111,8 +111,8 @@ export const INTENTS: IntentMeta[] = [
     // tab always had. Local builds route through buildDynamicWorkflow's
     // family-specific I2V wiring (WAN/WAN2.2/Hunyuan/LTX/Cosmos/SVD/FramePack);
     // the model picker only offers i2v-capable models here.
-    id: 'animate', label: 'Animate Image', short: 'Animate', icon: Film,
-    placeholder: 'Describe how the image should move…',
+    id: 'animate', label:'图像动画', short: '动画', icon: Film,
+    placeholder: '描述图像应如何运动…',
     needsSource: true, needsPrompt: true, allowsMask: false, isVideo: true,
     requiresModels: 'video',
     examples: ['slow zoom in, subtle parallax', 'hair and clothes moving in the wind'],
@@ -125,8 +125,8 @@ export const INTENTS: IntentMeta[] = [
     // 2.1 VACE over a depth video of the scene (lib/render/scene.ts), from
     // the VACE file Motion Control installs; a Mac has no such lane and shows
     // the locked cloud pill.
-    id: 'scene', label: SCENE_NAME, short: 'Scene', icon: Clapperboard,
-    placeholder: 'Describe the new look…',
+    id: 'scene', label: SCENE_NAME, short: '场景', icon: Clapperboard,
+    placeholder: '描述新的外观…',
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: true,
     capability: 'depth',
     cloudOnly: true, hasLocalLane: true, requiresModels: 'motion', isNew: true,
@@ -148,8 +148,8 @@ export const INTENTS: IntentMeta[] = [
     // user could never reach LocalTrainControls at all (found 2026-08-01 on
     // the real Windows bundle). No requiresModels here: the lane runs its
     // own three gates (trainer env, base files, photos).
-    id: 'character', label: 'Character Studio', short: 'Character', icon: UserRound,
-    placeholder: 'Describe the scene for your character…',
+    id: 'character', label:'角色工作室', short: '角色', icon: UserRound,
+    placeholder: '描述角色的场景…',
     needsSource: false, needsPrompt: false, allowsMask: false, isVideo: false,
     cloudOnly: true, hasLocalLane: true,
     examples: [],
@@ -158,14 +158,14 @@ export const INTENTS: IntentMeta[] = [
     // Inputs (portrait or base clip + speech audio) are composer chips, not
     // the Stage source slot — which input the model needs depends on the
     // picked endpoint (photo-avatar vs re-sync).
-    id: 'lipsync', label: 'Talking Character', short: 'Lipsync', icon: Mic,
+    id: 'lipsync', label:'说话角色', short: '对口型', icon: Mic,
     placeholder: '',
     needsSource: false, needsPrompt: false, allowsMask: false, isVideo: true,
     cloudOnly: true, hasLocalLane: true, requiresModels: 'lipsync',
     examples: [],
   },
   {
-    id: 'music', label: 'Music', short: 'Music', icon: Music,
+    id: 'music', label:'音乐', short: '音乐', icon: Music,
     placeholder: MUSIC_PLACEHOLDER.style,
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: false,
     cloudOnly: true, hasLocalLane: true, requiresModels: 'audio',
@@ -180,8 +180,8 @@ export const INTENTS: IntentMeta[] = [
     // Pocket TTS on this computer (api/pocket-speech speakToWav). A local
     // tab on every computer and no cloud tab: the cloud has its speech and
     // soundtrack models in the presets. The prompt is the words.
-    id: 'sound', label: 'Sound', short: 'Sound', icon: AudioLines,
-    placeholder: 'What should the voice say?',
+    id: 'sound', label:'声音', short: '声音', icon: AudioLines,
+    placeholder:'语音要说什么？',
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: false,
     cloudOnly: true, hasLocalLane: true, isNew: true,
     examples: [],
@@ -189,8 +189,8 @@ export const INTENTS: IntentMeta[] = [
   {
     // Local lane: the picked clip's LAST FRAME becomes the I2V start image,
     // so it gates on the regular video models like animate does.
-    id: 'extend', label: 'Extend Video', short: 'Extend', icon: FastForward,
-    placeholder: 'Describe how the clip should continue…',
+    id: 'extend', label:'延长视频', short: '延长', icon: FastForward,
+    placeholder: '描述短片应如何继续…',
     needsSource: false, needsPrompt: true, allowsMask: false, isVideo: true,
     cloudOnly: true, hasLocalLane: true, requiresModels: 'video',
     examples: [],
@@ -200,11 +200,11 @@ export const INTENTS: IntentMeta[] = [
     // DWPose imports fine on Windows (falls back to OpenCV on CPU when
     // onnxruntime-gpu is absent — slower, not broken); the pack only shows
     // up after a ComfyUI restart, which installCapability performs.
-    id: 'motion', label: 'Motion Control', short: 'Motion', icon: PersonStanding,
+    id: 'motion', label:'动作控制', short: '动作', icon: PersonStanding,
     // The local lanes read a prompt and run without one: the ComfyUI graph
     // falls back to its own scene line (dynamic-workflow buildMotionWorkflow),
     // the Mac to MLX_MOTION_PROMPT. The cloud model takes none.
-    placeholder: 'Optional: describe the scene or the style…',
+    placeholder: '可选：描述场景或风格…',
     needsSource: false, needsPrompt: false, localPrompt: true, allowsMask: false, isVideo: true,
     capability: 'dwpose',
     cloudOnly: true, hasLocalLane: true, requiresModels: 'motion',
@@ -217,7 +217,7 @@ export const INTENTS: IntentMeta[] = [
     // The local lane (lib/create/swap-local.ts) stays off in 3.1.3: its real
     // runs on Wan 2.2 Animate came back with black mask bands and wrong
     // colours, so Swap is a cloud action on every computer for now.
-    id: 'swap_character', label: 'Swap Character', short: 'Swap', icon: Replace,
+    id: 'swap_character', label:'角色换脸', short: '换脸', icon: Replace,
     placeholder: '',
     needsSource: false, needsPrompt: false, allowsMask: false, isVideo: true,
     capability: 'dwpose',
@@ -232,7 +232,7 @@ export const INTENTS: IntentMeta[] = [
     // engine, commands/mesh3d.rs), TRELLIS.2 in ComfyUI on Windows and Linux.
     // The Stage gates the local tab on its own setup card, not on
     // requiresModels.
-    id: '3d', label: '3D Model', short: '3D', icon: Box,
+    id: '3d', label: '3D 模型', short: '3D', icon: Box,
     placeholder: THREE_D_TEXT.prompt,
     needsSource: false, needsPrompt: false, allowsMask: false, isVideo: false,
     cloudOnly: true, hasLocalLane: true,
@@ -405,8 +405,8 @@ export function isIntentAvailable(id: CreateIntent, backend: CreateBackend, mlxH
  */
 export const HUB_PILL: IntentMeta = {
   ...INTENT_MAP.character,
-  label: 'Character',
-  short: 'Character',
+  label:'角色',
+  short: '角色',
 }
 
 export interface PillEntry {

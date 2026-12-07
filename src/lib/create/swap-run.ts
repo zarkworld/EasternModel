@@ -31,9 +31,9 @@ export interface SwapRunState<T> {
 
 /** Why this run cannot start, or null. The same order as the web engine. */
 export function swapInputError<T>(model: string, s: SwapRunState<T>): string | null {
-  if (!s.hasVideo) return 'Add the original video first.'
+  if (!s.hasVideo) return '请先添加原视频。'
   const figures = s.figures
-  if (!figures.length || !figures[0].image) return 'Add a photo of the new person.'
+  if (!figures.length || !figures[0].image) return '添加新人物照片。'
   const missing = figures.findIndex((f) => !f.image)
   if (missing >= 0) return `Add a photo for person ${missing + 1}, or remove that person.`
   // The one people rule (people-rule.ts): too many people, or a person who
@@ -43,10 +43,10 @@ export function swapInputError<T>(model: string, s: SwapRunState<T>): string | n
   if (people.blocker) {
     return people.recommend ? `${people.blocker} ${people.recommend.name} ${people.recommend.reason}.` : people.blocker
   }
-  if (figures.some((f) => f.role.length > 200)) return 'Keep each role under 200 characters.'
+  if (figures.some((f) => f.role.length > 200)) return '每个角色请控制在 200 字以内。'
   if (swapNeedsConsent(model) && !s.consent) return SWAP_CONSENT_MISSING
   // Two steps: build and confirm the first frame, then the video.
-  if (swapUsesFrame(SWAP_INTENT, model) && !s.frameJobId) return 'Build the first frame and check it before you start the video.'
+  if (swapUsesFrame(SWAP_INTENT, model) && !s.frameJobId) return '先生成首帧并确认，再开始生成视频。'
   return null
 }
 
@@ -96,7 +96,7 @@ export async function swapRunParams<T>(
   const twoStep = swapUsesFrame(SWAP_INTENT, model)
   if (twoStep) {
     if (s.frameJobId) {
-      if (!adopt) throw new Error('Build the first frame and check it before you start the video.')
+      if (!adopt) throw new Error('先生成首帧并确认，再开始生成视频。')
       out.source_path = await adopt(s.frameJobId)
     }
     out.swap_step = 'video'

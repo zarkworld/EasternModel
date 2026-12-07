@@ -16,7 +16,7 @@ export interface PermissionRowProps<V extends string = PermissionLevel> extends 
   title: string
   /** One sentence under the title: what the group may do. */
   hint?: string
-  /** A line after the hint, for example "Changed for this chat". */
+  /** A line after the hint, for example "此聊天已更改". */
   note?: string
   value: V
   onChange: (value: V) => void

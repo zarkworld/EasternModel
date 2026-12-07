@@ -35,7 +35,7 @@ export const POLICY = {
   consentPrivacyFailed: 'Could not open the browser.',
   consentRevoke: 'You can take this back at any time. LU then asks again before it sends anything to LU Cloud.',
   consentAgree: 'Agree and continue',
-  consentDecline: 'Not now',
+  consentDecline: '暂时不用',
   // ---- age ----
   ageTitle: 'Are you 18 or older?',
   ageText: 'LU is made for adults. Your answer is saved on this phone and stays on this device. LU does not ask for your date of birth.',
@@ -52,7 +52,7 @@ export const POLICY = {
   plansOnWebsite: 'Plans and credits are available on lu-labs.ai.',
   // ---- the mark "Direct" (switch directBadge, policy/unfiltered.ts) ----
   /** The mark of a LU Cloud model that is named, on the server, by a word a store build does not show. */
-  directMark: 'Direct',
+  directMark: '直连',
   /** The same mark where there is no room for the word. Its name for a screen reader is the word. */
   directMarkShort: 'D',
   /** The one sentence a tap on the mark shows. */
@@ -69,8 +69,8 @@ export const POLICY = {
   unavailableText: 'This version of LU does not include this feature.',
   unavailableRemote: 'This version of LU does not include Remote desktop.',
   unavailableProviders: 'This version of LU does not include providers with your own key.',
-  unavailableBack: 'Back',
-  unavailableClose: 'Close',
+  unavailableBack: '返回',
+  unavailableClose: '关闭',
   unavailableLink: 'This version of LU does not open this link.',
 } as const
 

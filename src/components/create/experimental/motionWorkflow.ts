@@ -28,4 +28,4 @@ export function useMotionOwnWorkflow(): WorkflowTemplate | null {
 
 /** The line the tab shows where its sliders were. */
 export const MOTION_OWN_WORKFLOW_NOTE =
-  'Steps, guidance, size and length come from your workflow. Change them under Workflow parameters in Advanced settings.'
+  '步数、引导、尺寸和时长来自你的工作流。可在 高级设置 的「工作流参数」中修改。'

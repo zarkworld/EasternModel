@@ -38,7 +38,7 @@ export function addSoundNeed(list: readonly Lane[] | null | undefined, loraInsta
 export function addSoundNeedLine(need: AddSoundNeed): string {
   switch (need.kind) {
     case 'pack':
-      return 'Add Sound runs on LTX-2.3 Distilled. Get it in the Model Manager under Video, then come back here.'
+      return '「添加声音」依赖 LTX-2.3 Distilled。请在模型管理器的「视频」下获取，然后回到这里。'
     case 'full':
       return `Add Sound needs the full transformer of ${need.name}${need.gb ? ` (${need.gb} GB)` : ''}, the download Talking Character uses too.`
     case 'lora':

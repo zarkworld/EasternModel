@@ -4,7 +4,7 @@
  * Signed out: sign in or create an account with email and password, or
  * continue with Google or GitHub in the system browser. The way back from
  * the browser is the link lu://oauth/callback, which the logic layer finishes
- * by itself (lib/incoming-url.ts). On an iPhone or iPad "Sign in with Apple"
+ * by itself (lib/incoming-url.ts). On an iPhone or iPad "使用 Apple 登录"
  * stands above the two (store switch appleSignIn, the sheet of the system,
  * no browser): Apple's rule 4.8 asks for it wherever a sign in through a
  * third party is offered. A build without sign in through a third party
@@ -46,7 +46,7 @@ type Mode = 'signin' | 'signup'
 
 function SignedOut() {
   const online = useOnline()
-  // "Sign in" first, except right after "Create account" on the page LU Cloud (parts/account-start.ts).
+  // "登录" first, except right after "创建账户" on the page LU Cloud (parts/account-start.ts).
   const [mode, setMode] = useState<Mode>(takeAccountStart)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -266,7 +266,7 @@ function SignedOut() {
       {/* R53: the paired computer signs this phone in to its own session (behind a switch until the web part is live). */}
       <ComputerSignIn disabled={busy || waiting !== null || appleBusy} />
 
-      {/* The other ways in. "Sign in with Apple" (store switch appleSignIn, iOS only) stands first: rule 4.8 wants it at least as
+      {/* The other ways in. "使用 Apple 登录" (store switch appleSignIn, iOS only) stands first: rule 4.8 wants it at least as
           prominent as Google and GitHub (store switch thirdPartySignIn). */}
       {apple || thirdParty ? (
         <>

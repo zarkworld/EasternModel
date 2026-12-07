@@ -54,7 +54,7 @@ export function LoopBar({ onStop }: Props) {
     <div className={`w-full ${COMPOSER_MAX_W} mx-auto px-3 pb-1 flex justify-center`}>
       <div className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md border border-blue-500/25 bg-blue-500/[0.05]">
         <RefreshCw size={9} className="text-blue-400 shrink-0 animate-spin" style={{ animationDuration: '3s' }} />
-        <span className="text-[0.55rem] uppercase tracking-wider text-gray-500 shrink-0">loop</span>
+        <span className="text-[0.55rem] uppercase tracking-wider text-gray-500 shrink-0">循环</span>
         <span className="t-micro text-gray-700 dark:text-gray-300 shrink-0">{passLabel}</span>
         <span className="flex-1 min-w-0 truncate t-micro text-gray-500" title={loop.task}>
           {loop.task}
@@ -65,7 +65,7 @@ export function LoopBar({ onStop }: Props) {
         <button
           // Called bare: the click event is not an argument of Stop (GH #140).
           onClick={() => onStop()}
-          title="Stop the loop"
+          title="停止循环"
           className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.55rem] text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/10 transition-colors shrink-0"
         >
           <Square size={8} /> stop

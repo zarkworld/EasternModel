@@ -103,7 +103,7 @@ function ChatImage({ src, alt }: { src: string; alt: string }) {
   // A clip the model links the same way (`![clip](…/view?filename=x.mp4…)`)
   // plays here instead of standing as a broken picture (3.0.8 A1).
   if (isInlineVideoUrl(src)) {
-    return <video src={rescued ?? src} aria-label={alt || 'Video'} controls loop playsInline preload="metadata" onError={() => setFailed(true)} className="block max-w-full max-h-[320px] rounded-md my-2" />
+    return <video src={rescued ?? src} aria-label={alt || '视频'} controls loop playsInline preload="metadata" onError={() => setFailed(true)} className="block max-w-full max-h-[320px] rounded-md my-2" />
   }
   return <img src={rescued ?? src} alt={alt} loading="lazy" onError={() => setFailed(true)} className="max-w-full rounded-md my-2" />
 }

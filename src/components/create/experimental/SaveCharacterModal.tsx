@@ -47,7 +47,7 @@ async function playableUrl(item: GalleryItem): Promise<string> {
 
 export function SaveCharacterModal({ item, onClose }: { item: GalleryItem | null; onClose: () => void }) {
   return (
-    <Modal open={!!item} onClose={onClose} title="Use frames for a character" maxWidth="max-w-2xl">
+    <Modal open={!!item} onClose={onClose} title="使用帧创建角色" maxWidth="max-w-2xl">
       {item && <SaveCharacterBody key={item.id} item={item} onClose={onClose} />}
     </Modal>
   )
@@ -210,7 +210,7 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 t-control text-gray-300">
-          <span className="whitespace-nowrap">Frames across the clip</span>
+          <span className="whitespace-nowrap">片段中的帧</span>
           <input
             type="range"
             min={MIN_EVEN_FRAMES}
@@ -218,18 +218,18 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
             step={1}
             value={count}
             onChange={(e) => setCount(clampFrameCount(Number(e.target.value)))}
-            aria-label="Frames across the clip"
+            aria-label="片段中的帧"
             className="w-28 accent-gray-300"
           />
           <span className="w-5 text-right tabular-nums" data-testid="frame-count">{count}</span>
         </label>
         <div className="shrink-0 whitespace-nowrap">
           <Button variant="secondary" icon={Film} loading={taking} disabled={!src || busy} onClick={() => { if (src) void takeFrames(src, count) }}>
-            {taking ? 'Taking frames…' : `Take ${count} frames`}
+            {taking ? '正在提取帧…' : `Take ${count} frames`}
           </Button>
         </div>
         <div className="shrink-0 whitespace-nowrap">
-          <Button variant="ghost" icon={Camera} disabled={!src || full || busy} onClick={() => { void addFrame() }}>Add this frame</Button>
+          <Button variant="ghost" icon={Camera} disabled={!src || full || busy} onClick={() => { void addFrame() }}>添加此帧</Button>
         </div>
       </div>
 
@@ -241,8 +241,8 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
                 <button
                   onClick={() => toggle(f.url)}
                   aria-pressed={f.picked}
-                  aria-label={`${f.picked ? 'Untick' : 'Tick'} frame ${i + 1}`}
-                  title={f.picked ? 'Used. Click to leave this frame out.' : 'Left out. Click to use this frame.'}
+                  aria-label={`${f.picked ? '取消勾选' : 'Tick'} frame ${i + 1}`}
+                  title={f.picked ? '已使用。点击可排除此帧。' : '已排除。点击可使用此帧。'}
                   className="block w-20 h-20 rounded-lg overflow-hidden"
                 >
                   <img
@@ -280,7 +280,7 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
           <span className="t-body text-gray-500">
             {picked.length > 0 && picked.length < MIN_TRAIN_IMAGES && !saved
               ? `Training needs at least ${MIN_TRAIN_IMAGES} photos. You can add more in Character Studio.`
-              : 'Opens Character Studio with these frames as the training set.'}
+              : '用这些帧作为训练集打开角色工作室。'}
           </span>
         </div>
       )}
@@ -289,8 +289,8 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
         <input
           value={name}
           onChange={(e) => setName(e.target.value.slice(0, MAX_CHARACTER_NAME))}
-          placeholder="Character name"
-          aria-label="Character name"
+          placeholder="角色名称"
+          aria-label="角色名称"
           className="flex-1 min-w-0 h-[var(--control-h-md)] px-2.5 rounded-[var(--radius-control)] bg-white/[0.04] border border-white/[0.08] focus:border-white/20 outline-none t-control text-gray-100"
         />
         <Button variant="secondary" loading={busy} disabled={picked.length === 0 || name.trim().length === 0 || taking || !!saved} onClick={() => { void save() }}>
@@ -311,10 +311,10 @@ function SaveCharacterBody({ item, onClose }: { item: GalleryItem; onClose: () =
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {canReference && (
-              <Button variant="secondary" icon={Images} disabled={busy} onClick={() => { void asReferences() }}>Use as reference photos</Button>
+              <Button variant="secondary" icon={Images} disabled={busy} onClick={() => { void asReferences() }}>用作参考照片</Button>
             )}
             {canTrain && (
-              <Button variant="secondary" icon={UserRound} disabled={busy} onClick={savedToStudio}>Train in Character Studio</Button>
+              <Button variant="secondary" icon={UserRound} disabled={busy} onClick={savedToStudio}>在角色工作室训练</Button>
             )}
           </div>
           {canTrain && saved.character.photos.length < MIN_TRAIN_IMAGES && (

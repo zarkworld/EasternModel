@@ -28,35 +28,35 @@ const SCENE: Record<string, PromptIdea[]> = {
     { label: 'Handmade mask', text: 'photorealistic, close portrait of a person in a crude handmade mask of stitched cloth and bone, flat overcast daylight, rural field behind, 35mm film' },
   ],
   Character: [
-    { label: 'Phone POV', text: 'photorealistic, shot on a phone, POV, natural window light, candid and slightly off balance, realistic skin texture, mild motion blur' },
+    { label:'手机视角', text: 'photorealistic, shot on a phone, POV, natural window light, candid and slightly off balance, realistic skin texture, mild motion blur' },
     { label: 'Golden hour', text: 'photorealistic, portrait in low golden hour sun, warm rim light through the hair, shallow depth of field, 85mm, soft grain' },
     { label: 'Neon alley', text: 'photorealistic, standing in a narrow alley at night, wet asphalt, magenta and cyan neon from a sign overhead, cinematic, 35mm' },
-    { label: 'Film noir', text: 'photorealistic, black and white, hard side light through window blinds, cigarette smoke drifting, deep shadows, 1940s studio photograph' },
+    { label:'黑色电影', text: 'photorealistic, black and white, hard side light through window blinds, cigarette smoke drifting, deep shadows, 1940s studio photograph' },
     { label: 'Lamp light', text: 'photorealistic, sitting on the edge of a bed in warm bedside lamp light, dark room behind, strong rim light, cinematic still, shallow depth of field' },
     { label: 'Studio beauty', text: 'photorealistic, clean studio beauty shot, soft key light with a large softbox, seamless grey backdrop, sharp detail in the eyes' },
-    { label: 'Rain on glass', text: 'photorealistic, seen through a rain-covered window at night, city lights out of focus behind, reflections on the glass, moody and quiet' },
+    { label:'玻璃上的雨', text: 'photorealistic, seen through a rain-covered window at night, city lights out of focus behind, reflections on the glass, moody and quiet' },
     { label: 'Backstage mirror', text: 'photorealistic, backstage at a mirror ringed with bulbs, half in costume, warm tungsten light, candid documentary photograph' },
     { label: 'Rooftop summer', text: 'photorealistic, on a rooftop in late summer heat, hazy skyline behind, hard midday sun, 35mm colour film, natural skin' },
     { label: 'Monochrome 35mm', text: 'black and white 35mm film portrait, visible grain, available light only, direct eye contact, honest and unretouched' },
   ],
   Product: [
-    { label: 'Studio white', text: 'photorealistic, product on a seamless white backdrop, soft even studio light, gentle contact shadow, commercial catalogue photograph' },
+    { label:'影棚白', text: 'photorealistic, product on a seamless white backdrop, soft even studio light, gentle contact shadow, commercial catalogue photograph' },
     { label: 'Marble and shadow', text: 'photorealistic, product on polished marble, hard directional sun casting a long sharp shadow, minimal styling, editorial still life' },
     { label: 'Kitchen counter', text: 'photorealistic, product on a kitchen counter in morning light, shallow depth of field, a few real props out of focus behind' },
     { label: 'Outdoors in use', text: 'photorealistic, product held outdoors in natural daylight, lifestyle photograph, hands in frame, blurred park background' },
     { label: 'Water and splash', text: 'photorealistic, product with water droplets and a frozen splash, high speed flash, dark background, glossy highlights' },
     { label: 'Neon gradient', text: 'photorealistic, product lit by a magenta to cyan gradient, dark reflective surface, crisp edges, modern advertising look' },
-    { label: 'Wooden desk', text: 'photorealistic, flat lay on a worn wooden desk, overhead shot, soft window light, notebook and pen arranged around it' },
+    { label:'木桌', text: 'photorealistic, flat lay on a worn wooden desk, overhead shot, soft window light, notebook and pen arranged around it' },
     { label: 'In the hand', text: 'photorealistic, close-up of the product held in a hand, natural skin, soft daylight, shallow focus on the label' },
     { label: 'Macro texture', text: 'photorealistic, macro shot of the product surface, raking light across the texture, extreme detail, dark surroundings' },
     { label: 'On the shelf', text: 'photorealistic, product on a retail shelf among others, slightly wide lens, store lighting, documentary rather than staged' },
   ],
   Video: [
-    { label: 'Phone POV', text: 'shot on a phone, POV, handheld, natural light, candid and unpolished' },
-    { label: 'Slow push in', text: 'a slow steady push in toward the subject, locked horizon, cinematic, shallow depth of field' },
-    { label: 'Handheld follow', text: 'handheld camera following just behind the subject, slight sway, documentary feel' },
+    { label:'手机视角', text: 'shot on a phone, POV, handheld, natural light, candid and unpolished' },
+    { label:'缓慢推近', text: 'a slow steady push in toward the subject, locked horizon, cinematic, shallow depth of field' },
+    { label:'手持跟拍', text: 'handheld camera following just behind the subject, slight sway, documentary feel' },
     { label: 'Orbit', text: 'the camera orbits slowly around the subject at eye level, background sliding past, even pace' },
-    { label: 'Locked off', text: 'static locked-off shot on a tripod, only the subject moves, patient and observational' },
+    { label:'固定机位', text: 'static locked-off shot on a tripod, only the subject moves, patient and observational' },
     { label: 'Drone pull back', text: 'the camera pulls back and up, revealing the wider landscape around the subject' },
     { label: 'Rack focus', text: 'focus pulls from the foreground detail to the subject behind, shallow depth of field, 50mm' },
     { label: 'Low angle', text: 'low angle looking up at the subject, wide lens, sky behind, slow drift to the left' },
@@ -78,10 +78,10 @@ const MOTION: PromptIdea[] = [
   { label: 'Breathes and blinks', text: 'small natural movement only, the chest rises and falls, the eyes blink, hair and fabric shift slightly' },
   { label: 'Steps forward', text: 'the subject takes two slow steps toward the camera and stops, the camera holds still' },
   { label: 'Wind', text: 'wind moves through hair and fabric, the subject stays where it is and looks ahead' },
-  { label: 'Slow push in', text: 'a slow steady push in toward the subject, locked horizon, cinematic, shallow depth of field' },
-  { label: 'Handheld follow', text: 'handheld camera following just behind the subject, slight sway, documentary feel' },
+  { label:'缓慢推近', text: 'a slow steady push in toward the subject, locked horizon, cinematic, shallow depth of field' },
+  { label:'手持跟拍', text: 'handheld camera following just behind the subject, slight sway, documentary feel' },
   { label: 'Orbit', text: 'the camera orbits slowly around the subject at eye level, background sliding past, even pace' },
-  { label: 'Locked off', text: 'static locked-off shot on a tripod, only the subject moves, patient and observational' },
+  { label:'固定机位', text: 'static locked-off shot on a tripod, only the subject moves, patient and observational' },
 ]
 
 /** Was zu hoeren ist. */
@@ -91,7 +91,7 @@ const SOUND: PromptIdea[] = [
   { label: 'Wind and trees', text: 'wind moving through trees, leaves, a bird call far away' },
   { label: 'Breathing', text: 'close unsteady breathing, fabric rustling, a floorboard creaking under weight' },
   { label: 'City street', text: 'busy city street, passing cars, voices in the distance, a siren several blocks away' },
-  { label: 'Rain on glass', text: 'heavy rain against a window, thunder rolling far off, the hum of a fridge' },
+  { label:'玻璃上的雨', text: 'heavy rain against a window, thunder rolling far off, the hum of a fridge' },
   { label: 'Machinery', text: 'low industrial hum, metal ticking as it cools, a fan turning somewhere above' },
   { label: 'Crowd', text: 'indoor crowd murmur, glasses and cutlery, a door opening and closing' },
   { label: 'Water', text: 'water lapping against stone, a boat rope straining, gulls overhead' },
@@ -104,9 +104,9 @@ const SETTING: PromptIdea[] = [
   { label: 'Kitchen morning', text: 'put it on a kitchen counter in soft morning light with a blurred window behind' },
   { label: 'Outdoors', text: 'set it outdoors on grass in natural daylight with a blurred treeline behind' },
   { label: 'Dark and glossy', text: 'set it on a dark reflective surface with a magenta to cyan gradient behind it' },
-  { label: 'Wooden desk', text: 'place it on a worn wooden desk seen from above in soft window light' },
+  { label:'木桌', text: 'place it on a worn wooden desk seen from above in soft window light' },
   { label: 'Retail shelf', text: 'place it on a retail shelf among other goods under store lighting' },
-  { label: 'Studio white', text: 'put it on a seamless white studio backdrop with soft even light and a gentle contact shadow' },
+  { label:'影棚白', text: 'put it on a seamless white studio backdrop with soft even light and a gentle contact shadow' },
   { label: 'Concrete and shadow', text: 'set it on raw concrete with hard late afternoon light raking across the texture' },
   { label: 'Held in a hand', text: 'show it held in a hand in soft daylight with the background thrown out of focus' },
   { label: 'Rain', text: 'set it outside in the rain with water beading on the surface and grey overcast light' },
@@ -131,7 +131,7 @@ export interface IdeaGroup { label: string; ideas: PromptIdea[] }
  *  es sie gibt; bei Video zaehlt nur die Bewegung, bei Musik nur der Klang. */
 export function createIdeas(intent: string): IdeaGroup[] {
   if (intent === 'video' || intent === 'animate' || intent === 'extend') return [{ label: 'Movement', ideas: MOTION }]
-  if (intent === 'music') return [{ label: 'Sound', ideas: SOUND }]
+  if (intent === 'music') return [{ label:'声音', ideas: SOUND }]
   if (intent === 'image' || intent === 'edit') {
     return (['Horror', 'Character', 'Product', 'Video'] as const)
       .map((label) => ({ label, ideas: SCENE[label] }))

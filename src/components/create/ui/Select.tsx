@@ -18,7 +18,7 @@ export interface SelectOption {
   /** Kleine Marken hinter dem Namen, nur in der aufgeklappten Liste (etwa Stufe und Herkunft). */
   tags?: SelectTag[]
   /** Listed, but not pickable right now; `sublabel` says why (Swap Character:
-   *  Kling "one person only" with several people). */
+   *  Kling "仅限一人" with several people). */
   disabled?: boolean
   /** Small picture before the name, in the list and in a closed `text`
    *  field (the avatar of a character in the Character area). */
@@ -57,7 +57,7 @@ export function Select({
   value,
   onChange,
   searchable = false,
-  placeholder = 'Select...',
+  placeholder='选择…',
   size = 'md',
   align = 'left',
   className,
@@ -238,7 +238,7 @@ export function Select({
                       onChange={(event) =>
                         setQuery(event.target.value)
                       }
-                      placeholder="Search..."
+                      placeholder="搜索..."
                     />
                   </div>
                 )}

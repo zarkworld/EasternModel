@@ -76,10 +76,10 @@ interface Props {
 }
 
 /** What the disabled Create says while the Stage offers the Mac's setup. */
-const MAC_SETUP_FIRST = 'Set this up first: Download & install, above.'
+const MAC_SETUP_FIRST = '请先配置：在上方「下载并安装」。'
 
 /** What the disabled Create says while local Enhance has no upscale model. */
-const UPSCALE_MODEL_FIRST = 'Get the upscale model first: Download & install, above.'
+const UPSCALE_MODEL_FIRST = '请先获取放大模型：在上方「下载并安装」。'
 
 /** The tabs where the workflow button names itself: the video tabs and
  *  Motion Control, where a workflow of the user's own replaces LU's graph. */
@@ -90,7 +90,7 @@ const OWN_WORKFLOW_INTENTS: ReadonlySet<string> = new Set(['video', 'animate', '
 const NEGATIVE_FIELD_MAX = 'min(120px, calc(9vh / var(--ui-scale, 1)))'
 
 /** The prompt field of the Mac's local Edit tab. See the placeholder below. */
-const MAC_EDIT_PLACEHOLDER = 'Describe what to change in this image. Paint a mask to change only that area…'
+const MAC_EDIT_PLACEHOLDER = '描述这张图要改什么。涂抹蒙版可只改该区域…'
 
 export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props) {
   const intent = useCreateStore((s) => s.intent())
@@ -475,7 +475,7 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
   const laneCaption = noPromptHint(meta.id, backend, backend === 'local' && isMlxImageHost(), trainKind)
   // The disabled button says which input it waits for (laneHint.ts).
   const missingSource = sceneTab
-    ? (!videoInput ? 'Add your scene video first.' : scene.frameBusy ? 'Your first frame is still being made.' : null)
+    ? (!videoInput ? '请先添加场景视频。' : scene.frameBusy ? '你的首帧还在生成中。' : null)
     : missingSourceHint({ intent, needsSource, hasSource: hasStart })
   // The price of a cloud run of the Character tab, named on the button.
   // Local runs cost nothing and show none.
@@ -588,12 +588,12 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                   : hubNoText ? `${hubAction && !(intent === 'character' && characterTab === 'train') ? ACTION_LABEL[hubAction] : 'Training'} needs no text.`
                   : hub && (characterUse || intent === 'edit') && hubStage?.placeholder ? hubStage.placeholder
                   : characterUse
-                    ? 'Describe the scene for your character…'
+                    ? '描述角色的场景…'
                     // R5-66: the shared 'edit' placeholder promises a maskless
                     // restyle that only the local lane actually allows once a
                     // cloud model requires a mask.
                     : (intent === 'edit' && needsMask
-                      ? 'Describe the new look. Paint an area first to tell it what to change…'
+                      ? '描述新的外观。先涂抹一个区域以指明要改哪里…'
                       : localMask.masked && !localMask.block
                         ? MASK_PROMPT_PLACEHOLDER
                       // The Mac edits from the prompt, and under a mask
@@ -642,11 +642,11 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                   id="negative-prompt-field"
                   className="mx-3.5 mt-2.5 px-2.5 py-2 rounded-[var(--radius-control)] bg-white/[0.03] border border-white/[0.08] focus-within:border-white/20 transition-colors"
                 >
-                  <span className="t-label text-gray-500 block pb-1">Negative prompt</span>
+                  <span className="t-label text-gray-500 block pb-1">反向提示词</span>
                   <PromptField
                     value={negativePrompt}
                     onChange={setNegativePrompt}
-                    placeholder="What to avoid…"
+                    placeholder="需要避免的内容…"
                     maxHeight={NEGATIVE_FIELD_MAX}
                   />
                 </div>
@@ -671,7 +671,7 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
           )}
           {needsMask && !needPrompt && !isGenerating && (
             <div className="px-3.5 py-3 t-body text-gray-500">
-              {mask ? 'Mask ready. Hit Create.' : 'Paint over what should go, then hit Create.'}
+              {mask ? '蒙版已就绪。点击「创作」。' : '涂抹要移除的部分，然后点「创作」。'}
             </div>
           )}
 
@@ -693,7 +693,7 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                 aria-expanded={showNegative}
                 aria-controls="negative-prompt-field"
                 className={cn('t-control px-2 h-[var(--control-h-sm)] rounded-md transition-colors', showNegative ? 'bg-white/10 text-gray-200' : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.05]')}
-                title="Say what the render should avoid"
+                title="说明生成时应避免的内容"
               >
                 Negative
               </button>
@@ -713,12 +713,12 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
             )}
             {meta.id === 'upscale' && backend === 'local' && !macUpscale && <UpscaleSizeControls />}
             {meta.id === 'upscale' && macUpscale && (
-              <Tooltip content="How much larger the picture gets. Up to 4096 pixels on the longest side.">
+              <Tooltip content="图片放大的倍数。最长边最大 4096 像素。">
                 <div>
                   <Segmented
                     size="sm"
                     layoutId="mac-upscale-scale"
-                    ariaLabel="Enhance factor"
+                    ariaLabel="增强倍数"
                     value={String(macUpscaleScale)}
                     onChange={(v) => setMacUpscaleScale(Number(v) as MacUpscaleFactor)}
                     options={MAC_UPSCALE_FACTORS.map((f) => ({ value: String(f), label: `${f}x` }))}
@@ -727,7 +727,7 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
               </Tooltip>
             )}
             {meta.id === 'upscale' && backend === 'cloud' && (
-              <Tooltip content="Target resolution for the upscale pass.">
+              <Tooltip content="放大处理的目标分辨率。">
                 <div>
                   <Segmented
                     size="sm"
@@ -749,12 +749,12 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                 running in ComfyUI and did not know LU could run it; the bare
                 icon never told him. */}
             {backend === 'local' && !isMlxImageHost() && !hub && (
-              <Tooltip content="Your own ComfyUI workflows, and the tags that pair them with models.">
+              <Tooltip content="你自己的 ComfyUI 工作流，以及将它们与模型配对的标签。">
                 <div className="relative">
                   {OWN_WORKFLOW_INTENTS.has(meta.id) ? (
-                    <Button variant="ghost" size="sm" icon={Workflow} onClick={onOpenWorkflows} title="Workflows and tags" ariaLabel="Use your own ComfyUI workflow">Use your own ComfyUI workflow</Button>
+                    <Button variant="ghost" size="sm" icon={Workflow} onClick={onOpenWorkflows} title="工作流与标签" ariaLabel="使用你自己的 ComfyUI 工作流">使用你自己的 ComfyUI 工作流</Button>
                   ) : (
-                    <Button variant="ghost" size="sm" icon={Workflow} iconOnly onClick={onOpenWorkflows} title="Workflows and tags" />
+                    <Button variant="ghost" size="sm" icon={Workflow} iconOnly onClick={onOpenWorkflows} title="工作流与标签" />
                   )}
                   {shouldShowManagerNotice(backend, managerNoticeSeen) && (
                     <span
@@ -768,8 +768,8 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
             {hub && (
               // The one settings icon of the window: the model, the size and
               // everything else of the tab (AdvancedDrawer).
-              <Tooltip content="Model, size and all other settings.">
-                <Button variant="ghost" size="sm" icon={SlidersHorizontal} iconOnly onClick={onOpenAdvanced} title="Advanced settings" />
+              <Tooltip content="模型、尺寸及其他所有设置。">
+                <Button variant="ghost" size="sm" icon={SlidersHorizontal} iconOnly onClick={onOpenAdvanced} title="高级设置" />
               </Tooltip>
             )}
             {!isUtility && !hub && !soundTab && (
@@ -777,18 +777,18 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                 <CharacterChip />
                 <ModelChip />
                 <ImageCountChip />
-                <Tooltip content="All advanced settings. Sampler, seed, LoRA, VAE and more.">
-                  <Button variant="ghost" size="sm" icon={SlidersHorizontal} iconOnly onClick={onOpenAdvanced} title="Advanced settings" />
+                <Tooltip content="所有高级设置。采样器、种子、LoRA、VAE 等。">
+                  <Button variant="ghost" size="sm" icon={SlidersHorizontal} iconOnly onClick={onOpenAdvanced} title="高级设置" />
                 </Tooltip>
               </>
             )}
             {hubRun?.running ? (
-              <Button variant="danger" size="md" icon={X} onClick={hubRun.cancel} disabled={hubRun.cancelDisabled}>Cancel</Button>
+              <Button variant="danger" size="md" icon={X} onClick={hubRun.cancel} disabled={hubRun.cancelDisabled}>取消</Button>
             ) : isGenerating ? (
-              <Button variant="danger" size="md" icon={X} onClick={guardedCancel}>Cancel</Button>
+              <Button variant="danger" size="md" icon={X} onClick={guardedCancel}>取消</Button>
             ) : otherTabRun ? (
               <span className="inline-flex" title={foreignRunLine(otherTabRun)} data-testid="create-waits-for-other-tab">
-                <Button variant="primary" size="lg" icon={Sparkles} disabled>Create</Button>
+                <Button variant="primary" size="lg" icon={Sparkles} disabled>创作</Button>
               </span>
             ) : hubRun ? (
               <span className="inline-flex" title={hubRun.ready ? undefined : hubRun.hint}>
@@ -804,7 +804,7 @@ export function Composer({ onOpenAdvanced, onOpenWorkflows, hub = false }: Props
                   {/* Swap Character names its price on the button (the web's
                       CreateButton): a paid video run, priced by its length. */}
                   {/* With a new voice the lip sync step is in the figure too. */}
-                  {createPrice ? `Create · ${createPrice}` : 'Create'}
+                  {createPrice ? `Create · ${createPrice}` : '创作'}
                 </Button>
               </span>
             )}
@@ -827,12 +827,12 @@ function HubVideoUpload({ disabled }: { disabled: boolean }) {
         type="file"
         accept="video/mp4,video/webm,video/quicktime"
         className="hidden"
-        aria-label="Upload the video"
+        aria-label="上传视频"
         data-hub-upload
         onChange={(e) => { const f = e.target.files?.[0]; if (f) setVideoInput(mediaRefFrom(f)); e.target.value = '' }}
       />
-      <Tooltip content="Add the video.">
-        <Button variant="ghost" size="sm" icon={Upload} iconOnly disabled={disabled} onClick={() => input.current?.click()} title="Upload the video" />
+      <Tooltip content="添加视频。">
+        <Button variant="ghost" size="sm" icon={Upload} iconOnly disabled={disabled} onClick={() => input.current?.click()} title="上传视频" />
       </Tooltip>
     </>
   )
@@ -1007,13 +1007,13 @@ export function LaneControls() {
             Controltext -> 8px, 10px Label -> 7px, 8px Radius -> 6px. */}
         <div className="flex items-center gap-1.5 [--control-h-sm:18px] [--text-control:8px] [--text-label:7px] [--radius-control:6px]">
           {!ownSampling && (
-          <LabeledControl label="Quality">
+          <LabeledControl label="质量">
             <Segmented
               size="sm"
               layoutId="quality"
               value={activeQ}
               onChange={(k) => setImageQuality(k as ImageQuality)}
-              options={[{ value: 'Draft', label: 'Draft' }, { value: 'Standard', label: 'Standard' }, { value: 'High', label: 'High' }]}
+              options={[{ value: '草稿', label:'草稿' }, { value: '标准', label:'标准' }, { value: '高', label:'高' }]}
             />
           </LabeledControl>
           )}
@@ -1023,7 +1023,7 @@ export function LaneControls() {
               image's dimensions (useCloudCreate overrides w/h from the source),
               so the control was dead there. */}
           {!meta.needsSource && (
-            <LabeledControl label="Aspect">
+            <LabeledControl label="宽高比">
               <Segmented
                 size="sm"
                 layoutId="aspect"
@@ -1045,12 +1045,12 @@ export function LaneControls() {
 
         {meta.id === 'edit' && !mlxLocal && !qwenStrength && (
           <div className="w-44">
-            <Slider label="Edit strength" min={0.05} max={EDIT_MAX_DENOISE} step={0.05} value={Math.min(denoise, EDIT_MAX_DENOISE)} onChange={setDenoise} format={(v) => v.toFixed(2)} hint={EDIT_DENOISE_HINT} />
+            <Slider label="编辑强度" min={0.05} max={EDIT_MAX_DENOISE} step={0.05} value={Math.min(denoise, EDIT_MAX_DENOISE)} onChange={setDenoise} format={(v) => v.toFixed(2)} hint={EDIT_DENOISE_HINT} />
           </div>
         )}
         {meta.id === 'edit' && qwenStrength && (
           <div className="w-44">
-            <Slider label="Edit strength" min={0.05} max={1} step={0.05} value={editStrength} onChange={setEditStrength} format={(v) => v.toFixed(2)} hint={EDIT_STRENGTH_HINT} />
+            <Slider label="编辑强度" min={0.05} max={1} step={0.05} value={editStrength} onChange={setEditStrength} format={(v) => v.toFixed(2)} hint={EDIT_STRENGTH_HINT} />
           </div>
         )}
       </div>
@@ -1070,7 +1070,7 @@ export function LaneControls() {
     return (
       <div className={LANE_ROW}>
         <div className="w-56">
-          <Slider label="Quality (steps)" min={1} max={Math.max(60, base)} step={1} value={steps} onChange={setSteps} format={(v) => `${v}`} />
+          <Slider label="质量（步数）" min={1} max={Math.max(60, base)} step={1} value={steps} onChange={setSteps} format={(v) => `${v}`} />
         </div>
       </div>
     )
@@ -1090,7 +1090,7 @@ export function LaneControls() {
   if (mlxLocal && intent === 'lipsync') {
     return (
       <div className={LANE_ROW} data-testid="mac-talking-length">
-        <span className="t-label text-gray-600">clip length follows your voice, up to 10 seconds</span>
+        <span className="t-label text-gray-600">片段长度跟随你的语音，最长 10 秒</span>
       </div>
     )
   }
@@ -1103,7 +1103,7 @@ export function LaneControls() {
       <div className={LANE_ROW} data-testid="mac-video-length">
         {scenesSet ? scenesLine : <div className="w-56">
           <Slider
-            label="Length"
+            label="长度"
             min={MLX_VIDEO_MIN_FRAMES}
             max={mlxVideoMaxFrames(clip.frameStep, macLengthGb)}
             step={clip.frameStep}
@@ -1153,9 +1153,9 @@ export function LaneControls() {
   return (
     <div className={cn(LANE_ROW, 'gap-4')}>
       <div className="w-40">
-        <Slider label="Quality (steps)" min={1} max={stepMax} step={1} value={steps} onChange={setSteps} format={(v) => `${v}`} />
+        <Slider label="质量（步数）" min={1} max={stepMax} step={1} value={steps} onChange={setSteps} format={(v) => `${v}`} />
       </div>
-      <LabeledControl label="Size">
+      <LabeledControl label="大小">
         <Segmented
           size="sm"
           layoutId="lane-res"
@@ -1169,7 +1169,7 @@ export function LaneControls() {
         // Abschnitt 6), no fixed 5s/8s pair, and no unpriced button: every
         // option here has a catalog price, live via credits.by_duration or
         // the base/long split runCredits already falls back to.
-        <LabeledControl label="Length">
+        <LabeledControl label="长度">
           <Segmented
             size="sm"
             layoutId="clip-length"
@@ -1188,13 +1188,13 @@ export function LaneControls() {
         // generating video model in the catalog carries a durations list),
         // but showing a working-looking slider for a cloud pick that can
         // only ever fail books nothing, so a plain notice is honest instead.
-        <span className="t-label text-gray-600">clip length is not available for this model yet</span>
+        <span className="t-label text-gray-600">此模型暂不支持片段长度</span>
       ) : scenesSet ? scenesLine : showFrames ? (
         <div className="w-44">
-          <Slider label="Frames" min={frameRange.min} max={frameRange.max} step={frameRange.step} value={framesOnRange(frames, frameRange)} onChange={setFrames} format={(v) => `${v}f · ${(v / (fps || 16)).toFixed(1)}s`} />
+          <Slider label="帧数" min={frameRange.min} max={frameRange.max} step={frameRange.step} value={framesOnRange(frames, frameRange)} onChange={setFrames} format={(v) => `${v}f · ${(v / (fps || 16)).toFixed(1)}s`} />
         </div>
       ) : (
-        <span className="t-label text-gray-600">clip length follows your voice</span>
+        <span className="t-label text-gray-600">片段长度跟随你的语音</span>
       )}
     </div>
   )

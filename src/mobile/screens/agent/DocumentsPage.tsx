@@ -6,7 +6,7 @@
  * installs the document model when it is missing. Reading and searching
  * happen on this phone (hooks/useRAG).
  *
- * A reading the phone interrupted stands in the store ("Index paused"), so
+ * A reading the phone interrupted stands in the store ("索引已暂停"), so
  * its row is still there after the page was left or LU was restarted. While
  * LU lives it continues with one tap. After a restart the file has to be
  * picked again, and the row says so.

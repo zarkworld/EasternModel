@@ -80,7 +80,7 @@ export function ImproveToggle() {
         >
           <span className="flex items-center gap-2">
             <Wand2 size={12} className="shrink-0 text-gray-500" />
-            <span className="t-control text-gray-300">Improve my prompt</span>
+            <span className="t-control text-gray-300">优化我的提示词</span>
           </span>
           <span className={cn('t-mono text-xs', active ? 'text-emerald-400' : 'text-gray-600')}>{active ? 'on' : 'off'}</span>
         </button>
@@ -89,8 +89,8 @@ export function ImproveToggle() {
         <p className="px-1 t-label text-gray-500" data-testid="improve-enhancer-line">{QWEN_ENHANCER_LINE}</p>
       )}
       {on && writers.length > 1 && (
-        <div role="radiogroup" aria-label="Rewritten by" className="flex flex-wrap items-center gap-1.5">
-          <span className="w-full t-label text-gray-500">Rewritten by</span>
+        <div role="radiogroup" aria-label="改写者" className="flex flex-wrap items-center gap-1.5">
+          <span className="w-full t-label text-gray-500">改写者</span>
           {writers.map((w) => (
             <button
               key={w.id}

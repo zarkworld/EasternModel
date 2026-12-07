@@ -23,13 +23,13 @@ export function VoiceView() {
   return (
     <div className="h-full flex flex-col min-w-0" data-testid="voice-view">
       <header className="shrink-0 flex items-center gap-2 h-10 px-4">
-        <h1 className="t-title text-gray-900 dark:text-white">Voice</h1>
+        <h1 className="t-title text-gray-900 dark:text-white">语音</h1>
         <BetaMark feature="voice" />
         {ready && <VoiceUnloadSwitch />}
         {ready
           ? <VoiceControls onOpenSettings={() => setSettingsOpen(true)} />
           : (
-            <button type="button" className="lu-control lu-control--icon" onClick={() => setSettingsOpen(true)} aria-label="Voice settings" title="Voice settings">
+            <button type="button" className="lu-control lu-control--icon" onClick={() => setSettingsOpen(true)} aria-label="语音设置" title="语音设置">
               <Settings2 size={12} />
             </button>
           )}

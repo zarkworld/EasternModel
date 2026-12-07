@@ -4,8 +4,8 @@
  * With 'declare-18' the app shows "Are you 18 or older?" before the
  * onboarding and before any service starts. Yes lets the app in, for good.
  * No opens a second question first ("You said you are under 18 ..."), because
- * the answer cannot be taken back on this device: "Go back" returns to the
- * first question with nothing saved, "Yes, I am under 18" saves and leads to
+ * the answer cannot be taken back on this device: "返回" returns to the
+ * first question with nothing saved, "是的，我未满 18 岁" saves and leads to
  * a quiet page that stays, also after a restart, and has no way back. With
  * 'none' this renders its children and nothing else.
  *

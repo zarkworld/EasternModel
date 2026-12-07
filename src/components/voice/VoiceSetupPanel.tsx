@@ -48,7 +48,7 @@ function Progress({ status, onCancel }: { status: VoiceLoopInstallStatus; onCanc
   const percent = progress.fraction === null ? null : Math.round(progress.fraction * 100)
   return (
     <div className={`${cardCls} p-3 space-y-2.5`} data-testid="voice-setup-progress">
-      <ol className="flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Setup steps">
+      <ol className="flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="安装步骤">
         {progress.steps.map((step) => (
           <li
             key={step.key}
@@ -68,7 +68,7 @@ function Progress({ status, onCancel }: { status: VoiceLoopInstallStatus; onCanc
       <div role="status" className="t-body text-gray-800 dark:text-gray-200">{progress.headline}</div>
       <div
         role="progressbar"
-        aria-label="Setup progress"
+        aria-label="安装进度"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent ?? undefined}
@@ -84,7 +84,7 @@ function Progress({ status, onCancel }: { status: VoiceLoopInstallStatus; onCanc
         <div data-testid="voice-setup-line" className="min-w-0 truncate t-micro font-mono text-gray-500 dark:text-gray-400" title={progress.line}>
           {progress.line || ' '}
         </div>
-        <button type="button" className={quietCls} onClick={onCancel}>Cancel</button>
+        <button type="button" className={quietCls} onClick={onCancel}>取消</button>
       </div>
     </div>
   )
@@ -117,8 +117,8 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
     return (
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin">
         <div className="max-w-md mx-auto px-4 py-8 space-y-3">
-          <ErrorCard title="Voice is not available right now." detail={loadError ?? 'The voice setup could not be read.'} />
-          <button type="button" className={quietCls} onClick={onRetryLoad}>Try again</button>
+          <ErrorCard title="语音暂时不可用。" detail={loadError ?? '无法读取语音设置。'} />
+          <button type="button" className={quietCls} onClick={onRetryLoad}>重试</button>
         </div>
       </div>
     )
@@ -129,9 +129,9 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin">
         <div className="max-w-md mx-auto px-4 py-10 text-center space-y-2">
           <Mic size={20} className="mx-auto text-gray-400" />
-          <h2 className="t-title text-gray-900 dark:text-white">Voice is not available on this computer</h2>
+          <h2 className="t-title text-gray-900 dark:text-white">此电脑上无法使用语音</h2>
           <p role="status" className="t-body leading-relaxed text-gray-600 dark:text-gray-400">
-            {requirements.unsupportedReason ?? 'This computer cannot run the voice engine.'}
+            {requirements.unsupportedReason ?? '这台电脑无法运行语音引擎。'}
           </p>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
         <VoiceWaves mood={installing ? 'starting' : 'idle'} className="h-24 shrink-0" />
 
         <div className="space-y-1.5 text-center">
-          <h2 className="t-title text-gray-900 dark:text-white">Talk to your model</h2>
+          <h2 className="t-title text-gray-900 dark:text-white">与你的模型对话</h2>
           <p className="t-body leading-relaxed text-gray-600 dark:text-gray-400">
             Speak with the chat model you have selected and hear it answer. Speech recognition and speech output run on
             this computer, after a one-time setup.
@@ -158,21 +158,21 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
         </div>
 
         {!totals.enoughSpace && (
-          <ErrorCard title="Not enough free space." detail={`The setup needs ${totals.disk}. Free some space, then try again.`} />
+          <ErrorCard title="可用空间不足。" detail={`The setup needs ${totals.disk}. Free some space, then try again.`} />
         )}
         {mode === 'failed' && (
-          <ErrorCard title="The setup did not finish." detail={status?.error ?? 'Something went wrong. What was already downloaded is kept.'} />
+          <ErrorCard title="安装未完成。" detail={status?.error ?? '出错了。已下载的内容会保留。'} />
         )}
         {mode === 'cancelled' && (
           <p role="status" className="text-center t-micro leading-relaxed text-gray-500 dark:text-gray-400">
             The setup was cancelled. What was already downloaded is kept, continuing picks up where it stopped.
           </p>
         )}
-        {actionError && <ErrorCard title="That did not work." detail={actionError} />}
+        {actionError && <ErrorCard title="没有成功。" detail={actionError} />}
 
         {onChooseVoice && requirements.voices.length > 1 && (
           <div className="mx-auto w-full max-w-[16rem] space-y-1" data-testid="voice-setup-voice">
-            <label htmlFor="voice-setup-voice" className="block t-micro text-gray-500 dark:text-gray-400">Voice</label>
+            <label htmlFor="voice-setup-voice" className="block t-micro text-gray-500 dark:text-gray-400">语音</label>
             <VoicePicker
               id="voice-setup-voice"
               voices={requirements.voices}
@@ -196,11 +196,11 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
           </div>
         )}
 
-        <dl className="grid grid-cols-3 gap-2 t-micro text-center" aria-label="Setup size">
+        <dl className="grid grid-cols-3 gap-2 t-micro text-center" aria-label="安装大小">
           {[
             ['Download', totals.download],
-            ['Space needed', totals.disk],
-            ['Free space', totals.free ?? 'unknown'],
+            ['所需空间', totals.disk],
+            ['可用空间', totals.free ?? 'unknown'],
           ].map(([label, value]) => (
             <div key={label} className="px-1 py-1">
               <dt className="text-gray-500 dark:text-gray-400">{label}</dt>
@@ -223,13 +223,13 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
 
         {detailsOpen && (
           <div className="space-y-2">
-            <ul className={`${cardCls} divide-y divide-gray-200 dark:divide-white/[0.06]`} aria-label="What the setup downloads">
+            <ul className={`${cardCls} divide-y divide-gray-200 dark:divide-white/[0.06]`} aria-label="安装程序会下载什么">
               {items.map((item) => (
                 <li key={item.key} className="flex items-start justify-between gap-3 px-3 py-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 t-body text-gray-800 dark:text-gray-200">
                       <span className="truncate">{item.title}</span>
-                      {item.installed && <Check size={11} className="shrink-0 text-green-500" aria-label="Installed" />}
+                      {item.installed && <Check size={11} className="shrink-0 text-green-500" aria-label="已安装" />}
                     </div>
                     <div className="t-micro leading-relaxed text-gray-500 dark:text-gray-400">{item.purpose}</div>
                   </div>
@@ -241,7 +241,7 @@ export function VoiceSetupPanel({ mode, requirements, status, loadError, actionE
             </ul>
             <p className="t-micro leading-relaxed text-gray-500 dark:text-gray-400 break-all">Stored in {requirements.installDir}</p>
             {credits.length > 0 && (
-              <div className="space-y-0.5 t-micro leading-relaxed text-gray-500 dark:text-gray-500" aria-label="Credits">
+              <div className="space-y-0.5 t-micro leading-relaxed text-gray-500 dark:text-gray-500" aria-label="积分">
                 {credits.map((line) => <p key={line}>{line}</p>)}
               </div>
             )}

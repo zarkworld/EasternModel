@@ -92,7 +92,7 @@ export async function unloadEverything(scope: UnloadScope, deps: UnloadDeps = de
       }
     } catch (err) {
       log.warn('unload_everything.offload_failed', { err })
-      outcomes.push({ engine: 'engine', freed: false, problem: 'The LU Engine did not stop, so its model may still be loaded.' })
+      outcomes.push({ engine: 'engine', freed: false, problem: 'LU 引擎未停止，其模型可能仍处于加载状态。' })
       outcomes.push({ engine: 'comfyui', freed: false, problem: 'ComfyUI did not answer, so its memory may still be in use.' })
     }
 

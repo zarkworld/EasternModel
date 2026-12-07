@@ -15,7 +15,7 @@ export default function ComposerPage() {
   const [running, setRunning] = useState(false)
   return (
     <Page
-      title="Composer page"
+      title="编辑器页面"
       screen="dev-composer"
       bareFooter
       footer={
@@ -48,7 +48,7 @@ export default function ComposerPage() {
             onPress: () => toast('Chat settings', { testid: 'dev-composer' }),
             testid: 'm-dev-composer-options',
           }}
-          attach={{ label: 'Attach', onPress: () => toast('Attach', { testid: 'dev-composer' }), testid: 'm-dev-composer-attach' }}
+          attach={{ label:'附件', onPress: () => toast('Attach', { testid: 'dev-composer' }), testid: 'm-dev-composer-attach' }}
         />
       }
     >

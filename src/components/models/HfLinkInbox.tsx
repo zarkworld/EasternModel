@@ -28,7 +28,7 @@ export async function takeHfLink(): Promise<void> {
   const inbound = readInbound(raw)
   const store = useHfLinkStore.getState()
   if (!inbound) {
-    store.reject('The link could not be read.')
+    store.reject('无法读取该链接。')
     return
   }
   if (inbound.kind === 'rejected') {
@@ -84,7 +84,7 @@ export function HfLinkInbox() {
 
   if (rejected) {
     return (
-      <Modal open onClose={clear} title="Link not opened">
+      <Modal open onClose={clear} title="链接未打开">
         <div className="space-y-2" data-testid="hf-link-rejected">
           <p className="t-body text-gray-700 dark:text-gray-200">{rejected}</p>
           <p className="t-micro text-gray-500">
@@ -100,13 +100,13 @@ export function HfLinkInbox() {
 
   if (pending && needsLocal) {
     return (
-      <Modal open onClose={clear} title="Open in Local mode?">
+      <Modal open onClose={clear} title="在本地模式中打开？">
         <div className="space-y-2" data-testid="hf-link-needs-local">
           <p className="t-body text-gray-700 dark:text-gray-200">
             <span className="t-mono break-all">{pending.repo}</span> runs on this computer. Models is part of Local mode.
           </p>
           <ModalActions>
-            <ModalButton variant="quiet" onClick={clear}>Not now</ModalButton>
+            <ModalButton variant="quiet" onClick={clear}>暂时不用</ModalButton>
             <ModalButton
               variant="primary"
               onClick={() => {

@@ -117,7 +117,7 @@ export function exportAsMarkdown(conversation: Conversation, options: MarkdownEx
 
     if (msg.thinking) {
       lines.push('')
-      lines.push('<details><summary>Thinking</summary>')
+      lines.push('<details><summary>思考中</summary>')
       lines.push('')
       lines.push(msg.thinking)
       lines.push('')

@@ -1,4 +1,4 @@
-// A quiet line under "Install ComfyUI" for a small graphics card (funnel
+// A quiet line under "安装 ComfyUI" for a small graphics card (funnel
 // 3.1.0, Nr. 14). Until then the onboarding never named the cloud: a card with
 // 8 GB or less was sent into a download of several gigabytes for video that
 // then runs slowly or not at all, and LU Cloud came up only after that.

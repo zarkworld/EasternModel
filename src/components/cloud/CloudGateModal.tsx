@@ -40,9 +40,9 @@ import { reportCloudGate } from '../../api/funnel'
 import { checkoutStartUrl, cloudLink, type CheckoutOrder, type CloudGateOpener, type CloudLinkMedium } from '../../lib/cloud-links'
 
 const PLANS = [
-  { anchor: 'hosted', name: 'Hosted', price: '€19' },
+  { anchor: 'hosted', name: '托管', price: '€19' },
   { anchor: 'pro', name: 'Pro', price: '€49' },
-  { anchor: 'max', name: 'Max', price: '€99' },
+  { anchor: 'max', name: '最大', price: '€99' },
 ] as const
 
 /** Three plan buttons → pricing in the browser. Price shown up front (monthly,
@@ -229,7 +229,7 @@ function CloudHero({ subtitle }: { subtitle?: string }) {
         className={`${MONOGRAM_INVERT} opacity-90 select-none`}
         draggable={false}
       />
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-white">LU Cloud</h2>
+      <h2 className="text-xl font-semibold text-gray-900 dark:text-white">LU 云端</h2>
       {subtitle && (
         <p className="text-[12px] leading-relaxed text-gray-600 dark:text-gray-400 max-w-xs">{subtitle}</p>
       )}
@@ -295,7 +295,7 @@ export function CloudGateModal() {
   // for a signed-in, fully provisioned user who's still in local mode. In that
   // case `available` was already true before the gate opened, so an effect
   // keyed only on `available` never re-runs — and the gate hangs forever on the
-  // terminal "Checking your account…" state. Keying on `open` fires the flip
+  // terminal "正在检查你的账户…" state. Keying on `open` fires the flip
   // the instant the gate opens on an already-available account.
   useEffect(() => {
     if (open && available) {
@@ -338,7 +338,7 @@ export function CloudGateModal() {
   const signedOut = status === 'signed-out' || !user
 
   return (
-    <Modal open={open} onClose={close} title="LU Cloud" hideHeader>
+    <Modal open={open} onClose={close} title="LU 云端" hideHeader>
       {signedOut ? (
         step === 'sales' ? (
           <CloudSalesPanel onSignIn={() => setStep('login')} />
@@ -347,8 +347,8 @@ export function CloudGateModal() {
           <div className="space-y-4 pt-2">
             <CloudHero
               subtitle={checkoutReturn === 'paid'
-                ? 'Thanks for your purchase. Sign in with the same account you used in the browser, and Cloud turns on.'
-                : 'Sign in with the account you bought with.'}
+                ? '感谢购买。用你在浏览器中使用的同一账号登录，云功能即会开启。'
+                : '用购买时使用的账号登录。'}
             />
             <div className="max-w-xs mx-auto">
               <AccountPanel />
@@ -449,7 +449,7 @@ export function CloudGateModal() {
         </div>
       ) : (
         <div className="pt-2">
-          <CloudHero subtitle="Checking your account…" />
+          <CloudHero subtitle="正在检查你的账户…" />
         </div>
       )}
     </Modal>

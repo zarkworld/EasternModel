@@ -113,7 +113,7 @@ export function BackendSelector({ open, backends, onClose }: Props) {
         <p className="text-[12px] text-gray-400 leading-relaxed">
           {backends.length === 1
             ? `${backends[0].name} is running on your system.`
-            : 'Multiple backends running. Select your primary backend, or add all of them side by side, each with its own models.'}
+            : '多个后端正在运行。选择你的主后端，或把它们并排添加，各自带自己的模型。'}
         </p>
 
         {/* 2.5.7: reassure that these are optional alternatives — the built-in
@@ -169,7 +169,7 @@ export function BackendSelector({ open, backends, onClose }: Props) {
 
         <ModalActions>
           <ModalButton variant="quiet" onClick={dismiss}>
-            {builtinActive ? 'Keep LU Engine' : 'Skip'}
+            {builtinActive ? '保留 LU 引擎' : 'Skip'}
           </ModalButton>
           {backends.length > 1 && (
             <ModalButton variant="quiet" onClick={handleAddAll}>

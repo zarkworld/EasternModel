@@ -363,7 +363,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
   // Reasoning effort. The rungs come from the server catalogue per model, so a
   // model that declares none gets no control at all and behaves as before. The
   // displayed rung is the CLAMPED one, because that is what goes on the wire:
-  // showing 'Max' while sending 'high' would be a control that lies.
+  // showing '最大' while sending 'high' would be a control that lies.
   const reasoningEffort = useSettingsStore((s) => s.settings.reasoningEffort)
   const effortLevels = activeModelMeta && 'effortLevels' in activeModelMeta ? activeModelMeta.effortLevels : undefined
   const effortDefault = activeModelMeta && 'effortDefault' in activeModelMeta ? activeModelMeta.effortDefault : undefined
@@ -377,9 +377,9 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
   const localEffortChosen = useSettingsStore((s) => s.settings.localEffortChosen)
   const effortLocal = !!activeModelMeta && 'effortLocal' in activeModelMeta && activeModelMeta.effortLocal === true
   const effortWaits = effortLocal && localEffortChosen !== true
-  const effortText = effortWaits ? 'Default' : effortLabel(effortNow)
+  const effortText = effortWaits ? '默认' : effortLabel(effortNow)
   const effortHint = effortWaits
-    ? 'Reasoning effort: Default, the model decides. Click to pick a level. Higher effort spends more output tokens.'
+    ? '推理强度：默认，由模型决定。点击选择档位。强度越高消耗的输出 token 越多。'
     : `Reasoning effort: ${effortLabel(effortNow)}. Click to cycle. Higher effort spends more output tokens.`
   const cycleEffort = () => {
     if (effortWaits) {
@@ -459,7 +459,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
     const notices = useChatNoticeStore.getState()
     const job = fileJob.current
     if (job.busy) {
-      notices.show('file-attach', 'Still reading the previous files. Add these again in a moment.', 'ruhig', CHAT_NOTICE_MS)
+      notices.show('file-attach', '上一批文件还在读取中。请稍后再添加这些。', 'ruhig', CHAT_NOTICE_MS)
       return
     }
     // `@` mentions have their own limit and take no slot of a dropped file.
@@ -479,7 +479,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
         try {
           ready.push(await prepareChatFile(file))
         } catch (err) {
-          problems.push(err instanceof Error ? err.message : 'This file could not be read.')
+          problems.push(err instanceof Error ? err.message:'无法读取此文件。')
         }
       }
       // The draft belongs to the conversation it was started in.
@@ -504,7 +504,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
       if (ready.some(({ attachment }) => isDocument(attachment.name))) {
         notices.show(
           'document-belongs-in-docs',
-          'The model only gets a summary of this document. To ask about its text, add it in the Documents panel.',
+          '模型只能拿到此文档的摘要。若要针对正文提问，请在「文档」面板中添加。',
           'ruhig',
           CHAT_NOTICE_MS,
         )
@@ -547,25 +547,25 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
     const notices = useChatNoticeStore.getState()
     const job = imageJob.current
     if (job.busy) {
-      notices.show('image-attach', 'Still preparing the previous images. Add these again in a moment.', 'ruhig', CHAT_NOTICE_MS)
+      notices.show('image-attach', '上一批图片还在准备中。请稍后再添加这些。', 'ruhig', CHAT_NOTICE_MS)
       return
     }
     const slots = MAX_CHAT_IMAGES - images.length
     if (slots <= 0) {
-      notices.show('image-attach', 'You can attach up to five images per message.', 'ruhig', CHAT_NOTICE_MS)
+      notices.show('image-attach', '每条消息最多可附加五张图片。', 'ruhig', CHAT_NOTICE_MS)
       return
     }
     job.busy = true
     const epoch = job.epoch
     const cancelled = () => job.epoch !== epoch || useChatStore.getState().activeConversationId !== conversationId
     setPreparingImages(true)
-    notices.show('image-attach', 'Preparing images…')
+    notices.show('image-attach', '正在准备图片…')
     try {
       const result = await prepareChatImages(imageFiles, slots, cancelled)
       if (cancelled()) return
       setImages(prev => [...prev, ...result.images].slice(0, MAX_CHAT_IMAGES))
       const message = result.errors[0] ?? (imageFiles.length > slots
-        ? 'You can attach up to five images per message. Extra images were not added.'
+        ? '每条消息最多可附加五张图片。多余的图片未添加。'
         : '')
       if (message) notices.show('image-attach', message, 'ruhig', CHAT_NOTICE_MS)
       else notices.dismiss('image-attach')
@@ -942,7 +942,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
   return (
     <div className={`px-3 pb-2 pt-1 w-full ${COMPOSER_MAX_W} mx-auto`}>
       {/* 19.09.2026, Runde 2 (Nachtrag): ueber dem Eingabefeld steht
-          seither GAR KEINE Marke mehr, weder "No credits" noch "No Filter".
+          seither GAR KEINE Marke mehr, weder "无额度" noch "不过滤".
           Die Komponente, die sie hier zeigte, ist geloescht, nicht nur
           entkoppelt (siehe flash-hinweis-verschiebt-nichts.test.ts). Das
           Etikett neben dem Agent-Schalter (ChatView.tsx, der Flash-Hinweis)
@@ -1002,7 +1002,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
             ref={mentionMenuRef}
             data-testid="mention-menu"
             role="listbox"
-            aria-label="Files"
+            aria-label="文件"
             style={mentionMenuPlatz.style}
             className={`absolute left-0 right-0 z-50 overflow-y-auto scrollbar-thin rounded-lg lu-elevated py-1 ${mentionMenuPlatz.nachOben ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`}
           >
@@ -1010,13 +1010,13 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
               <AtSign size={9} /> Files
             </div>
             {!mentionRoot ? (
-              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">No working folder yet, so there are no files to mention.</div>
+              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">尚无工作文件夹，因此没有可提及的文件。</div>
             ) : !mentionLoaded ? (
               <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">Reading the folder…</div>
             ) : !mentionLoaded.index ? (
-              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">The folder could not be read.</div>
+              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">无法读取文件夹。</div>
             ) : mentionRows.length === 0 ? (
-              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">{mention.query ? 'No file matches.' : 'This folder is empty.'}</div>
+              <div className="px-2.5 py-1 t-micro text-gray-500 dark:text-gray-400">{mention.query ? '没有匹配的文件。' : '此文件夹为空。'}</div>
             ) : (
               mentionRows.map((entry, i) => {
                 const slash = entry.rel.lastIndexOf('/')
@@ -1041,13 +1041,13 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
                       <span className="font-medium text-gray-800 dark:text-gray-100">{base}{entry.isDir ? '/' : ''}</span>
                       {dir && <span className="ml-1.5 t-micro text-gray-400 dark:text-gray-500">{dir}</span>}
                     </span>
-                    {secret && <span className="t-micro text-gray-400 dark:text-gray-500 shrink-0 ml-auto">private</span>}
+                    {secret && <span className="t-micro text-gray-400 dark:text-gray-500 shrink-0 ml-auto">私有</span>}
                   </button>
                 )
               })
             )}
             {mentionLoaded?.index?.truncated && mentionRows.length > 0 && (
-              <div className="px-2.5 pt-1 t-micro text-gray-400 dark:text-gray-500">Large folder: only part of it is searched.</div>
+              <div className="px-2.5 pt-1 t-micro text-gray-400 dark:text-gray-500">文件夹较大：仅搜索其中一部分。</div>
             )}
           </div>
         )}
@@ -1061,14 +1061,14 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
           <div className="px-2.5 pt-2 space-y-1" data-testid="steer-queue">
             {steerQueue.map((m) => (
               <div key={m.id} className="flex items-start gap-2 rounded-md bg-gray-100 dark:bg-white/[0.05] px-2 py-1">
-                <span className="t-micro text-gray-500 dark:text-gray-400 shrink-0 pt-0.5">Next step reads</span>
+                <span className="t-micro text-gray-500 dark:text-gray-400 shrink-0 pt-0.5">下一步读取</span>
                 <span className="t-control text-gray-700 dark:text-gray-200 flex-1 min-w-0 break-words line-clamp-3">{m.text}</span>
                 {onUnsteer && (
                   <button
                     type="button"
                     onClick={() => onUnsteer(m.id)}
-                    aria-label="Take this message back"
-                    title="Take this message back"
+                    aria-label="撤回此消息"
+                    title="撤回此消息"
                     className="shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10"
                   >
                     <X size={12} />
@@ -1194,7 +1194,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
           <textarea
             data-lu-composer
             key={conversationId ?? 'none'}
-            aria-label="Message"
+            aria-label="消息"
             ref={textareaRef}
             value={input}
             onChange={(e) => updateInput(e.target.value, e.target.selectionStart)}
@@ -1243,7 +1243,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
             onClick={() => fileInputRef.current?.click()}
             disabled={isGenerating || preparingImages || preparingFiles}
             className="lu-control lu-control--icon"
-            title={createOn ? 'Attach images, clips, audio or files' : 'Attach images or files'}
+            title={createOn ? '附加图片、片段、音频或文件' : '附加图片或文件'}
           >
             <Paperclip size={14} />
           </button>
@@ -1298,15 +1298,15 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
             className="lu-control"
             title={
               thinkLockedOn
-                ? 'Thinking is always on for this model'
+                ? '此模型始终开启思考'
                 : canThink
-                  ? (thinkingEnabled ? 'Thinking ON' : 'Thinking OFF')
-                  : 'Model does not support thinking'
+                  ? (thinkingEnabled ? '思考开启' : '思考关闭')
+                  : '模型不支持思考'
             }
           >
             <Brain size={11} />
             {/* In a narrow composer the icon and the tooltip carry it. */}
-            <span className="@max-[30rem]:hidden">Think</span>
+            <span className="@max-[30rem]:hidden">思考</span>
           </button>
 
           {/* Reasoning effort. Same shape and size as the Think button beside
@@ -1343,7 +1343,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
               title={`Reasoning effort: ${effortNote}`}
             >
               <Gauge size={11} />
-              <span className="@max-[26rem]:sr-only">Effort</span>
+              <span className="@max-[26rem]:sr-only">力度</span>
             </button>
           )}
 
@@ -1357,7 +1357,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
           {cloudMode && (
             <span
               data-testid="composer-cloud-state"
-              title="Cloud mode: this message runs on LU's hosted GPUs and is billed to your lu-labs.ai credits. The Cloud switch up in the header turns it off."
+              title="云模式：此消息在 LU 托管的 GPU 上运行，并从你的 lu-labs.ai 额度中计费。顶部标题栏的云开关可关闭它。"
               className="flex items-center gap-1 px-1.5 py-1.5 rounded-md shrink-0 t-micro font-medium bg-lu-cloud/15 text-lu-cloud dark:text-lu-cloud-lift border border-lu-cloud/30"
             >
               <img
@@ -1368,7 +1368,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
                 draggable={false}
                 className={`shrink-0 select-none ${MONOGRAM_INVERT}`}
               />
-              <span>Cloud</span>
+              <span>云端</span>
             </span>
           )}
 
@@ -1408,7 +1408,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
                 // auffindbar bleibt, ohne die Fehlerfarbe zu tragen.
                 data-active="true"
                 className="lu-control lu-control--icon w-full h-full"
-                aria-label="Stop generation"
+                aria-label="停止生成"
               >
                 <Square size={13} />
               </button>
@@ -1419,7 +1419,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
                 // come when the take ends, so Send is live then too.
                 disabled={preparingImages || preparingFiles || (!input.trim() && images.length === 0 && files.length === 0 && media.length === 0 && !isVoiceRecording) || isTranscribing || !!waitingForLocalLane}
                 className="lu-control lu-control--icon lu-primary w-full h-full"
-                aria-label="Send message"
+                aria-label="发送消息"
                 title={composerHint(enterMode, isMacOS())}
               >
                 <Send size={13} />

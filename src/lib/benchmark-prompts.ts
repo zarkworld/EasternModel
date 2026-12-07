@@ -57,7 +57,7 @@ function checkCode(answer: string): boolean {
 export const BENCHMARK_PROMPTS: BenchmarkPrompt[] = [
   {
     id: 'speed',
-    name: 'Speed Test',
+    name: '速度测试',
     category: 'speed',
     prompt: 'List the numbers from 1 to 50, each on a new line. Just the numbers, nothing else.',
     check: checkSpeed,
@@ -71,7 +71,7 @@ export const BENCHMARK_PROMPTS: BenchmarkPrompt[] = [
   },
   {
     id: 'code',
-    name: 'Code Generation',
+    name: '代码生成',
     category: 'code',
     prompt: 'Write a Python function called `fibonacci` that returns the nth Fibonacci number using dynamic programming. Include a docstring.',
     check: checkCode,

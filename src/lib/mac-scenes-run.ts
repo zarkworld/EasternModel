@@ -52,7 +52,7 @@ export async function runMacScenes(prompts: readonly string[], deps: MacSceneDep
   const clips: MacClipItem[] = []
   let stop: string | null = null
   for (let i = 0; i < total; i++) {
-    if (deps.aborted()) { stop = 'Stopped.'; break }
+    if (deps.aborted()) { stop = '已停止。'; break }
     let override: Record<string, unknown> = { prompt: prompts[i], ...(frames?.[i] ? { frames: frames[i] } : {}) }
     if (i > 0) {
       let frame: ImageRef
@@ -68,7 +68,7 @@ export async function runMacScenes(prompts: readonly string[], deps: MacSceneDep
     deps.onStep?.(i)
     const before = new Set(deps.gallery().map((g) => g.id))
     await deps.run(override, { stepLabel: sceneLabel(i, total) })
-    if (deps.aborted()) { stop = 'Stopped.'; break }
+    if (deps.aborted()) { stop = '已停止。'; break }
     const err = deps.error()
     if (err) { stop = err; break }
     const made = deps.gallery().find((g) => !before.has(g.id) && g.type === 'video')

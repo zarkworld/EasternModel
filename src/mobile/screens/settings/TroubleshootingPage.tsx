@@ -3,7 +3,7 @@
  *
  * Three checks with a light and a sentence, the things a user can do
  * without help, and the diagnostics: what LU knows about this phone and the
- * engine, an engine self test, and a report to copy or share. "Share log"
+ * engine, an engine self test, and a report to copy or share. "分享日志"
  * hands over the end of the app's log file and the last crash record, read
  * through the native bridge. Nothing on this page is sent anywhere unless
  * the user shares it.
@@ -99,7 +99,7 @@ export default function TroubleshootingPage() {
     }
   }, [collect])
 
-  // First look: the rows start as "Checking", so only the answers are set here.
+  // First look: the rows start as "检查中", so only the answers are set here.
   useEffect(() => {
     let alive = true
     void Promise.all([runEngineCheck(), runCloudCheck(useCloudAuthStore.getState().status === 'signed-in')]).then(([e, c]) => {

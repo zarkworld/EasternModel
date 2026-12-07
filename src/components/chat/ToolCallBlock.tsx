@@ -496,7 +496,7 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
                   Object.keys(generating).forEach((id) => aborters[id]?.())
                 }
               }}
-              title="Stop generation"
+              title="停止生成"
               className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.55rem] font-medium text-red-700 dark:text-red-300 bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 dark:border-red-500/25 transition-colors shrink-0"
             >
               <X size={10} /> Stop
@@ -539,14 +539,14 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
 
       {/* Model-Picker (v2.5.3) — LU's own pre-VRAM-swap model choice, shown
           while the executor gate awaits the pick. Falls back to the mini
-          "Change model" line once a preference is saved. */}
+          "更换模型" line once a preference is saved. */}
       {showPicker && pendingPick && <ModelPickerCard request={pendingPick} />}
       {!showPicker && genKind && <ChangeModelInline kind={genKind} />}
 
       {/* Inline media preview — ALWAYS visible for a completed image/video
           generation, even while the tool block stays collapsed. Before the
 A user 2026-06-07 fix this lived inside the collapsed details, so a
-          user with auto-approve (block closed) saw "Image generated: …" text
+          user with auto-approve (block closed) saw "图片已生成：…" text
           and no picture. A .mp4/.webm output renders in a <video>; everything
           else — including animated .webp — in an <img>. URL is bounded to OUR
           ComfyUI by comfyViewUrlFromResult (never auto-loads arbitrary URLs). */}
@@ -582,7 +582,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
           {rescueWaiting ? (
             <div className="flex items-center gap-1.5 t-micro text-gray-500 dark:text-gray-500" data-testid="tool-media-waiting">
               <Loader2 size={10} className="animate-spin" />
-              {isVideoResult ? 'Loading the video' : 'Loading the picture'}, waiting for ComfyUI…
+              {isVideoResult ? '正在加载视频' : '正在加载图片'}, waiting for ComfyUI…
             </div>
           ) : isVideoResult ? (
             <video
@@ -591,7 +591,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
               loop
               playsInline
               preload="metadata"
-              aria-label="Generated video"
+              aria-label="生成的视频"
               data-testid="tool-media-video"
               onError={() => { if (!imgFailed) setImgFailed(true) }}
               className="block max-w-full max-h-[320px] rounded border border-gray-200 dark:border-white/[0.06]"
@@ -600,7 +600,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
             <a href={effectivePreviewUrl} target="_blank" rel="noopener noreferrer" className="block">
               <img
                 src={effectivePreviewUrl}
-                alt="Generated image"
+                alt="生成的图片"
                 onError={() => { if (!imgFailed) setImgFailed(true) }}
                 className="max-w-full max-h-[320px] rounded border border-gray-200 dark:border-white/[0.06]"
                 loading="lazy"
@@ -613,7 +613,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
           {genPrompt && (
             <div className="flex max-w-xl items-start gap-3 text-gray-500 dark:text-gray-400" data-testid="tool-media-prompt">
               <span className="t-micro min-w-0 flex-1 max-h-20 overflow-y-auto scrollbar-thin select-text whitespace-pre-wrap break-words">{genPrompt}</span>
-              <CopyText text={genPrompt} label="Copy prompt" />
+              <CopyText text={genPrompt} label="复制提示词" />
             </div>
           )}
           {/* Download (2026-06-12): generated media shows in the chat with
@@ -627,7 +627,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
               return (
                 <button
                   onClick={() => { void downloadComfyFile(p.filename, p.subfolder, p.type) }}
-                  title="Download"
+                  title="下载"
                   className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded t-micro font-medium bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 border border-blue-500/30 transition-colors"
                 >
                   <Download size={11} /> Download
@@ -640,7 +640,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
               <a
                 href={effectivePreviewUrl}
                 download={filename}
-                title="Download"
+                title="下载"
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded t-micro font-medium bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 border border-blue-500/30 transition-colors"
               >
                 <Download size={11} /> Download
@@ -692,7 +692,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
               )}
 
               {/* Error. Not when the result above already says it: a refused
-                  path showed "Path escapes the allowed workspace" twice
+                  path showed "路径超出允许的工作区" twice
                   (3.0.4 box run). */}
               {toolCall.error && !(toolCall.result ?? '').includes(toolCall.error.trim()) && (
                 <pre className="t-mono leading-relaxed text-gray-500 dark:text-gray-500 bg-gray-50 dark:bg-white/[0.02] rounded px-2 py-1 whitespace-pre-wrap break-words">
@@ -722,7 +722,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
                         onApprove()
                       }}
                       data-testid="approve-always-here"
-                      title="Approves this command, and from now on commands that start like this run without asking in this folder. You can remove the rule in Settings → Agent."
+                      title="批准此命令，此后在此文件夹中以相同开头的命令将不再询问。你可以在 设置 → 代理 中删除该规则。"
                       className="flex items-center gap-1 px-2.5 py-1 rounded t-micro text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-white/15 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors"
                     >
                       Always allow <code className="font-mono">{alwaysRule}</code> here

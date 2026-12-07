@@ -98,7 +98,7 @@ export function ReferenceStrip() {
     for (const file of files) {
       if (room <= 0) break
       if (!file.type.startsWith('image/')) {
-        setError('That file type is not supported. Use PNG, JPG or WebP.')
+        setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。')
         continue
       }
       await add(async () => file)
@@ -134,7 +134,7 @@ export function ReferenceStrip() {
               className={cn(TILE, 'object-cover border border-white/[0.06]', i >= slots && 'opacity-40')}
             />
             {i >= slots
-              ? <span className="lu-on-dark absolute bottom-1 left-1 t-micro text-gray-300 bg-black/70 px-1 rounded" title="This Mac's memory does not take this image at this size">not sent</span>
+              ? <span className="lu-on-dark absolute bottom-1 left-1 t-micro text-gray-300 bg-black/70 px-1 rounded" title="这台 Mac 的内存装不下这个尺寸的图片">未发送</span>
               : (
                 // The name the prompt uses, on the tile itself (Discord help-18,
                 // 23.10.2026: "should i just put image 2, or IMAGE 2.?"). A click
@@ -165,15 +165,15 @@ export function ReferenceStrip() {
             onClick={() => inputRef.current?.click()}
             disabled={loading}
             className={cn(TILE, 'border-2 border-dashed border-white/10 hover:border-white/25 text-gray-500 hover:text-gray-300 flex flex-col items-center justify-center gap-0.5 transition-colors')}
-            title={cloud ? 'Add another photo of your character' : 'Add another image the edit can use'}
+            title={cloud ? '再添加一张你的角色照片' : '再添加一张可供编辑使用的图片'}
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
-            <span className="t-micro">{cloud ? 'Photo' : 'Reference'}</span>
+            <span className="t-micro">{cloud ? '照片' : '参考图'}</span>
           </button>
         )}
       </div>
       {/* Sentence case, not the uppercase of t-label: the line says how the
-          prompt names the images, and in capitals it read as "IMAGE 2"
+          prompt names the images, and in capitals it read as "图片 2"
           (Discord help-18, 23.10.2026). */}
       <p className="t-micro leading-snug text-gray-500 text-center max-w-md text-balance" data-testid="reference-strip-names">
         {cloud
@@ -181,14 +181,14 @@ export function ReferenceStrip() {
           : memoryLimited && slots === 0
             ? `${macEditNoRoomLine(memoryGb ?? 0)} The images here stay and are not sent.`
             : shown.length === 0
-              ? `Add up to ${slots === 1 ? 'one more image' : `${slots} more images`}, for example a person or an outfit to bring into this one.${memoryLimited ? ' That is what the memory of this Mac takes at this size.' : ''}`
+              ? `Add up to ${slots === 1 ? '再来一张' : `${slots} more images`}, for example a person or an outfit to bring into this one.${memoryLimited ? ' That is what the memory of this Mac takes at this size.' : ''}`
               : `Name them in the prompt as ${referenceNames(Math.min(shown.length, slots))}. ${SOURCE_IS_IMAGE_1}${Math.min(shown.length, slots) >= MANY_REFERENCES ? ` ${MANY_REFERENCES_LINE}` : ''}${shrinks ? ' With this many images the edit comes out smaller, so it fits in memory.' : ''}${overCard ? ` ${overCard}` : ''}${overRoom ? ` ${macEditOverRoomLine(slots, memoryGb ?? 0)}` : ''}`}
       </p>
       {/* A character saved from a video (lib/saved-characters) loads its photos
           here with one click: they join the strip, and the first becomes the
           source only when none is loaded. */}
       <SavedCharacterChips
-        label="Saved characters"
+        label="已保存的角色"
         disabled={loading}
         title={(c) => `Load the photos of ${c.name}`}
         onPick={(c) => {

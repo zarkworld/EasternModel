@@ -78,10 +78,10 @@ export function parseLoraLink(input: string): LoraLinkParse {
   try {
     decoded = segs.map((s) => decodeURIComponent(s))
   } catch {
-    return { ok: false, error: 'This Hugging Face link could not be read.' }
+    return { ok: false, error: '无法读取此 Hugging Face 链接。' }
   }
   if (decoded.some((s) => s === '..' || s === '.' || s.includes('/') || s.includes('\\'))) {
-    return { ok: false, error: 'This Hugging Face link could not be read.' }
+    return { ok: false, error: '无法读取此 Hugging Face 链接。' }
   }
   const [owner, repo, , rev, ...rest] = decoded
   const path = rest.join('/')
@@ -429,7 +429,7 @@ export function macFamilyWarning(family: LoraFamily | null): string | null {
 /** "SDXL (Illustrious)", "Z-Image", or the host's own word when LU does not
  *  know it. */
 export function familyLabel(info: Pick<LoraLinkInfo, 'family' | 'baseModelRaw' | 'source'>): string {
-  if (!info.family) return info.baseModelRaw ? `${info.baseModelRaw} (unknown to LU)` : 'Not stated'
+  if (!info.family) return info.baseModelRaw ? `${info.baseModelRaw} (unknown to LU)` : '未说明'
   const raw = info.baseModelRaw?.trim()
   // CivitAI's word says more than the family when it is a fork of it
   // ("Illustrious", "Pony"); a Hugging Face repo id says nothing more.

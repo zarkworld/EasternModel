@@ -2,7 +2,7 @@
  * C7 Chat menu. Sheet "chat-menu", strand 1 (Chat core).
  *
  * Opened with nav.openSheet('chat-menu', { chatId }) from "More" at a row of
- * the list (C1.5) and from "Chat menu" in the header of a chat (C2.2).
+ * the list (C1.5) and from "聊天菜单" in the header of a chat (C2.2).
  * Sub pages: "export" (Markdown or JSON, then the share sheet of the system)
  * and "files" (every image, file and artifact of the chat).
  */
@@ -44,9 +44,9 @@ export default function ChatMenuSheet() {
   const everHadTasks = useAgentTaskStore((s) => (chatId ? (s.byConv[chatId] ?? []) : []).length > 0)
   const showTasks = useModelStore((s) => subAgentsOffered(s.activeModel)) || everHadTasks
   const [exporting, setExporting] = useState<'markdown' | 'json' | null>(null)
-  // What "Save to this phone" came to. It stays on the sheet, so the user reads where the file is.
+  // What "保存到此手机" came to. It stays on the sheet, so the user reads where the file is.
   const [saved, setSaved] = useState<SaveNote | null>(null)
-  // What the agent wrote into the folder of this chat belongs to "Files in this chat" as well (audit L4).
+  // What the agent wrote into the folder of this chat belongs to "此聊天中的文件" as well (audit L4).
   const folder = useWorkspaceFiles(chatId)
 
   if (!chatId || !conversation) {

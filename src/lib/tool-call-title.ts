@@ -25,9 +25,9 @@ interface Verbs { past: string; now: string; ask: string }
 const V = (past: string, now: string, ask: string): Verbs => ({ past, now, ask })
 
 const VERBS: Record<string, Verbs> = {
-  file_read: V('Read', 'Reading', 'Wants to read'),
+  file_read: V('Read', '读取中', 'Wants to read'),
   image_read: V('Looked at', 'Looking at', 'Wants to look at'),
-  file_write: V('Wrote', 'Writing', 'Wants to write'),
+  file_write: V('Wrote', '书写中', 'Wants to write'),
   file_edit: V('Edited', 'Editing', 'Wants to edit'),
   file_list: V('Listed', 'Listing', 'Wants to list'),
   file_search: V('Searched for', 'Searching for', 'Wants to search for'),
@@ -35,8 +35,8 @@ const VERBS: Record<string, Verbs> = {
   code_execute: V('Ran code', 'Running code', 'Wants to run code'),
   web_search: V('Searched the web for', 'Searching the web for', 'Wants to search the web for'),
   web_research: V('Researched', 'Researching', 'Wants to research'),
-  web_fetch: V('Opened', 'Opening', 'Wants to open'),
-  browser_open: V('Opened', 'Opening', 'Wants to open'),
+  web_fetch: V('Opened', 'Opening', '想要打开'),
+  browser_open: V('Opened', 'Opening', '想要打开'),
   todo_write: V('Updated the plan', 'Updating the plan', 'Wants to update the plan'),
   delegate_task: V('Handed off', 'Handing off', 'Wants to hand off'),
   check_tasks: V('Checked the helpers', 'Checking the helpers', 'Wants to check the helpers'),
@@ -45,7 +45,7 @@ const VERBS: Record<string, Verbs> = {
   video_generate: V('Made a video', 'Making a video', 'Wants to make a video'),
   screenshot: V('Took a screenshot', 'Taking a screenshot', 'Wants to take a screenshot'),
   tool_search: V('Looked for a tool', 'Looking for a tool', 'Wants to look for a tool'),
-  memory: V('Memory', 'Memory', 'Wants to change memory'),
+  memory: V('记忆', '记忆', 'Wants to change memory'),
   session_search: V('Searched earlier chats for', 'Searching earlier chats for', 'Wants to search earlier chats for'),
   skill_view: V('Read the skill', 'Reading the skill', 'Wants to read the skill'),
   pr_resume: V('Looked at the pull request', 'Looking at the pull request', 'Wants to look at the pull request'),

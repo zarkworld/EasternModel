@@ -2,7 +2,7 @@
  * "Dictation uses LU Cloud" and "Read aloud uses LU Cloud" (C2.7, C2.18).
  * Sheet "chat-voice-gate", opened with { kind: 'dictate' | 'speak' } when
  * this phone has no way to do it on its own, and with { kind: 'speak-off' }
- * when "Read aloud" is switched off in the settings: then the way leads there.
+ * when "朗读" is switched off in the settings: then the way leads there.
  */
 import { nav, useSheet } from '../../nav'
 import { CHAT_STRINGS } from '../../strings/chat'

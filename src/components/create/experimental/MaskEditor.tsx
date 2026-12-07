@@ -269,31 +269,31 @@ function MaskEditorInner({ onClose }: { onClose: () => void }) {
       <div className="flex items-center justify-between px-4 h-12 border-b border-white/[0.06] shrink-0">
         <div className="flex items-center gap-2">
           <Brush size={15} className="text-gray-300" />
-          <span id="mask-editor-title" className="t-title text-gray-200">Mask editor</span>
+          <span id="mask-editor-title" className="t-title text-gray-200">蒙版编辑器</span>
           <span className="t-mono text-gray-600 ml-2">{source.width}×{source.height}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" icon={X} onClick={onClose}>Cancel</Button>
-          <Button variant="primary" icon={Check} onClick={apply}>Apply mask</Button>
+          <Button variant="ghost" icon={X} onClick={onClose}>取消</Button>
+          <Button variant="primary" icon={Check} onClick={apply}>应用蒙版</Button>
         </div>
       </div>
 
       {/* toolbar */}
       <div className="flex items-center gap-2 px-4 py-2 border-b border-white/[0.05] shrink-0 flex-wrap">
         <div className="inline-flex gap-0.5 p-0.5 rounded-[var(--radius-control)] bg-white/[0.04] border border-white/[0.06]">
-          <ToolBtn active={tool === 'brush'} icon={Brush} label="Brush (B)" onClick={() => { const e = engineRef.current; if (e) e.tool = 'brush'; setTool('brush') }} />
-          <ToolBtn active={tool === 'eraser'} icon={Eraser} label="Eraser (E)" onClick={() => { const e = engineRef.current; if (e) e.tool = 'eraser'; setTool('eraser') }} />
+          <ToolBtn active={tool === 'brush'} icon={Brush} label="画笔 (B)" onClick={() => { const e = engineRef.current; if (e) e.tool = 'brush'; setTool('brush') }} />
+          <ToolBtn active={tool === 'eraser'} icon={Eraser} label="橡皮 (E)" onClick={() => { const e = engineRef.current; if (e) e.tool = 'eraser'; setTool('eraser') }} />
         </div>
-        <div className="w-40"><Slider label="Size" min={4} max={maxBrush} step={1} value={brushSize} onChange={(v) => { const e = engineRef.current; if (e) e.brushSize = v; setBrushSize(v) }} unit="px" /></div>
+        <div className="w-40"><Slider label="大小" min={4} max={maxBrush} step={1} value={brushSize} onChange={(v) => { const e = engineRef.current; if (e) e.brushSize = v; setBrushSize(v) }} unit="px" /></div>
         <Divider />
         <Button variant="ghost" size="sm" icon={Undo2} iconOnly title={shortcuts.undo} disabled={!history.canUndo} onClick={() => { engineRef.current?.undo(); renderOverlay(); syncHistory() }} />
         <Button variant="ghost" size="sm" icon={Redo2} iconOnly title={shortcuts.redo} disabled={!history.canRedo} onClick={() => { engineRef.current?.redo(); renderOverlay(); syncHistory() }} />
-        <Button variant="ghost" size="sm" icon={FlipHorizontal2} iconOnly title="Invert (I)" onClick={() => { engineRef.current?.invert(); renderOverlay(); syncHistory() }} />
-        <Button variant="ghost" size="sm" icon={Trash2} iconOnly title="Clear" onClick={() => { engineRef.current?.clear(); renderOverlay(); syncHistory() }} />
+        <Button variant="ghost" size="sm" icon={FlipHorizontal2} iconOnly title="反相 (I)" onClick={() => { engineRef.current?.invert(); renderOverlay(); syncHistory() }} />
+        <Button variant="ghost" size="sm" icon={Trash2} iconOnly title="清除" onClick={() => { engineRef.current?.clear(); renderOverlay(); syncHistory() }} />
         <Divider />
-        <Button variant="ghost" size="sm" icon={ZoomOut} iconOnly title="Zoom out" onClick={() => setView((v) => ({ ...v, scale: Math.max(0.05, v.scale / 1.2) }))} />
-        <Button variant="ghost" size="sm" icon={ZoomIn} iconOnly title="Zoom in" onClick={() => setView((v) => ({ ...v, scale: Math.min(8, v.scale * 1.2) }))} />
-        <Button variant="ghost" size="sm" icon={Maximize} iconOnly title="Fit" onClick={fitView} />
+        <Button variant="ghost" size="sm" icon={ZoomOut} iconOnly title="缩小" onClick={() => setView((v) => ({ ...v, scale: Math.max(0.05, v.scale / 1.2) }))} />
+        <Button variant="ghost" size="sm" icon={ZoomIn} iconOnly title="放大" onClick={() => setView((v) => ({ ...v, scale: Math.min(8, v.scale * 1.2) }))} />
+        <Button variant="ghost" size="sm" icon={Maximize} iconOnly title="适应" onClick={fitView} />
         <span className="t-mono text-gray-600">{Math.round(view.scale * 100)}%</span>
         <div className="flex-1" />
         <span className="inline-flex items-center gap-1.5 t-control text-gray-500"><Hand size={13} /> hold Space to pan · scroll to zoom</span>
@@ -379,17 +379,17 @@ function MaskHint() {
         <Brush size={13} className="shrink-0 text-gray-400" />
         <span className="t-control text-gray-300">
           {isEraser
-            ? 'Apply mask when you are done, then hit Create.'
+            ? '画完后应用蒙版，然后点「创作」。'
             : isLocal ? 'Apply mask when you are done. Create removes it, or describe the change below the image.'
-            : 'Apply mask when you are done, then describe the edit below the image.'}
+            : '画完后应用蒙版，然后在图片下方描述修改。'}
         </span>
         <button
           onClick={() => {
             try { localStorage.setItem(MASK_HINT_KEY, '1') } catch { /* privates Fenster: dann gilt es nur fuer diese Sitzung */ }
             setDismissed(true)
           }}
-          title="Got it"
-          aria-label="Dismiss this hint"
+          title="知道了"
+          aria-label="忽略此提示"
           className="-mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-500 transition-colors hover:bg-white/10 hover:text-gray-200"
         >
           <X size={12} />

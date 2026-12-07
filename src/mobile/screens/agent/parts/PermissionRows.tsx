@@ -10,7 +10,7 @@ export interface PermissionRowProps {
   /** Prefix of the data-testid: <prefix>-<group id>, the options get <prefix>-<group id>-<level>. */
   idPrefix: string
   el: string
-  /** A line under the hint, for example "Changed for this chat". */
+  /** A line under the hint, for example "此聊天已更改". */
   note?: string
   /** Why the group cannot be used right now. Replaces the hint and locks the three levels: a locked row is never just grey. */
   lockedReason?: string

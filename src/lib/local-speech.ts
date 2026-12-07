@@ -58,5 +58,5 @@ export function speechMissLine(miss: PocketMiss): string {
 /** The name the voice track carries in the Voice line: its first words. */
 export function speechFileName(text: string): string {
   const words = text.trim().replace(/\s+/g, ' ').slice(0, 32).trim()
-  return `${words || 'Speech'}${text.trim().length > 32 ? '…' : ''}.wav`
+  return `${words || '语音'}${text.trim().length > 32 ? '…' : ''}.wav`
 }

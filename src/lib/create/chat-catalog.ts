@@ -35,10 +35,10 @@ export interface ChatModel {
 }
 
 export const INTENT_LABEL: Record<CreateIntent, string> = {
-  image: 'Image', edit: 'Edit image', removebg: 'Remove background', upscale: 'Enhance image', eraser: 'Erase',
-  character: 'Character Studio', video: 'Video', animate: 'Animate image', extend: 'Extend clip',
-  video_upscale: 'Enhance video', lipsync: 'Talking character', motion: 'Motion transfer', music: 'Music',
-  '3d': '3D model',
+  image: '图像', edit: 'Edit image', removebg: 'Remove background', upscale: 'Enhance image', eraser: '擦除',
+  character: 'Character Studio', video: '视频', animate: 'Animate image', extend: 'Extend clip',
+  video_upscale: 'Enhance video', lipsync: 'Talking character', motion: 'Motion transfer', music: '音乐',
+  '3d': '3D 模型',
 }
 
 export const INTENT_KIND: Record<CreateIntent, RenderKind> = {

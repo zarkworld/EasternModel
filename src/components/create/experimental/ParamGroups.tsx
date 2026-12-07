@@ -233,14 +233,14 @@ export function ParamGroups() {
   if (showHiresFix && s.hiresFixEnabled && isEdit && s.mask) {
     // ComfyUI's masked edit is an inpaint latent; api/hires-fix refuses it.
     // The Mac's second pass has no mask, so a masked edit runs without it.
-    hiresSizeError = 'Native HiRes runs on edits of the whole picture. Clear the mask to use it.'
+    hiresSizeError = '原生高分辨率仅用于整图编辑。清空蒙版后使用。'
   } else if (showHiresFix && s.hiresFixEnabled && !hiresBase) {
-    hiresSizeError = 'Add the picture to edit, then the final size shows here.'
+    hiresSizeError = '添加要编辑的图片，最终尺寸会显示在这里。'
   } else if (showHiresFix && s.hiresFixEnabled && hiresBase && macHires) {
     // The Mac's second pass lands on the engine's grid and limit.
     const pass = macHiresPass(hiresBase.width, hiresBase.height, { scale: s.hiresScale, steps: s.hiresSteps, denoise: s.hiresDenoise })
     if (pass) hiresFinal = { width: pass.width, height: pass.height }
-    else hiresSizeError = 'This size is already as large as the engine makes it.'
+    else hiresSizeError = '此尺寸已是引擎能生成的最大值。'
   } else if (showHiresFix && s.hiresFixEnabled && hiresBase) {
     try {
       hiresFinal = nativeHiresFinalSize(hiresBase.width, hiresBase.height, s.hiresScale, latentDownscale(laneType))
@@ -287,7 +287,7 @@ export function ParamGroups() {
       : planScenes(laneType, sceneFrames, s.fps)?.seconds ?? 0
   const sceneLength = (i: number) => sceneBounds && (
     <Slider
-      label="Length"
+      label="长度"
       min={Math.max(0.5, sceneSecondsOf(sceneBounds.min, sceneRate))}
       max={sceneSecondsOf(sceneBounds.max, sceneRate)}
       step={0.5}
@@ -315,11 +315,11 @@ export function ParamGroups() {
         <p className="px-1 pb-2 t-body text-gray-500" data-testid="motion-own-workflow-note">{MOTION_OWN_WORKFLOW_NOTE}</p>
       )}
       {(!macVideo || macSize || macSteps) && !macMusic && !motionWorkflow && (
-      <Section title="Quality" icon={Gauge} defaultOpen
-        right={<Button variant="ghost" size="sm" icon={RotateCcw} iconOnly title="Reset to model defaults" onClick={s.resetParamsToModelDefaults} />}
+      <Section title="质量" icon={Gauge} defaultOpen
+        right={<Button variant="ghost" size="sm" icon={RotateCcw} iconOnly title="恢复模型默认值" onClick={s.resetParamsToModelDefaults} />}
       >
-        {showSteps && <Slider label="Steps" min={1} max={macVideo ? (macClip?.maxSteps ?? 60) : 60} step={1} value={s.steps} onChange={s.setSteps} />}
-        {showCfg && <Slider label={isVideo ? 'Guidance' : 'CFG scale'} min={0} max={30} step={0.5} value={s.cfgScale} onChange={s.setCfgScale} format={(v) => v.toFixed(1)} />}
+        {showSteps && <Slider label="步骤" min={1} max={macVideo ? (macClip?.maxSteps ?? 60) : 60} step={1} value={s.steps} onChange={s.setSteps} />}
+        {showCfg && <Slider label={isVideo ? '引导强度' : 'CFG 强度'} min={0} max={30} step={0.5} value={s.cfgScale} onChange={s.setCfgScale} format={(v) => v.toFixed(1)} />}
         {qwenTurbo && (
           <p className="t-micro text-gray-500" data-testid="qwen21-turbo-hint">
             Turbo runs its own 8-step schedule at CFG 1. Steps, sampler and scheduler are not used.
@@ -333,9 +333,9 @@ export function ParamGroups() {
           // it always had; 'Custom' lays the edit out at the size below, with
           // the whole picture as the reference (3.1.3, nothing is cropped).
           <div className="space-y-1" data-testid="qwen-edit-shape">
-            <span className="t-control text-gray-400">Output shape</span>
-            <div role="radiogroup" aria-label="Output shape" className="grid grid-cols-2 gap-1">
-              {([['source', 'Like the picture'], ['canvas', 'Custom size']] as const).map(([value, text]) => (
+            <span className="t-control text-gray-400">输出形状</span>
+            <div role="radiogroup" aria-label="输出形状" className="grid grid-cols-2 gap-1">
+              {([['source', 'Like the picture'], ['canvas', '自定义尺寸']] as const).map(([value, text]) => (
                 <button
                   key={value}
                   type="button"
@@ -361,15 +361,15 @@ export function ParamGroups() {
         {showSize && (macSize && macClip ? (
           // The Mac: the model's grid and bounds. What runs is said below.
           <div className="grid grid-cols-2 gap-2">
-            <NumberField label="Width" value={s.width} min={macClip.minSide} max={macClip.maxSide} step={macClip.sizeGrid} mono onChange={(v) => s.setSize(v, s.height)} suffix="px" />
-            <NumberField label="Height" value={s.height} min={macClip.minSide} max={macClip.maxSide} step={macClip.sizeGrid} mono onChange={(v) => s.setSize(s.width, v)} suffix="px" />
+            <NumberField label="宽度" value={s.width} min={macClip.minSide} max={macClip.maxSide} step={macClip.sizeGrid} mono onChange={(v) => s.setSize(v, s.height)} suffix="px" />
+            <NumberField label="高度" value={s.height} min={macClip.minSide} max={macClip.maxSide} step={macClip.sizeGrid} mono onChange={(v) => s.setSize(s.width, v)} suffix="px" />
           </div>
         ) : (
         // A typed size lands on the model's own grid (16 for Qwen-Image 2.1,
         // so 1360 stays 1360); the arrows still move by 64.
         <div className="grid grid-cols-2 gap-2">
-          <NumberField label="Width" value={s.width} min={64} max={4096} step={64} grid={sizeGrid} mono onChange={(v) => s.setSize(v, s.height)} suffix="px" />
-          <NumberField label="Height" value={s.height} min={64} max={4096} step={64} grid={sizeGrid} mono onChange={(v) => s.setSize(s.width, v)} suffix="px" />
+          <NumberField label="宽度" value={s.width} min={64} max={4096} step={64} grid={sizeGrid} mono onChange={(v) => s.setSize(v, s.height)} suffix="px" />
+          <NumberField label="高度" value={s.height} min={64} max={4096} step={64} grid={sizeGrid} mono onChange={(v) => s.setSize(s.width, v)} suffix="px" />
         </div>
         ))}
         {macSize && macClip && macRunSize && (
@@ -404,8 +404,8 @@ export function ParamGroups() {
             >{p.label}</button>
           ))}
           <button
-            aria-label="Swap orientation"
-            title="Swap portrait and landscape"
+            aria-label="切换方向"
+            title="切换竖屏与横屏"
             onClick={() => s.setSize(s.height, s.width)}
             className="px-1.5 py-0.5 rounded border border-white/[0.08] t-control text-gray-400 hover:text-gray-200 hover:bg-white/[0.06] transition-colors inline-flex items-center gap-1"
           >
@@ -433,8 +433,8 @@ export function ParamGroups() {
               aria-pressed={s.hiresFixEnabled}
             >
               <span>
-                <span className="block t-control text-gray-300">Native HiRes</span>
-                <span className="block text-[11px] leading-4 text-gray-600">{isEdit ? 'A second pass over the edited picture at a larger size' : macHires ? 'A second pass over the picture at a larger size' : 'Latent upscale plus a native refinement pass'}</span>
+                <span className="block t-control text-gray-300">原生高分辨率</span>
+                <span className="block text-[11px] leading-4 text-gray-600">{isEdit ? '以更大尺寸对编辑后的图片再做一遍' : macHires ? '以更大尺寸对图片再做一遍' : '潜空间放大加一次原生精修'}</span>
               </span>
               <span className={cn('t-mono text-xs', s.hiresFixEnabled ? 'text-emerald-400' : 'text-gray-600')}>
                 {s.hiresFixEnabled ? 'on' : 'off'}
@@ -457,10 +457,10 @@ export function ParamGroups() {
                     <span className={HINWEIS_TEXT.fehler}>{hiresSizeError}</span>
                   )}
                 </div>
-                <Slider label="Upscale" min={1.1} max={3} step={0.1} value={s.hiresScale} onChange={s.setHiresScale} format={(v) => `${v.toFixed(1)}×`} />
-                <Slider label="HiRes steps" min={1} max={40} step={1} value={s.hiresSteps} onChange={s.setHiresSteps} />
-                <Slider label="HiRes denoise" min={0.05} max={1} step={0.05} value={s.hiresDenoise} onChange={s.setHiresDenoise} format={(v) => v.toFixed(2)} />
-                {!macHires && <Field label="Latent upscale method" help="Nearest-exact is the default and preserves hard edges. Bicubic and bilinear provide smoother interpolation; bislerp gives softer latent blending.">
+                <Slider label="放大" min={1.1} max={3} step={0.1} value={s.hiresScale} onChange={s.setHiresScale} format={(v) => `${v.toFixed(1)}×`} />
+                <Slider label="高清步数" min={1} max={40} step={1} value={s.hiresSteps} onChange={s.setHiresSteps} />
+                <Slider label="高清降噪" min={0.05} max={1} step={0.05} value={s.hiresDenoise} onChange={s.setHiresDenoise} format={(v) => v.toFixed(2)} />
+                {!macHires && <Field label="潜空间放大方式" help="最近邻（nearest-exact）为默认，能保留硬边缘。双三次和双线性插值更平滑；bislerp 在潜空间混合更柔和。">
                   <Select
                     size="sm"
                     options={[
@@ -482,8 +482,8 @@ export function ParamGroups() {
       )}
 
       {/* OUTPUT */}
-      <Section title="Output" icon={Boxes} defaultOpen>
-        <NumberField label="Seed (−1 = random)" value={s.seed} step={1} mono onRandomize={() => s.setSeed(-1)} onChange={s.setSeed} />
+      <Section title="输出" icon={Boxes} defaultOpen>
+        <NumberField label="种子（−1 = 随机）" value={s.seed} step={1} mono onRandomize={() => s.setSeed(-1)} onChange={s.setSeed} />
         {showTransparent && (
           <button
             type="button"
@@ -496,8 +496,8 @@ export function ParamGroups() {
             )}
           >
             <span>
-              <span className="block t-control text-gray-300">Transparent background</span>
-              <span className="block t-micro text-gray-600">Saves a PNG with a see-through background</span>
+              <span className="block t-control text-gray-300">透明背景</span>
+              <span className="block t-micro text-gray-600">保存为背景透明的 PNG</span>
             </span>
             <span className={cn('t-mono text-xs', s.transparentBackground ? 'text-emerald-400' : 'text-gray-600')}>
               {s.transparentBackground ? 'on' : 'off'}
@@ -508,16 +508,16 @@ export function ParamGroups() {
             of them ComfyUI makes at once; the Mac makes one at a time anyway. */}
         {!isVideo && !isCloud && !isMlxLocal && (
           <Slider
-            label="Batch size"
+            label="批大小"
             min={1} max={8} step={1}
             value={s.batchPacket}
             onChange={s.setBatchPacket}
-            hint="How many of the images per run ComfyUI makes at once. Lower it when several images run out of graphics memory; LU then makes them batch after batch."
+            hint="ComfyUI 每次运行同时生成多少张图片。多张图耗尽显存时调低；LU 会改为分批生成。"
           />
         )}
         {showShots && (
           <div className="space-y-2">
-            <Slider label="Shots" min={1} max={MAX_SHOTS} step={1} value={1 + s.videoShots.length} onChange={s.setVideoShotCount} />
+            <Slider label="镜头" min={1} max={MAX_SHOTS} step={1} value={1 + s.videoShots.length} onChange={s.setVideoShotCount} />
             {s.videoShots.map((text, i) => (
               <label key={i} className="block space-y-1">
                 <span className="t-control text-gray-400">Shot {i + 2}</span>
@@ -526,22 +526,22 @@ export function ParamGroups() {
                   maxLength={MAX_SHOT_CHARS}
                   value={text}
                   onChange={(e) => s.setVideoShot(i, e.target.value)}
-                  placeholder="Describe the next shot…"
+                  placeholder="描述下一个镜头…"
                   className="w-full resize-none rounded-[var(--radius-control)] border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 t-control text-gray-200 outline-none transition-colors placeholder:text-gray-600 focus:border-white/25"
                 />
               </label>
             ))}
             <p className="t-micro text-gray-600">
               {s.videoShots.length === 0
-                ? 'One shot. Add more to cut between shots in one clip.'
-                : 'Shot 1 is your prompt. Describe the same person the same way in every shot. More shots need a longer clip.'}
+                ? '一个镜头。添加更多可在同一片段中切换镜头。'
+                : '镜头 1 就是你的提示词。每个镜头请用相同方式描述同一个人。镜头越多，需要越长的短片。'}
             </p>
           </div>
         )}
         {showScenes && (
           <div className="space-y-2" data-testid="video-scenes">
             <Slider
-              label="Scenes"
+              label="场景"
               min={1} max={MAX_SCENES} step={1}
               value={1 + s.videoScenes.length}
               onChange={(n) => {
@@ -569,7 +569,7 @@ export function ParamGroups() {
                   maxLength={MAX_SCENE_CHARS}
                   value={text}
                   onChange={(e) => s.setVideoScene(i, e.target.value)}
-                  placeholder="What happens next…"
+                  placeholder="接下来发生什么…"
                   className="w-full resize-none rounded-[var(--radius-control)] border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 t-control text-gray-200 outline-none transition-colors placeholder:text-gray-600 focus:border-white/25"
                 />
               </label>
@@ -578,7 +578,7 @@ export function ParamGroups() {
             ))}
             <p className="t-micro text-gray-600">
               {s.videoScenes.length === 0
-                ? 'One scene. Add more for a longer clip that comes out in one piece.'
+                ? '一个场景。添加更多可获得一整段更长的片段。'
                 : `Each scene starts on the last frame${macVideo ? '' : 's'} of the one before. Keep people and places described the same way. About ${scenesSeconds.toFixed(1)} s in all.`}
             </p>
           </div>
@@ -587,10 +587,10 @@ export function ParamGroups() {
           <div className="grid grid-cols-2 gap-2">
             {showScenes && s.videoScenes.length > 0 ? (
               // Each scene has its own length above; the rate still counts.
-              <div className="t-micro text-gray-500 self-end pb-1">Length per scene above</div>
+              <div className="t-micro text-gray-500 self-end pb-1">上方每个场景的长度</div>
             ) : (
               <Slider
-                label="Frames"
+                label="帧数"
                 min={frameRange.min}
                 max={frameRange.max}
                 step={frameRange.step}
@@ -598,7 +598,7 @@ export function ParamGroups() {
                 onChange={s.setFrames}
               />
             )}
-            <Slider label="FPS" min={1} max={60} step={1} value={s.fps} onChange={s.setFps} />
+            <Slider label="帧率" min={1} max={60} step={1} value={s.fps} onChange={s.setFps} />
             {framesHint && (
               <p className="col-span-2 t-micro text-gray-500" data-testid="video-length-hint">{framesHint}</p>
             )}
@@ -614,7 +614,7 @@ export function ParamGroups() {
         )}
         {macClip && !(showScenes && s.videoScenes.length > 0) && (
           <Slider
-            label="Length"
+            label="长度"
             min={MLX_VIDEO_MIN_FRAMES}
             max={mlxVideoMaxFrames(macClip.frameStep, macLengthGb)}
             step={macClip.frameStep}
@@ -633,45 +633,45 @@ export function ParamGroups() {
 
       {/* Only render a section with controls the selected backend can use. */}
       {showExpert && !motionWorkflow && (
-      <Section title="Expert" icon={FlaskConical} open={s.expertOpen} onOpenChange={s.setExpertOpen}>
+      <Section title="专家" icon={FlaskConical} open={s.expertOpen} onOpenChange={s.setExpertOpen}>
         {/* Sampler/Scheduler are ComfyUI-only knobs — the hosted
             endpoints don't accept them, so hide them on the cloud backend
             rather than let the user tune a control that's silently dropped. */}
         {!isCloud && !isMlxLocal && (
           <>
-            <Field label="Sampler" help="The algorithm that turns noise into your image. DPM++ 2M / Euler are safe all-rounders.">
-              <Select size="sm" searchable ariaLabel="Sampler" options={samplerOptions(samplers)} value={s.sampler} onChange={s.setSampler} />
+            <Field label="采样器" help="把噪声变成图像的算法。DPM++ 2M / Euler 是稳妥的通用选择。">
+              <Select size="sm" searchable ariaLabel="采样器" options={samplerOptions(samplers)} value={s.sampler} onChange={s.setSampler} />
             </Field>
-            <Field label="Scheduler" help="How the denoise steps are spaced. Karras is a good default for SDXL; Simple for FLUX.">
-              <Select size="sm" searchable ariaLabel="Scheduler" options={schedulerOptions(schedulers)} value={s.scheduler} onChange={s.setScheduler} />
+            <Field label="调度器" help="去噪步数的间隔方式。SDXL 用 Karras 是好的默认；FLUX 用 Simple。">
+              <Select size="sm" searchable ariaLabel="调度器" options={schedulerOptions(schedulers)} value={s.scheduler} onChange={s.setScheduler} />
             </Field>
           </>
         )}
 
         {isEdit && !isMlxLocal && !(!isCloud && readsEditStrength(laneType, laneModel)) && (
-          <Slider label="Denoise (raw)" min={0.05} max={1} step={0.05} value={s.denoise} onChange={s.setDenoise} format={(v) => v.toFixed(2)} />
+          <Slider label="降噪（原始）" min={0.05} max={1} step={0.05} value={s.denoise} onChange={s.setDenoise} format={(v) => v.toFixed(2)} />
         )}
         {(macEdit || (isEdit && !isCloud && readsEditStrength(laneType, laneModel))) && (
           // 1.00 is the edit from the prompt alone, as before. Lower keeps
           // more of the image. A Qwen edit through ComfyUI reads the same
           // field as guidance between the edit and no edit (B46 / D8).
-          <Slider label="Edit strength" min={0.05} max={1} step={0.05} value={s.editStrength} onChange={s.setEditStrength} format={(v) => v.toFixed(2)} hint={macEdit ? EDIT_STRENGTH_HINT_MAC : EDIT_STRENGTH_HINT} />
+          <Slider label="编辑强度" min={0.05} max={1} step={0.05} value={s.editStrength} onChange={s.setEditStrength} format={(v) => v.toFixed(2)} hint={macEdit ? EDIT_STRENGTH_HINT_MAC : EDIT_STRENGTH_HINT} />
         )}
         {meta.allowsMask && !isCloud && (
-          <Slider label="Mask edge feather" min={0} max={64} step={1} value={s.growMaskBy} onChange={s.setGrowMaskBy} unit="px" />
+          <Slider label="蒙版边缘羽化" min={0} max={64} step={1} value={s.growMaskBy} onChange={s.setGrowMaskBy} unit="px" />
         )}
 
         {loraSupported && (
           <div className="space-y-1.5">
             {/* The Mac has a third action, Open folder. In the drawer's width
-                the title and the three did not fit on one line: "4 active"
-                and "Open folder" each broke in two. There the actions take
+                the title and the three did not fit on one line: "4 个激活"
+                and "打开文件夹" each broke in two. There the actions take
                 the next line when they have to, and no label breaks. */}
             <div className={cn('flex items-center justify-between', isMlxLocal && 'flex-wrap gap-x-3 gap-y-1 [&_button]:whitespace-nowrap')}>
               <div className={cn('t-control text-gray-400', isMlxLocal && 'whitespace-nowrap')}>LoRA stack {activeLoras > 0 && <span className="t-mono text-gray-600">· {activeLoras} active</span>}</div>
               <div className="flex items-center gap-3">
               {s.selectedLoras.length > 0 && (
-                <button onClick={s.clearLoras} title="Turn every LoRA off" className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
+                <button onClick={s.clearLoras} title="关闭所有 LoRA" className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
                   <X className="w-3 h-3" /> Clear
                 </button>
               )}
@@ -682,11 +682,11 @@ export function ParamGroups() {
               {/* The Mac's LoRAs are files in a folder of the app. The way
                   to put one there is the folder itself. */}
               {isMlxLocal && (
-                <button onClick={() => { void openMlxLoraFolder().catch(() => null) }} title="Show the LoRA folder in Finder" className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
+                <button onClick={() => { void openMlxLoraFolder().catch(() => null) }} title="在访达中显示 LoRA 文件夹" className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
                   <FolderOpen className="w-3 h-3" /> Open folder
                 </button>
               )}
-              <button onClick={() => { void refreshModelLists() }} title={isMlxLocal ? 'Read the LoRA folder again' : "Re-scan ComfyUI's models/loras folder"} className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
+              <button onClick={() => { void refreshModelLists() }} title={isMlxLocal ? '重新读取 LoRA 文件夹' : "重新扫描 ComfyUI 的 models/loras 文件夹"} className="t-control text-gray-500 hover:text-gray-300 inline-flex items-center gap-1">
                 <RotateCcw className="w-3 h-3" /> Rescan
               </button>
               </div>
@@ -694,10 +694,10 @@ export function ParamGroups() {
             <LoraOrder picks={runLoras} labelOf={(name) => stackRows.find((r) => r.name === name)?.label ?? name} />
             {loraList.length === 0 ? (
               isMlxLocal
-                ? <div className="t-control text-gray-600">No LoRAs found yet. Put .safetensors files into the LoRA folder (Open folder) and hit Rescan, or get one under Models, LoRAs.</div>
+                ? <div className="t-control text-gray-600">尚未找到 LoRA。把 .safetensors 文件放入 LoRA 文件夹（打开文件夹）后点击重新扫描，或在 模型 → LoRA 中获取。</div>
                 : <div className="t-control text-gray-600">No LoRAs found yet. Drop .safetensors files into ComfyUI&apos;s models/loras folder and hit Rescan. Characters trained in Character Studio land there automatically.</div>
             ) : stackRows.length === 0 ? (
-              <div className="t-control text-gray-600">The LoRAs in {isMlxLocal ? 'the LoRA folder' : 'models/loras'} are made for other models. Pick the model they belong to, or drop in a LoRA for this one and hit Rescan.</div>
+              <div className="t-control text-gray-600">The LoRAs in {isMlxLocal ? 'LoRA 文件夹' : 'models/loras'} are made for other models. Pick the model they belong to, or drop in a LoRA for this one and hit Rescan.</div>
             ) : (
             <>
             {/* A text field in the role of a search box: type="search" empties
@@ -714,8 +714,8 @@ export function ParamGroups() {
                   setLoraStackQuery(e.target.value)
                   if (loraListRef.current) loraListRef.current.scrollTop = 0
                 }}
-                placeholder="Search LoRAs"
-                aria-label="Search LoRAs"
+                placeholder="搜索 LoRA"
+                aria-label="搜索 LoRA"
                 autoComplete="off"
                 spellCheck={false}
                 className="w-full h-7 pl-7 pr-2 rounded-[var(--radius-control)] bg-white/[0.04] border border-white/[0.08] focus:border-white/20 outline-none t-control text-gray-200 placeholder:text-gray-600"
@@ -725,7 +725,7 @@ export function ParamGroups() {
               <div className="t-control text-gray-600">No LoRA matches &quot;{loraQuery.trim()}&quot;.</div>
             ) : (
             <div ref={restoreLoraScroll} onScroll={(e) => setLoraStackScroll(e.currentTarget.scrollTop)} data-testid="lora-stack-list" className="space-y-1 max-h-44 overflow-y-auto scrollbar-thin">
-              {/* Gegenprobe 8 (02.10.): "Z-Image only" showed only after a
+              {/* Gegenprobe 8 (02.10.): "仅 Z-Image" showed only after a
                   click, and the strength had no number next to it.
                   03.10.: the H3 turbo LoRA was offered on an image model, and
                   its file name was cut off. A LoRA from the catalogue is
@@ -792,17 +792,17 @@ export function ParamGroups() {
         )}
 
         {!isCloud && !isVideo && !isMlxLocal && (
-          <Field label="VAE" help="Override the checkpoint's built-in VAE. 'auto' lets the checkpoint decide.">
+          <Field label="VAE" help="覆盖检查点内置的 VAE。「auto」由检查点自行决定。">
             <Select size="sm" options={vaes.map((v) => ({ value: v, label: v }))} value={s.selectedVae} onChange={s.setSelectedVae} />
           </Field>
         )}
         {encoderOptions.length > 0 && activeEncoder && (
-          <Field label="Text encoder" help={QWEN_ENCODER_HELP}>
-            <Select size="sm" ariaLabel="Text encoder" options={encoderOptions.map((o) => ({ value: o.id, label: o.label }))} value={activeEncoder} onChange={(v) => s.setQwenTextEncoder(v as QwenEncoderVariant)} />
+          <Field label="文本编码器" help={QWEN_ENCODER_HELP}>
+            <Select size="sm" ariaLabel="文本编码器" options={encoderOptions.map((o) => ({ value: o.id, label: o.label }))} value={activeEncoder} onChange={(v) => s.setQwenTextEncoder(v as QwenEncoderVariant)} />
           </Field>
         )}
         {!isCloud && !isVideo && !isMlxLocal && (
-          <Slider label="Skip CLIP layers" min={0} max={12} step={1} value={s.clipSkip} onChange={s.setClipSkip} />
+          <Slider label="跳过 CLIP 层" min={0} max={12} step={1} value={s.clipSkip} onChange={s.setClipSkip} />
         )}
       </Section>
       )}
@@ -818,8 +818,8 @@ function CopyLoraName({ name, copied, onCopy }: { name: string; copied: boolean;
   return (
     <button
       onClick={() => onCopy(name)}
-      title={copied ? 'Copied' : `Copy "${loraCopyText(name)}"`}
-      aria-label={copied ? 'Copied' : 'Copy file name'}
+      title={copied ? '已复制' : `Copy "${loraCopyText(name)}"`}
+      aria-label={copied ? '已复制' : '复制文件名'}
       className="shrink-0 px-2 text-gray-600 hover:text-gray-300 transition-colors"
     >
       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}

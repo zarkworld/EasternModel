@@ -50,7 +50,7 @@ export function TrainedCharacterChips({ slots, disabled, onBusy }: {
   if (list.length === 0) return null
   return (
     <div className="flex flex-col items-center gap-1.5 max-w-full" data-testid="trained-characters">
-      <span className="t-label text-gray-600">Trained characters</span>
+      <span className="t-label text-gray-600">已训练的角色</span>
       <div className="flex flex-wrap justify-center gap-1.5">
         {list.map(({ ref, count }) => (
           <button

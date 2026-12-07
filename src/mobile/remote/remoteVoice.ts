@@ -143,7 +143,7 @@ async function sealedCall(
   init.signal?.addEventListener('abort', onAbort, { once: true })
   let answer: { status?: unknown; bodyBase64?: unknown }
   try {
-    if (init.signal?.aborted) throw new VoiceError('aborted', 'Stopped.')
+    if (init.signal?.aborted) throw new VoiceError('aborted', '已停止。')
     answer = (await ch.invoke('remote_sealed_request', {
       baseUrl: ch.address,
       desktopId: ch.pin.desktopId,

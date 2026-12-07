@@ -91,7 +91,7 @@ export function remoteUpdateMessage(remote: RemoteComfy): string {
 export const WAITING_FOR_ANSWER = 'Waiting for your answer in the dialog…'
 
 export const UPDATE_PROMPT: FixupPrompt = {
-  title: 'ComfyUI needs an update',
+  title: 'ComfyUI 需要更新',
   detail: 'This model needs a newer ComfyUI than the one installed. LU updates it (git pull plus its Python packages), restarts it, then starts the render. Takes a few minutes.',
   confirm: 'Update ComfyUI and render',
 }

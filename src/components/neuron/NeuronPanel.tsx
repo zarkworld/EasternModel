@@ -43,13 +43,13 @@ import { useOriginalOffer } from '../../hooks/useOriginalOffer'
 
 const APPLY_DELAY_MS = 700
 
-const NO_CHAT_MODEL = 'Neurons works on chat models the LU Engine runs. Download one, or use a GGUF file you already have. An embedding model (the one Document Chat uses) cannot be tweaked.'
+const NO_CHAT_MODEL = 'Neurons 作用于 LU 引擎运行的聊天模型。下载一个，或用你已有的 GGUF 文件。嵌入模型（文档聊天使用的那个）无法调节。'
 const GGUF_STEPS = HOWTO['gguf-file'].films[0].steps
 /** Why a model the user already has in Ollama or LM Studio is not offered. */
-const OTHER_APPS = 'Models in Ollama or LM Studio do not show up here: those programs take no control vectors, so the sliders cannot reach them.'
+const OTHER_APPS = 'Ollama 或 LM Studio 中的模型不会出现在这里：这些程序不接受控制向量，滑块无法作用于它们。'
 
 /** Where the sliders act, said once in the window and once under Plugins. */
-export const WHERE_IT_ACTS = 'Chat, Code and Agent'
+export const WHERE_IT_ACTS = '聊天、代码与代理'
 
 type AddWay = 'own' | 'features' | 'coords'
 export type NeuronPopup = null | 'add' | 'compare' | 'share' | 'limits'
@@ -339,10 +339,10 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
   }
 
   const status: StatusChip = applyState === 'applying'
-    ? { kind: 'busy', text: 'Applying…' }
+    ? { kind: 'busy', text: '正在应用…' }
     : running
-      ? { kind: 'busy', text: 'Preparing…' }
-      : entries.length > 0 ? { kind: 'on', text: `${entries.length} on` } : { kind: 'off', text: 'Off' }
+      ? { kind: 'busy', text: '准备中…' }
+      : entries.length > 0 ? { kind: 'on', text: `${entries.length} on` } : { kind: 'off', text:'关' }
 
   const noModel = modelsLoaded && models.length === 0
 
@@ -371,9 +371,9 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
           ) : (
             <>
               <div className="flex-1 min-h-0 overflow-y-scroll overflow-x-hidden scrollbar-thin px-4 pt-3 pb-4 space-y-4" data-testid="neuron-body">
-                <section data-testid="neuron-step-model" aria-label="Model to steer">
+                <section data-testid="neuron-step-model" aria-label="要调控的模型">
                   <div className="flex items-center gap-2">
-                    <label className="t-micro font-medium text-gray-500 dark:text-gray-400 shrink-0" htmlFor="neuron-model">Model</label>
+                    <label className="t-micro font-medium text-gray-500 dark:text-gray-400 shrink-0" htmlFor="neuron-model">模型</label>
                     <select
                       id="neuron-model"
                       data-testid="neuron-model"
@@ -385,7 +385,7 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                     </select>
                   </div>
                   <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1`} data-testid="neuron-model-facts">
-                    {info ? `${info.facts.arch} · ${info.facts.nLayer} layers · sliders act on layers ${info.band[0]}–${info.band[1]}` : 'Reading the model…'}
+                    {info ? `${info.facts.arch} · ${info.facts.nLayer} layers · sliders act on layers ${info.band[0]}–${info.band[1]}` : '正在读取模型…'}
                   </p>
                   {backend !== 'lu-engine' && <Hinweis className="mt-2">{backendNote(backend)}</Hinweis>}
                   {steering.group && (
@@ -393,17 +393,17 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                   )}
                 </section>
 
-                <section data-testid="neuron-step-sliders" aria-label="Sliders">
+                <section data-testid="neuron-step-sliders" aria-label="滑块">
                   {error && <Hinweis ton="fehler" className="mb-3" onDismiss={() => setError(null)}>{error}</Hinweis>}
                   {tweak && <TweakedNote title={tweak.title} text={tweak.text} original={original} onGetOriginal={getOriginal} />}
                   {presetTimeNote && <TimeNote title={presetTimeNote.title} text={presetTimeNote.text} />}
                   {job && job.status !== 'idle' && <JobPanel job={job} onStop={() => { setQueue([]); void neuronCancel().then(poll) }} onDismiss={() => void neuronDismiss().then(poll)} onGetOriginal={getOriginal} original={original} />}
                   {queue.length > 0 && <p className={`t-micro ${HINWEIS_TEXT.ruhig} mb-3`} data-testid="neuron-queue">{queue.length} more to prepare from the recipe, one after the other.</p>}
                   {info && !info.generator && (
-                    <Hinweis className="mb-3">This install is missing its vector tool, so ready-made and own sliders cannot be computed. Reinstall LU to bring it back. Feature sliders still work where the model has one.</Hinweis>
+                    <Hinweis className="mb-3">此安装缺少向量工具，因此无法计算现成和自定义滑块。重装 LU 即可恢复。模型自带特征滑块的地方仍可使用。</Hinweis>
                   )}
 
-                  <SectionHead title="Ready-made" hint="Five common traits. The first time, LU prepares each one for your model." />
+                  <SectionHead title="现成的" hint="五种常见特征。首次使用时 LU 会为你的模型逐个准备。" />
                   <div className="grid grid-cols-1 gap-2" data-testid="neuron-presets">
                     {presetRows.map(({ p, v }) => (
                       <SliderRow
@@ -416,23 +416,23 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                         disabled={running || !modelPath || (!v && !info?.generator)}
                         onCompute={() => void startJob(() => neuronBuildPreset(modelPath, p.id))}
                         onChange={(x) => move(p.id, x)}
-                        prepareHint={presetTimeNote ? 'Once per model. How long it takes is said above.' : undefined}
+                        prepareHint={presetTimeNote ? '每个模型一次。所需时间见上方说明。' : undefined}
                       />
                     ))}
                   </div>
 
                   {(own.length > 0 || features.length > 0 || neurons.length > 0) && (
                     <div className="mt-4" data-testid="neuron-yours">
-                      <SectionHead title="Yours" hint="Made from examples, features and coordinates. Delete one with the bin." />
+                      <SectionHead title="你的" hint="由示例、特征和坐标生成。用垃圾桶图标删除。" />
                       <div className="space-y-2">
                         {own.map((v) => (
                           <SliderRow key={v.id} id={v.id} left={v.left} right={v.right} value={strengths[v.id] ?? 0} computed disabled={running} onChange={(x) => move(v.id, x)} onDelete={() => deleteVector(v.id)} />
                         ))}
                         {features.map((v) => (
-                          <SliderRow key={v.id} id={v.id} left="Less" right={v.name} value={strengths[v.id] ?? 0} computed disabled={running} onChange={(x) => move(v.id, x)} onDelete={() => deleteVector(v.id)} />
+                          <SliderRow key={v.id} id={v.id} left="更少" right={v.name} value={strengths[v.id] ?? 0} computed disabled={running} onChange={(x) => move(v.id, x)} onDelete={() => deleteVector(v.id)} />
                         ))}
                         {neurons.map((v) => (
-                          <SliderRow key={v.id} id={v.id} left={v.left || 'Less'} right={v.name} value={strengths[v.id] ?? 0} max={NEURON_MAX_DOSE} computed disabled={running} onChange={(x) => move(v.id, x)} onDelete={() => deleteVector(v.id)} />
+                          <SliderRow key={v.id} id={v.id} left={v.left || '更少'} right={v.name} value={strengths[v.id] ?? 0} max={NEURON_MAX_DOSE} computed disabled={running} onChange={(x) => move(v.id, x)} onDelete={() => deleteVector(v.id)} />
                         ))}
                       </div>
                     </div>
@@ -458,7 +458,7 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                 <button type="button" className="lu-control lu-control--outline" onClick={() => setPopup('share')} data-testid="neuron-open-share" disabled={!info}>
                   <Share2 size={ICON_SM} /> Share
                 </button>
-                <button type="button" className="ml-auto lu-control lu-control--icon" onClick={() => setPopup('limits')} aria-label="What this can and cannot do" title="What this can and cannot do" data-testid="neuron-open-limits">
+                <button type="button" className="ml-auto lu-control lu-control--icon" onClick={() => setPopup('limits')} aria-label="此功能能做什么与不能做什么" title="此功能能做什么与不能做什么" data-testid="neuron-open-limits">
                   <CircleHelp size={ICON_SM} />
                 </button>
               </div>
@@ -466,22 +466,22 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
           )}
 
           {popup === 'add' && (
-            <Popup title="Add a slider" onClose={() => setPopup(null)} testId="neuron-popup-add">
+            <Popup title="添加滑块" onClose={() => setPopup(null)} testId="neuron-popup-add">
               {addTimeNote && addWay !== 'features' && <TimeNote title={addTimeNote.title} text={addTimeNote.text} />}
               {job && job.status === 'running' && <JobPanel job={job} onStop={() => { setQueue([]); void neuronCancel().then(poll) }} onDismiss={() => void neuronDismiss().then(poll)} />}
               <WayTabs<AddWay>
                 current={addWay}
                 onPick={setAddWay}
                 ways={[
-                  { id: 'own', label: 'From examples', count: onCount((id) => id.startsWith('own-')) },
-                  { id: 'features', label: 'Features', count: onCount((id) => id.startsWith('f-')) },
-                  { id: 'coords', label: 'Coordinates', count: onCount((id) => id.startsWith('n-')) },
+                  { id: 'own', label:'从示例', count: onCount((id) => id.startsWith('own-')) },
+                  { id: 'features', label:'特征', count: onCount((id) => id.startsWith('f-')) },
+                  { id: 'coords', label:'坐标', count: onCount((id) => id.startsWith('n-')) },
                 ]}
               />
               <div role="tabpanel" id={`neuron-way-${addWay}`} aria-labelledby={`neuron-way-tab-${addWay}`}>
                 {addWay === 'own' && (
                   <>
-                    <WayIntro icon={<Sparkles size={16} />} title="Your own slider, from examples">
+                    <WayIntro icon={<Sparkles size={16} />} title="基于示例创建你自己的滑块">
                       Write a few lines in the style you want more of, and a few you want less of. LU turns the difference into a slider (a control vector).
                     </WayIntro>
                     <OwnSliderForm startOpen disabled={running || !info?.generator || !modelPath} onCompute={(name, more, less) => { void startJob(() => neuronBuildOwn(modelPath, name, more, less)); setPopup(null) }} />
@@ -489,7 +489,7 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                 )}
                 {addWay === 'features' && (
                   <>
-                    <WayIntro icon={<FlaskConical size={16} />} title="Features: what the model knows">
+                    <WayIntro icon={<FlaskConical size={16} />} title="特征：模型知道什么">
                       Some models come with a map of their inner concepts (a sparse autoencoder). Search a word, add the concept, and turn it up or down.
                     </WayIntro>
                     {info?.sae ? (
@@ -514,7 +514,7 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
                 )}
                 {addWay === 'coords' && (
                   <>
-                    <WayIntro icon={<Hash size={16} />} title="Coordinates people share">
+                    <WayIntro icon={<Hash size={16} />} title="人们分享的坐标">
                       A coordinate points at one spot inside a model, like “layer 14, neuron 8949, +1.0”. Paste what someone shared, check what it does, then use it.
                     </WayIntro>
                     {info ? (
@@ -533,19 +533,19 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
           )}
 
           {popup === 'compare' && (
-            <Popup title="Before and after" onClose={() => setPopup(null)} testId="neuron-popup-compare">
-              <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-3`}>Ask one question and see the answer without and with your sliders.</p>
+            <Popup title="前后对比" onClose={() => setPopup(null)} testId="neuron-popup-compare">
+              <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-3`}>提出一个问题，查看有无滑块时的回答差异。</p>
               <ComparePanel modelPath={modelPath} entries={entries} labelOf={labelOf} disabled={running || !modelPath} model={model} tuning={restartTuning} onError={setError} />
             </Popup>
           )}
 
           {popup === 'share' && (
-            <Popup title="Keep and share" onClose={() => setPopup(null)} testId="neuron-popup-share">
-              <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-3`}>Your sliders stay for this model, also after a restart of LU. Every chat on this model uses them.</p>
+            <Popup title="保留并分享" onClose={() => setPopup(null)} testId="neuron-popup-share">
+              <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-3`}>你的滑块设置会为此模型保留，重启 LU 后依然有效。该模型上的所有聊天都会使用。</p>
               {persona && modelKey && (
-                <div className="flex flex-wrap items-center gap-2 mb-4 t-body" role="radiogroup" aria-label="Save sliders for">
-                  <span className="text-gray-200 font-medium mr-1">Save for</span>
-                  <ScopeButton on={scope === 'model'} onClick={() => setScope(modelKey, 'model')}>This model</ScopeButton>
+                <div className="flex flex-wrap items-center gap-2 mb-4 t-body" role="radiogroup" aria-label="保存滑块至">
+                  <span className="text-gray-200 font-medium mr-1">保存至</span>
+                  <ScopeButton on={scope === 'model'} onClick={() => setScope(modelKey, 'model')}>此模型</ScopeButton>
                   <ScopeButton on={scope === 'persona'} onClick={() => { setScope(modelKey, 'persona'); if (!hasPersonaProfile(profiles, modelKey, persona.id)) setProfile(editingKey(modelKey, persona.id, 'persona'), { ...(profiles[modelKey] ?? {}) }) }}>
                     This model with “{persona.name}”
                   </ScopeButton>
@@ -556,13 +556,13 @@ export function NeuronPanel({ chrome = {} }: { chrome?: WindowChrome }) {
           )}
 
           {popup === 'limits' && (
-            <Popup title="What this can and cannot do" onClose={() => setPopup(null)} testId="neuron-limits">
+            <Popup title="此功能能做什么与不能做什么" onClose={() => setPopup(null)} testId="neuron-limits">
               <ul className={`t-body ${HINWEIS_TEXT.ruhig} list-disc pl-4 space-y-1.5`}>
                 <li>Works with models in the LU Engine (llama.cpp control vectors), in {WHERE_IT_ACTS}. Tools keep working: the sliders act inside the model, not on the tools.</li>
-                <li>Ollama, LM Studio and cloud models take no control vectors, so the sliders cannot reach them.</li>
+                <li>Ollama、LM Studio 和云端模型不支持控制向量，因此滑块对其无效。</li>
                 <li>Each slider is computed for this model the first time: LU reads short example pairs through the model and measures how far it can push before answers break. Seconds for small models, a few minutes for large ones. The chat pauses meanwhile.</li>
                 <li>±1 is just under where the measured answer started to break. Strong settings or many sliders at once can still make text repeat or wander.</li>
-                <li>A change restarts the engine with the new sliders (a few seconds). Turning Neurons off under Plugins restarts it without them.</li>
+                <li>改动会用新的滑块重启引擎（几秒）。在「插件」中关闭神经元则会在不带滑块的情况下重启。</li>
                 <li>Features exist only for models with an official sparse autoencoder: {FEATURE_MODELS} (Gemma Scope 2, CC-BY-4.0).</li>
                 <li>Small models (under 1B) show traits weakly; special ones like a pirate voice need a bigger model.</li>
               </ul>
@@ -589,7 +589,7 @@ function TitleBar({ chrome, status, onIntro }: { chrome: WindowChrome; status: S
       data-testid="neuron-window-title"
     >
       <AudioLines size={14} className="text-sky-500 dark:text-sky-400 shrink-0" aria-hidden />
-      <h2 className="t-control font-semibold text-gray-900 dark:text-white">Neurons</h2>
+      <h2 className="t-control font-semibold text-gray-900 dark:text-white">神经元</h2>
       <span
         data-testid="neuron-status"
         data-kind={status.kind}
@@ -605,7 +605,7 @@ function TitleBar({ chrome, status, onIntro }: { chrome: WindowChrome; status: S
         {status.text}
       </span>
       <div className="ml-auto flex items-center gap-0.5" onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" className="lu-control lu-control--icon" onClick={onIntro} aria-label="How Neurons works" title="How Neurons works" data-testid="neuron-help">
+        <button type="button" className="lu-control lu-control--icon" onClick={onIntro} aria-label="Neurons 工作原理" title="Neurons 工作原理" data-testid="neuron-help">
           <CircleHelp size={ICON_SM} />
         </button>
         {chrome.onCollapse && (
@@ -613,15 +613,15 @@ function TitleBar({ chrome, status, onIntro }: { chrome: WindowChrome; status: S
             type="button"
             className="lu-control lu-control--icon"
             onClick={() => chrome.onCollapse?.(!chrome.collapsed)}
-            aria-label={chrome.collapsed ? 'Unfold the window' : 'Fold the window'}
-            title={chrome.collapsed ? 'Unfold' : 'Fold to the title bar'}
+            aria-label={chrome.collapsed ? '展开窗口' : '折叠窗口'}
+            title={chrome.collapsed ? '展开' : '折叠到标题栏'}
             data-testid="neuron-window-fold"
           >
             {chrome.collapsed ? <ChevronsUpDown size={ICON_SM} /> : <ChevronsDownUp size={ICON_SM} />}
           </button>
         )}
         {chrome.onClose && (
-          <button type="button" className="lu-control lu-control--icon" onClick={chrome.onClose} aria-label="Close Neurons" title="Close. The sliders stay on." data-testid="neuron-window-close">
+          <button type="button" className="lu-control lu-control--icon" onClick={chrome.onClose} aria-label="关闭 Neurons" title="关闭。滑块保持开启。" data-testid="neuron-window-close">
             <X size={ICON_SM} />
           </button>
         )}
@@ -650,13 +650,13 @@ function MixBar({ entries, labelOf, warning, applyState, onReset }: {
   return (
     <div className="px-4 py-2.5 border-t border-gray-200 dark:border-white/[0.06] bg-gray-50/70 dark:bg-white/[0.02]" data-testid="neuron-mix">
       <div className="flex items-center justify-between gap-2">
-        <p className="t-micro font-medium text-gray-200">On right now</p>
+        <p className="t-micro font-medium text-gray-200">当前已开启</p>
         <button type="button" data-testid="neuron-reset" onClick={onReset} disabled={entries.length === 0} className="lu-control lu-control--outline">
           <RotateCcw size={ICON_SM} /> Reset all
         </button>
       </div>
       {entries.length === 0 ? (
-        <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1`}>Nothing. The model answers exactly as without Neurons.</p>
+        <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1`}>无效果。模型的回答与未使用 Neurons 时完全相同。</p>
       ) : (
         <ul className="flex flex-wrap gap-1 mt-1.5">
           {entries.map((e) => (
@@ -721,7 +721,7 @@ function NoModel({ onDownload, onAddFile, onIntro, error, onDismissError }: {
     <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-5 py-6">
       <div className="flex flex-col items-center text-center gap-3" data-testid="neuron-empty">
         <Sliders size={26} className="text-gray-400 dark:text-gray-500" aria-hidden />
-        <h3 className="t-title text-gray-900 dark:text-white">No chat model for the LU Engine yet</h3>
+        <h3 className="t-title text-gray-900 dark:text-white">LU 引擎尚无聊天模型</h3>
         <p className="t-body text-gray-300" data-testid="neuron-no-chat-model">{NO_CHAT_MODEL}</p>
         <p className={`t-body ${HINWEIS_TEXT.ruhig}`} data-testid="neuron-other-apps">{OTHER_APPS}</p>
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -735,11 +735,11 @@ function NoModel({ onDownload, onAddFile, onIntro, error, onDismissError }: {
         {/* A file the user already has, in three steps (David, 30.10.2026).
             The lines are the how-to's, so Help and this state say the same. */}
         <div className="mt-2 w-full text-left rounded-lg border border-gray-200 dark:border-white/[0.06] px-4 py-3" data-testid="neuron-gguf-steps">
-          <p className="t-body font-semibold text-gray-900 dark:text-white mb-1.5">Already have a GGUF file?</p>
+          <p className="t-body font-semibold text-gray-900 dark:text-white mb-1.5">已有 GGUF 文件？</p>
           <ol className="t-body text-gray-300 space-y-1 list-decimal pl-5">
             {GGUF_STEPS.map((s) => <li key={s.from}>{s.text}</li>)}
           </ol>
-          <button className="lu-control mt-2.5" onClick={onAddFile} data-testid="neuron-add-gguf" title="Use a GGUF file from your drive as a chat model on the LU Engine">
+          <button className="lu-control mt-2.5" onClick={onAddFile} data-testid="neuron-add-gguf" title="使用磁盘上的 GGUF 文件作为 LU 引擎的聊天模型">
             <FilePlus size={ICON_SM} /> GGUF file
           </button>
         </div>

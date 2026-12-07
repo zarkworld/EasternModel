@@ -228,7 +228,7 @@ export async function runBatchEdit(
       pace: pacer ? async () => {
         const waiting = pacer.wait()
         // Only say so when the batch really has to wait.
-        const t = setTimeout(() => useCreateStore.getState().setProgress(0, 'Waiting a moment, the server takes a limited number of images per minute…'), 300)
+        const t = setTimeout(() => useCreateStore.getState().setProgress(0, '请稍候，服务器每分钟只接受有限数量的图片…'), 300)
         try { await waiting } finally { clearTimeout(t) }
       } : undefined,
       sleep: opts.sleep,

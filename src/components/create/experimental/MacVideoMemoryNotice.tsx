@@ -28,7 +28,7 @@ export function macVideoMemoryLine(name: string, recommendedRamGB: number | unde
   if (!recommendedRamGB || fitsMacMemory(recommendedRamGB, memoryGb) !== false) return null
   const model = bareName(name)
   return `${model} is recommended for Macs with ${recommendedRamGB} GB of memory, and this one has ${Math.round(memoryGb ?? 0)} GB. `
-    + 'It has not been measured on a Mac this size: a run can be very slow or stop for lack of memory. Close other apps before you start.'
+    + '尚未在这种规格的 Mac 上测过：运行可能很慢，或因内存不足中断。开始前请关闭其他应用。'
 }
 
 /** The two Mac sentences for the run on screen, both null off a Mac video

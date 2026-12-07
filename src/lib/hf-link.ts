@@ -75,7 +75,7 @@ export function isValidGgufPath(path: string): boolean {
   return segments[segments.length - 1].length > '.gguf'.length
 }
 
-const REJECTED_FALLBACK = 'The link could not be read.'
+const REJECTED_FALLBACK = '无法读取该链接。'
 
 /** What `hf_link_take` answered, checked again. Anything else is null. */
 export function readInbound(raw: unknown): HfLinkInbound | null {

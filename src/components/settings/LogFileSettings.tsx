@@ -6,9 +6,9 @@
 // Settings → Troubleshoot, right under the diagnostic probe that is already
 // the "something is wrong, what do I send you" panel.
 //
-// Two actions, because both fail in different places: "Open folder" is the
+// Two actions, because both fail in different places: "打开文件夹" is the
 // fast path but does nothing useful over a remote desktop or on a Linux box
-// without xdg-utils, and "Copy path" always works and can be pasted into a
+// without xdg-utils, and "复制路径" always works and can be pasted into a
 // bug report as text.
 
 import { useEffect, useState } from 'react'
@@ -52,7 +52,7 @@ export function LogFileSettings() {
   if (!isTauri()) {
     return (
       <div className="rounded-lg border border-white/[0.06] p-2.5">
-        <div className="text-[0.55rem] uppercase tracking-widest text-gray-500 mb-1.5">Log file</div>
+        <div className="text-[0.55rem] uppercase tracking-widest text-gray-500 mb-1.5">日志文件</div>
         <p className="text-[0.6rem] text-gray-500">
           Written by the desktop app only. In the browser the console is the log.
         </p>
@@ -116,7 +116,7 @@ export function LogFileSettings() {
           className="flex-1 px-3 py-1.5 rounded-md text-[0.65rem] font-medium bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 transition-colors flex items-center justify-center gap-1.5"
         >
           {done === 'opened' ? <Check size={11} /> : <FolderOpen size={11} />}
-          {done === 'opened' ? 'Opened' : 'Open folder'}
+          {done === 'opened' ? '已打开' : 'Open folder'}
         </button>
         <button
           onClick={copyPath}

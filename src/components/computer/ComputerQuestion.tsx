@@ -14,7 +14,7 @@ const hintCls = 't-micro leading-relaxed text-gray-500 dark:text-gray-400'
 export function questionTitle(prompt: ComputerPrompt): string {
   if (prompt.kind === 'app') return `Allow LU to control ${prompt.app.name || prompt.app.key}?`
   if (prompt.kind === 'permission') return 'macOS has to allow this first'
-  return 'Confirm this action'
+  return '确认此操作'
 }
 
 /** What "no" is for this question. Escape and a stop give the same answer. */
@@ -84,11 +84,11 @@ export function ComputerQuestion({ prompt, inPanel = false, className = '' }: { 
           </p>
           <dl className="rounded-lg border border-gray-200 dark:border-white/10 px-3 py-2 space-y-1">
             <div className="flex gap-2">
-              <dt className={`${hintCls} w-14 shrink-0`}>App</dt>
+              <dt className={`${hintCls} w-14 shrink-0`}>应用</dt>
               <dd className="t-body text-gray-900 dark:text-white min-w-0 break-words">{prompt.app.name || prompt.app.key}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className={`${hintCls} w-14 shrink-0`}>Program</dt>
+              <dt className={`${hintCls} w-14 shrink-0`}>程序</dt>
               <dd className="t-micro font-mono text-gray-600 dark:text-gray-400 min-w-0 break-all">{prompt.app.exe || prompt.app.bundleId || prompt.app.key}</dd>
             </div>
           </dl>
@@ -131,21 +131,21 @@ export function ComputerQuestion({ prompt, inPanel = false, className = '' }: { 
 
       {prompt.kind === 'app' && (
         <div className="lu-computer-answers">
-          <ModalButton data-autofocus onClick={() => answerComputerPrompt(prompt.id, 'deny')}>Deny</ModalButton>
-          <ModalButton onClick={() => answerComputerPrompt(prompt.id, 'always')}>Always allow</ModalButton>
-          <ModalButton onClick={() => answerComputerPrompt(prompt.id, 'once')}>Allow once</ModalButton>
-          <ModalButton variant="primary" onClick={() => answerComputerPrompt(prompt.id, 'session')}>Allow for this session</ModalButton>
+          <ModalButton data-autofocus onClick={() => answerComputerPrompt(prompt.id, 'deny')}>拒绝</ModalButton>
+          <ModalButton onClick={() => answerComputerPrompt(prompt.id, 'always')}>始终允许</ModalButton>
+          <ModalButton onClick={() => answerComputerPrompt(prompt.id, 'once')}>允许一次</ModalButton>
+          <ModalButton variant="primary" onClick={() => answerComputerPrompt(prompt.id, 'session')}>允许此次会话</ModalButton>
         </div>
       )}
       {prompt.kind === 'permission' && (
         <div className="flex justify-end">
-          <ModalButton variant="quiet" data-autofocus onClick={() => answerComputerPrompt(prompt.id, false)}>Not now</ModalButton>
+          <ModalButton variant="quiet" data-autofocus onClick={() => answerComputerPrompt(prompt.id, false)}>暂时不用</ModalButton>
         </div>
       )}
       {prompt.kind === 'confirm' && (
         <div className="lu-computer-answers">
-          <ModalButton data-autofocus onClick={() => answerComputerPrompt(prompt.id, false)}>Decline</ModalButton>
-          <ModalButton variant="primary" onClick={() => answerComputerPrompt(prompt.id, true)}>Confirm</ModalButton>
+          <ModalButton data-autofocus onClick={() => answerComputerPrompt(prompt.id, false)}>拒绝</ModalButton>
+          <ModalButton variant="primary" onClick={() => answerComputerPrompt(prompt.id, true)}>确认</ModalButton>
         </div>
       )}
     </div>
@@ -162,10 +162,10 @@ function AutonomyOffer({ autonomous }: { autonomous: boolean }) {
     <div className="lu-computer-autonomy flex items-center gap-3 rounded-lg border border-gray-200 dark:border-white/10 px-3" data-on={autonomous}>
       <p className={`${hintCls} min-w-0 flex-1`} data-testid="computer-autonomy-state">
         {autonomous
-          ? 'On for this session: LU asks only before sensitive actions.'
+          ? '本次会话已开启：LU 仅在敏感操作前询问。'
           : 'Supervised: you confirm every action.'}
       </p>
-      <ToggleSwitch size="md" enabled={autonomous} onChange={(next) => void setComputerAutonomy(next)} label="Autonomous" />
+      <ToggleSwitch size="md" enabled={autonomous} onChange={(next) => void setComputerAutonomy(next)} label="自主" />
     </div>
   )
 }

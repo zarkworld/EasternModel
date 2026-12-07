@@ -103,7 +103,7 @@ export function getRecommendations(tier: SystemTier): ModelRecommendation[] {
                 {
                     name: 'gemma4:e2b',
                     label: 'Gemma 4 E2B',
-                    description: 'Vision + native tools',
+                    description: '视觉 + 原生工具',
                     reason: '2.3B model with vision and tool calling. Apache 2.0.',
                 },
                 {
@@ -124,7 +124,7 @@ export function getRecommendations(tier: SystemTier): ModelRecommendation[] {
                 {
                     name: 'gemma4:e4b',
                     label: 'Gemma 4 E4B',
-                    description: 'Vision + native tools',
+                    description: '视觉 + 原生工具',
                     reason: 'Native tool calling + vision. 128K context. Apache 2.0.',
                 },
                 {

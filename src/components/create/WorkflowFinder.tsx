@@ -52,19 +52,19 @@ export function WorkflowFinder({ modelName, modelType }: Props) {
         <Select
           value={selectedWorkflow?.id ?? ''}
           onChange={handleSelection}
-          placeholder="Auto"
+          placeholder="自动"
           maxHeight={240}
           options={[
-            { value: '', label: 'Auto', sublabel: 'Use the built-in workflow' },
+            { value: '', label:'自动', sublabel:'使用内置工作流' },
             ...matchingWorkflows.map((workflow) => ({
               value: workflow.id,
               label: workflow.name,
               sublabel:
                 workflow.mode === 'both'
-                  ? 'Image + Video'
+                  ? '图片 + 视频'
                   : workflow.mode === 'video'
-                    ? 'Video'
-                    : 'Image',
+                    ? '视频'
+                    : '图像',
               badge: { label: workflow.mode.toUpperCase() },
             })),
           ]}

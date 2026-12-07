@@ -48,7 +48,7 @@ export function SettingChangeAsk({ req }: { req: SettingChangeRequest }) {
     ? req.action.title
     : items ? (items.length === 1 ? 'Change this setting?' : `Change these ${items.length} settings?`) : 'Change this setting?'
   return (
-    <div role="group" aria-label={req.action ? 'Confirm an action of LU' : 'Change an app setting'} data-testid="setting-change-ask"
+    <div role="group" aria-label={req.action ? '确认 LU 的操作' : '更改应用设置'} data-testid="setting-change-ask"
       data-risk={strong ? 'strong' : 'card'} className={strong ? boxStrong : box}>
       <p data-testid="setting-change-title" className="t-body font-medium text-gray-900 dark:text-gray-100">{req.action ? `${title}?` : title}</p>
       {req.action && req.action.details.length > 0 && (
@@ -118,7 +118,7 @@ export function SettingChangeDone({ change }: { change: SettingChange }) {
       )}
       {state === 'undone' && (
         <>
-          <span className="t-micro text-gray-500 dark:text-gray-400">Undone</span>
+          <span className="t-micro text-gray-500 dark:text-gray-400">已撤销</span>
           <button type="button" data-testid="setting-change-redo" className={btnNo}
             onClick={(e) => { e.stopPropagation(); redoSettingChange(change) }}>
             Apply again
@@ -133,7 +133,7 @@ export function SettingChangeDone({ change }: { change: SettingChange }) {
           </button>
         ) : (
           <>
-            <span className="t-micro text-gray-500 dark:text-gray-400">Changed since</span>
+            <span className="t-micro text-gray-500 dark:text-gray-400">此后已更改</span>
             <button type="button" data-testid="setting-change-undo" className={btnNo}
               onClick={(e) => { e.stopPropagation(); setConfirmMoved(true) }}>
               Undo

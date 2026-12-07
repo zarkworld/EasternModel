@@ -39,16 +39,16 @@ type Catalogue = 'mainstream' | 'unfiltered'
 type MemoryTier = 'all' | 'fit' | 'light' | 'mid' | 'heavy'
 
 const TIERS: { key: MemoryTier; label: string; desc: string; has: (minRamGB: number) => boolean }[] = [
-  { key: 'all', label: 'All', desc: '', has: () => true },
-  { key: 'light', label: 'Light', desc: 'up to 16 GB', has: (g) => g <= 16 },
-  { key: 'mid', label: 'Medium', desc: '24 to 32 GB', has: (g) => g > 16 && g <= 32 },
-  { key: 'heavy', label: 'Heavy', desc: '48 GB and up', has: (g) => g > 32 },
+  { key: 'all', label:'全部', desc: '', has: () => true },
+  { key: 'light', label:'浅色', desc: '最高 16 GB', has: (g) => g <= 16 },
+  { key: 'mid', label:'中', desc: '24 到 32 GB', has: (g) => g > 16 && g <= 32 },
+  { key: 'heavy', label:'重', desc: '48 GB 及以上', has: (g) => g > 32 },
 ]
 
 const NOUN: Record<MlxKind, string> = { image: 'image', video: 'video', music: 'music' }
 
 /** What a lane makes, for the empty Installed view. */
-const MADE: Record<MlxKind, string> = { image: 'Images', video: 'Videos', music: 'Tracks' }
+const MADE: Record<MlxKind, string> = { image: 'Images', video: '视频', music: 'Tracks' }
 
 function tileState(m: MlxCatalogModel, lane: MlxLane): MacMediaTileState {
   if (m.installed) return { kind: 'installed' }
@@ -106,7 +106,7 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
   )
 
   const removeModal = (
-    <Modal open={!!removing} onClose={() => setRemoving(null)} title="Remove model">
+    <Modal open={!!removing} onClose={() => setRemoving(null)} title="移除模型">
       {removing && (
         <>
           <p className="text-[0.7rem] text-gray-600 dark:text-gray-300 mb-3">
@@ -114,7 +114,7 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
             from this Mac and frees {formatBytes(removing.sizeBytes)}. You can install it again at any time.
           </p>
           <ModalActions>
-            <ModalButton variant="quiet" onClick={() => setRemoving(null)}>Cancel</ModalButton>
+            <ModalButton variant="quiet" onClick={() => setRemoving(null)}>取消</ModalButton>
             <ModalButton
               variant="danger"
               onClick={() => {
@@ -198,21 +198,21 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
       <div className="flex items-center gap-2 flex-wrap">
         {/* One model on the music lane: nothing to narrow. */}
         {kind !== 'music' && (<>
-        <div className={SEGMENT_TRACK} role="group" aria-label="Catalogue">
-          <button onClick={() => setCatalogue('mainstream')} aria-pressed={catalogue === 'mainstream'} title="Well-known models from the big labs" className="lu-control">
+        <div className={SEGMENT_TRACK} role="group" aria-label="目录">
+          <button onClick={() => setCatalogue('mainstream')} aria-pressed={catalogue === 'mainstream'} title="来自大型实验室的知名模型" className="lu-control">
             <ShieldCheck size={ICON_SM} /> Mainstream
             <span className="opacity-60 ml-1 tabular-nums">{counts.mainstream}</span>
           </button>
-          <button onClick={() => setCatalogue('unfiltered')} aria-pressed={catalogue === 'unfiltered'} title="No filters, no limits" className="lu-control">
+          <button onClick={() => setCatalogue('unfiltered')} aria-pressed={catalogue === 'unfiltered'} title="无过滤，无限制" className="lu-control">
             <Unlock size={ICON_SM} /> Unfiltered
             <span className="opacity-60 ml-1 tabular-nums">{counts.unfiltered}</span>
           </button>
         </div>
 
-        <div className={SEGMENT_TRACK} role="group" aria-label="Memory">
+        <div className={SEGMENT_TRACK} role="group" aria-label="记忆">
           {[
             TIERS[0],
-            ...(memoryGb ? [{ key: 'fit' as MemoryTier, label: 'Fits my Mac', desc: `${Math.round(memoryGb)} GB` }] : []),
+            ...(memoryGb ? [{ key: 'fit' as MemoryTier, label:'适合我的 Mac', desc: `${Math.round(memoryGb)} GB` }] : []),
             ...TIERS.slice(1),
           ].map((t) => (
             <button key={t.key} onClick={() => setTier(t.key)} aria-pressed={tier === t.key} className="lu-control">
@@ -264,7 +264,7 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
             </p>
             <p className="mt-0.5 text-xs leading-snug text-gray-500 dark:text-gray-400">
               {lane.engineInstall
-                ? (mlxProgressText(lane.engineInstall) || 'Setting up. This keeps running if you leave this page.')
+                ? (mlxProgressText(lane.engineInstall) || '正在设置。离开此页面也会继续运行。')
                 : `${engineSetup} It runs ${NOUN[kind]} models on this Mac's own chip. Get on any model sets it up first.`}
             </p>
             {enginePercent !== null && (
@@ -281,7 +281,7 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
               <button
                 onClick={() => media.cancel(kind)}
                 className={TILE_CONTROL}
-                title="Stop the setup. What is already here is kept, so Set up picks up where it stopped."
+                title="停止设置。已有内容将被保留，因此再次设置时会从中断处继续。"
                 aria-label={`Stop setting up the ${NOUN[kind]} engine`}
               >
                 <X size={ICON_SM} /> Stop
@@ -299,7 +299,7 @@ export function MacMediaLane({ kind, media, tab, search, onGetNew }: Props) {
 
       {inCatalogue.length > 0 && shown.length === 0 && (
         <p className="text-center text-xs text-gray-500 dark:text-gray-400 py-4">
-          {search ? `No ${catalogue} ${NOUN[kind]} models match "${search}"` : 'No models in this memory range. Try a different one.'}
+          {search ? `No ${catalogue} ${NOUN[kind]} models match "${search}"` : '此内存区间没有模型。试试其他区间。'}
         </p>
       )}
 

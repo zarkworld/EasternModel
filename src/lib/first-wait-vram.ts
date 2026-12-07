@@ -81,7 +81,7 @@ export function firstWaitActivity(input: {
   if (!entry) {
     // Listed from the moment its runner starts, so not listed means the load
     // has not got that far, or the model waits behind another one.
-    return { label: 'Loading the model', kind: 'reading', detail: model }
+    return { label: '正在加载模型', kind: 'reading', detail: model }
   }
   const share = cpuSharePercent(entry)
   if (share === null || share <= 0) return null
@@ -149,7 +149,7 @@ export function watchFirstWait(opts: {
     const after = opts.getActivity()
     if (!after || !waiting(after)) { stop(); return }
     if (after.label !== 'Loading the model') reading = own(after)
-    const base = reading ?? { label: 'Reading the conversation', kind: 'reading' as const }
+    const base = reading ?? { label:'正在阅读对话', kind: 'reading' as const }
     // Read once, and only when it is needed: when part of the model is on the CPU.
     if (!installed && loaded?.some((m) => sameModel(m.name, opts.model) && m.sizeVram < m.size)) {
       installed = await opts.readInstalled().catch(() => [])

@@ -136,21 +136,21 @@ export function Titlebar() {
         <button
           onClick={handleMinimize}
           className={`${btnBase} text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10`}
-          aria-label="Minimize"
+          aria-label="最小化"
         >
           <Minus size={ICON_SM} />
         </button>
         <button
           onClick={handleToggleMaximize}
           className={`${btnBase} text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10`}
-          aria-label={isMaximized ? 'Restore' : 'Maximize'}
+          aria-label={isMaximized ? '恢复' : '最大化'}
         >
           {isMaximized ? <Copy size={ICON_SM} /> : <Square size={ICON_SM} />}
         </button>
         <button
           onClick={handleClose}
           className={`${btnBase} text-gray-500 dark:text-gray-400 hover:bg-red-500 hover:text-white`}
-          aria-label="Close"
+          aria-label="关闭"
         >
           <X size={ICON_SM} />
         </button>

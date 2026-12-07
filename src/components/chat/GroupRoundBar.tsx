@@ -55,7 +55,7 @@ export function GroupRoundBar({ onStop }: { onStop: () => void }) {
           onClick={() => skipGroupSpeaker(convId, live.index)}
           disabled={live.index + 1 >= live.total}
           data-testid="group-skip-speaker"
-          title={live.index + 1 >= live.total ? 'This is the last speaker of the round' : 'Stop this speaker and go on with the next one'}
+          title={live.index + 1 >= live.total ? '这是本轮最后一位发言人' : '停止这位发言人并继续下一位'}
           className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.08] hover:border-gray-400 dark:hover:border-white/20 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <SkipForward size={9} /> Skip speaker
@@ -63,7 +63,7 @@ export function GroupRoundBar({ onStop }: { onStop: () => void }) {
         <button
           onClick={onStop}
           data-testid="group-stop-round"
-          title="Stop the whole round"
+          title="停止整轮"
           className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/[0.08] hover:border-red-400/60 hover:text-red-500 transition-colors"
         >
           <Square size={8} /> Stop round
@@ -80,7 +80,7 @@ export function GroupRoundBar({ onStop }: { onStop: () => void }) {
     // schrumpfendes Etikett lief dann ueber den Fuellstand daneben.
     <div data-testid="group-round-bar" data-state="idle" className="flex items-center gap-1 min-w-0 overflow-hidden t-micro text-gray-500">
       <Users size={10} className="shrink-0 text-purple-400" />
-      <span className="truncate">Next round:</span>
+      <span className="truncate">下一轮：</span>
       <div className="flex items-center gap-0.5 min-w-0 overflow-x-auto scrollbar-thin">
         {table.map((model, i) => {
           const out = sitOut.includes(model)
@@ -97,7 +97,7 @@ export function GroupRoundBar({ onStop }: { onStop: () => void }) {
               title={out
                 ? `${memberLabel(model, speakers)} sits out the next round. Click to let it answer.`
                 : lastOne
-                  ? 'At least one member answers'
+                  ? '至少一位成员回答'
                   : `Click to let ${memberLabel(model, speakers)} sit out the next round only`}
               className={`shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded border transition-colors ${
                 out

@@ -244,7 +244,7 @@ export function describeFileBytes(
   totalSize = bytes.length,
 ): { kind: string; summary: string; binary: boolean; textChars?: number; includedChars?: number } {
   const kind = detectFileKind(bytes.subarray(0, KIND_WINDOW_BYTES), name)
-  if (bytes.length === 0) return { kind: 'Empty file', summary: 'The file is empty.', binary: false }
+  if (bytes.length === 0) return { kind: 'Empty file', summary:'文件为空。', binary: false }
   if (kind.isText) {
     // The bytes may end inside a multi-byte character when they are only the
     // start of the file; a lenient decoder turns that into one replacement

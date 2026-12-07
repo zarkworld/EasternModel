@@ -39,7 +39,7 @@ const GAP = 20
 /** The three dots next to the picked character. */
 const MENU_PX = 24
 const tabWidth = (name: string) => PICTURE + 7 + Math.min(NAME_MAX, name.length * NAME_PX)
-/** "Just use a photo" and "New character", with their words. */
+/** "直接用照片" and "新角色", with their words. */
 const WORDS_PX = 112 + GAP + 118
 
 /** The fullest form of the row that still fits `width` (rendered CSS px).
@@ -62,7 +62,7 @@ export function HubTabs({ list, loading, current, character, photoOnly, onPick, 
   /** The character on the stage as the stage has it (it may not be in the
    *  list yet). Without it the entry of the list is taken. */
   character?: HubCharacter | null
-  /** "Just use a photo" is on the stage. */
+  /** "直接用照片" is on the stage. */
   photoOnly: boolean
   onPick: (c: HubCharacter) => void
   onPhotoOnly: () => void
@@ -144,20 +144,20 @@ function TabsRow({ list, loading, picked, photoOnly, fit, onPick, onPhotoOnly, o
 
   const items: MenuItem[] = []
   if (c) {
-    items.push({ key: 'rename', label: 'Rename', data: 'data-hub-rename', run: () => { setError(null); setAsking(false); setRenaming(true) } })
+    items.push({ key: 'rename', label:'重命名', data: 'data-hub-rename', run: () => { setError(null); setAsking(false); setRenaming(true) } })
     if (saved && c.photos) {
-      items.push({ key: 'train', label: 'Train a model', data: 'data-hub-train', run: () => { const st = useCreateStore.getState(); st.setHubNewDraft(null); if (!st.triggerWord.trim()) st.setTriggerWord(c.name); sendPhotosToStudio(c.name, c.photos ?? []); useCreateStore.getState().setHubStep('panel') } })
+      items.push({ key: 'train', label:'训练模型', data: 'data-hub-train', run: () => { const st = useCreateStore.getState(); st.setHubNewDraft(null); if (!st.triggerWord.trim()) st.setTriggerWord(c.name); sendPhotosToStudio(c.name, c.photos ?? []); useCreateStore.getState().setHubStep('panel') } })
     }
     if (cloudLora) {
       // These two show how far they are in their row, so the list stays open.
-      items.push({ key: 'download', label: 'Download', data: 'data-hub-download', keepOpen: true, trailing: <CharacterDownload lora={cloudLora} /> })
-      items.push({ key: 'local', label: 'Use locally', data: 'data-hub-use-locally', keepOpen: true, trailing: <CharacterUseLocally lora={cloudLora} /> })
+      items.push({ key: 'download', label:'下载', data: 'data-hub-download', keepOpen: true, trailing: <CharacterDownload lora={cloudLora} /> })
+      items.push({ key: 'local', label:'在本地使用', data: 'data-hub-use-locally', keepOpen: true, trailing: <CharacterUseLocally lora={cloudLora} /> })
     }
     if (saved || cloudLora) {
-      items.push({ key: 'delete', label: 'Delete', data: 'data-hub-delete', run: () => { setError(null); setRenaming(false); setAsking(true) } })
+      items.push({ key: 'delete', label:'删除', data: 'data-hub-delete', run: () => { setError(null); setRenaming(false); setAsking(true) } })
     } else if (localFile) {
       // The question of the local file (it moves to the Trash) is its own.
-      items.push({ key: 'delete', label: 'Delete', data: 'data-hub-delete', run: () => { document.getElementById(localDelete)?.querySelector<HTMLButtonElement>('[data-testid="local-character-delete"]')?.click() } })
+      items.push({ key: 'delete', label:'删除', data: 'data-hub-delete', run: () => { document.getElementById(localDelete)?.querySelector<HTMLButtonElement>('[data-testid="local-character-delete"]')?.click() } })
     }
   }
 
@@ -166,20 +166,20 @@ function TabsRow({ list, loading, picked, photoOnly, fit, onPick, onPhotoOnly, o
     line = (
       <span className="hub-muted inline-flex items-center gap-2.5" data-hub-delete-ask>
         Delete {c.name}?
-        <button type="button" className="text-red-500 dark:text-red-400" onClick={() => void (saved ? removeSaved() : removeCloud())} data-hub-delete-yes>Delete</button>
-        <button type="button" className="hub-dim" onClick={() => setAsking(false)} data-hub-delete-keep>Keep</button>
+        <button type="button" className="text-red-500 dark:text-red-400" onClick={() => void (saved ? removeSaved() : removeCloud())} data-hub-delete-yes>删除</button>
+        <button type="button" className="hub-dim" onClick={() => setAsking(false)} data-hub-delete-keep>保留</button>
       </span>
     )
   } else if (error) {
     line = <span role="alert" className="text-red-500 dark:text-red-400">{error}</span>
   } else if (c && renaming && c.ref) {
-    line = <span className="hub-dim">The trigger word stays.</span>
+    line = <span className="hub-dim">触发词保留。</span>
   }
 
   return (
     <>
       <div className="hub-tabs hub-fs-14" data-hub-tabs data-hub-tabs-fit={fit}>
-        <div role="tablist" aria-label="My characters" className="hub-tablist">
+        <div role="tablist" aria-label="我的角色" className="hub-tablist">
           {list.map((character) => {
             const on = character.key === picked?.key
             const named = fit === 'names' || (fit === 'picked' && on)
@@ -231,8 +231,8 @@ function TabsRow({ list, loading, picked, photoOnly, fit, onPick, onPhotoOnly, o
             {small ? <ImagePlus size={16} /> : HUB_JUST_PHOTO}
           </button>
           {/* The last entry of the same row, not a button set apart. */}
-          <button type="button" onClick={onNew} aria-label="New character" title="New character" className="hub-tab hub-acc hub-fs-13" data-hub-new>
-            <Plus size={small ? 16 : 14} />{!small && 'New character'}
+          <button type="button" onClick={onNew} aria-label="新角色" title="新角色" className="hub-tab hub-acc hub-fs-13" data-hub-new>
+            <Plus size={small ? 16 : 14} />{!small && '新角色'}
           </button>
         </div>
       </div>
@@ -394,7 +394,7 @@ function RenameField({ c, onDone, onError }: { c: HubCharacter; onDone: () => vo
   useEffect(() => { field.current?.select() }, [])
   const save = async () => {
     const clean = cleanCharacterName(name)
-    if (!clean) { onError('Give the character a name.'); return }
+    if (!clean) { onError('请给角色起个名字。'); return }
     try {
       if (c.kind === 'saved') await renameSavedCharacter(c.key.slice('saved:'.length), clean)
       else useCharacterNames.getState().rename(c.key, clean)
@@ -418,8 +418,8 @@ function RenameField({ c, onDone, onError }: { c: HubCharacter; onDone: () => vo
         onKeyDown={(e) => { if (e.key === 'Enter') void save(); if (e.key === 'Escape') cancel() }}
         className="hub-text hub-tab-field min-w-0 border-b bg-transparent font-medium outline-none"
       />
-      <button type="button" className="hub-acc font-normal" onClick={() => void save()} data-hub-rename-save>Save</button>
-      <button type="button" className="hub-dim font-normal" onClick={cancel} data-hub-rename-cancel>Cancel</button>
+      <button type="button" className="hub-acc font-normal" onClick={() => void save()} data-hub-rename-save>保存</button>
+      <button type="button" className="hub-dim font-normal" onClick={cancel} data-hub-rename-cancel>取消</button>
     </span>
   )
 }
@@ -432,7 +432,7 @@ export function HubPhotos({ c, photos, loading }: { c: HubCharacter | null; phot
   if (!c) {
     return (
       <div data-hub-step="what" data-hub-photos-of="">
-        <p className="hub-dim py-3 text-center hub-fs-13">Pick Swap or Motion below and add the photo there.</p>
+        <p className="hub-dim py-3 text-center hub-fs-13">在下方选择替换或动作，并在那里添加照片。</p>
       </div>
     )
   }
@@ -457,7 +457,7 @@ export function HubPhotos({ c, photos, loading }: { c: HubCharacter | null; phot
           {photos.map((src, i) => <li key={i}><img src={src} alt="" loading="lazy" /></li>)}
         </ul>
       ) : (
-        <p className="hub-dim py-3 text-center hub-fs-13" data-hub-no-photos>{loading ? 'Loading the photos…' : none}</p>
+        <p className="hub-dim py-3 text-center hub-fs-13" data-hub-no-photos>{loading ? '正在加载照片…' : none}</p>
       )}
     </div>
   )

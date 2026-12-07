@@ -47,7 +47,7 @@ function studioCostHint(id: string): string | undefined {
   return isStudioModel(id) ? `${shortCount(createStudioCost(id, {}, 100))} cr` : undefined
 }
 
-const CLOUD_BADGE: SelectTag = { label: 'Cloud' }
+const CLOUD_BADGE: SelectTag = { label:'云端' }
 // C2: the measured mark (lib/unfiltered-mark) on models the provider ships with its own
 // filter off (CloudModel.adult, web parity: the web app).
 // The mark says what the MODEL can do and
@@ -68,7 +68,7 @@ const TEASER_PREFIX = 'lu-cloud-teaser:'
 const TEASER_ROWS = 4
 /** The heading over the hosted rows at the end of the local picker. The list
  *  draws a heading only where the group changes, so rows without one ran on
- *  under "Older models" (the box, 03.10.2026). A hosted model is not an older
+ *  under "更早的模型" (the box, 03.10.2026). A hosted model is not an older
  *  one, with or without a tier from the server. */
 export const CLOUD_GROUP = 'LU Cloud'
 
@@ -119,7 +119,7 @@ function MacThreeDPicker() {
         options={options}
         value={value}
         onChange={(v) => setModel(v === 'sf3d' ? 'sf3d' : 'triposr')}
-        ariaLabel="3D model"
+        ariaLabel="3D 模型"
       />
     </span>
   )
@@ -212,19 +212,19 @@ function CloudModelChip() {
   // model for fewer people than are marked stands greyed out with the reason.
   const swap = intent === 'swap_character'
   const swapTooMany = (id: string) => swap && swapPeople > swapMaxPeople(id)
-  const swapLimitText = (id: string) => (swapMaxPeople(id) === 1 ? 'one person only' : `up to ${swapMaxPeople(id)} people`)
+  const swapLimitText = (id: string) => (swapMaxPeople(id) === 1 ? '仅限一人' : `up to ${swapMaxPeople(id)} people`)
   const options: SelectOption[] = roleIntent
     // Swap and Scene keep the order of their role: it is the recommendation.
     ? (swap || intent === 'scene' ? roleModels.map((model) => ({ model, group: undefined as string | undefined })) : groupForPicker(roleModels)).map(({ model: m, group }) => ({
         value: m.id,
         label: m.label,
-        // "Picture first" costs the picture and the model together.
+        // "图片优先" costs the picture and the model together.
         sublabel: pickIntent === '3d-text' && isPictureFirstRun('text', m.id)
           ? `${shortCount(createStudioCost(m.id, {}, 100) + pictureFirstPictureCredits(''))} cr`
           : swapTooMany(m.id) ? swapLimitText(m.id) : pickerCostHint(m, musicDuration),
         disabled: swapTooMany(m.id),
         group,
-        tags: swap && m.id === SWAP_MAIN_MODEL ? [{ label: 'Recommended', tone: 'accent' as const }, ...tierMarks(m)] : tierMarks(m),
+        tags: swap && m.id === SWAP_MAIN_MODEL ? [{ label:'推荐', tone: 'accent' as const }, ...tierMarks(m)] : tierMarks(m),
         badge: m.adult
           ? noRefusalsBadge(contentPolicy === 'off')
           : CLOUD_BADGE,
@@ -266,10 +266,10 @@ function CloudModelChip() {
       className="min-w-[150px] max-w-[230px]"
       options={options}
       value={value}
-      // "Use character" lists the models of the picked character's family.
+      // "使用角色" lists the models of the picked character's family.
       // With no character picked there is no list yet, and the bare
       // "Select..." asked for a model that cannot be chosen.
-      placeholder={characterUse && !selectedCharacter ? 'Pick a character first' : undefined}
+      placeholder={characterUse && !selectedCharacter ? '请先选择角色' : undefined}
       onChange={(v) =>
         special || roleIntent || characterUse ? setCloudOpModel(v) : isVideo ? setCloudVideoModel(v) : setCloudImageModel(v)
       }
@@ -304,7 +304,7 @@ function TrainBaseChip() {
       disabled: !!block,
       tags: [
         ...(vram ? [{ label: vram, tone: 'quiet' as const }] : []),
-        ...(nonCommercial ? [{ label: 'Non-commercial', tone: 'quiet' as const }] : []),
+        ...(nonCommercial ? [{ label:'非商用', tone: 'quiet' as const }] : []),
       ],
     }
   })
@@ -317,7 +317,7 @@ function TrainBaseChip() {
         options={options}
         value={trainBase}
         onChange={(v) => { if (!isGenerating && isTrainBaseId(v)) setTrainBase(v) }}
-        ariaLabel="Base model to train for"
+        ariaLabel="训练所用基础模型"
       />
     </span>
   )
@@ -350,14 +350,14 @@ function LocalModelPicker() {
     return fit === 'tight' || fit === 'big' ? [{ label: vramFitLabel(fit, cardGb) }] : []
   }
 
-  // Beste oben mit der Marke "Best", Aeltere gesammelt unten unter "Older
+  // Beste oben mit der Marke "最佳", Aeltere gesammelt unten unter "Older
   // models", der Rest in gewohnter Reihenfolge; nichts verschwindet. Die
   // lokalen Modelle bleiben in dieser Ordnung, nach Familie gruppiert werden
   // nur die Cloud-Listen oben. `value` oben haelt sich an die ungeordnete Liste, denn die
   // zeigt, welches Modell ein Lauf wirklich nimmt.
   // On the Mac a model's family is the one its catalogue id says, for the tag
   // and for the tier: the type alone called SD Turbo "SD 1.5" and sorted it
-  // under "Older models" (api/mlx-image mlxPickerFamily).
+  // under "更早的模型" (api/mlx-image mlxPickerFamily).
   const mac = isMlxImageHost()
   const family = (m: { name: string }) => (mac && !isVideo && !laneList ? mlxPickerFamily(m.name) : null)
   const options: SelectOption[] = sortByTier(list.map((m) => ({ m, tier: localTier({ name: m.name, type: family(m)?.type ?? m.type }) }))).map(({ m, tier }) => ({

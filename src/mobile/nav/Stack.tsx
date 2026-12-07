@@ -62,7 +62,7 @@ function Broken({ entry, isRoot, retry }: { entry: PageEntry; isRoot: boolean; r
   const def = routeDef(entry.route)
   const body = (
     <ErrorState
-      title="This page could not be shown"
+      title="无法显示此页面"
       testid="m-page-error"
       actions={
         <>
@@ -86,8 +86,8 @@ function Broken({ entry, isRoot, retry }: { entry: PageEntry; isRoot: boolean; r
 
 function Unknown({ entry }: { entry: PageEntry }) {
   return (
-    <Page title="Not found">
-      <ErrorState title="This page does not exist" testid="m-page-unknown" actions={<Button block onPress={() => void navApi.back()}>Back</Button>}>
+    <Page title="未找到">
+      <ErrorState title="此页面不存在" testid="m-page-unknown" actions={<Button block onPress={() => void navApi.back()}>返回</Button>}>
         {`LU has no page for ${entry.route}.`}
       </ErrorState>
     </Page>

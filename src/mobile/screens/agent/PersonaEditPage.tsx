@@ -2,7 +2,7 @@
  * E6 Persona. Route /settings/personas/:id, page, strand 2 (Agent and knowledge).
  *
  * The editor of one persona. The id "new" is a persona that does not exist
- * yet. Leaving with unsaved input asks "Discard changes?" (G3).
+ * yet. Leaving with unsaved input asks "放弃更改？" (G3).
  */
 import { useState } from 'react'
 import { UserX } from 'lucide-react'

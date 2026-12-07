@@ -106,7 +106,7 @@ export function useNavState<T>(selector: (state: NavState) => T): T {
 
 /**
  * Unsaved input on this page: while `dirty` is true, back asks
- * "Discard changes?" before the page closes (DESIGN.md 2.4).
+ * "放弃更改？" before the page closes (DESIGN.md 2.4).
  */
 export function useLeaveGuard(dirty: boolean): void {
   const { entry } = usePage()

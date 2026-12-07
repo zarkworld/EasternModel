@@ -20,7 +20,7 @@ export default function MemoryExportSheet() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // What "Save to this phone" came to. It stays on the sheet, so the user reads where the file is.
+  // What "保存到此手机" came to. It stays on the sheet, so the user reads where the file is.
   const [saved, setSaved] = useState<SaveNote | null>(null)
 
   const save = async (kind: 'md' | 'json') => {

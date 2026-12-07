@@ -52,15 +52,15 @@ export function SwapStage() {
         <figure className="flex flex-col items-center gap-1.5">
           <Pick
             accept="video/mp4,video/webm,video/quicktime"
-            label={videoInput ? 'Change original video' : 'Add original video'}
+            label={videoInput ? '更换原视频' : '添加原视频'}
             onFile={(f) => setVideoInput(mediaRefFrom(f))}
             className={cn(CARD, videoInput ? FILLED : EMPTY)}
           >
             {videoInput
               ? <video src={videoInput.url} muted loop autoPlay playsInline className="h-full w-full object-cover" />
-              : <><Film size={20} /><span className="t-control mt-1.5 px-2 text-center">Your video</span></>}
+              : <><Film size={20} /><span className="t-control mt-1.5 px-2 text-center">你的视频</span></>}
           </Pick>
-          <Caption>Original</Caption>
+          <Caption>原始</Caption>
         </figure>
 
         <span className="text-gray-500" aria-hidden>+</span>
@@ -80,16 +80,16 @@ export function SwapStage() {
           ) : (
             <Pick
               accept="image/*"
-              label={first ? 'Change photo of the new person' : 'Add photo of the new person'}
+              label={first ? '更换新人物照片' : '添加新人物照片'}
               onFile={(f) => { void loadImageRef(f).then((image) => setFigures(useCreateStore.getState().swapFigures.map((g, i) => (i === 0 ? { ...g, image } : g)))) }}
               className={cn(CARD, first ? FILLED : EMPTY)}
             >
               {first
-                ? <img src={first.url} alt="New person" className="h-full w-full object-cover" />
-                : <><ImagePlus size={20} /><span className="t-control mt-1.5 px-2 text-center">New person</span></>}
+                ? <img src={first.url} alt="新人物" className="h-full w-full object-cover" />
+                : <><ImagePlus size={20} /><span className="t-control mt-1.5 px-2 text-center">新人物</span></>}
             </Pick>
           )}
-          <Caption>{many ? `${figures.length} new people` : 'New person'}</Caption>
+          <Caption>{many ? `${figures.length} new people` : '新人物'}</Caption>
         </figure>
 
         <ArrowRight size={16} className="text-gray-500" aria-hidden />
@@ -98,10 +98,10 @@ export function SwapStage() {
           <div className={cn(CARD, 'border-lu-accent/40 bg-lu-accent/[0.06] text-lu-accent')}>
             <Sparkles size={20} />
           </div>
-          <Caption>Result</Caption>
+          <Caption>结果</Caption>
         </figure>
       </div>
-      <p className="t-body max-w-[420px] truncate text-center text-gray-500">Same scene and motion, a different person.</p>
+      <p className="t-body max-w-[420px] truncate text-center text-gray-500">相同场景和动作，换成不同的人。</p>
     </div>
   )
 }

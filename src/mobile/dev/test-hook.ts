@@ -163,7 +163,7 @@ function testWorkflow(): { workflowId: string; stepId: string } {
     if (!known.steps.some((step) => step.id === TEST_STEP_IDS[0])) store.updateWorkflow(known.id, { steps })
     return { workflowId: known.id, stepId: TEST_STEP_IDS[0] }
   }
-  const workflowId = store.addWorkflow({ name: TEST_WORKFLOW_NAME, description: 'Laid down by the acceptance run.', icon: 'Workflow', steps, variables: { text: '' }, isBuiltIn: false })
+  const workflowId = store.addWorkflow({ name: TEST_WORKFLOW_NAME, description: 'Laid down by the acceptance run.', icon: '工作流', steps, variables: { text: '' }, isBuiltIn: false })
   return { workflowId, stepId: TEST_STEP_IDS[0] }
 }
 

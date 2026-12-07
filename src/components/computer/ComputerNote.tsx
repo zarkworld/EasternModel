@@ -90,7 +90,7 @@ export function ComputerNote() {
         {start ? (
           <>
             <span className="lu-computer-note-dot" aria-hidden="true" />
-            <span className="truncate">LU is controlling this computer</span>
+            <span className="truncate">LU 正在控制此电脑</span>
             <span className="shrink-0 text-gray-500 dark:text-gray-400">Stop: {stopShortcut()}</span>
           </>
         ) : (
@@ -98,7 +98,7 @@ export function ComputerNote() {
             <span className="min-w-0">
               Computer control stopped. <span className="text-gray-500 dark:text-gray-400">{stopped!.message}</span>
             </span>
-            <button type="button" aria-label="Dismiss" className="lu-computer-note-close" onClick={dismissComputerStop}>
+            <button type="button" aria-label="忽略" className="lu-computer-note-close" onClick={dismissComputerStop}>
               <X size={11} />
             </button>
           </>

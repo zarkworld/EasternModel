@@ -26,7 +26,7 @@ export function RemoteEntry() {
     <div data-testid="remote-entry" className="flex-1 flex flex-col items-center justify-center min-h-0 px-3 pb-4">
       <div className="w-full max-w-[var(--lu-measure)] flex flex-col items-center text-center gap-2">
         <Radio size={20} className="text-gray-400" />
-        <h1 className="t-display text-gray-900 dark:text-gray-100">Use LU from your phone</h1>
+        <h1 className="t-display text-gray-900 dark:text-gray-100">从手机使用 LU</h1>
         <p className="t-body text-gray-500 max-w-[44ch]">
           Your chats keep running on this computer. Start Remote, then scan the QR code with your phone.
         </p>
@@ -37,7 +37,7 @@ export function RemoteEntry() {
           </button>
         ) : !activeModel ? (
           <>
-            <p className="t-micro text-gray-500">Remote needs a model first.</p>
+            <p className="t-micro text-gray-500">远程功能需要先有模型。</p>
             {cloud ? (
               <ModelSelector />
             ) : (
@@ -48,10 +48,10 @@ export function RemoteEntry() {
           </>
         ) : (
           <div className="flex items-center gap-2 mt-1">
-            <button disabled={loading} onClick={() => start('lan')} title="Phone and computer on the same network" className="lu-primary lu-control inline-flex items-center gap-1.5">
+            <button disabled={loading} onClick={() => start('lan')} title="手机和电脑在同一网络" className="lu-primary lu-control inline-flex items-center gap-1.5">
               <Wifi size={12} /> Same Wi-Fi
             </button>
-            <button disabled={loading} onClick={() => start('internet')} title="From anywhere, through an encrypted tunnel" className="lu-control inline-flex items-center gap-1.5">
+            <button disabled={loading} onClick={() => start('internet')} title="从任意位置通过加密隧道访问" className="lu-control inline-flex items-center gap-1.5">
               <Globe size={12} /> Over the internet
             </button>
           </div>

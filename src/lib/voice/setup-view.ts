@@ -121,11 +121,11 @@ export function voiceSetupTotals(requirements: VoiceLoopRequirements): VoiceSetu
 }
 
 export const VOICE_SETUP_PHASES: ReadonlyArray<{ key: VoiceLoopInstallPhase; label: string }> = [
-  { key: 'checking', label: 'Check' },
+  { key: 'checking', label:'检查' },
   { key: 'python', label: 'Python' },
   { key: 'environment', label: 'Environment' },
   { key: 'packages', label: 'Packages' },
-  { key: 'models', label: 'Models' },
+  { key: 'models', label:'模型' },
 ]
 
 export interface VoiceSetupProgress {

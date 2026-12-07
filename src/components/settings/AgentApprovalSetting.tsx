@@ -4,20 +4,20 @@ import { readApprovalGuard, subscribeApprovalGuard, type ApprovalGuardMode, type
 import { changeApprovalGuardMode, policyRefusal, subscribePolicyRefusal } from '../../lib/agent-core/agent-approval-sync'
 
 /** The row title. */
-export const APPROVAL_GUARD_LABEL = 'Approval check for agent commands'
+export const APPROVAL_GUARD_LABEL = '代理命令的审批检查'
 
 const HINT = 't-micro text-gray-500 dark:text-gray-500 leading-relaxed pt-0.5'
 
 const OPTIONS: { value: ApprovalGuardMode; label: string }[] = [
-  { value: 'off', label: 'Off' },
+  { value: 'off', label:'关' },
   { value: 'on', label: 'On' },
-  { value: 'system', label: 'On, ask in a system dialog' },
+  { value: 'system', label:'开启，在系统对话框中询问' },
 ]
 
 const HINTS: Record<ApprovalGuardMode, string> = {
   off: 'Off: the app window alone decides whether you are asked before the agent runs a terminal command or code.',
   on: 'On: a terminal command or code from the agent runs only with an approval from LU’s core for exactly that command. The Terminal level and the Always allow rules are kept there too, and loosening them asks in a system dialog.',
-  system: 'On, ask in a system dialog: as On, and every question about a command is answered in a dialog of the system instead of the chat. Only the global Terminal level and folder rules count here; levels and rules of single chats count again under On.',
+  system: '开启，在系统对话框中询问：与「开启」相同，但每个命令问题都在系统对话框而非聊天中回答。此处只计入全局终端级别和文件夹规则；单个对话的级别和规则在「开启」下仍生效。',
 }
 
 /**

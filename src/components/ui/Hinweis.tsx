@@ -35,8 +35,8 @@ export function Hinweis({ ton = 'ruhig', icon, onDismiss, className, children }:
         <button
           onClick={onDismiss}
           className="shrink-0 rounded p-[1px] opacity-70 hover:opacity-100 transition-opacity"
-          aria-label="Dismiss"
-          title="Dismiss"
+          aria-label="忽略"
+          title="忽略"
         >
           <X size={11} />
         </button>

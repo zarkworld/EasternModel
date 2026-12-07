@@ -67,7 +67,7 @@ export default function DataPage() {
 
   /**
    * One file with every chat, out of the app in one of two ways: into a folder
-   * the user picks in the save dialog of the system ("Restore" then finds it
+   * the user picks in the save dialog of the system ("恢复" then finds it
    * in the file picker), or to the share sheet. What happened stays on the
    * page as a sentence, because a toast is gone before the system dialog is.
    */

@@ -60,21 +60,21 @@ export interface MessageMenuState {
 
 export function buildMessageMenu(h: MessageMenuHandlers, s: MessageMenuState): MenuAction[] {
   const out: MenuAction[] = []
-  if (h.edit) out.push({ id: 'edit', label: 'Edit', run: h.edit })
-  if (h.regenerate) out.push({ id: 'regenerate', label: 'Regenerate', run: h.regenerate })
+  if (h.edit) out.push({ id: 'edit', label:'编辑', run: h.edit })
+  if (h.regenerate) out.push({ id: 'regenerate', label:'重新生成', run: h.regenerate })
   if (h.copyText) {
-    // Discord 30.10.2026: "Copy text" pasted ** around bold words.
-    out.push({ id: 'copy', label: s.copied ? 'Copied' : 'Copy text', run: h.copyText })
-    out.push({ id: 'copy-markdown', label: 'Copy as Markdown', run: h.copy })
+    // Discord 30.10.2026: "复制文本" pasted ** around bold words.
+    out.push({ id: 'copy', label: s.copied ? '已复制' : '复制文本', run: h.copyText })
+    out.push({ id: 'copy-markdown', label:'复制为 Markdown', run: h.copy })
   } else {
-    out.push({ id: 'copy', label: s.copied ? 'Copied' : 'Copy text', run: h.copy })
+    out.push({ id: 'copy', label: s.copied ? '已复制' : '复制文本', run: h.copy })
   }
-  if (h.branch) out.push({ id: 'branch', label: 'Branch from here', run: h.branch })
+  if (h.branch) out.push({ id: 'branch', label:'从此分支', run: h.branch })
   // Die Beschriftung sagt dasselbe wie der `title` des Knopfes: der erste
   // Aufruf schärft nur, gelöscht wird erst beim zweiten.
   if (h.remove) out.push({
     id: 'delete',
-    label: s.confirmDelete ? 'Click again to delete' : 'Delete message',
+    label: s.confirmDelete ? '再次点击删除' : '删除消息',
     run: h.remove,
     destructive: true,
   })
@@ -110,12 +110,12 @@ export function buildModelCardMenu(h: ModelMenuHandlers, s: ModelMenuState): Men
   const out: MenuAction[] = []
   // Auf der bereits aktiven Karte wäre „Use this model" ein Eintrag, der
   // nichts tut — die Karte zeigt an derselben Stelle ihr ACTIVE-Etikett.
-  if (!s.isActive) out.push({ id: 'select', label: 'Use this model', run: h.select })
-  out.push({ id: 'info', label: 'Details', run: h.info })
-  if (h.reveal) out.push({ id: 'reveal', label: 'Show in folder', run: h.reveal })
+  if (!s.isActive) out.push({ id: 'select', label:'使用此模型', run: h.select })
+  out.push({ id: 'info', label:'详情', run: h.info })
+  if (h.reveal) out.push({ id: 'reveal', label:'在文件夹中显示', run: h.reveal })
   if (h.rename) out.push({ id: 'rename', label: 'Rename…', run: h.rename })
-  if (h.removeRefusals) out.push({ id: 'remove-refusals', label: 'Remove refusals…', run: h.removeRefusals })
-  if (s.canDelete) out.push({ id: 'delete', label: 'Delete model', run: h.remove, destructive: true })
+  if (h.removeRefusals) out.push({ id: 'remove-refusals', label: '移除拒答…', run: h.removeRefusals })
+  if (s.canDelete) out.push({ id: 'delete', label:'删除模型', run: h.remove, destructive: true })
   return out
 }
 
@@ -134,17 +134,17 @@ export interface LoraMenuHandlers {
 
 export function buildLoraRowMenu(h: LoraMenuHandlers): MenuAction[] {
   const out: MenuAction[] = []
-  if (h.reveal) out.push({ id: 'reveal', label: 'Show in folder', run: h.reveal })
+  if (h.reveal) out.push({ id: 'reveal', label:'在文件夹中显示', run: h.reveal })
   if (h.rename) out.push({ id: 'rename', label: 'Rename…', run: h.rename })
-  if (h.info) out.push({ id: 'info', label: 'Details', run: h.info })
-  out.push({ id: 'delete', label: 'Delete…', run: h.remove, destructive: true })
+  if (h.info) out.push({ id: 'info', label:'详情', run: h.info })
+  out.push({ id: 'delete', label: '删除…', run: h.remove, destructive: true })
   return out
 }
 
 /* ── Download-Fenster ────────────────────────────────────────────────────── */
 
 /** W33: the right click on a finished ComfyUI download. "Remove from list"
- *  only takes the entry off the list; "Delete file…" deletes the model file,
+ *  only takes the entry off the list; "删除文件…" deletes the model file,
  *  through the same confirmation as the Models tab. Rename and Delete only
  *  where the entry is one file: a bundle's files are rows of their own in
  *  the Models tab. */
@@ -157,10 +157,10 @@ export interface DownloadMenuHandlers {
 
 export function buildDownloadMenu(h: DownloadMenuHandlers): MenuAction[] {
   const out: MenuAction[] = []
-  if (h.reveal) out.push({ id: 'reveal', label: 'Show in folder', run: h.reveal })
+  if (h.reveal) out.push({ id: 'reveal', label:'在文件夹中显示', run: h.reveal })
   if (h.rename) out.push({ id: 'rename', label: 'Rename…', run: h.rename })
-  out.push({ id: 'remove-from-list', label: 'Remove from list', run: h.removeFromList })
-  if (h.deleteFile) out.push({ id: 'delete-file', label: 'Delete file…', run: h.deleteFile, destructive: true })
+  out.push({ id: 'remove-from-list', label:'从列表中移除', run: h.removeFromList })
+  if (h.deleteFile) out.push({ id: 'delete-file', label: '删除文件…', run: h.deleteFile, destructive: true })
   return out
 }
 

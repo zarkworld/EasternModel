@@ -72,7 +72,7 @@ export function GroupCostHint() {
     <div className={`w-full ${COMPOSER_MAX_W} mx-auto px-3 pb-1 flex justify-center`}>
       <Hinweis className="w-full" icon={<Users size={9} className="shrink-0 mt-[3px]" />}>
         <span className="block truncate" title={groupModels.join(', ')}>
-          <span className="uppercase tracking-wider">group</span>{' '}
+          <span className="uppercase tracking-wider">群组</span>{' '}
           {groupCostHintText(answering.length, builtinSpeakers, groupModels.length - answering.length)}
         </span>
       </Hinweis>

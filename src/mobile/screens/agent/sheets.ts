@@ -17,8 +17,8 @@
 import { defineSheets } from '../../nav/define'
 
 export const AGENT_SHEETS = defineSheets({
-  'agent-group-persona': { code: 'C13', title: 'Persona', owner: 'agent' },
-  'agent-memory-conflict': { code: 'E7', title: 'Which version?', owner: 'agent' },
+  'agent-group-persona': { code: 'C13', title:'人设', owner: 'agent' },
+  'agent-memory-conflict': { code: 'E7', title:'哪个版本？', owner: 'agent' },
   'agent-memory-export': { code: 'E7', title: 'Export memories', owner: 'agent' },
-  'agent-add-step': { code: 'E10', title: 'Add step', owner: 'agent' },
+  'agent-add-step': { code: 'E10', title:'添加步骤', owner: 'agent' },
 })

@@ -106,7 +106,7 @@ export function ClassicModelTile(props: ModelTileProps) {
         <button
           onClick={() => onInfo(sel)}
           className="shrink-0 p-1 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-          title="Details"
+          title="详情"
           aria-label={`Details for ${groupTitle}`}
         >
           <Info size={ICON_SM} />
@@ -135,7 +135,7 @@ export function ClassicModelTile(props: ModelTileProps) {
               aria-haspopup="listbox"
               aria-expanded={pickerOpen}
               aria-label={`Size and quality for ${groupTitle}`}
-              title="Choose a size / quality"
+              title="选择尺寸 / 质量"
             >
               {variantLabel(sel)} · {selSize} GB
               <ChevronDown size={ICON_SM} className={`transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
@@ -190,7 +190,7 @@ export function ClassicModelTile(props: ModelTileProps) {
               <button
                 onClick={() => onOpenUrl(sel.url!)}
                 className={TILE_CONTROL}
-                title="View on HuggingFace"
+                title="在 HuggingFace 查看"
                 aria-label={`View ${groupTitle} on HuggingFace`}
               >
                 <ExternalLink size={ICON_SM} /> View
@@ -200,7 +200,7 @@ export function ClassicModelTile(props: ModelTileProps) {
             <button
               onClick={() => onUse!(sel)}
               className={TILE_ACTION}
-              title="Installed. Load it in the chat and start the engine if it is not running."
+              title="已安装。在聊天中加载它，如果引擎未运行则启动它。"
               aria-label={`Use ${sel.name}`}
             >
               <Check size={ICON_SM} /> Use
@@ -215,7 +215,7 @@ export function ClassicModelTile(props: ModelTileProps) {
             </span>
           ) : action === 'downloading' ? (
             <span className={TILE_BUSY}>
-              <Loader2 size={ICON_SM} className="animate-spin" /> {dl?.status === 'waiting' ? 'Waiting…' : 'Downloading…'}
+              <Loader2 size={ICON_SM} className="animate-spin" /> {dl?.status === 'waiting' ? 'Waiting…' : '下载中…'}
             </span>
           ) : (
             <button
@@ -301,7 +301,7 @@ export function ClassicBundleTile(props: BundleTileProps) {
           <button
             onClick={() => onOpenUrl(bundle.url!)}
             className="shrink-0 p-1 rounded-md hover:bg-gray-200 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-            title="View on HuggingFace"
+            title="在 HuggingFace 查看"
             aria-label={`View ${bundle.name} on HuggingFace`}
           >
             <ExternalLink size={ICON_SM} />
@@ -336,14 +336,14 @@ export function ClassicBundleTile(props: BundleTileProps) {
               <button
                 onClick={onRetry}
                 className="flex items-center gap-1 h-[var(--control-h-sm)] px-2 rounded-lg bg-red-100 dark:bg-red-500/15 hover:bg-red-200 dark:hover:bg-red-500/25 text-red-700 dark:text-red-400 t-micro font-medium transition-colors"
-                title="Retry failed downloads"
+                title="重试失败的下载"
               >
                 <RefreshCw size={ICON_SM} /> Retry
               </button>
               <button
                 onClick={onClear}
                 className={TILE_CONTROL}
-                title="Clear this failed download so you can start over or pick another model"
+                title="清除此失败的下载，以便重新开始或选择其他模型"
               >
                 <X size={ICON_SM} /> Clear
               </button>

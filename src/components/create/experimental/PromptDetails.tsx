@@ -41,7 +41,7 @@ function PromptText({ title, text, copyLabel }: { title?: string; text: string; 
 //
 // D9 (3.0.7): below the prompt stand the negative prompt and the settings of
 // the run (model, steps, CFG, sampler, seed, size), with one button that
-// copies all of it. The fold says "Prompt and settings" then, so the numbers
+// copies all of it. The fold says "提示词与设置" then, so the numbers
 // are found where the prompt already was.
 export function PromptDetails({ item, className, open = false }: {
   item: PromptSource
@@ -62,34 +62,34 @@ export function PromptDetails({ item, className, open = false }: {
       onClick={(e) => e.stopPropagation()}
     >
       <summary className="t-control cursor-pointer select-none text-gray-400 hover:text-gray-200">
-        {withSettings ? 'Prompt and settings' : 'Prompt'}
+        {withSettings ? '提示词与设置' : 'Prompt'}
       </summary>
       <div className="mt-2 space-y-2">
         {item.promptOriginal ? (
           <>
-            <PromptText title="You wrote" text={item.promptOriginal} copyLabel="Copy what you wrote" />
-            {prompt && <PromptText title="Sent to the model" text={prompt} copyLabel="Copy what was sent to the model" />}
+            <PromptText title="你写的" text={item.promptOriginal} copyLabel="复制你写的内容" />
+            {prompt && <PromptText title="已发送给模型" text={prompt} copyLabel="复制发送给模型的内容" />}
             {item.rewrittenBy && (
               <div>
-                <div className="t-label text-gray-500">Rewritten by</div>
+                <div className="t-label text-gray-500">改写者</div>
                 <p className="t-body break-words text-gray-300">{item.rewrittenBy}</p>
               </div>
             )}
           </>
         ) : (
-          prompt && <PromptText text={prompt} copyLabel="Copy prompt" />
+          prompt && <PromptText text={prompt} copyLabel="复制提示词" />
         )}
         {item.improveFailed && !item.promptOriginal && (
           <p className="t-body text-gray-400">
             Improve my prompt was on, but the rewrite did not work. This run used your own prompt.
           </p>
         )}
-        {negative && <PromptText title="Negative prompt" text={negative} copyLabel="Copy negative prompt" />}
+        {negative && <PromptText title="反向提示词" text={negative} copyLabel="复制负面提示词" />}
         {settings.length > 0 && (
           <div data-testid="run-settings">
             <div className="mb-0.5 flex items-center justify-between gap-3">
-              <div className="t-label text-gray-500">Settings</div>
-              <CopyText text={runSettingsText(item)} label="Copy prompt and settings" />
+              <div className="t-label text-gray-500">设置</div>
+              <CopyText text={runSettingsText(item)} label="复制提示词与设置" />
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
               {settings.map((s, i) => (

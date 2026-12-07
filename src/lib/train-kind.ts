@@ -30,15 +30,15 @@ export function isTrainKind(v: unknown): v is TrainKind {
 }
 
 export const TRAIN_KINDS: { value: TrainKind; label: string }[] = [
-  { value: 'character', label: 'Character' },
+  { value: 'character', label:'角色' },
   { value: 'style', label: 'Style / concept' },
 ]
 
 /** Die drei Stufen im Stil-Modus. Standard ist die Voreinstellung. */
 export const STYLE_TRAIN_PRESETS: TrainPreset[] = [
   { steps: 600, label: 'Quick' },
-  { steps: 1600, label: 'Standard' },
-  { steps: 3000, label: 'Thorough' },
+  { steps: 1600, label:'标准' },
+  { steps: 3000, label:'详尽' },
 ]
 
 export const STYLE_TRAIN_STEPS_DEFAULT = 1600

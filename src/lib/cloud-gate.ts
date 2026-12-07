@@ -22,8 +22,8 @@ import { CHECKOUT_PACK, CHECKOUT_PLAN, checkoutStartUrl, type CloudGateOpener } 
 export type GateCategory = 'chat' | 'code' | 'create'
 export type GateCreateKind = 'image' | 'video' | 'edit'
 export const GATE_CREATE_KINDS: readonly GateCreateKind[] = ['image', 'video', 'edit']
-export const GATE_CREATE_KIND_LABEL: Record<GateCreateKind, string> = { image: 'Image', video: 'Video', edit: 'Edit' }
-export const GATE_CATEGORY_LABEL: Record<GateCategory, string> = { chat: 'Chat', code: 'Code', create: 'Create' }
+export const GATE_CREATE_KIND_LABEL: Record<GateCreateKind, string> = { image: '图像', video: '视频', edit: 'Edit' }
+export const GATE_CATEGORY_LABEL: Record<GateCategory, string> = { chat: '聊天', code: '代码', create: '创作' }
 
 export interface GateModel {
   id: string

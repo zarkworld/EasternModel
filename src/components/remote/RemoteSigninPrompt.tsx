@@ -13,7 +13,7 @@ export function signinQuestion(account: string | null | undefined): string {
 }
 
 /**
- * "Sign in with my computer" (REMOTE-PROTOKOLL v2, section 15): a paired
+ * "用我的电脑登录" (REMOTE-PROTOKOLL v2, section 15): a paired
  * phone asks to be signed in to the account of this computer. Without Allow
  * the phone gets no code; closing the dialog counts as Deny. On Allow this
  * window fetches a one-time code for the phone's key with its own session
@@ -61,9 +61,9 @@ export function RemoteSigninPrompt() {
   }, [current, signedOut, decide])
 
   if (!current || signedOut) return null
-  const name = current.name || 'A phone'
+  const name = current.name || '一台手机'
   return (
-    <Modal open onClose={() => void decide(current.requestId, false)} title="Sign in a phone">
+    <Modal open onClose={() => void decide(current.requestId, false)} title="在手机上登录">
       <div className="space-y-2">
         <p className="t-body text-gray-700 dark:text-gray-200">{signinQuestion(email)}</p>
         <p className="t-micro text-gray-500">

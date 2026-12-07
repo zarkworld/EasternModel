@@ -65,11 +65,11 @@ export function ImageCountChip() {
             transition={{ duration: 0.12 }}
             className={cn('lu-elevated absolute right-0 z-50 rounded-lg p-2 space-y-1.5', panel.nachOben ? 'bottom-full mb-1.5' : 'top-full mt-1.5')}
           >
-            <span className="block t-label text-gray-500">Images per run</span>
+            <span className="block t-label text-gray-500">每次生成的图片数</span>
             <Segmented
               size="sm"
               layoutId="composer-image-count"
-              ariaLabel="Images per run"
+              ariaLabel="每次生成的图像数"
               value={String(value)}
               onChange={(v) => setValue(Number(v))}
               options={Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}

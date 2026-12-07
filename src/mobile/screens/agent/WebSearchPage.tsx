@@ -86,7 +86,7 @@ function KeyBlock({ which, label, name, el, saved, onChanged }: KeyBlockProps) {
         </p>
       ) : null}
       {editing ? (
-        // Field and "Save key" belong together: with the keyboard open both stay above the footer (ui/field-in-view.ts).
+        // Field and "保存密钥" belong together: with the keyboard open both stay above the footer (ui/field-in-view.ts).
         <div className="m-stackv" data-m-field-group="">
           <Field
             label={saved ? S.newKey(name) : label}

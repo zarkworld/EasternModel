@@ -67,13 +67,13 @@ export function RAGPanel({ conversationId, onClose }: Props) {
         transition={{ duration: MOTION_S.base }}
       >
         <div className="px-3 py-2.5 border-b border-gray-200 dark:border-white/5 flex items-center justify-between">
-          <span className="text-xs font-medium text-gray-700 dark:text-gray-200">Document Chat</span>
+          <span className="text-xs font-medium text-gray-700 dark:text-gray-200">文档聊天</span>
           {onClose && (
             <button
               onClick={onClose}
               className="p-0.5 rounded hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-              title="Collapse panel"
-              aria-label="Collapse panel"
+              title="收起面板"
+              aria-label="收起面板"
             >
               <ChevronsRight size={14} />
             </button>
@@ -167,7 +167,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
       for (const file of fileArray) {
         const ext = file.name.split('.').pop()?.toLowerCase()
         if (!ext || !['pdf', 'docx', 'txt'].includes(ext)) {
-          setError('Unsupported file type: .' + ext)
+          setError('不支持的文件类型：。' + ext)
           continue
         }
         try {
@@ -224,7 +224,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
     for (const doc of documents) {
       if (doc.id === documentId) return doc.name
     }
-    return 'Unknown'
+    return '未知'
   }
 
   const safeChunks = Array.isArray(lastRetrievedChunksReactive) ? lastRetrievedChunksReactive : []
@@ -243,12 +243,12 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
     >
       {/* Header: Title + on/off toggle + Clear-all + Collapse */}
       <div className="px-3 py-2.5 border-b border-gray-200 dark:border-white/5 flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-gray-700 dark:text-gray-200 flex-1">Document Chat</span>
+        <span className="text-xs font-medium text-gray-700 dark:text-gray-200 flex-1">文档聊天</span>
         <button
           onClick={toggleRAG}
           className="flex items-center text-xs"
-          title={isEnabled ? 'Disable RAG (keeps files)' : 'Enable RAG'}
-          aria-label={isEnabled ? 'Disable RAG' : 'Enable RAG'}
+          title={isEnabled ? '关闭 RAG（保留文件）' : '启用 RAG'}
+          aria-label={isEnabled ? '关闭 RAG' : '启用 RAG'}
         >
           {isEnabled ? (
             <ToggleRight size={20} className="text-green-500" />
@@ -264,8 +264,8 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
               }
             }}
             className="p-1 rounded hover:bg-red-500/15 text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
-            title="Clear all documents from this chat"
-            aria-label="Clear all documents"
+            title="清除此聊天中的所有文档"
+            aria-label="清除所有文档"
           >
             <Eraser size={13} />
           </button>
@@ -274,8 +274,8 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
           <button
             onClick={onClose}
             className="p-1 rounded hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-            title="Collapse panel"
-            aria-label="Collapse panel"
+            title="收起面板"
+            aria-label="收起面板"
           >
             <ChevronsRight size={14} />
           </button>
@@ -305,7 +305,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
               data-testid="rag-cloud-privacy-remote"
               className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}
             >
-              Indexing runs on {lane.endpoint ?? 'your configured Ollama host'}, so the full
+              Indexing runs on {lane.endpoint ?? '你配置的 Ollama 主机'}, so the full
               text of every document you add is sent there. The passages that match your
               question are then sent to the cloud model as context.
             </p>
@@ -363,7 +363,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
             <div className="p-2.5 rounded-lg bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/10 space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <Download size={12} className="text-gray-500 dark:text-gray-300 shrink-0" />
-                <span className="t-micro font-medium text-gray-700 dark:text-gray-200">Embedding model needed</span>
+                <span className="t-micro font-medium text-gray-700 dark:text-gray-200">需要嵌入模型</span>
               </div>
               <p className="t-micro text-gray-500 dark:text-gray-400 leading-snug">
                 Document Chat needs <code className="font-mono px-1 rounded bg-gray-200 dark:bg-white/5">{embeddingModelReactive ?? 'nomic-embed-text'}</code> (274 MB). One-time download.
@@ -409,10 +409,10 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
                 <Loader2 size={12} className="text-gray-500 dark:text-gray-300 animate-spin shrink-0" />
                 <span className="t-micro text-gray-600 dark:text-gray-300 leading-tight truncate">
                   {embeddingPullProgress?.status?.startsWith('downloading')
-                    ? 'Downloading nomic-embed-text…'
+                    ? '正在下载 nomic-embed-text…'
                     : embeddingPullProgress?.status === 'success'
-                      ? 'Almost done…'
-                      : (embeddingPullProgress?.status || 'Preparing pull…')}
+                      ? '快好了…'
+                      : (embeddingPullProgress?.status || '正在准备拉取…')}
                 </span>
               </div>
               {embeddingPullProgress && embeddingPullProgress.total > 0 ? (
@@ -461,7 +461,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
         <div className="px-3 py-2">
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-blue-500/10 border border-blue-500/20">
             <Loader2 size={12} className="text-blue-400 animate-spin" />
-            <span className="t-micro text-blue-400">Loading indexed documents...</span>
+            <span className="t-micro text-blue-400">正在加载已索引文档...</span>
           </div>
         </div>
       )}
@@ -567,7 +567,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
                 onClick={() => removeDocument(doc.id)}
                 className="p-0.5 rounded hover:bg-red-100 dark:hover:bg-red-500/15 text-gray-400 hover:text-red-500 transition"
                 aria-label={`Remove ${doc.name}`}
-                title="Remove this document from the chat context"
+                title="从此聊天上下文中移除此文档"
               >
                 <Trash2 size={12} />
               </button>
@@ -588,7 +588,7 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
           <button
             onClick={() => setChunksExpanded(!chunksExpanded)}
             className="w-full px-3 py-2 flex items-center gap-1.5 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
-            aria-label="Toggle retrieved chunks"
+            aria-label="切换检索片段"
           >
             {chunksExpanded ? (
               <ChevronDown size={12} className="text-gray-400" />

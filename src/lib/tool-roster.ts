@@ -24,11 +24,11 @@ import type { MCPToolDefinition, ToolCategory } from '../api/mcp/types'
  * not. Order is the order they appear in the prompt.
  */
 const GROUPS: { label: string; categories: ToolCategory[] }[] = [
-  { label: 'Files', categories: ['filesystem'] },
+  { label:'文件', categories: ['filesystem'] },
   { label: 'Shell and git', categories: ['terminal'] },
-  { label: 'Web', categories: ['web'] },
-  { label: 'System', categories: ['system', 'desktop'] },
-  { label: 'Creative', categories: ['image', 'video', 'workflow'] },
+  { label:'网页', categories: ['web'] },
+  { label:'系统', categories: ['system', 'desktop'] },
+  { label: '创意', categories: ['image', 'video', 'workflow'] },
   { label: 'MCP servers', categories: ['mcp'] },
 ]
 

@@ -3,7 +3,7 @@
  *
  * K11.1 the name, K11.2 "Add photos" (4 to 30, the numbers the cloud
  * trainer takes), K11.3 the X of a photo, K11.4 "Train" with its price,
- * K11.5 the note about uploading over mobile data with "Wait for Wi-Fi".
+ * K11.5 the note about uploading over mobile data with "等待 Wi-Fi".
  *
  * The training itself is the run of hooks/useCloudCreate.ts with the tool
  * "character" on its train side. It uploads the photos, books the job and

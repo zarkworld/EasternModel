@@ -109,10 +109,10 @@ const OP_GALLERY_LABEL: Partial<Record<RenderOp, string>> = {
   motion: 'Motion transfer',
   removebg: 'Background removed',
   upscale: 'Upscaled',
-  eraser: 'Object erased',
-  extend: 'Extended clip',
+  eraser: '物体已擦除',
+  extend: '已延长片段',
   music: 'Track',
-  tts: 'Voice',
+  tts: '语音',
 }
 
 export function createGalleryLabel(op: RenderOp): string | undefined {
@@ -151,7 +151,7 @@ export function resolveCreateJob(req: CreateRequest): ResolvedCreateJob {
   return { intent, kind, op, model, galleryModel, studioModel, characterUse }
 }
 
-export const PROMPT_MISSING = 'Please enter a prompt.'
+export const PROMPT_MISSING = '请输入提示词。'
 
 export function validateCreateJob(
   job: ResolvedCreateJob,
@@ -165,8 +165,8 @@ export function validateCreateJob(
   }
   const safety = checkSafety(`${req.prompt} ${req.musicLyrics} ${req.triggerWord}`, req.negativePrompt)
   if (safety.blocked) return blockMessageFor(safety.reason)
-  if (characterUse && !req.character) return 'Pick a character from your shelf first, or train one.'
-  if (characterUse && !model) return 'This character has no compatible generation model yet.'
+  if (characterUse && !req.character) return '请先从你的角色架选择角色，或训练一个。'
+  if (characterUse && !model) return '此角色还没有兼容的生成模型。'
   if (op === 'lora-train' && (inputs.train?.length ?? 0) < 4) {
     return 'Add at least 4 photos of your character (more is better, up to 30).'
   }
@@ -175,17 +175,17 @@ export function validateCreateJob(
     const needsClip = cloudModelById(model)?.lipsyncSource === 'video'
     const needsPhoto = studioModel ? intentRequiredInputs(intent, studioModel).includes('source_path') : !needsClip
     if (needsClip ? !inputs.video : needsPhoto && !inputs.source) {
-      return needsClip ? 'Add the video clip to re-sync.' : 'Add a portrait image for your character.'
+      return needsClip ? '添加要重新同步的视频片段。' : '请为你的角色添加人像图片。'
     }
   }
   if (op === 'extend' && !inputs.extend) return 'Pick one of your cloud videos to extend.'
   if (op === 'motion' && (!inputs.source || !inputs.video)) {
-    return 'Motion control needs a character image and a driving video.'
+    return '动作控制需要角色图片和驱动视频。'
   }
   if (isVideoUpscale(job)) {
     if (!inputs.clip) return 'Generate a video first. Enhance Video sharpens your most recent clip.'
   } else if (!SPECIAL_OPS.has(op) && op !== 'generate' && !inputs.source) {
-    return 'Add a source image first.'
+    return '请先添加源图片。'
   }
   return null
 }
@@ -270,7 +270,7 @@ export async function buildCreateParams(
     params.loras = [{ id: req.character.id }]
   }
   if (isVideoUpscale(job) && inputs.clip) {
-    onStep?.(6, 'Uploading video…')
+    onStep?.(6, '正在上传视频…')
     params.video_path = inputs.clip.type === 'blob'
       ? await uploadInput(inputs.clip.blob, 'video')
       : await adoptResult(adoptInput, inputs.clip.jobId, 'video')
@@ -309,17 +309,17 @@ export async function buildCreateParams(
     params.source_path = await stageImage(inputs.source, 'source')
   }
   if ((op === 'lipsync' || op === 'motion') && inputs.video) {
-    onStep?.(6, 'Uploading video…')
+    onStep?.(6, '正在上传视频…')
     params.video_path = inputs.video.type === 'job'
       ? await adoptResult(adoptInput, inputs.video.jobId, 'video')
       : await uploadInput(inputs.video.blob, 'video')
   }
   if (op === 'lipsync' && inputs.audio) {
     if (inputs.audio.type === 'blob') {
-      onStep?.(8, 'Uploading audio…')
+      onStep?.(8, '正在上传音频…')
       params.audio_path = await uploadInput(inputs.audio.blob, 'audio')
     } else if (studioModel) {
-      onStep?.(8, 'Uploading audio…')
+      onStep?.(8, '正在上传音频…')
       params.audio_path = await adoptResult(adoptInput, inputs.audio.jobId, 'audio')
     } else {
       const vj = await getJob(inputs.audio.jobId)
@@ -339,7 +339,7 @@ export async function buildCreateParams(
   }
   if (op === 'extend' && inputs.extend) {
     if (studioModel) {
-      onStep?.(6, 'Uploading video…')
+      onStep?.(6, '正在上传视频…')
       params.video_path = inputs.extend.type === 'blob'
         ? await uploadInput(inputs.extend.blob, 'video')
         : await adoptResult(adoptInput, inputs.extend.jobId, 'video')
@@ -347,7 +347,7 @@ export async function buildCreateParams(
       throw new Error(EXTEND_NEEDS_RESULT)
     } else {
       const src = await getJob(inputs.extend.jobId)
-      if (!src.result_url) throw new Error('The source clip has expired. Re-render it first.')
+      if (!src.result_url) throw new Error('源片段已过期。请先重新渲染。')
       params.source_url = src.result_url
     }
   }
@@ -428,14 +428,14 @@ export function describeSubmitError(
 ): SubmitFailure {
   if (err instanceof CloudJobError && err.code === 'credits_exhausted') {
     signalExhausted?.()
-    return { kind: 'exhausted', reason: 'credits', text: "You're out of credits. Load up your credits or upgrade your plan." }
+    return { kind: 'exhausted', reason: 'credits', text: "你的额度已用完。充值或升级方案。" }
   }
   if (err instanceof CloudJobError && err.code === 'video_budget_exhausted') {
     signalExhausted?.('video_budget')
     return {
       kind: 'exhausted',
       reason: 'video_budget',
-      text: "This month's video budget is used up. Top-up credits keep video going, or upgrade your plan.",
+      text: "本月视频额度已用完。充值额度可继续生成视频，或升级方案。",
     }
   }
   if (err instanceof CloudJobError && err.code === 'trainings_exhausted') {
@@ -443,7 +443,7 @@ export function describeSubmitError(
     return {
       kind: 'exhausted',
       reason: 'trainings',
-      text: 'Your included character trainings are used up. Top-up credits keep training going, or upgrade your plan.',
+      text: '赠送的角色训练次数已用完。充值额度可继续训练，或升级方案。',
     }
   }
   if (err instanceof CloudJobError && err.code === 'quote_changed') {
@@ -456,7 +456,7 @@ export function describeSubmitError(
       : { kind: 'quote_changed', text: err.message }
   }
   if (err instanceof CloudJobError && err.status === 429) {
-    return { kind: 'rate_limited', text: 'Too many requests at once. Wait a moment and try again.' }
+    return { kind: 'rate_limited', text: '请求过于频繁。请稍等再试。' }
   }
   if (err instanceof CloudJobError && err.message === 'render timed out') {
     return {
@@ -469,7 +469,7 @@ export function describeSubmitError(
 }
 
 export function failedJobText(job: Pick<CloudJob, 'error'>): string {
-  return job.error ?? 'Cloud render failed.'
+  return job.error ?? '云端渲染失败。'
 }
 
 export type PresetPaths = Record<string, string | string[]>
@@ -639,7 +639,7 @@ export async function adoptPresetResult(
     path = await adoptInput(jobId, role)
   } catch (err) {
     if (err instanceof CloudJobError && (err.status === 404 || err.status === 409)) throw new Error('Result is not available')
-    if (err instanceof CloudJobError && err.status >= 500) throw new Error('Could not load the previous result')
+    if (err instanceof CloudJobError && err.status >= 500) throw new Error('无法加载上一次的结果')
     throw err
   }
   return {

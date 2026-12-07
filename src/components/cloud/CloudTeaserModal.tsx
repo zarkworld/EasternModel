@@ -34,37 +34,37 @@ interface TeaserCopy {
 
 const INTENT_COPY: Record<Extract<CloudTeaserTarget, { surface: 'intent' }>['intent'], TeaserCopy> = {
   upscale: {
-    title: 'Upscale',
-    line: 'Blow any image up to crisp 2K, 4K or 8K. No VRAM needed.',
+    title:'放大',
+    line: '把任意图片放大到清晰的 2K、4K 或 8K。无需显存。',
   },
   character: {
-    title: 'Character Studio',
-    line: 'Train a character from a few photos, then put them in any scene.',
+    title:'角色工作室',
+    line: '用几张照片训练一个角色，然后放进任意场景。',
   },
   lipsync: {
-    title: 'Talking Character',
-    line: 'A portrait plus any voice becomes a talking video.',
+    title:'说话角色',
+    line: '一张人像加上任意声音即可变成说话视频。',
   },
   music: {
-    title: 'Music',
-    line: 'Describe a track, get a full song. Up to four minutes.',
+    title:'音乐',
+    line: '描述一首曲子，得到完整歌曲。最长四分钟。',
   },
   extend: {
-    title: 'Extend Video',
-    line: 'Keep a clip going. The cloud continues it seamlessly.',
+    title:'延长视频',
+    line: '让片段继续。云端会无缝续接。',
   },
   motion: {
-    title: 'Motion Control',
-    line: 'Your character copies the moves from any dance or pose video.',
+    title:'动作控制',
+    line: '你的角色会模仿任意舞蹈或姿态视频中的动作。',
   },
   swap_character: {
-    title: 'Swap Character',
-    line: 'Put a new person into a real video. Same moves, same scene, same sound.',
+    title:'角色换脸',
+    line: '把新的人放进真实视频。同样的动作、场景和声音。',
   },
   // 3.1.3: on a Mac the tab is a locked cloud pill (no ComfyUI, no VACE).
   scene: {
-    title: 'Scene to Video',
-    line: 'Turn a grey 3D scene into a finished clip. Same camera, same timing, the look you describe.',
+    title:'场景转视频',
+    line: '把灰色 3D 场景变成成品短片。相同的相机、相同的时序，外观由你描述。',
   },
 }
 
@@ -79,10 +79,10 @@ const INTENT_COPY: Record<Extract<CloudTeaserTarget, { surface: 'intent' }>['int
 export function teaserWhereLine(hasLocalLane: boolean, sharedMemory: boolean): string {
   if (hasLocalLane) {
     return sharedMemory
-      ? 'Runs on this Mac with downloaded models, or on LU Cloud where datacenter GPUs do the heavy lifting.'
-      : 'Runs on your PC with downloaded models, or on LU Cloud where datacenter GPUs do the heavy lifting.'
+      ? '在此 Mac 上用已下载的模型运行，或在 LU Cloud 上由数据中心 GPU 承担重活。'
+      : '在你的电脑上用已下载的模型运行，或在 LU Cloud 上由数据中心 GPU 承担重活。'
   }
-  return sharedMemoryWording('Runs on LU Cloud, where datacenter GPUs do the heavy lifting and VRAM is not the limit.', sharedMemory)
+  return sharedMemoryWording('在 LU Cloud 上运行，由数据中心 GPU 承担重活，显存不再是限制。', sharedMemory)
 }
 
 export function CloudTeaserModal() {
@@ -106,7 +106,7 @@ export function CloudTeaserModal() {
   const [gpuGb, setGpuGb] = useState<number | null>(null)
   // A Mac has no card and is not a PC: one memory pool, read from the Apple
   // entry of detect_gpus (shared_memory_mib) with system_info behind it. The
-  // sheet then says "This Mac has 16 GB of memory" and "Runs on this Mac".
+  // sheet then says "This Mac has 16 GB of memory" and "在此 Mac 上运行".
   // `gpuGb` stays null there, so the checkout tag below never files a Mac's
   // memory as a card size.
   const sharedMemory = isMacOS()
@@ -156,11 +156,11 @@ export function CloudTeaserModal() {
       ? INTENT_COPY[target.intent]
       : target?.surface === 'create-model'
         ? {
-            title: cloudModelById(target.modelId)?.label ?? 'Hosted model',
+            title: cloudModelById(target.modelId)?.label ?? '托管模型',
             line:
               target.kind === 'video'
-                ? 'Cinema grade video models on datacenter GPUs. No download, no VRAM limit.'
-                : 'Frontier image models on datacenter GPUs. No download, no VRAM limit.',
+                ? '数据中心 GPU 上的电影级视频模型。无需下载，无显存限制。'
+                : '数据中心 GPU 上的前沿图像模型。无需下载，无显存限制。',
           }
         : null
 
@@ -195,8 +195,8 @@ export function CloudTeaserModal() {
               <button
                 onClick={close}
                 className="absolute top-2 right-2 p-1.5 rounded-md text-gray-500 hover:text-gray-200 hover:bg-white/10 transition-colors"
-                title="Close"
-                aria-label="Close"
+                title="关闭"
+                aria-label="关闭"
               >
                 <X size={14} />
               </button>
@@ -251,7 +251,7 @@ export function CloudTeaserModal() {
               </div>
               <button
                 onClick={hideCloudFeatures}
-                title="Turns off Show Cloud features in Local mode. Settings, General turns it back on."
+                title="关闭「本地模式显示云端功能」。可在设置的「常规」中重新开启。"
                 className="w-full text-center t-micro text-gray-500 hover:text-gray-300 transition-colors pt-0.5"
               >
                 Don't show Cloud features in Local mode

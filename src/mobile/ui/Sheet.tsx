@@ -224,11 +224,11 @@ export function Sheet(props: SheetProps) {
           <i aria-hidden="true" />
         </div>
         <div className="m-sheet-hdr" data-sub={hasSub ? '' : undefined}>
-          {hasSub ? <IconButton icon={ChevronLeft} label="Back" testid={sheetControlId('m-sheet-back', ctx?.depth)} onPress={() => void navApi.back()} /> : null}
+          {hasSub ? <IconButton icon={ChevronLeft} label="返回" testid={sheetControlId('m-sheet-back', ctx?.depth)} onPress={() => void navApi.back()} /> : null}
           <h2 className="m-sheet-title" id={titleId} tabIndex={-1} data-m-focus-title="">
             {hyphenated(title)}
           </h2>
-          {locked ? null : <IconButton icon={X} label="Close" testid={sheetControlId('m-sheet-close', ctx?.depth)} onPress={() => navApi.closeSheet()} />}
+          {locked ? null : <IconButton icon={X} label="关闭" testid={sheetControlId('m-sheet-close', ctx?.depth)} onPress={() => navApi.closeSheet()} />}
         </div>
         <div className="m-sheet-body" ref={bodyRef}>
           {children}

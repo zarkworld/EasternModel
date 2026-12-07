@@ -24,7 +24,7 @@ export function SharedChatsSettings() {
     <div className="space-y-2" data-testid="shared-chats-settings">
       <div className="flex items-center gap-1.5">
         <Smartphone size={12} className="text-gray-500" />
-        <span className="t-micro font-medium text-gray-400">Shared with your phone</span>
+        <span className="t-micro font-medium text-gray-400">已与手机共享</span>
       </div>
       <p className="t-micro text-gray-500 dark:text-gray-600" data-testid="shared-chats-phone-note">{SHARED_CHATS_PHONE_NOTE_LONG}</p>
       <label className="flex items-start gap-2 cursor-pointer">
@@ -33,15 +33,15 @@ export function SharedChatsSettings() {
           checked={shareNew}
           onChange={(e) => updateSettings({ shareNewChatsWithPhone: e.target.checked })}
           className="mt-0.5"
-          aria-label="Share new chats with paired phones"
+          aria-label="与已配对手机共享新聊天"
         />
         <span>
-          <span className="t-micro text-gray-700 dark:text-gray-300 block">Share new chats with paired phones</span>
-          <span className="t-micro text-gray-500 dark:text-gray-600 block">A shared chat runs on this computer. The phone shows it, writes into it and can approve its tools, within the rights of the phone.</span>
+          <span className="t-micro text-gray-700 dark:text-gray-300 block">与已配对手机共享新聊天</span>
+          <span className="t-micro text-gray-500 dark:text-gray-600 block">共享聊天运行在这台电脑上。手机可以显示它、向它写入，并在手机的权限范围内批准其工具。</span>
         </span>
       </label>
       {shared.length === 0 ? (
-        <p className="t-micro text-gray-500 dark:text-gray-600">No chat is shared yet. Use Continue on phone in a chat or in its menu in the chat list.</p>
+        <p className="t-micro text-gray-500 dark:text-gray-600">尚未共享任何聊天。在聊天中使用「在手机上继续」，或在聊天列表中打开其菜单。</p>
       ) : (
         <ul className="space-y-1">
           {shared.map(([id, title]) => (
@@ -52,7 +52,7 @@ export function SharedChatsSettings() {
                 className="flex-1 min-w-0 text-left t-micro text-gray-700 dark:text-gray-300 truncate hover:underline"
                 title={title}
               >
-                {title || 'Untitled chat'}
+                {title || '未命名聊天'}
               </button>
               <button
                 type="button"

@@ -282,7 +282,7 @@ export function CodexView() {
           className="flex flex-wrap items-center gap-1.5 px-2 py-0.5 border-b border-gray-200 dark:border-white/[0.04]"
         >
           <Code size={9} className="text-gray-500" />
-          <span className="text-[0.55rem] text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap shrink-0">Coding Agent</span>
+          <span className="text-[0.55rem] text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap shrink-0">编程智能体</span>
           {/* Code-Review Mode badge (B13), makes it impossible to miss
               that the agent is read-only. The toggle itself lives in
               Settings → Codex Agent; clicking the badge jumps you there
@@ -296,10 +296,10 @@ export function CodexView() {
           {codexReviewMode && (
             <span
               className="flex items-center gap-1 px-1.5 py-0 rounded border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[0.55rem] bg-emerald-500/[0.04]"
-              title="Code-Review Mode is active. The coding agent will inspect the codebase but won't write files or run commands. Disable in Settings → Coding Agent."
+              title="代码审查模式已启用。编码代理只会查看代码库，不会写入文件或运行命令。可在设置 → 编码代理中关闭。"
             >
               <Eye size={9} />
-              <span>Review</span>
+              <span>审查</span>
             </span>
           )}
           {/* Working directory indicator, so the user always sees WHERE the
@@ -318,7 +318,7 @@ export function CodexView() {
               onClick={() => { if (!lockReason) clearWorkingDirectory() }}
               disabled={!!lockReason}
               data-testid="codex-remove-folder"
-              aria-label="Remove the working directory"
+              aria-label="移除工作目录"
               title={
                 lockReason
                   ? CODEX_WORKDIR_LOCK_TITLE[lockReason]
@@ -335,11 +335,11 @@ export function CodexView() {
               "start neu" must actually start new. */}
           <button
             onClick={startNewSession}
-            title="New coding session (clears the current run, keeps the folder)"
+            title="新建编程会话（清除当前运行，保留文件夹）"
             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.55rem] text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCcw size={10} />
-            <span>New</span>
+            <span>新建</span>
           </button>
           {cloudMode && <HowItWorks topic="code" variant="mark" placement="below-end" />}
           {/* Plugins (Chat Tools · Caveman · Persona · Group) lives HERE, next
@@ -396,7 +396,7 @@ export function CodexView() {
             <button
               onClick={recheckGit}
               disabled={gitChecking}
-              title="Re-check after installing Git"
+              title="安装 Git 后重新检查"
               className="flex items-center gap-1 px-1.5 py-0.5 rounded t-micro text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors disabled:opacity-50"
             >
               <RefreshCw size={11} className={gitChecking ? 'animate-spin' : ''} />
@@ -425,7 +425,7 @@ export function CodexView() {
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center" data-testid="codex-landing">
               <Code size={28} className="text-gray-300 dark:text-gray-700 mb-2" />
-              <p className="text-[0.7rem] text-gray-500 font-medium">Coding Agent</p>
+              <p className="text-[0.7rem] text-gray-500 font-medium">编程智能体</p>
               <p className="text-[0.55rem] text-gray-400 dark:text-gray-600 mt-0.5 max-w-[300px]">
                 Send a coding instruction. The coding agent will read your codebase, write code, and run commands.
               </p>
@@ -436,7 +436,7 @@ export function CodexView() {
               {!codexWorkingDir && (
                 <p className={`${QUIET_HINT_TEXT} mt-2`} data-testid="codex-no-folder-hint">
                   No folder picked. The agent works in {fallbackLabel}. Pick a project with
-                  "Select folder..." in the file tree panel on the right.
+                  "选择文件夹..." in the file tree panel on the right.
                 </p>
               )}
               {/* With the side panel collapsed the latest code chats stand

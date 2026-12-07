@@ -12,7 +12,7 @@ export function ShortcutsModal() {
   }, [])
 
   return (
-    <Modal open={open} onClose={() => setOpen(false)} title="Keyboard Shortcuts">
+    <Modal open={open} onClose={() => setOpen(false)} title="键盘快捷键">
       <div className="space-y-1.5">
         {SHORTCUTS.map(s => (
           <div key={s.keys} className="flex items-center justify-between py-1.5">

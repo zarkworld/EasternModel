@@ -35,7 +35,7 @@ export function localLaneWaitText(
     ? onApprovalIn
       ? `Waiting: "${onApprovalIn}" is holding the local model while it waits for your approval.`
       : 'Waiting: another conversation is holding the local model while it waits for your approval.'
-    : 'Waiting for the local model to finish another answer.'
+    : '等待本地模型完成另一个回答。'
   if (!queuePosition || queuePosition <= 1) return head
   const ahead = queuePosition - 1
   return `${head} ${ahead} more chat${ahead === 1 ? '' : 's'} ahead of this one.`

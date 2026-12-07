@@ -2,8 +2,8 @@
  * K13 What you can make. Route /create/showcase, page, strand 3 (Create).
  *
  * One example per tool: a still and two lines of text. K13.1 "Turn on
- * Cloud" or "Sign in", K13.2 "See plans". Both lead to the cloud gate of
- * strand 5 (E3). "See plans" is a way to buying, so it follows the store
+ * Cloud" or "登录", K13.2 "查看方案". Both lead to the cloud gate of
+ * strand 5 (E3). "查看方案" is a way to buying, so it follows the store
  * rules: a button, a sentence without a link, or nothing.
  */
 import { useState } from 'react'

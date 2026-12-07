@@ -113,7 +113,7 @@ export function mountFatalError(rootEl: HTMLElement, err: unknown): void {
     'white-space:pre-wrap;word-break:break-word;text-align:left;background:rgba(0,0,0,0.3);' +
     'padding:10px;border-radius:8px">' + escapeHtml(message) + '</div>' +
     '<div style="display:flex;gap:12px;margin-top:6px">' +
-    '<button id="lu-fatal-reload" style="' + btn + '">Reload</button>' +
+    '<button id="lu-fatal-reload" style="' + btn + '">重新加载</button>' +
     '<button id="lu-fatal-reset" style="' + btn + '">Reset settings &amp; reload</button>' +
     '</div>' +
     '<div style="font-size:11px;color:#6b7280;max-width:520px">Reset clears app settings ' +

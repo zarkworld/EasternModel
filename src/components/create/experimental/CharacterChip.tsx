@@ -95,11 +95,11 @@ export function CharacterChip() {
     <Select
       size="sm"
       align="right"
-      ariaLabel="Character"
+      ariaLabel="角色"
       className="min-w-[110px] max-w-[200px]"
       value={picked?.id ?? NONE}
       options={[
-        { value: NONE, label: 'No character' },
+        { value: NONE, label:'无角色' },
         ...chars.map((c) => ({ value: c.id, label: c.name, sublabel: characterSublabel(c), title: `Trigger word: ${c.triggerWord}` })),
       ]}
       onChange={pick}

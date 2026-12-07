@@ -48,7 +48,7 @@ export async function cloudContentAllowed(): Promise<boolean> {
 
 /** Thrown by a cloud call that was stopped because the user has not agreed. */
 export class CloudConsentError extends Error {
-  constructor(message = 'Nothing was sent. LU Cloud needs your consent first.') {
+  constructor(message='未发送任何内容。LU 云端需要先获得你的同意。') {
     super(message)
     this.name = 'CloudConsentError'
   }

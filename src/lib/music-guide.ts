@@ -37,7 +37,7 @@ export const MUSIC_GUIDE_DEFAULTS: MusicGuideSettings = { mode: 'follow', streng
 
 export const MUSIC_GUIDE_MODES: { value: MusicGuideMode; label: string; title: string }[] = [
   { value: 'follow', label: 'Follow', title: 'Keep the structure and melody of the guide, in the style of your prompt' },
-  { value: 'style', label: 'Style', title: 'A new song from your prompt that sounds like the guide' },
+  { value: 'style', label:'风格', title: 'A new song from your prompt that sounds like the guide' },
   { value: 'redo', label: 'Redo seconds', title: 'Make the seconds you set again from your prompt, keep the rest' },
 ]
 

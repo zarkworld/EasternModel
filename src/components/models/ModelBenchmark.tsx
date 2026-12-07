@@ -32,7 +32,7 @@ export function BenchmarkButton({ modelName }: Props) {
         <button
           onClick={stopBenchmark}
           className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 text-[0.55rem] lu-hud-num hover:bg-red-500/25 transition-colors"
-          title="Stop benchmark"
+          title="停止基准测试"
         >
           <Square size={9} />
           {currentStep}/{totalSteps}
@@ -42,7 +42,7 @@ export function BenchmarkButton({ modelName }: Props) {
           onClick={() => runBenchmark(modelName)}
           disabled={isRunning}
           className={modelSkin().card.bench}
-          title="Run benchmark"
+          title="运行基准测试"
         >
           <Play size={9} />
           Bench

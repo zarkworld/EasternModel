@@ -58,9 +58,9 @@ export function CharacterUseLocally({ lora }: { lora: CloudLora }) {
     setRunning(controller)
     void importCloudCharacter(lora, setProgress, controller.signal)
       .then(async (end) => {
-        if (end.status === 'stopped') { setNote({ text: 'Cancelled' }); return }
+        if (end.status === 'stopped') { setNote({ text:'已取消' }); return }
         await refreshLocalShelves()
-        setNote({ text: 'Saved for local use', title: `${end.file} is on the Use character shelf of the local lane.` })
+        setNote({ text:'已保存供本地使用', title: `${end.file} is on the Use character shelf of the local lane.` })
         const warn = keyFormatNote(end.keyFormat)
         if (warn) setError(warn)
       })
@@ -76,8 +76,8 @@ export function CharacterUseLocally({ lora }: { lora: CloudLora }) {
         className={cn('flex items-center gap-1 p-1', busy ? 'text-gray-400' : 'text-gray-600 hover:text-gray-200')}
         title={busy
           ? `Saving for local use${percent === null ? '…' : `, ${percent}%`}`
-          : 'Use locally: save it to the LoRA folder of this computer'}
-        aria-label="Use locally"
+          : '本地使用：保存到本机的 LoRA 文件夹'}
+        aria-label="在本地使用"
         data-testid="character-use-locally"
       >
         {busy ? <Loader2 size={11} className="animate-spin" /> : <HardDriveDownload size={11} />}
@@ -87,8 +87,8 @@ export function CharacterUseLocally({ lora }: { lora: CloudLora }) {
         <button
           onClick={() => running.abort()}
           className="p-1 text-gray-600 hover:text-red-400"
-          title="Cancel"
-          aria-label="Cancel use locally"
+          title="取消"
+          aria-label="取消本地使用"
           data-testid="character-use-locally-cancel"
         >
           <X size={11} />

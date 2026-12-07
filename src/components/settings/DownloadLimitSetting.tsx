@@ -18,10 +18,10 @@ export function DownloadLimitSetting() {
   return (
     <div className="space-y-1 py-1">
       <div className="flex items-center justify-between">
-        <span className="t-micro font-semibold text-gray-700 dark:text-gray-300">Download speed limit</span>
+        <span className="t-micro font-semibold text-gray-700 dark:text-gray-300">下载速度限制</span>
         <div className="flex items-center gap-1.5">
           <input
-            aria-label="Download speed limit in MB/s"
+            aria-label="下载速度限制（MB/s）"
             type="number"
             min={0}
             step={0.5}
@@ -37,7 +37,7 @@ export function DownloadLimitSetting() {
       <div className="t-micro text-gray-500 leading-relaxed">
         {limit > 0
           ? `Model downloads share ${limit} MB/s between them. 0 removes the limit.`
-          : '0 = no limit. Applies to the model files LU downloads itself, all of them together. Ollama pulls and installs are not limited.'}
+          : '0 = 不限制。适用于 LU 自己下载的模型文件总和。Ollama 的拉取和安装不受限制。'}
       </div>
     </div>
   )

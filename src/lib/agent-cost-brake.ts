@@ -184,7 +184,7 @@ export class AgentCostBrake {
           action: 'halt',
           reason: `cost brake: this run sent ${fmtTokens(this.sum)} tokens of input in ${this.calls} model calls (limit ${fmtTokens(this.haltAt)})`,
           message:
-            `Stopped to protect your ${this.luCloud ? 'credits' : 'API budget'}: this run has sent ${fmtTokens(this.sum)} tokens to the model in ${this.calls} steps, ` +
+            `Stopped to protect your ${this.luCloud ? 'credits' : 'API 预算'}: this run has sent ${fmtTokens(this.sum)} tokens to the model in ${this.calls} steps, ` +
             `the latest step alone ${fmtTokens(n)}. Every step re-reads the whole conversation, so long runs get expensive fast. ` +
             'Send a new message to go on, or start a new chat to begin with a small context. ' +
             'The token limit per run is in Settings → Agent → Agent Permissions.',

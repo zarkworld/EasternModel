@@ -406,7 +406,7 @@ export interface RemoteClientStore {
 }
 
 export const REMOTE_STORE_KEY = 'lu-mobile-remote'
-const NEW_CHAT_TITLE = 'New Chat'
+const NEW_CHAT_TITLE = '新建聊天'
 
 function uid(prefix: string): string {
   const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`

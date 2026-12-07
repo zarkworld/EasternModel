@@ -19,7 +19,7 @@ function sampleParams(route: string): Record<string, string> {
 export default function RoutesIndexPage() {
   const pages = ROUTE_IDS.filter((id) => routeDef(id)?.kind !== 'root')
   return (
-    <Page title="All screens" screen="dev-routes">
+    <Page title="所有屏幕" screen="dev-routes">
       <ListGroup title="Tab roots">
         {TABS.map((tab) => (
           <Row key={tab} title={navApi.roots[tab]} subtitle={routeDef(navApi.roots[tab])?.title} onPress={() => navApi.switchTab(tab)} testid={`m-dev-root-${tab}`} />
@@ -46,7 +46,7 @@ export default function RoutesIndexPage() {
         })}
       </ListGroup>
       <ListGroup title="Flow">
-        <Row title="Start the onboarding" subtitle="A1 to A4, without tab bar" onPress={() => navApi.startFlow('onboarding')} testid="m-dev-flow-onboarding" />
+        <Row title="开始引导" subtitle="A1 to A4, without tab bar" onPress={() => navApi.startFlow('onboarding')} testid="m-dev-flow-onboarding" />
       </ListGroup>
     </Page>
   )

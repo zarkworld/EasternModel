@@ -139,7 +139,7 @@ function historyError(history: ComfyHistoryEntry): string {
   const err = messages.find(([t]) => t === 'execution_error')?.[1]
   const msg = typeof err?.exception_message === 'string' ? err.exception_message.trim() : ''
   const node = typeof err?.node_type === 'string' ? ` (${err.node_type})` : ''
-  return msg ? msg + node : 'ComfyUI stopped the 3D run with an error.'
+  return msg ? msg + node : 'ComfyUI 因错误中止了 3D 运行。'
 }
 
 function cancelled(): Error {
@@ -244,7 +244,7 @@ export async function runComfyThreeD(opts: RunComfyThreeDOptions): Promise<Comfy
             checkHistory()
             break
           case 'execution_error': {
-            const msg = (event.data.exception_message || 'ComfyUI stopped the 3D run with an error.').trim()
+            const msg = (event.data.exception_message || 'ComfyUI 因错误中止了 3D 运行。').trim()
             fail(msg + (event.data.node_type ? ` (${event.data.node_type})` : ''))
             break
           }

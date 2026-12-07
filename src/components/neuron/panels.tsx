@@ -44,25 +44,25 @@ export function OwnSliderForm({ disabled, onCompute, startOpen = false }: { disa
     <div className="space-y-3 rounded-lg border border-gray-200 dark:border-white/[0.08] p-3" data-testid="neuron-own-form">
       <label className="block t-body text-gray-200">
         <span className="block mb-1 font-medium">1. Name the trait</span>
-        <input className={field} placeholder="e.g. Pirate" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} data-testid="neuron-own-name" />
+        <input className={field} placeholder="例如 Pirate" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} data-testid="neuron-own-name" />
       </label>
       <div>
         <p className="t-body font-medium text-gray-200 mb-1">2. Write a few lines for each side</p>
         <div className="grid grid-cols-1 @lg:grid-cols-2 gap-3">
           <label className="block t-micro text-gray-300">More like this (one per line)
-            <textarea rows={4} className={`${field} mt-1`} placeholder={'Talk like a pirate.\nSay arr and matey.'} value={more} onChange={(e) => setMore(e.target.value)} data-testid="neuron-own-more" />
+            <textarea rows={4} className={`${field} mt-1`} placeholder={'像海盗一样说话。\n要说 arr 和 matey。'} value={more} onChange={(e) => setMore(e.target.value)} data-testid="neuron-own-more" />
           </label>
           <label className="block t-micro text-gray-300">Less like this (one per line)
-            <textarea rows={4} className={`${field} mt-1`} placeholder={'Talk in plain modern English.'} value={less} onChange={(e) => setLess(e.target.value)} data-testid="neuron-own-less" />
+            <textarea rows={4} className={`${field} mt-1`} placeholder={'用平实的现代英语说话。'} value={less} onChange={(e) => setLess(e.target.value)} data-testid="neuron-own-less" />
           </label>
         </div>
-        <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1`}>Tip: keep both sides alike except for the trait. Three to ten lines each are plenty.</p>
+        <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1`}>提示：除目标特征外，两侧内容保持一致。每侧三到十行即可。</p>
       </div>
       <div className="flex gap-2">
         <button type="button" disabled={disabled || !ok} onClick={() => { onCompute(name.trim(), lines(more), lines(less)); setOpen(false); setName(''); setMore(''); setLess('') }} data-testid="neuron-own-compute" className="lu-control lu-primary">
           3. Compute slider
         </button>
-        {!startOpen && <button type="button" onClick={() => setOpen(false)} className="lu-control">Cancel</button>}
+        {!startOpen && <button type="button" onClick={() => setOpen(false)} className="lu-control">取消</button>}
       </div>
     </div>
   )
@@ -103,7 +103,7 @@ export function FeaturePanel({ info, modelPath, vectors, strengths, disabled, on
     <div data-testid="neuron-features" className="space-y-3">
       <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>
         {sae.title}. License {sae.license}.{' '}
-        <button type="button" className="underline" onClick={() => void openExternal(sae.source)}>Source</button>
+        <button type="button" className="underline" onClick={() => void openExternal(sae.source)}>来源</button>
         {!sae.instruct && ' This file does not look like the instruction-tuned model the features were trained on; they may act weaker.'}
       </p>
       {!sae.downloaded ? (
@@ -113,8 +113,8 @@ export function FeaturePanel({ info, modelPath, vectors, strengths, disabled, on
       ) : (
         <>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search() }}>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a word, e.g. ocean, love, or #1234" aria-label="Search features" data-testid="neuron-feature-query" className={`${field} flex-1`} />
-            <button type="submit" disabled={searching} data-testid="neuron-feature-search" className="lu-control lu-control--outline" aria-label="Search">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索一个词，例如 ocean、love 或 #1234" aria-label="搜索特征" data-testid="neuron-feature-query" className={`${field} flex-1`} />
+            <button type="submit" disabled={searching} data-testid="neuron-feature-search" className="lu-control lu-control--outline" aria-label="搜索">
               {searching ? <Loader2 size={ICON_SM} className="animate-spin" /> : <Search size={ICON_SM} />}
             </button>
           </form>
@@ -125,7 +125,7 @@ export function FeaturePanel({ info, modelPath, vectors, strengths, disabled, on
                 <li key={h.feature} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 px-3 py-1.5 t-body">
                   <span className="tabular-nums t-mono text-gray-500">#{h.feature}</span>
                   <span className="truncate text-gray-200" title={h.label}>{h.label}</span>
-                  <button type="button" disabled={disabled || vectors.some((v) => v.feature === h.feature)} onClick={() => onAdd(h)} className="lu-tonal">Add</button>
+                  <button type="button" disabled={disabled || vectors.some((v) => v.feature === h.feature)} onClick={() => onAdd(h)} className="lu-tonal">添加</button>
                 </li>
               ))}
             </ul>
@@ -133,7 +133,7 @@ export function FeaturePanel({ info, modelPath, vectors, strengths, disabled, on
           {vectors.length > 0 && (
             <div className="space-y-2">
               {vectors.map((v) => (
-                <SliderRow key={v.id} id={v.id} left="Less" right={v.name} value={strengths[v.id] ?? 0} computed disabled={disabled} onChange={(x) => onChange(v.id, x)} onDelete={() => onDelete(v.id)} />
+                <SliderRow key={v.id} id={v.id} left="更少" right={v.name} value={strengths[v.id] ?? 0} computed disabled={disabled} onChange={(x) => onChange(v.id, x)} onDelete={() => onDelete(v.id)} />
               ))}
             </div>
           )}
@@ -153,22 +153,22 @@ export type EntryState =
 /** Single neurons in 3.0.9 (David, 31.10.2026: "Ja, in 3.0.9"; engine piece
  *  P11 neuron_mlp_add). The limits the engine names, checked before a job
  *  starts so a recipe line says it at once. */
-export const NEURON_NO_MLP = 'This model routes each word through a few of many experts (MoE), so a single neuron has no fixed place in it.'
+export const NEURON_NO_MLP = '此模型把每个词分配给众多专家中的几个（MoE），因此单个神经元在其中没有固定位置。'
 
 /** Whether a recipe line can run on this model, and if not, why. */
 export function entryState(e: RecipeEntry, info: NeuronInfo, vectorIds: ReadonlySet<string>, ids: { feature: (n: number) => string; neuron: (l: number, n: number) => string; own: (e: Extract<RecipeEntry, { kind: 'own' }>) => string }): EntryState {
   switch (e.kind) {
     case 'preset':
       if (vectorIds.has(e.id)) return { state: 'ready' }
-      return info.generator ? { state: 'prepare' } : { state: 'blocked', why: 'This install is missing its vector tool.' }
+      return info.generator ? { state: 'prepare' } : { state: 'blocked', why: '此安装缺少向量工具。' }
     case 'own':
       if (vectorIds.has(ids.own(e))) return { state: 'ready' }
-      return info.generator ? { state: 'prepare' } : { state: 'blocked', why: 'This install is missing its vector tool.' }
+      return info.generator ? { state: 'prepare' } : { state: 'blocked', why: '此安装缺少向量工具。' }
     case 'feature':
       if (!info.sae) return { state: 'blocked', why: `This model has no feature data (only ${FEATURE_MODELS} have).` }
       if (e.feature >= info.sae.width) return { state: 'blocked', why: `This model's features go up to #${info.sae.width - 1}.` }
       if (vectorIds.has(ids.feature(e.feature))) return { state: 'ready' }
-      return info.sae.downloaded ? { state: 'prepare' } : { state: 'blocked', why: 'Download the feature data first (Features tab).' }
+      return info.sae.downloaded ? { state: 'prepare' } : { state: 'blocked', why: '请先下载特征数据（「特征」标签页）。' }
     case 'neuron':
       if (vectorIds.has(ids.neuron(e.layer, e.neuron))) return { state: 'ready' }
       if (!info.mlpNeurons) return { state: 'blocked', why: NEURON_NO_MLP }
@@ -189,12 +189,12 @@ function describe(e: RecipeEntry, presetName: (id: string) => string): string {
   }
 }
 
-const KIND_LABEL: Record<RecipeEntry['kind'], string> = { preset: 'Ready-made', feature: 'Feature', neuron: 'Neuron', own: 'From examples' }
+const KIND_LABEL: Record<RecipeEntry['kind'], string> = { preset: '现成的', feature: '特征', neuron: 'Neuron', own: '从示例' }
 
 export const COORD_EXAMPLES = [
-  { label: 'Cheerful and brief', text: '@cheerful+0.50 @detailed-0.40' },
-  { label: 'Calm and formal', text: '@cheerful-0.30 @casual-0.50' },
-  { label: 'A shared neuron (Qwen3.5-4B)', text: 'Qwen3.5-4B: L13N7956-1.0 L14N8949+1.0' },
+  { label:'愉快简短', text: '@cheerful+0.50 @detailed-0.40' },
+  { label:'平静正式', text: '@cheerful-0.30 @casual-0.50' },
+  { label:'共享神经元（Qwen3.5-4B）', text: 'Qwen3.5-4B: L13N7956-1.0 L14N8949+1.0' },
 ]
 
 export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled }: {
@@ -222,7 +222,7 @@ export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled 
   return (
     <div className="space-y-3" data-testid="neuron-coords">
       <label className="block t-body text-gray-200">
-        <span className="block mb-1 font-medium">Paste coordinates or an LU link</span>
+        <span className="block mb-1 font-medium">粘贴坐标或 LU 链接</span>
         <textarea
           rows={3}
           value={text}
@@ -234,7 +234,7 @@ export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled 
         />
       </label>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={`t-micro ${HINWEIS_TEXT.ruhig} mr-1`}>Try:</span>
+        <span className={`t-micro ${HINWEIS_TEXT.ruhig} mr-1`}>尝试：</span>
         {COORD_EXAMPLES.map((x) => (
           <button key={x.text} type="button" onClick={() => setText(x.text)} className="lu-control lu-control--outline t-micro" title={x.text}>{x.label}</button>
         ))}
@@ -246,7 +246,7 @@ export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled 
         <div className="space-y-2" data-testid="neuron-coords-preview">
           <p className="t-body text-gray-200">
             {parsed.recipe.model ? <>Made on <span className="font-medium">{parsed.recipe.model}</span>. </> : null}
-            {fit === 'same' && <span className="text-emerald-600 dark:text-emerald-400">That is the model you picked.</span>}
+            {fit === 'same' && <span className="text-emerald-600 dark:text-emerald-400">这就是你选择的模型。</span>}
             {fit === 'other' && <span className="font-medium text-gray-900 dark:text-white" data-testid="neuron-coords-other-model">You picked another model.{modelBound ? ' Neuron and feature numbers belong to one exact model; on another they point at something unrelated.' : ' Ready-made and own sliders are computed fresh for yours, so they still work.'}</span>}
           </p>
           <ul className="divide-y divide-gray-100 dark:divide-white/[0.05] rounded-lg border border-gray-200 dark:border-white/[0.06]">
@@ -284,18 +284,18 @@ export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled 
             >
               {usable.length === 0 ? 'Nothing usable on this model' : usable.length === parsed.recipe.entries.length ? 'Use these values' : usable.length === 1 ? 'Use the one usable value' : `Use the ${usable.length} usable values`} <ArrowRight size={ICON_SM} />
             </button>
-            <span className={`t-micro ${HINWEIS_TEXT.ruhig}`}>{usable.length ? 'Replaces your current sliders. You can undo.' : 'Nothing changes on your sliders.'}</span>
+            <span className={`t-micro ${HINWEIS_TEXT.ruhig}`}>{usable.length ? '会替换你当前的滑块。可以撤销。' : '你的滑块没有任何变化。'}</span>
           </div>
         </div>
       )}
 
       <details className="pt-1">
-        <summary className={`t-micro ${HINWEIS_TEXT.ruhig} cursor-pointer`}>How coordinates are written</summary>
+        <summary className={`t-micro ${HINWEIS_TEXT.ruhig} cursor-pointer`}>坐标的写法</summary>
         <ul className={`t-micro ${HINWEIS_TEXT.ruhig} mt-1.5 space-y-1 list-disc pl-4`}>
           <li><span className="t-mono">L13N7956-1.0</span>: layer 13, MLP neuron 7956, pushed down by 1 (the form shared on neuronary.org and neuron-explorer since October 2026; <span className="t-mono">13:7956:-1.0</span> and <span className="t-mono">L13 N7956 −1.0</span> mean the same). Valid only for the exact model it was found on.</li>
           <li><span className="t-mono">@cheerful+0.5</span>: one of LU’s ready-made sliders. Works on any model, because LU computes it for yours.</li>
           <li><span className="t-mono">F11690+0.8</span>: feature 11690 of the model’s sparse autoencoder (Gemma Scope 2).</li>
-          <li>An LU link also carries your own sliders as their example lines. LU reads only numbers and example sentences from a recipe, never files, addresses or commands.</li>
+          <li>LU 链接也会把你的滑块作为示例句一起带上。LU 只从配方中读取数字和示例句子，绝不读取文件、地址或命令。</li>
         </ul>
       </details>
     </div>
@@ -307,7 +307,7 @@ export function CoordinatesPanel({ presets, modelNames, states, onUse, disabled 
 export function ComparePanel({ modelPath, entries, labelOf, disabled, model, tuning, onError, onDone }: {
   modelPath: string
   entries: ReturnType<typeof entriesFor>
-  /** The slider's name as "On right now" shows it ("L13 N7956", "Cheerful"). */
+  /** The slider's name as "On right now" shows it ("L13 N7956", "愉快"). */
   labelOf?: (id: string) => string
   disabled: boolean
   model: BundledModel | undefined
@@ -315,7 +315,7 @@ export function ComparePanel({ modelPath, entries, labelOf, disabled, model, tun
   onError: (e: string) => void
   onDone?: () => void
 }) {
-  const [question, setQuestion] = useState('Write two sentences about rain.')
+  const [question, setQuestion] = useState('写两句话描述雨。')
   const [seed, setSeed] = useState(42)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<(CompareResult & { entries: typeof entries }) | null>(null)
@@ -336,18 +336,18 @@ export function ComparePanel({ modelPath, entries, labelOf, disabled, model, tun
     <div data-testid="neuron-compare" className="space-y-3">
       <div className="grid grid-cols-[1fr_auto_auto] items-end gap-2">
         <label className="block t-body text-gray-200 min-w-0">
-          <span className="block mb-1 font-medium">Question</span>
+          <span className="block mb-1 font-medium">问题</span>
           <input value={question} onChange={(e) => setQuestion(e.target.value)} data-testid="neuron-compare-question" className={field} />
         </label>
         <label className="block t-body text-gray-200">
-          <span className="block mb-1 font-medium">Seed</span>
+          <span className="block mb-1 font-medium">种子</span>
           <input type="number" value={seed} onChange={(e) => setSeed(Math.max(0, Math.floor(Number(e.target.value) || 0)))} className={`${fieldBase} w-20`} />
         </label>
         <button type="button" disabled={disabled || busy || !question.trim()} onClick={() => void run()} data-testid="neuron-compare-run" className="lu-control lu-primary h-[34px]">
           {busy && <Loader2 size={ICON_SM} className="animate-spin" />} Compare
         </button>
       </div>
-      {entries.length === 0 && !result && <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>All sliders are at 0, so both answers will be the same. Move a slider first.</p>}
+      {entries.length === 0 && !result && <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>所有滑块均为 0，因此两个回答相同。请先移动滑块。</p>}
       {result && (
         <>
           <div className="grid grid-cols-1 @lg:grid-cols-2 gap-3" data-testid="neuron-compare-result">
@@ -361,11 +361,11 @@ export function ComparePanel({ modelPath, entries, labelOf, disabled, model, tun
             </div>
           </div>
           <p className={`t-micro ${HINWEIS_TEXT.ruhig}`} data-testid="neuron-compare-same">
-            {result.same ? 'Identical answers.' : 'The answers differ.'}{stale ? ' The sliders changed since; compare again.' : ''}
+            {result.same ? '回答完全相同。' : '两个回答不同。'}{stale ? ' The sliders changed since; compare again.' : ''}
           </p>
         </>
       )}
-      <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>Same question, same seed, temperature 0: once with the sliders off, once on. The engine restarts twice.</p>
+      <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>相同问题、相同种子、温度 0：一次关闭滑块，一次开启。引擎会重启两次。</p>
     </div>
   )
 }
@@ -393,7 +393,7 @@ export function SharePanel({ recipe, skipped, onUndo }: { recipe: Recipe; skippe
     <div className="space-y-2" data-testid="neuron-share">
       {hasAny ? (
         <>
-          <p className="t-body text-gray-200">Your mix as coordinates. Others paste it under <span className="font-medium">Add slider, Coordinates</span>.</p>
+          <p className="t-body text-gray-200">Your mix as coordinates. Others paste it under <span className="font-medium">添加滑块、坐标</span>.</p>
           <pre className="t-mono whitespace-pre-wrap break-all rounded-lg bg-gray-100 dark:bg-white/[0.05] px-3 py-2 text-gray-900 dark:text-white" data-testid="neuron-share-line">
             {[recipe.model, line || null].filter(Boolean).join(' · ')}
             {recipe.entries.some((e) => e.kind === 'own') ? `${line ? ' ' : ''}+ ${recipe.entries.filter((e) => e.kind === 'own').length} own slider(s) in the link` : ''}
@@ -405,12 +405,12 @@ export function SharePanel({ recipe, skipped, onUndo }: { recipe: Recipe; skippe
             <button type="button" className="lu-control lu-control--outline" data-testid="neuron-share-link" onClick={() => void copy(recipeLink(recipe)).then((ok) => flash('link', ok))}>
               {copied === 'link' ? <Check size={ICON_SM} /> : <Link2 size={ICON_SM} />} Copy link
             </button>
-            {copied === 'fail' && <span className="t-micro text-red-600 dark:text-red-400">The clipboard refused. Select the line above and copy it by hand.</span>}
+            {copied === 'fail' && <span className="t-micro text-red-600 dark:text-red-400">剪贴板访问被拒绝。请选中上方内容手动复制。</span>}
           </div>
           {skipped.length > 0 && <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>Not in the recipe: {skipped.join(', ')}.</p>}
         </>
       ) : (
-        <p className={`t-body ${HINWEIS_TEXT.ruhig}`} data-testid="neuron-share-empty">Move a slider first. Your mix then shows here as a short line to copy.</p>
+        <p className={`t-body ${HINWEIS_TEXT.ruhig}`} data-testid="neuron-share-empty">请先移动滑块。你的配方将在此显示为可复制的短行。</p>
       )}
       {onUndo && (
         <button type="button" className="lu-control" onClick={onUndo} data-testid="neuron-coords-undo">

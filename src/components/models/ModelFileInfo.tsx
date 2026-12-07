@@ -13,7 +13,7 @@ import type { ComfyFileFacts } from '../../api/discover'
 export interface ModelFileInfoState {
   /** The ComfyUI name, with its subfolder when it has one. */
   name: string
-  /** "LoRA", "Checkpoint", … or null when the folder is not known. */
+  /** "LoRA", "检查点", … or null when the folder is not known. */
   kind: string | null
   /** Size from the inventory, for while the disk is still being asked. */
   size: number
@@ -30,11 +30,11 @@ export interface ModelFileInfoState {
  */
 export function wrongFolderNote(foundIn: string, belongsIn: string): string {
   const why = belongsIn === 'diffusion_models'
-    ? 'it is a bare diffusion model, without its own VAE, and ComfyUI loads those from models/diffusion_models'
+    ? '它是纯扩散模型，没有自带 VAE，ComfyUI 从 models/diffusion_models 加载这类模型'
     : belongsIn === 'checkpoints'
-      ? 'it carries its own VAE, and ComfyUI loads such all-in-one files from models/checkpoints'
+      ? '它自带 VAE，ComfyUI 从 models/checkpoints 加载这类一体化文件'
       : belongsIn === 'vae'
-        ? 'it is a VAE, and ComfyUI loads those from models/vae'
+        ? '它是 VAE，ComfyUI 从 models/vae 加载'
         : `ComfyUI loads files like it from models/${belongsIn}`
   return `By its file header this file belongs in ${belongsIn}, not ${foundIn}: ${why}. Move it there by hand, then restart ComfyUI so it lists the file.`
 }
@@ -58,15 +58,15 @@ export function ModelFileInfo({ info, onClose }: { info: ModelFileInfoState | nu
   const file = info ? (info.name.split(/[\\/]/).pop() ?? info.name) : ''
   const bytes = facts ? facts.bytes : info?.size ?? 0
   return (
-    <Modal open={!!info} onClose={onClose} title={file || 'Model details'}>
+    <Modal open={!!info} onClose={onClose} title={file || '模型详情'}>
       {info && (
         <div data-testid="model-file-info">
           <dl className="mb-3">
-            <Row label="File" value={file} mono />
-            {info.kind && <Row label="Type" value={info.kind} />}
-            {bytes > 0 && <Row label="Size" value={formatBytes(bytes)} />}
-            {facts && <Row label="Folder" value={facts.folder} mono />}
-            {facts && when(facts.modified) && <Row label="Changed" value={when(facts.modified)!} />}
+            <Row label="文件" value={file} mono />
+            {info.kind && <Row label="类型" value={info.kind} />}
+            {bytes > 0 && <Row label="大小" value={formatBytes(bytes)} />}
+            {facts && <Row label="文件夹" value={facts.folder} mono />}
+            {facts && when(facts.modified) && <Row label="已更改" value={when(facts.modified)!} />}
           </dl>
           {facts?.ownFolder && (
             <p className="t-micro text-gray-600 dark:text-gray-300 mb-3">
@@ -101,7 +101,7 @@ export function ModelFileInfo({ info, onClose }: { info: ModelFileInfoState | nu
             <span className="inline-flex items-center gap-1.5"><ExternalLink size={12} /> Open source page</span>
           </ModalButton>
         )}
-        <ModalButton onClick={onClose}>Close</ModalButton>
+        <ModalButton onClick={onClose}>关闭</ModalButton>
       </ModalActions>
     </Modal>
   )

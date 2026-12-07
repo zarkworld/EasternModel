@@ -12,25 +12,25 @@ export default function FramePage() {
   const [extra, setExtra] = useState(false)
   return (
     <Page
-      title="Troubleshooting and diagnostics for the models on this phone"
+      title="此设备上模型的故障排除与诊断"
       subtitle="On Studio Mac, 192.168.0.12:11435"
       screen="dev-frame"
       footer={
         <>
-          <Progress label="Downloading Gemma 3 4B" value={0.38} detail="of 2.5 GB" meta="4.1 MB/s, about 6 min" />
+          <Progress label="正在下载 Gemma 3 4B" value={0.38} detail="/ 2.5 GB" meta="4.1 MB/s, about 6 min" />
           <Button block onPress={() => setExtra((on) => !on)} testid="m-dev-frame-more">
             {extra ? 'Show fewer buttons' : 'Show more buttons'}
           </Button>
           {extra ? (
             <>
-              <Button block>Pause the download</Button>
+              <Button block>暂停下载</Button>
               <Button block>Pick another model</Button>
               <Button block variant="quiet">
                 Skip for now
               </Button>
             </>
           ) : null}
-          <Button block onPress={() => toast('Saved', { testid: 'dev-frame' })} testid="m-dev-frame-toast">
+          <Button block onPress={() => toast('已保存', { testid: 'dev-frame' })} testid="m-dev-frame-toast">
             Show a toast
           </Button>
           <Button variant="primary" block testid="m-dev-frame-main">

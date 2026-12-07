@@ -128,7 +128,7 @@ function GateDropdown({ category, models, onPick }: {
           }}
         >
           {category === 'create' && kinds.length > 0 && (
-            <div className="lu-picker-chips" role="group" aria-label="Kind">
+            <div className="lu-picker-chips" role="group" aria-label="类型">
               {kinds.map((k) => (
                 <button
                   key={k}
@@ -150,7 +150,7 @@ function GateDropdown({ category, models, onPick }: {
             loading={false}
             notes={[]}
             hiddenForCode={0}
-            empty={<p className="lu-picker-empty">No models listed right now.</p>}
+            empty={<p className="lu-picker-empty">当前没有列出模型。</p>}
             listRef={listRef}
             onPick={(row) => {
               const m = shown.find((x) => x.id === row.name)
@@ -184,15 +184,15 @@ function GateBuyWindow({ model, category, offers, onBack }: {
     void openExternal(gateCheckoutUrl(CLOUD_BASE, way, model.id, category, useUIStore.getState().cloudGateFrom))
   }
   const ways: { way: GateWay; title: string; button: string }[] = [
-    { way: 'sub', title: 'Subscription', button: 'Subscribe' },
-    { way: 'credits', title: 'Credits', button: 'Buy credits' },
+    { way: 'sub', title:'订阅', button: 'Subscribe' },
+    { way: 'credits', title:'积分', button: '购买额度' },
   ]
   return (
     <div role="dialog" aria-label={model.label} data-testid="gate-buy-window" className="space-y-3 max-w-xs mx-auto">
       <div className="text-center space-y-0.5">
         <p className="t-control font-semibold text-gray-900 dark:text-white truncate" title={model.id}>{model.label}</p>
         <p className="t-micro text-gray-500 dark:text-gray-400">
-          {big ? tooBigLine(isMacOS()) : 'Runs in LU Cloud'}. Pick a way in:
+          {big ? tooBigLine(isMacOS()) : '在 LU Cloud 中运行'}. Pick a way in:
         </p>
       </div>
       {ways.map(({ way, title, button }) => {

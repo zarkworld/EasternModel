@@ -1,5 +1,5 @@
 /**
- * "Sign in with my computer" on the page Account (LU 3.0.7, PROTOKOLL 15).
+ * "用我的电脑登录" on the page Account (LU 3.0.7, PROTOKOLL 15).
  *
  * Shown only when all of this holds: the build has Create over the
  * computer (store switch remoteCreate), the way is switched on

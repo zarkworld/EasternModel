@@ -378,7 +378,7 @@ async function planCreate(p: Planner, s: IntentItemSpec, intent: CreateIntent, m
     }
     character = { id: shelf.id, family: shelf.family }
     useModel = resolveCharacterModel(shelf.family, '') ?? ''
-    if (!useModel) spec('This character has no compatible generation model yet.')
+    if (!useModel) spec('此角色还没有兼容的生成模型。')
   }
   const given = s.inputs ?? {}
   const inputs: Record<string, RunInput | RunInput[]> = {}
@@ -641,18 +641,18 @@ export function roleStep(role: StepRole, model: string, title: string): CreatePr
 
 async function planItem(p: Planner, s: ItemSpec, n: number): Promise<OrderItem> {
   if (isSpeech(s)) {
-    const model = pickModel(speechModels(), s.model, p.ctx.openAllowed, 'Speech')
+    const model = pickModel(speechModels(), s.model, p.ctx.openAllowed, '语音')
     const inputs: InputSpec = {}
     if (s.reference !== undefined) {
-      const field = Object.entries(resolvePresetStep(roleStep('speech', model.id, 'Speech'), 0, model.id).inputs)[0]?.[0]
+      const field = Object.entries(resolvePresetStep(roleStep('speech', model.id, '语音'), 0, model.id).inputs)[0]?.[0]
       if (!field) {
-        const cloning = speechModels().filter((m) => Object.keys(resolvePresetStep(roleStep('speech', m.id, 'Speech'), 0, m.id).inputs).length)
+        const cloning = speechModels().filter((m) => Object.keys(resolvePresetStep(roleStep('speech', m.id, '语音'), 0, m.id).inputs).length)
         spec(`"${model.id}" does not take a reference voice. Models that do: ${cloning.map((m) => m.id).join(', ')}.`)
       }
       inputs[field] = s.reference
     }
-    const run = await planStep(p, roleStep('speech', model.id, 'Speech'), 0, { prompt: s.speech, model: model.id, inputs, options: s.options }, null, 'Speech')
-    return { n, type: 'speech', title: 'Speech', detail: `Voice · ${modelLabel(run.model)}`, kind: 'audio', runs: [run] }
+    const run = await planStep(p, roleStep('speech', model.id, '语音'), 0, { prompt: s.speech, model: model.id, inputs, options: s.options }, null, '语音')
+    return { n, type: 'speech', title:'语音', detail: `Voice · ${modelLabel(run.model)}`, kind: 'audio', runs: [run] }
   }
   if (isPreset(s)) {
     const preset = presetById(s.preset)
@@ -846,7 +846,7 @@ async function stepPaths(order: Order, item: OrderItem, run: OrderRun, index: nu
     if (key === 'source_url') {
       if (ref.type !== 'job') throw new Error('The source clip must be one of your results.')
       const src = await deps.getJob(ref.jobId)
-      if (!src.result_url) throw new Error('The source clip has expired. Re-render it first.')
+      if (!src.result_url) throw new Error('源片段已过期。请先重新渲染。')
       return src.result_url
     }
     if (ref.type === 'job') return adoptResult(deps.adoptInput, ref.jobId, presetAdoptRole(key))
@@ -982,7 +982,7 @@ export function settleInterrupted(order: Order, n: number, index: number, job: C
       error: undefined, refunded: undefined, interrupted: undefined, stoppedLate: undefined, lostTrack: undefined,
     })
   } else if (job.status === 'canceled') {
-    next = replaceRun(order, n, index, { status: 'failed', jobId, refunded: true, spent: 0, error: 'Stopped.', interrupted: undefined, stoppedLate: undefined, lostTrack: undefined })
+    next = replaceRun(order, n, index, { status: 'failed', jobId, refunded: true, spent: 0, error: '已停止。', interrupted: undefined, stoppedLate: undefined, lostTrack: undefined })
   } else if (job.status === 'failed' || job.status === 'succeeded') {
     next = replaceRun(order, n, index, { status: 'failed', jobId, refunded: true, spent: 0, error: failedJobText(job), interrupted: undefined, stoppedLate: undefined, lostTrack: undefined })
   } else {
@@ -1054,7 +1054,7 @@ export async function executeOrder(start: Order, deps: ExecuteDeps): Promise<Ord
           continue
         }
         if (job.status === 'canceled') {
-          emit({ ...replaceRun(order, item.n, index, { status: 'failed', refunded: true, spent: 0, error: 'Stopped.' }), state: 'stopped' })
+          emit({ ...replaceRun(order, item.n, index, { status: 'failed', refunded: true, spent: 0, error: '已停止。' }), state: 'stopped' })
           return order
         }
         emit({
@@ -1068,7 +1068,7 @@ export async function executeOrder(start: Order, deps: ExecuteDeps): Promise<Ord
           emit({
             ...replaceRun(order, item.n, index, { status: 'waiting' }),
             state: 'stopped',
-            note: 'Stopped. Items that had not started were not charged.',
+            note: '已停止。未开始的项目未计费。',
           })
           return order
         }
@@ -1095,12 +1095,12 @@ export async function executeOrder(start: Order, deps: ExecuteDeps): Promise<Ord
             ...replaceRun(order, item.n, index, !jobId
               ? { status: 'waiting' }
               : refunded
-                ? { status: 'failed', refunded: true, spent: 0, error: 'Stopped.' }
+                ? { status: 'failed', refunded: true, spent: 0, error: '已停止。' }
                 : { status: 'failed', refunded: false, error: STOPPED_LATE_ERROR, interrupted: true, stoppedLate: true }),
             state: 'stopped',
             note: jobId && !refunded
               ? `Item ${item.n} was already rendering and cannot be recalled. It is charged if it finishes. Items that had not started were not charged.`
-              : 'Stopped. Items that had not started were not charged.',
+              : '已停止。未开始的项目未计费。',
           })
           return order
         }

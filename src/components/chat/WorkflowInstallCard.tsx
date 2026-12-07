@@ -14,11 +14,11 @@ const btnNo = 'flex items-center gap-1 px-2.5 py-1 rounded t-micro font-medium t
 // The traffic light in LU's two tones (lib/hinweis.ts, no yellow in the UI):
 // green is green, the middle state is a grey ring and says what it means,
 // red is red.
-const LIGHT_LABEL: Record<Light, string> = { green: 'Green', yellow: 'Review', red: 'Red' }
+const LIGHT_LABEL: Record<Light, string> = { green: '绿色', yellow: '检查', red: '红色' }
 const LIGHT_DOT: Record<Light, string> = { green: 'bg-emerald-500', yellow: 'border-2 border-gray-500 dark:border-gray-400', red: 'bg-red-500' }
 const CLS_LABEL: Record<NodeClass, string> = {
-  core: 'ComfyUI core', installed: 'already installed', 'lu-pack': 'LU installs (pinned list)',
-  registry: 'you install yourself', unknown: 'unknown', api: 'online API', danger: 'risky',
+  core: 'ComfyUI 核心', installed: 'already installed', 'lu-pack': 'LU 安装项（固定列表）',
+  registry: 'you install yourself', unknown: 'unknown', api: '在线 API', danger: 'risky',
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -38,7 +38,7 @@ export function WorkflowReportView({ report }: { report: InspectReport }) {
   const downloads = report.models.filter((m) => m.state === 'catalog' || m.state === 'download')
   return (
     <div data-testid="workflow-report">
-      <Section title="Nodes">
+      <Section title="节点">
         <ul className="space-y-0.5">
           {[...groups.entries()].map(([cls, types]) => (
             <li key={cls}><span className="text-gray-500 dark:text-gray-400">{CLS_LABEL[cls]}:</span> {types.slice(0, 10).join(', ')}{types.length > 10 ? ` +${types.length - 10}` : ''}</li>
@@ -58,7 +58,7 @@ export function WorkflowReportView({ report }: { report: InspectReport }) {
         )}
       </Section>
       {report.models.length > 0 && (
-        <Section title="Models">
+        <Section title="模型">
           <ul className="space-y-0.5" data-testid="workflow-card-models">
             {report.models.map((m) => (
               <li key={m.name}>
@@ -75,15 +75,15 @@ export function WorkflowReportView({ report }: { report: InspectReport }) {
           </ul>
         </Section>
       )}
-      <Section title="Size">
+      <Section title="大小">
         {report.size.kb} KB, {report.size.nodes} nodes{downloads.length ? `, ${report.size.downloadGB} GB to download` : ''}
         {report.texts.notes > 0 ? `, ${report.texts.notes} notes in the file (not read by the agent)` : ''}
       </Section>
-      <Section title="Source and license">
+      <Section title="来源与许可证">
         {report.source.kind}{report.source.host ? `, ${report.source.host}` : ''}{report.source.author ? `, by ${report.source.author}` : ''}
-        {report.license.length > 0 ? <ul className="space-y-0.5">{report.license.map((l) => <li key={l}>{l}</li>)}</ul> : <p>No license stated.</p>}
+        {report.license.length > 0 ? <ul className="space-y-0.5">{report.license.map((l) => <li key={l}>{l}</li>)}</ul> : <p>未声明许可证。</p>}
       </Section>
-      <Section title="Check">
+      <Section title="检查">
         <ul className="space-y-0.5" data-testid="workflow-card-reasons">
           {report.reasons.map((r) => <li key={r}>{r}</li>)}
         </ul>
@@ -94,11 +94,11 @@ export function WorkflowReportView({ report }: { report: InspectReport }) {
 
 /** Why the card is the strong one, from what the check found. */
 function strongNote(r: InspectReport | undefined): string {
-  if (!r) return 'Review: read the check before you say yes.'
+  if (!r) return '检查：确认前请先阅读检查内容。'
   const fetches = r.installPacks.length > 0 || r.models.some((m) => m.state === 'catalog' || m.state === 'download')
   return fetches
-    ? 'Review: this installs node packs or downloads files. Read the list before you say yes.'
-    : 'Review: something this workflow needs is missing or has to be installed by you. Read the check before you say yes.'
+    ? '检查：这会安装节点包或下载文件。确认前请先阅读清单。'
+    : '检查：此工作流需要的内容缺失，或需要你自行安装。确认前请先阅读检查内容。'
 }
 
 /** The question in front of an install or an assignment from the chat. Only a
@@ -109,7 +109,7 @@ export function WorkflowCardAsk({ req }: { req: WorkflowCardRequest }) {
   const light = req.report?.light ?? 'green'
   const border = req.strong ? 'border-gray-400 dark:border-white/[0.3]' : 'border-gray-200 dark:border-white/[0.1]'
   return (
-    <div role="group" aria-label={req.kind === 'install' ? 'Install a workflow' : 'Assign a workflow'}
+    <div role="group" aria-label={req.kind === 'install' ? '安装工作流' : 'Assign a workflow'}
       data-testid="workflow-card-ask" data-light={light} data-strong={req.strong ? 'true' : 'false'}
       className={`${box} ${border} px-3 py-2.5`}>
       <div className="flex items-center gap-1.5">
@@ -136,7 +136,7 @@ export function WorkflowCardAsk({ req }: { req: WorkflowCardRequest }) {
       )}
       {req.report && <WorkflowReportView report={req.report} />}
       {req.assign && (
-        <Section title="Model">
+        <Section title="模型">
           {req.assign.model} generates with this workflow{req.assign.before ? ` instead of ${req.assign.before}` : ''}, in Create and in the chat.
         </Section>
       )}
@@ -175,7 +175,7 @@ export function WorkflowCardDone({ mark }: { mark: WorkflowInstallMark }) {
       )}
       {mark.model && state === 'undone' && (
         <>
-          <span className="t-micro text-gray-500 dark:text-gray-400">Undone</span>
+          <span className="t-micro text-gray-500 dark:text-gray-400">已撤销</span>
           {exists && (
             <button type="button" data-testid="workflow-card-redo" className={btnNo}
               onClick={(e) => { e.stopPropagation(); useWorkflowStore.getState().assignToModelName(mark.model!, mark.workflowId) }}>
@@ -191,7 +191,7 @@ export function WorkflowCardDone({ mark }: { mark: WorkflowInstallMark }) {
           </button>
         ) : (
           <>
-            <span className="t-micro text-gray-500 dark:text-gray-400">Changed since</span>
+            <span className="t-micro text-gray-500 dark:text-gray-400">此后已更改</span>
             <button type="button" className={btnNo} onClick={(e) => { e.stopPropagation(); setConfirmMoved(true) }}>
               <RotateCcw size={10} /> Undo
             </button>

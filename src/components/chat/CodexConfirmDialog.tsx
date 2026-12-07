@@ -77,10 +77,10 @@ export function CodexConfirmDialog() {
         <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
           <Terminal size={14} className="text-gray-500 dark:text-gray-400 shrink-0" />
           <span className="t-body font-medium text-gray-800 dark:text-gray-100">
-            {isCommand ? 'Run this command?' : <>Allow <span className="font-mono">{toolRegistry.displayName(pending.toolName)}</span>?</>}
+            {isCommand ? '要运行此命令吗？' : <>Allow <span className="font-mono">{toolRegistry.displayName(pending.toolName)}</span>?</>}
           </span>
           {pending.cloudReason && (
-            <span className="ml-auto t-micro text-gray-500 dark:text-gray-400">asked because a cloud model is driving</span>
+            <span className="ml-auto t-micro text-gray-500 dark:text-gray-400">因云端模型驱动而询问</span>
           )}
         </div>
 
@@ -108,12 +108,12 @@ export function CodexConfirmDialog() {
             <button
               onClick={alwaysHere}
               data-testid="confirm-always-here"
-              title="Runs this command, and from now on commands that start like this run without asking in this folder. You can remove the rule in Settings → Agent."
+              title="运行此命令，此后在此文件夹中以相同开头命令将不再询问直接运行。你可以在 设置 → 代理 中删除该规则。"
               className="inline-flex items-center gap-1 px-3 py-1 rounded-md t-control text-gray-800 dark:text-gray-100 border border-gray-300 dark:border-white/15 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors max-w-full"
             >
-              <span className="shrink-0">Always allow</span>
+              <span className="shrink-0">始终允许</span>
               <code className="font-mono t-micro truncate">{rule}</code>
-              <span className="shrink-0">here</span>
+              <span className="shrink-0">此处</span>
             </button>
           )}
           <button
@@ -131,8 +131,8 @@ export function CodexConfirmDialog() {
             // started (useCodex, codexModeKnobs) and Ask mode asks whatever
             // the switch says, so neither stops asking with this click.
             title={pending.cloudReason
-              ? 'Runs this command and switches off the confirm for LU Cloud models in Settings, for Code and Agent, until you switch it back on. The run that is going keeps asking.'
-              : 'Runs this command and switches off "Confirm shell & code commands" in Settings for every chat, until you switch it back on. The run that is going keeps asking, and so does Ask mode.'}
+              ? '运行此命令，并在设置中关闭对 LU Cloud 模型（代码与代理）的确认，直到你重新打开。正在进行的运行仍会继续询问。'
+              : '运行此命令，并在设置中为所有对话关闭「确认 Shell 与代码命令」，直到你重新打开。正在进行的运行和 Ask 模式仍会询问。'}
             className="t-micro text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
           >
             Accept without asking

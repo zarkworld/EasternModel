@@ -19,14 +19,14 @@ import type {
 } from './types'
 
 /** What stands at the top of the pane for each rail entry: the name of the
- *  lane and one sentence about it. `here` is "this Mac" or "your computer". */
+ *  lane and one sentence about it. `here` is "此 Mac" or "你的电脑". */
 const LANE_HEAD: Record<RailKey, { title: string; text: (here: string) => string }> = {
-  text: { title: 'Chat models', text: (here) => `The models you chat with. They run on ${here}.` },
-  image: { title: 'Image models', text: (here) => `The models that make your images. They run on ${here}.` },
-  video: { title: 'Video models', text: (here) => `The models that make your videos. They run on ${here}.` },
+  text: { title:'聊天模型', text: (here) => `The models you chat with. They run on ${here}.` },
+  image: { title:'图像模型', text: (here) => `The models that make your images. They run on ${here}.` },
+  video: { title:'视频模型', text: (here) => `The models that make your videos. They run on ${here}.` },
   // The Mac's LoRAs go to its image engine alone; its video engine takes none.
-  lora: { title: 'LoRAs', text: () => 'Small add-ons that give an image model a style or a subject.' },
-  music: { title: 'Music models', text: (here) => `The model that makes your tracks, songs with vocals or instrumentals. It runs on ${here}.` },
+  lora: { title:'LoRA', text: () => '为图像模型提供风格或主体的小型附加组件。' },
+  music: { title:'音乐模型', text: (here) => `The model that makes your tracks, songs with vocals or instrumentals. It runs on ${here}.` },
 }
 
 // One accent for all of them. The active entry is marked the way the Settings
@@ -93,22 +93,22 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
       {/* The rail: back, the lanes, and at its foot the machine every verdict
           on this page is measured against. Icons only below lg. */}
       <aside
-        aria-label="Model lanes"
+        aria-label="模型通道"
         className="shrink-0 w-12 lg:w-44 flex flex-col border-r border-gray-200 dark:border-white/[0.06] px-1.5 lg:px-2.5 py-4 lg:py-5"
       >
         <div className="flex items-center justify-center lg:justify-start gap-1.5 mb-4">
           <button
             onClick={onBack}
             className="lu-control lu-control--icon"
-            title="Back to chat"
-            aria-label="Back to chat"
+            title="返回聊天"
+            aria-label="返回聊天"
           >
             <ArrowLeft size={ICON_MD} />
           </button>
-          <p className="hidden lg:block t-title text-gray-900 dark:text-white">Models</p>
+          <p className="hidden lg:block t-title text-gray-900 dark:text-white">模型</p>
         </div>
 
-        <p className="hidden lg:block px-2 mb-1.5 t-label text-gray-500 dark:text-gray-400">Library</p>
+        <p className="hidden lg:block px-2 mb-1.5 t-label text-gray-500 dark:text-gray-400">资料库</p>
         <div className="flex flex-col gap-0.5">
           {entries.map(({ key, label, Icon, active, badge, onPick }) => (
             <button
@@ -120,7 +120,7 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
             >
               <Icon size={ICON_MD} className={`shrink-0 ${active ? 'text-lu-accent-ink dark:text-lu-accent' : ''}`} />
               {/* Label and count are blocks, not inline: that is what puts
-                  the space into the name a screen reader says, "Image 2". */}
+                  the space into the name a screen reader says, "图片 2". */}
               <span className="hidden lg:block">{label}</span>
               {badge.kind === 'loading' ? (
                 <span className="hidden lg:block ml-auto">
@@ -136,7 +136,7 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
         <div className="mt-auto hidden lg:block space-y-2.5 px-2 pt-4 border-t border-gray-200 dark:border-white/[0.06]">
           <HardwareFoot vramGb={graphicsGb} ramGb={ramGb} sharedMemory={sharedMemory} />
           <p className="t-micro leading-relaxed text-gray-500 dark:text-gray-400">
-            Models run 100% on {sharedMemory ? 'this Mac' : 'your computer'}.
+            Models run 100% on {sharedMemory ? '此 Mac' : '你的电脑'}.
           </p>
         </div>
       </aside>
@@ -152,7 +152,7 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
             <div className="flex-1 min-w-0">
               <h1 className="t-display text-gray-900 dark:text-white">{laneHead.title}</h1>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                {laneHead.text(sharedMemory ? 'this Mac' : 'your computer')}
+                {laneHead.text(sharedMemory ? '此 Mac' : '你的电脑')}
               </p>
             </div>
 
@@ -166,15 +166,15 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
                 onChange={(e) => search.onChange(e.target.value)}
                 onKeyDown={search.onKeyDown}
                 placeholder={rail === 'lora' ? 'Search LoRAs…' : rail === 'text' ? 'Search, or paste a Hugging Face link…' : 'Search models…'}
-                aria-label={rail === 'lora' ? 'Search LoRAs' : 'Search models'}
+                aria-label={rail === 'lora' ? '搜索 LoRA' : '搜索模型'}
                 className="w-full h-[var(--control-h-sm)] pl-7 pr-6 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 t-micro text-gray-900 dark:text-white placeholder-gray-500"
               />
               {search.value && (
                 <button
                   onClick={() => search.onChange('')}
                   className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                  title="Clear search"
-                  aria-label="Clear search"
+                  title="清除搜索"
+                  aria-label="清除搜索"
                 >
                   <XIcon size={ICON_SM} />
                 </button>
@@ -184,8 +184,8 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
             <button
               onClick={onRefresh}
               className="lu-control lu-control--icon"
-              title="Refresh"
-              aria-label="Refresh"
+              title="刷新"
+              aria-label="刷新"
             >
               <RefreshCw size={ICON_SM} />
             </button>
@@ -195,7 +195,7 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
               <button
                 onClick={onPull}
                 className="lu-control lu-control--outline"
-                title="Pull any Ollama model by name"
+                title="按名称拉取任意 Ollama 模型"
               >
                 <Download size={ICON_SM} /> Pull
               </button>
@@ -227,7 +227,7 @@ function MacManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge, se
             >
               Installed
               {installedBadge.kind === 'loading' ? (
-                <CountingDots label="Counting installed models" />
+                <CountingDots label="正在统计已安装模型" />
               ) : (
                 <span className="t-micro font-normal tabular-nums text-gray-500 dark:text-gray-400">{installedBadge.value}</span>
               )}

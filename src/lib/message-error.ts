@@ -87,7 +87,7 @@ export function classifyRunError(err: unknown, ctx: RunErrorContext): { kind: Me
   if (code === 'rate_limit' && reason) return { kind: 'limit', detail: reason }
   // The provider layer says "network" for every request that got no answer, also for the engine of
   // the device that is not up. There the reason names the engine, and that is the more useful kind.
-  const read = kindFromReason(reason || 'Connection failed', ctx.cloud)
+  const read = kindFromReason(reason || '连接失败', ctx.cloud)
   const kind = read === 'generic' && code === 'network' ? 'network' : read
   return { kind, detail: kind === 'session' ? '' : reason || 'Connection failed' }
 }
@@ -100,7 +100,7 @@ export function messageErrorFor(err: unknown, ctx: RunErrorContext, answerSoFar:
 /* ---------- reading ---------- */
 
 /** Start of CREDITS_EXHAUSTED_MESSAGE (src/lib/credits-exhausted.ts). */
-const CREDITS_HEAD = "You're out of credits"
+const CREDITS_HEAD = "你的额度已用完"
 /** Start of the texts of src/lib/interrupted-runs.ts. */
 const INTERRUPTED_HEAD = 'This reply was interrupted because the app was closed'
 const SIGNED_OUT = 'Sign in to your LU Cloud account'

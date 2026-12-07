@@ -201,7 +201,7 @@ export function ReleaseNoteBody({ note, onClose, onTurnOnCloud }: ReleaseNoteBod
             onClick={toggleAll}
             className="-mx-1.5 rounded-md px-1.5 py-0.5 text-[0.62rem] text-purple-700 hover:text-purple-900 dark:text-lu-accent dark:hover:text-lu-accent-hover transition-colors"
           >
-            {allExpanded ? 'Collapse all' : 'Expand all'}
+            {allExpanded ? '全部收起' : '全部展开'}
           </button>
         )}
 
@@ -232,7 +232,7 @@ export function ReleaseNoteBody({ note, onClose, onTurnOnCloud }: ReleaseNoteBod
                     hervorgehoben, der Inhaber wollte sie in Lila sehen. Derselbe
                     Hausakzent wie die Cloud-Pille und der primaere
                     Create-Knopf (`text-lu-accent`, schon zwei Zeilen weiter
-                    oben in diesem Blatt am "Expand all"-Knopf im Einsatz),
+                    oben in diesem Blatt am "全部展开"-Knopf im Einsatz),
                     kein neuer Farbwert. Diese Flaeche traegt bewusst kein
                     `.light`-Gegenstueck (siehe index.css, "Diese Leiter ist
                     DUNKEL"): `bg-lu-base` bleibt #202020 in beiden
@@ -268,7 +268,7 @@ export function ReleaseNoteBody({ note, onClose, onTurnOnCloud }: ReleaseNoteBod
             ohne vorherige Maus- oder Tastatureingabe. Der Browser wertet
             den Anfangsfokus dann als Tastaturfokus, und `ui/Modal` setzte
             ihn auf das erste Bedienelement im Blatt, also auf den kleinen
-            Textknopf "Expand all" mitten im Fliesstext. Der stand damit
+            Textknopf "全部展开" mitten im Fliesstext. Der stand damit
             beim Aufgehen in einem Fokusrahmen und las sich wie ein Fehler.
             Die Hausmechanik dafuer gibt es schon (dialog-a11y.ts, Regel 1):
             der Aufrufer sagt, welches Element den Anfangsfokus bekommt.

@@ -236,10 +236,10 @@ export function CodeBlock({ code, language }: Props) {
           <button
             onClick={handleCopy}
             className="flex items-center gap-1 t-micro text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
-            aria-label="Copy code"
+            aria-label="复制代码"
           >
             {copied ? <Check size={11} /> : <Copy size={11} />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? '已复制' : 'Copy'}
           </button>
         </div>
       </div>
@@ -290,7 +290,7 @@ export function CodeBlock({ code, language }: Props) {
               className="w-full flex items-center justify-center gap-1 py-1 bg-gray-50 dark:bg-white/5 text-[0.55rem] text-gray-400 hover:text-gray-700 dark:hover:text-white border-t border-gray-200 dark:border-white/5 transition-colors"
             >
               <ChevronDown size={9} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
-              {expanded ? 'Collapse' : `Show all ${lineCount} lines`}
+              {expanded ? '折叠' : `Show all ${lineCount} lines`}
             </button>
           )}
         </>

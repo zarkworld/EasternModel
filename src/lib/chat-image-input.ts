@@ -71,7 +71,7 @@ export async function imageDimensions(file: Blob): Promise<{ width: number; heig
   }
   if (!width || !height) throw new Error('Use a valid PNG, JPEG, WebP or GIF image.')
   if (width * height > MAX_IMAGE_PIXELS || width > 32768 || height > 32768) {
-    throw new Error('This image is too large. Resize it to 32 megapixels or less and try again.')
+    throw new Error('此图片太大。请缩放到 3200 万像素以内再试。')
   }
   return { width, height }
 }
@@ -124,7 +124,7 @@ export async function prepareChatImage(file: File, options: PrepareOptions = {})
   try {
     // ImageBitmap applies EXIF orientation; use its dimensions, not the raw
     // JPEG header, or portrait phone photos would be stretched after rotation.
-    if (bitmap.width * bitmap.height > MAX_IMAGE_PIXELS) throw new Error('This image is too large. Resize it to 32 megapixels or less and try again.')
+    if (bitmap.width * bitmap.height > MAX_IMAGE_PIXELS) throw new Error('此图片太大。请缩放到 3200 万像素以内再试。')
     const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
     canvas.width = Math.max(1, Math.round(bitmap.width * ratio))
     canvas.height = Math.max(1, Math.round(bitmap.height * ratio))

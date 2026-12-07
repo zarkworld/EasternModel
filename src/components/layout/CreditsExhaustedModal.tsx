@@ -37,10 +37,10 @@ export function CreditsExhaustedModal() {
 
   const title =
     reason === 'video_budget'
-      ? "This month's video budget is used up"
+      ? "本月的视频额度已用完"
       : reason === 'trainings'
-        ? 'Top up to keep training'
-        : "You're out of credits"
+        ? '充值以继续训练'
+        : "你的额度已用完"
 
   return (
     <Modal open={open} onClose={() => setOpen(false)} title={title}>

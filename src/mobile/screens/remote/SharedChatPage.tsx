@@ -348,7 +348,7 @@ export default function SharedChatPage() {
   useEffect(() => {
     if (hydrated) void refreshChatModels(tags)
   }, [hydrated, tags])
-  // The first shared chat: once "Get notified when your computer is done?" (if pairing did not ask already).
+  // The first shared chat: once "电脑完成时通知你？" (if pairing did not ask already).
   useEffect(() => {
     if (hydrated) void offerRemoteNotices(nav.confirm)
   }, [hydrated])

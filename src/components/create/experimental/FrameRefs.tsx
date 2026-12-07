@@ -26,7 +26,7 @@ const TILE = 'w-16 h-16 rounded-lg shrink-0'
 /** The cloud line where the Studio model on Animate starts from one image. */
 // A server from before W6 (30.10.2026) has no `end_image` in its catalogue
 // and dropped an end image without a word, so then no cloud model offers one.
-export const CLOUD_END_FRAME_MODELS = 'The LU Cloud video models here start from one image. An end image works on your own ComfyUI with Wan 2.2 14B i2v and Wan 2.1 FLF2V.'
+export const CLOUD_END_FRAME_MODELS = '这里的 LU Cloud 视频模型从一张图片开始。结束图需要在你自己的 ComfyUI 上用 Wan 2.2 14B i2v 和 Wan 2.1 FLF2V。'
 
 /** The cloud line for a model without an end image: the Animate models that
  *  take one, by name, where the catalogue marks them. */
@@ -79,7 +79,7 @@ export function EndImageSlot() {
   const take = async (file: File | null) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setError('That file type is not supported. Use PNG, JPG or WebP.')
+      setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。')
       return
     }
     setLoading(true)
@@ -105,13 +105,13 @@ export function EndImageSlot() {
       >
         {endImage ? (
           <div className={cn(TILE, 'relative')} data-not-sent={supported ? undefined : 'true'}>
-            <img src={endImage.url} alt="end image" className={cn(TILE, 'object-cover border border-white/[0.06]', !supported && 'opacity-40')} />
+            <img src={endImage.url} alt="结束图" className={cn(TILE, 'object-cover border border-white/[0.06]', !supported && 'opacity-40')} />
             <span className="lu-on-dark absolute bottom-1 left-1 t-micro text-gray-200 bg-black/60 px-1 rounded">{supported ? 'End' : 'not sent'}</span>
             <button
               onClick={() => setEndImage(null)}
               className="lu-on-dark absolute top-1 right-1 w-5 h-5 flex items-center justify-center rounded-md bg-black/60 text-gray-300 hover:text-white"
-              title="Remove the end image"
-              aria-label="Remove the end image"
+              title="移除结束图"
+              aria-label="移除结束图"
             >
               <X size={11} />
             </button>
@@ -121,18 +121,18 @@ export function EndImageSlot() {
             onClick={() => inputRef.current?.click()}
             disabled={loading}
             className={cn(TILE, 'border-2 border-dashed border-white/10 hover:border-white/25 text-gray-500 hover:text-gray-300 flex flex-col items-center justify-center gap-0.5 transition-colors')}
-            title="Add the picture the clip should end on"
+            title="添加片段结束时的画面"
             data-testid="end-image-add"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
-            <span className="t-micro">End image</span>
+            <span className="t-micro">结束图</span>
           </button>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void take(e.target.files?.[0] ?? null); e.target.value = '' }} />
       </div>
       <p className="t-micro leading-snug text-gray-500 text-center max-w-md text-balance" data-testid="end-image-line">
         {supported
-          ? endImage ? 'The clip starts on the image above and ends on this one.' : 'Optional: add the picture the clip should end on.'
+          ? endImage ? '片段从上方图片开始，到此图片结束。' : 'Optional: add the picture the clip should end on.'
           : `${hint} The end image here is not sent.`}
       </p>
     </div>
@@ -145,10 +145,10 @@ export function useImageReferenceSupport(): { slots: number; kind?: CreateRefere
   const model = useCreateStore((s) => laneImageModel(s.imageModelList, s.imageModel, 'image'))
   const listedType = useCreateStore((s) => s.imageModelList.find((m) => m.name === laneImageModel(s.imageModelList, s.imageModel, 'image'))?.type)
   if (backend === 'cloud') {
-    return { slots: 0, hint: 'The LU Cloud image models make the picture from the prompt alone. To work from your own image, use Edit. Reference images work on your own ComfyUI with Krea 2, Qwen-Image 2.1 and FLUX.2.' }
+    return { slots: 0, hint:'LU Cloud 图像模型仅根据提示词生成图片。若要基于你自己的图片创作，请使用「编辑」。参考图在你自己的 ComfyUI 上可用于 Krea 2、Qwen-Image 2.1 和 FLUX.2。' }
   }
   // The Mac's own image engine runs prompt to picture only.
-  if (isMlxImageHost()) return { slots: 0, hint: 'The image engine of this Mac makes the picture from the prompt alone. Reference images work through ComfyUI with Krea 2, Qwen-Image 2.1 and FLUX.2.' }
+  if (isMlxImageHost()) return { slots: 0, hint:'这台 Mac 的图像引擎仅根据提示词生成图片。参考图需通过 ComfyUI 配合 Krea 2、Qwen-Image 2.1 和 FLUX.2 使用。' }
   const support = createReferenceSupport(listedType ?? classifyModel(model), model)
   return support.slots > 0 ? { ...support, hint: '' } : { slots: 0, hint: CREATE_REFERENCE_MODELS }
 }
@@ -177,7 +177,7 @@ export function ImageReferenceStrip() {
     try {
       for (const file of files) {
         if (room <= 0) break
-        if (!file.type.startsWith('image/')) { setError('That file type is not supported. Use PNG, JPG or WebP.'); continue }
+        if (!file.type.startsWith('image/')) { setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。'); continue }
         add(await loadImageRef(file))
         room--
       }
@@ -229,7 +229,7 @@ export function ImageReferenceStrip() {
                   Image {i + 1}
                 </button>
               ) : !sent ? (
-                <span className="lu-on-dark absolute bottom-1 left-1 t-micro text-gray-300 bg-black/70 px-1 rounded">not sent</span>
+                <span className="lu-on-dark absolute bottom-1 left-1 t-micro text-gray-300 bg-black/70 px-1 rounded">未发送</span>
               ) : null}
               <button
                 onClick={() => remove(i)}
@@ -247,11 +247,11 @@ export function ImageReferenceStrip() {
             onClick={() => inputRef.current?.click()}
             disabled={loading}
             className={cn(TILE, 'border-2 border-dashed border-white/10 hover:border-white/25 text-gray-500 hover:text-gray-300 flex flex-col items-center justify-center gap-0.5 transition-colors')}
-            title="Add a reference image"
+            title="添加参考图片"
             data-testid="image-reference-add"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
-            <span className="t-micro">Reference</span>
+            <span className="t-micro">参考</span>
           </button>
         )}
         <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void takeFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />

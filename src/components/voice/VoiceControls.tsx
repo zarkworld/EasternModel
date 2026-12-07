@@ -19,7 +19,7 @@ import type { VoiceWorkScope } from '../../lib/voice/work-scope'
 import type { AgentWorkspace } from '../../types/agent-workspace'
 
 /** The honest reason the middle choice cannot be picked. */
-export const SANDBOX_REASON = 'Not available yet. LU cannot run commands in an isolated environment, so it does not offer one.'
+export const SANDBOX_REASON = '暂不可用。LU 无法在隔离环境中运行命令，因此不提供。'
 
 function folderName(path: string | undefined): string {
   if (!path) return 'folder'
@@ -92,20 +92,20 @@ export function VoiceControls({ onOpenSettings }: Props) {
   const thinkingLocked = lock === 'always' || !canThink
   const thinkingShown = lock === 'always' || (thinking && canThink)
   const thinkingTitle = lock === 'always'
-    ? 'Thinking is always on for this model. Voice does not show it and never reads it aloud.'
+    ? '此模型的思考始终开启。语音不会显示也不会朗读它。'
     : !canThink
-      ? 'Model does not support thinking'
+      ? '模型不支持思考'
       : thinking
-        ? 'Thinking ON. The thought is shown, never read aloud. Its length is in the Voice settings.'
-        : 'Thinking OFF'
+        ? '思考已开启。思考过程会显示但绝不朗读。其长度在语音设置中。'
+        : '思考已关闭'
 
   const workspace = picked ?? defaultWorkspace ?? null
   const where = workspaceWords(workspace)
   const scopeLabel = scope === 'computer' ? 'Whole computer' : 'Workspace only'
   const scopeTitle = !agentOn
-    ? 'Where it may work. Switch the agent on first.'
+    ? '可工作的范围。请先开启代理。'
     : scope === 'computer'
-      ? 'Where it may work: Whole computer. Files and commands anywhere, and the screen.'
+      ? '可工作的范围：整台电脑。任意位置的文件与命令，以及屏幕。'
       : `Where it may work: Workspace only. Files stay in ${where}, commands ask first, no screen.`
 
   const choose = (next: VoiceWorkScope) => {
@@ -146,8 +146,8 @@ export function VoiceControls({ onOpenSettings }: Props) {
   const ScopeIcon = scope === 'computer' ? Monitor : Folder
 
   return (
-    <div className="flex items-center gap-1" role="toolbar" aria-label="Voice controls" data-testid="voice-controls">
-      <button type="button" className="lu-control lu-control--icon" onClick={onOpenSettings} aria-label="Voice settings" title="Voice settings">
+    <div className="flex items-center gap-1" role="toolbar" aria-label="语音控制" data-testid="voice-controls">
+      <button type="button" className="lu-control lu-control--icon" onClick={onOpenSettings} aria-label="语音设置" title="语音设置">
         <Settings2 size={12} />
       </button>
 
@@ -157,13 +157,13 @@ export function VoiceControls({ onOpenSettings }: Props) {
         onClick={() => update({ loopAgent: !agent })}
         disabled={!toolsPossible}
         aria-pressed={agentOn}
-        aria-label="Agent"
+        aria-label="智能体"
         data-testid="voice-agent"
         title={!toolsPossible
-          ? 'Agent is not available: this model cannot use tools.'
+          ? '代理不可用：此模型无法使用工具。'
           : agent
-            ? 'Agent ON. Voice can use tools: the web, files, commands. Click for a conversation with web search only.'
-            : 'Agent OFF. Conversation with web search. Click to let Voice also use files and commands.'}
+            ? '代理已开启。语音可使用工具：网页、文件、命令。点击切换为仅网页搜索的对话。'
+            : '代理已关闭。带网页搜索的对话。点击可让语音也能使用文件与命令。'}
       >
         <Bot size={12} />
       </button>
@@ -188,15 +188,15 @@ export function VoiceControls({ onOpenSettings }: Props) {
           <div
             ref={menuRef}
             role="menu"
-            aria-label="Where it may work"
+            aria-label="可用范围"
             onKeyDown={onMenuKey}
             className="absolute left-0 top-full mt-1 z-50 w-72 rounded-lg lu-elevated p-1.5"
           >
-            <div className="px-2.5 pt-1 pb-1.5 t-micro text-gray-500 dark:text-gray-400">Where it may work</div>
+            <div className="px-2.5 pt-1 pb-1.5 t-micro text-gray-500 dark:text-gray-400">可用范围</div>
             <button type="button" role="menuitemradio" aria-checked={scope === 'workspace'} className={itemCls} onClick={() => choose('workspace')}>
               <Folder size={13} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
               <span className="flex-1 min-w-0">
-                <span className="block t-control text-gray-900 dark:text-white">Workspace only</span>
+                <span className="block t-control text-gray-900 dark:text-white">仅工作区</span>
                 <span className="block t-micro leading-relaxed text-gray-500 dark:text-gray-400">
                   Files stay in <span className="font-mono">{where}</span>. Commands start there and ask every time. No screen.
                 </span>
@@ -213,7 +213,7 @@ export function VoiceControls({ onOpenSettings }: Props) {
             >
               <Shield size={13} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
               <span className="flex-1 min-w-0">
-                <span className="block t-control text-gray-900 dark:text-white">Sandbox</span>
+                <span className="block t-control text-gray-900 dark:text-white">沙盒</span>
                 <span className="block t-micro leading-relaxed text-gray-500 dark:text-gray-400">{SANDBOX_REASON}</span>
               </span>
               <Lock size={11} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
@@ -221,7 +221,7 @@ export function VoiceControls({ onOpenSettings }: Props) {
             <button type="button" role="menuitemradio" aria-checked={scope === 'computer'} className={itemCls} onClick={() => choose('computer')}>
               <Monitor size={13} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
               <span className="flex-1 min-w-0">
-                <span className="block t-control text-gray-900 dark:text-white">Whole computer</span>
+                <span className="block t-control text-gray-900 dark:text-white">整台电脑</span>
                 <span className="block t-micro leading-relaxed text-gray-500 dark:text-gray-400">
                   Files and commands in any folder your permissions allow, and the screen.
                 </span>
@@ -232,7 +232,7 @@ export function VoiceControls({ onOpenSettings }: Props) {
             <button type="button" role="menuitem" className={itemCls} onClick={() => { setMenuOpen(false); setFolderOpen(true) }}>
               <FolderOpen size={13} className="mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
               <span className="flex-1 min-w-0">
-                <span className="block t-control text-gray-900 dark:text-white">Choose the workspace folder</span>
+                <span className="block t-control text-gray-900 dark:text-white">选择工作区文件夹</span>
                 <span className="block t-micro leading-relaxed text-gray-500 dark:text-gray-400 truncate">
                   {workspace?.kind === 'folder' && workspace.path ? workspace.path : 'Now: a folder of its own for every session.'}
                 </span>
@@ -248,7 +248,7 @@ export function VoiceControls({ onOpenSettings }: Props) {
         onClick={() => { if (!thinkingLocked) update({ loopThinking: !thinking }) }}
         disabled={thinkingLocked}
         aria-pressed={thinkingShown}
-        aria-label="Thinking"
+        aria-label="思考中"
         data-testid="voice-thinking"
         title={thinkingTitle}
       >
@@ -260,21 +260,21 @@ export function VoiceControls({ onOpenSettings }: Props) {
         className="lu-control lu-control--icon"
         onClick={newVoiceChat}
         disabled={fresh}
-        aria-label="New chat"
+        aria-label="新建聊天"
         data-testid="voice-new-chat"
         title={running
-          ? 'New chat. This session ends and a fresh one starts. What was said stays in Chat.'
-          : 'New chat. What was said stays in Chat.'}
+          ? '新聊天。本次会话结束并开始新会话。说过的内容仍留在聊天中。'
+          : '新聊天。说过的内容仍留在聊天中。'}
       >
         <Plus size={12} />
       </button>
 
-      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Let Voice work on the whole computer?" maxWidth="max-w-md" ariaLabel="Whole computer">
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="允许语音控制整台电脑？" maxWidth="max-w-md" ariaLabel="整台电脑">
         <div className="space-y-2 t-body leading-relaxed text-gray-700 dark:text-gray-300">
-          <p>With this, what you ask for by voice is no longer held in one folder:</p>
+          <p>开启后，你通过语音提出的请求不再局限于单个文件夹：</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Files can be read and changed in any folder you can open yourself. System folders and the folders that hold keys and passwords stay closed.</li>
-            <li>Commands run in any folder, with the permissions you set under Agent Permissions.</li>
+            <li>文件可在你能自行打开的任何文件夹中读取和修改。系统文件夹以及存放密钥和密码的文件夹始终不可访问。</li>
+            <li>命令可在任意文件夹中运行，权限由你在「代理权限」中设置。</li>
             <li>The screen can be used: LU looks at it, clicks and types. Computer control is switched on for this. <BetaMark feature="computer-control" /></li>
           </ul>
           <p>
@@ -286,8 +286,8 @@ export function VoiceControls({ onOpenSettings }: Props) {
           </p>
         </div>
         <ModalActions>
-          <ModalButton variant="quiet" onClick={() => setConfirmOpen(false)}>Keep workspace only</ModalButton>
-          <ModalButton variant="primary" onClick={allowComputer}>Allow the whole computer</ModalButton>
+          <ModalButton variant="quiet" onClick={() => setConfirmOpen(false)}>仅保留工作区</ModalButton>
+          <ModalButton variant="primary" onClick={allowComputer}>允许访问整台电脑</ModalButton>
         </ModalActions>
       </Modal>
 

@@ -105,10 +105,10 @@ export const runAgentCreate: RemoteCreateRunner = async (tool, args, signal) => 
     jobId = job.id
     const until = Date.now() + maxWaitMs
     while (!isFinished(job.state)) {
-      if (signal?.aborted) throw new ComputerCreateError('aborted', 'Stopped.')
+      if (signal?.aborted) throw new ComputerCreateError('aborted', '已停止。')
       if (Date.now() > until) return fail('the job on the user\'s computer took too long. It may still finish there.')
       await sleep(pollMs, signal)
-      if (signal?.aborted) throw new ComputerCreateError('aborted', 'Stopped.')
+      if (signal?.aborted) throw new ComputerCreateError('aborted', '已停止。')
       job = await getJob(ch, job.id, signal)
     }
     jobId = null

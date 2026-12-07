@@ -84,9 +84,9 @@ export function RemotePairPrompt() {
 
   const current = requests[0]
   if (!current) return null
-  const name = current.name || 'A phone'
+  const name = current.name || '一台手机'
   return (
-    <Modal open onClose={() => void decide(current.requestId, false)} title="Pair a phone">
+    <Modal open onClose={() => void decide(current.requestId, false)} title="配对手机">
       <div className="space-y-2">
         <p className="t-body text-gray-700 dark:text-gray-200">
           Allow '<bdi>{name}</bdi>' to use LU on this computer?

@@ -5,8 +5,8 @@ import { InlineToggle, ROW_LABEL } from './InlineToggle'
 import { useWatcherSettingsStore, type WatcherNotifyOn } from '../../stores/watcherStore'
 
 const CHOICES: { value: WatcherNotifyOn; label: string }[] = [
-  { value: 'all', label: 'Results and errors' },
-  { value: 'errors', label: 'Errors only' },
+  { value: 'all', label:'结果与错误' },
+  { value: 'errors', label:'仅错误' },
 ]
 
 export function WatcherSettings() {
@@ -17,11 +17,11 @@ export function WatcherSettings() {
         System notifications when a watcher has run, also with the window closed. Watchers are made in the chat
         (&ldquo;at 18:00 check …&rdquo;) and run as long as LU is open or in the tray.
       </p>
-      <InlineToggle label="Notifications" enabled={notify} onChange={() => update({ notify: !notify })} />
-      <InlineToggle label="Sound" enabled={sound && notify} onChange={() => update({ sound: !sound })} />
+      <InlineToggle label="通知" enabled={notify} onChange={() => update({ notify: !notify })} />
+      <InlineToggle label="声音" enabled={sound && notify} onChange={() => update({ sound: !sound })} />
       <div className="flex items-center justify-between py-0.5">
-        <span className={ROW_LABEL}>Notify on</span>
-        <div className="flex items-center gap-3" role="radiogroup" aria-label="Notify on">
+        <span className={ROW_LABEL}>通知时机</span>
+        <div className="flex items-center gap-3" role="radiogroup" aria-label="通知时机">
           {CHOICES.map((c) => (
             <button
               key={c.value}

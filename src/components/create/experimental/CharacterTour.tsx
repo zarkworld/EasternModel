@@ -14,25 +14,25 @@ import { MIN_TRAIN_IMAGES } from '../../../lib/train-image-cap'
 /** The prompt step 1 puts into Animate: a slow turn shows the face from
  *  several sides, which is what a training set needs. */
 export const TOUR_ANIMATE_PROMPT =
-  'The person slowly turns their head from left to right and back, the camera moves around them, calm even light, plain background.'
+  '人物缓慢从左向右转头再转回，镜头绕其移动，光线平稳均匀，背景简洁。'
 
 /** The four steps, as the tour shows them (also read by the tests). */
 export const TOUR_STEPS: readonly { title: string; text: string }[] = [
   {
-    title: 'Turn the picture into a short clip',
-    text: 'In Animate, with your picture as the start image. The prompt asks for a slow turn, so the clip shows the face from several sides.',
+    title:'把图片变成短片',
+    text:'在「动画」中，以你的图片作为起始帧。提示词要求缓慢转身，因此短片会从多个侧面展示面部。',
   },
   {
-    title: 'Take frames from the clip',
-    text: 'Open the clip in the gallery. In the large view, "Use frames for a character" takes frames spread over it. Untick the ones that do not show the person clearly.',
+    title:'从短片中提取帧',
+    text: '在画廊中打开该片段。在大图视图中，「用帧创建角色」会从整段中抽取若干帧。取消勾选那些看不清人物的帧。',
   },
   {
-    title: 'Train',
+    title:'训练',
     text: `Back in Character, Train new: the frames are the photos (at least ${MIN_TRAIN_IMAGES}, more varied ones are better). Type a made-up trigger word and press Create.`,
   },
   {
-    title: 'Use the character',
-    text: 'Under Use character, pick it and write the trigger word in the prompt. Use the model it was trained for.',
+    title:'使用该角色',
+    text:'在「使用角色」下选中它，并在提示词中写入触发词。使用它训练时所用的模型。',
   },
 ]
 
@@ -51,7 +51,7 @@ export function CharacterTour({ open, onClose, onStartAnimate }: {
   onStartAnimate?: () => void
 }) {
   return (
-    <Modal open={open} onClose={onClose} title="From one picture to a trained character" maxWidth="max-w-lg">
+    <Modal open={open} onClose={onClose} title="从一张图片训练角色" maxWidth="max-w-lg">
       <div className="flex flex-col gap-3" data-testid="character-tour">
         <ol className="flex flex-col gap-2.5">
           {TOUR_STEPS.map((s, i) => (
@@ -72,9 +72,9 @@ export function CharacterTour({ open, onClose, onStartAnimate }: {
           Read the full guide <ExternalLink size={10} />
         </button>
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Close</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>关闭</ModalButton>
           {onStartAnimate && (
-            <ModalButton variant="primary" onClick={() => { onClose(); onStartAnimate() }}>Start with step 1</ModalButton>
+            <ModalButton variant="primary" onClick={() => { onClose(); onStartAnimate() }}>从第 1 步开始</ModalButton>
           )}
         </ModalActions>
       </div>

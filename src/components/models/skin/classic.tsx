@@ -100,15 +100,15 @@ function ClassicManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge
             <button
               onClick={onBack}
               className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-              title="Back to chat"
+              title="返回聊天"
             >
               <ArrowLeft size={16} />
             </button>
-            <h1 className="text-[0.85rem] font-semibold text-gray-900 dark:text-white">Models</h1>
+            <h1 className="text-[0.85rem] font-semibold text-gray-900 dark:text-white">模型</h1>
 
             {/* Get new / Installed segment. It keeps its width and its one
                 line: at 760 px the search field used to squeeze it until
-                "Get new" broke in two. The search field is what gives way. */}
+                "获取新的" broke in two. The search field is what gives way. */}
             <div className="ml-2 shrink-0 flex items-center p-0.5 rounded-lg bg-gray-100 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.06]" data-models-view>
               <button
                 onClick={() => onTab('discover')}
@@ -128,7 +128,7 @@ function ClassicManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge
               >
                 <HardDrive size={11} className={tab === 'installed' ? VIEW_GLYPH : undefined} /> Installed
                 {installedBadge.kind === 'loading' ? (
-                  <CountingDots label="Counting installed models" />
+                  <CountingDots label="正在统计已安装模型" />
                 ) : (
                   <span className="text-[0.55rem] font-normal opacity-70 tabular-nums">{installedBadge.value}</span>
                 )}
@@ -146,22 +146,22 @@ function ClassicManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge
                 onChange={(e) => search.onChange(e.target.value)}
                 onKeyDown={search.onKeyDown}
                 placeholder={rail === 'text' ? 'Search, or paste a Hugging Face link…' : 'Search models…'}
-                title="A model name finds models on Hugging Face too. A Hugging Face link opens it with its files to pick from."
+                title="模型名称也可在 Hugging Face 上查找模型。Hugging Face 链接会打开并列出文件供选择。"
                 className="w-full pl-7 pr-6 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 t-micro text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-white/20"
               />
               {search.value && (
                 <button
                   onClick={() => search.onChange('')}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                  title="Clear search"
-                  aria-label="Clear search"
+                  title="清除搜索"
+                  aria-label="清除搜索"
                 >
                   <XIcon size={11} />
                 </button>
               )}
             </div>
 
-            <button onClick={onRefresh} className="shrink-0 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="Refresh">
+            <button onClick={onRefresh} className="shrink-0 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="刷新">
               <RefreshCw size={13} />
             </button>
             {/* Pull fetches an Ollama chat model by name. On the media and
@@ -170,7 +170,7 @@ function ClassicManagerFrame({ rail, entries, onBack, tab, onTab, installedBadge
               <button
                 onClick={onPull}
                 className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-black/[0.14] dark:border-white/[0.14] text-gray-600 dark:text-gray-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-gray-900 dark:hover:text-gray-100 t-micro transition-colors"
-                title="Pull any Ollama model by name"
+                title="按名称拉取任意 Ollama 模型"
               >
                 <Download size={11} /> Pull
               </button>

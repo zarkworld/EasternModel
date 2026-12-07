@@ -112,7 +112,7 @@ export function HubActionRow() {
       {/* The row alone on the middle axis; its price or place and what that
           means stand under it, as one quiet line. */}
       <div className="flex justify-center">
-        <div role="radiogroup" aria-label="Character action" className="hub-act">
+        <div role="radiogroup" aria-label="角色动作" className="hub-act">
           {actions.map((a) => (
             <button
               key={a.action}

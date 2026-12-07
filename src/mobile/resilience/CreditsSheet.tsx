@@ -41,7 +41,7 @@ export default function CreditsSheet() {
               {T.plans}
             </Button>
           ) : null}
-          {/* Round 17, store switch purchase 'in-app' (iOS, in no preset): the way to the sheet "Add credits". */}
+          {/* Round 17, store switch purchase 'in-app' (iOS, in no preset): the way to the sheet "添加额度". */}
           {iapOfferedToAccount() ? (
             <Button
               variant="primary"

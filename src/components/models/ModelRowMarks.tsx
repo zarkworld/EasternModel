@@ -36,7 +36,7 @@ import {
  *
  * Das Aussehen ist das Etikett der Waehler (index.css, .lu-picker-tag): eine
  * Haarlinie und Grau fuer die gemessene Marke, der eine Akzent fuer die
- * Aussage, Helligkeit und keine Farbe fuer "No credits". K12 (3.0.1, die Marke war nicht auffindbar) ist damit
+ * Aussage, Helligkeit und keine Farbe fuer "无额度". K12 (3.0.1, die Marke war nicht auffindbar) ist damit
  * anders geloest als frueher mit Icon und Fettung: die Marke hat einen eigenen
  * Rahmen, und der Waehler hat einen Filter, der nur markierte Modelle zeigt.
  */

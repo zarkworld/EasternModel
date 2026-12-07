@@ -60,7 +60,7 @@ export function MissingNodePacks({ types }: { types: string[] }) {
     >
       <div className="flex items-center gap-1.5">
         <Puzzle size={13} className="text-gray-500" />
-        <span className="t-label text-gray-400">Missing node packs</span>
+        <span className="t-label text-gray-400">缺少节点包</span>
       </div>
 
       {installable.length > 0 && (
@@ -82,7 +82,7 @@ export function MissingNodePacks({ types }: { types: string[] }) {
             </>
           )}
           {phase === 'installing' && (
-            <p className="t-body text-gray-400">{progress || 'Installing…'}</p>
+            <p className="t-body text-gray-400">{progress || '正在安装…'}</p>
           )}
           {log.lines.length > 0 && phase === 'installing' && (
             <div className="bg-black/40 rounded p-1.5 max-h-24 overflow-y-auto t-mono text-gray-500">
@@ -91,7 +91,7 @@ export function MissingNodePacks({ types }: { types: string[] }) {
           )}
           {(phase === 'installed' || phase === 'restarting') && (
             <div className="space-y-1.5">
-              <p className="t-body text-emerald-300">Installed. Restart ComfyUI to load the new nodes, then import the workflow again.</p>
+              <p className="t-body text-emerald-300">已安装。重启 ComfyUI 以加载新节点，然后重新导入工作流。</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -105,7 +105,7 @@ export function MissingNodePacks({ types }: { types: string[] }) {
             </div>
           )}
           {phase === 'restarted' && (
-            <p className="t-body text-emerald-300">ComfyUI restarted. Import the workflow again.</p>
+            <p className="t-body text-emerald-300">ComfyUI 已重启。请重新导入工作流。</p>
           )}
         </div>
       )}

@@ -24,16 +24,16 @@ export function reaInPlugins(desktop: boolean, agentTools: boolean): boolean {
 }
 
 /** The line next to the greyed Create switch in a group chat. */
-export const CREATE_GROUP_REASON = 'Not available in a group chat.'
+export const CREATE_GROUP_REASON = '群聊中不可用。'
 
 // REA's row loads in the desktop app only, in a chunk of its own: its name
 // and texts stay out of every bundle a browser opens.
 const ReaPluginRow = lazy(() => import('./ReaPluginRow').then((m) => ({ default: m.ReaPluginRow })))
 
 /** A persona switch without an open chat has nothing to hold its state. */
-export const PERSONA_NO_CHAT_REASON = 'Open a chat first: the persona is set per chat.'
+export const PERSONA_NO_CHAT_REASON = '请先打开一个对话：人设是按对话设置的。'
 /** Group chat without an open chat, the same. */
-export const GROUP_NO_CHAT_REASON = 'Open a chat first: a group is set per chat.'
+export const GROUP_NO_CHAT_REASON = '请先打开一个对话：群组是按对话设置的。'
 
 type CavemanLevel = Exclude<CavemanMode, 'off'>
 
@@ -44,9 +44,9 @@ export function cavemanLevelOf(mode: CavemanMode | undefined, saved: unknown): C
 }
 
 const CAVEMAN_MODES: { value: CavemanLevel; label: string; desc: string }[] = [
-  { value: 'lite', label: 'Lite', desc: 'Slightly shorter' },
-  { value: 'full', label: 'Full', desc: 'Very terse' },
-  { value: 'ultra', label: 'Ultra', desc: 'Maximum brevity' },
+  { value: 'lite', label:'轻量', desc: '稍短一些' },
+  { value: 'full', label:'完整', desc: '非常简短' },
+  { value: 'ultra', label:'极致', desc: '最简' },
 ]
 
 // `openUpward` opens the panel above the trigger — used when Plugins sits in
@@ -127,7 +127,7 @@ export function PluginsDropdown({
     ? resolveChatPersona(activeConv, allPersonas, activePersonaId)
     : { persona: allPersonas.find((p) => p.id === activePersonaId), prompt: '' }
   const activePersona = chatPersona.persona
-  const personaLabel = activePersona?.name ?? (chatPersona.prompt.trim() ? 'Saved prompt' : 'Unrestricted')
+  const personaLabel = activePersona?.name ?? (chatPersona.prompt.trim() ? '已保存的提示词' : '无限制')
   // Default OFF: persona only counts as "active on this chat" when the
   // user has explicitly flipped it on via the toggle below. Undefined or
   // missing flag → OFF. Fixes the "Devil's Advocate hijacks every new
@@ -185,8 +185,8 @@ export function PluginsDropdown({
       {iconOnly ? (
         <button
           onClick={() => setMenuOpen(!open)}
-          title={anyPluginActive ? 'Plugins (active)' : 'Plugins'}
-          aria-label="Plugins"
+          title={anyPluginActive ? '插件（已启用）' : '插件'}
+          aria-label="插件"
           data-testid="plugins-trigger-icon"
           // Nur `aria-expanded`, KEIN `aria-haspopup`: das Menue selbst
           // traegt (noch) kein `role="menu"`, und eine Rolle zu behaupten,
@@ -211,7 +211,7 @@ export function PluginsDropdown({
         >
           {triggerDot}
           <Plug size={10} />
-          <span className="@max-[26rem]:sr-only">Plugins</span>
+          <span className="@max-[26rem]:sr-only">插件</span>
           {anyPluginActive && (
             <div className="flex gap-0.5">
               {createOn && <div data-testid="plugins-dot-create" className="w-1 h-1 rounded-full bg-lu-accent" />}
@@ -247,16 +247,16 @@ export function PluginsDropdown({
                 testId="plugins-create"
                 icon={Sparkles}
                 onColor="text-lu-accent"
-                name="Create"
+                name="创作"
                 mark={<BetaMark feature="create-in-chat" />}
-                line="image · video · music · voice"
+                line="图像 · 视频 · 音乐 · 语音"
                 on={createOn}
                 available={create.available}
                 reason={create.reason}
                 onToggle={() => updateSettings({ createEnabled: !createSetting })}
-                switchLabel="Create"
+                switchLabel="创作"
                 switchTestId="plugins-create-switch"
-                switchTitle={createOn ? 'Turn off Create in chat' : 'Images, video, music and voice in chat'}
+                switchTitle={createOn ? '关闭聊天中的创作' : '聊天中的图像、视频、音乐和语音'}
               />
             )}
 
@@ -271,15 +271,15 @@ export function PluginsDropdown({
               testId="plugins-caveman"
               icon={Bone}
               onColor="text-pink-400"
-              name="Caveman Mode"
-              line={isCavemanActive ? currentCaveman?.label : 'shorter answers'}
+              name="穴居人模式"
+              line={isCavemanActive ? currentCaveman?.label:'更简短的回答'}
               on={!!isCavemanActive}
               onToggle={() => updateSettings(isCavemanActive
                 ? { cavemanMode: 'off', cavemanLevel }
                 : { cavemanMode: cavemanLevel })}
-              switchLabel="Caveman Mode"
+              switchLabel="原始人模式"
               switchTestId="plugins-caveman-switch"
-              switchTitle={isCavemanActive ? 'Turn off Caveman Mode: normal answers' : 'Caveman Mode: shorter, terser answers'}
+              switchTitle={isCavemanActive ? '关闭穴居人模式：正常回答' : '穴居人模式：更短、更精炼的回答'}
             >
               <div className="space-y-0.5">
                 {CAVEMAN_MODES.map((mode) => {
@@ -315,16 +315,16 @@ export function PluginsDropdown({
               testId="plugins-persona"
               icon={User}
               onColor="text-green-400"
-              name="Persona"
+              name="人设"
               line={personaLabel}
               on={personaEnabledOnChat}
               available={!!activeConvId}
               reason={PERSONA_NO_CHAT_REASON}
               reasonInline={false}
               onToggle={() => { if (activeConvId) setConversationPersonaEnabled(activeConvId, !personaEnabledOnChat) }}
-              switchLabel="Persona"
+              switchLabel="人设"
               switchTestId="plugins-persona-switch"
-              switchTitle={personaEnabledOnChat ? 'Disable persona for this chat' : 'Enable persona for this chat'}
+              switchTitle={personaEnabledOnChat ? '为此聊天禁用人设' : '为此聊天启用人设'}
             >
               <div className="space-y-0.5 max-h-[180px] overflow-y-auto scrollbar-thin">
                 {allPersonas.map((p) => {
@@ -358,7 +358,7 @@ export function PluginsDropdown({
               testId="plugins-group"
               icon={Users}
               onColor="text-purple-400"
-              name="Group chat"
+              name="群聊"
               line={
                 <span data-testid="group-chat-count">
                   {isGroupActive
@@ -375,9 +375,9 @@ export function PluginsDropdown({
                 if (groupOn) { setPersonaFor(null); setGroupArmed(false); setGroupModels(activeConvId, []) }
                 else setGroupArmed(true)
               }}
-              switchLabel="Group chat"
+              switchLabel="群聊"
               switchTestId="plugins-group-switch"
-              switchTitle={groupOn ? 'Turn off group chat for this chat' : 'Let several models answer in turn in this chat'}
+              switchTitle={groupOn ? '为此聊天关闭群聊' : '让多个模型在此对话中轮流回答'}
             >
               {activeConvId && (
                 <div className="space-y-0.5 max-h-[220px] overflow-y-auto scrollbar-thin">
@@ -389,7 +389,7 @@ export function PluginsDropdown({
                       it was the order of ticking and nowhere to be seen. */}
                   {groupModels.length >= 2 && (
                     <div data-testid="group-order" className="mb-1 pb-1 border-b border-gray-200/60 dark:border-white/[0.04]">
-                      <p className="px-2 pb-0.5 t-micro leading-snug text-gray-400">Speaking order. Drag a row or use the arrows.</p>
+                      <p className="px-2 pb-0.5 t-micro leading-snug text-gray-400">发言顺序。拖动行或使用箭头调整。</p>
                       {groupModels.map((name, i) => {
                         const persona = allPersonas.find((p) => p.id === groupPersonas?.[name])
                         const label = persona?.name ?? displayModelName(name)
@@ -416,7 +416,7 @@ export function PluginsDropdown({
                               disabled={i === 0}
                               onClick={() => setGroupModels(activeConvId, moveMember(groupModels, i, i - 1))}
                               aria-label={`Move ${label} up`}
-                              title="Speak earlier"
+                              title="提前发言"
                               data-testid="group-order-up"
                               className="shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-500/10 disabled:opacity-30 disabled:pointer-events-none"
                             >
@@ -426,7 +426,7 @@ export function PluginsDropdown({
                               disabled={i === groupModels.length - 1}
                               onClick={() => setGroupModels(activeConvId, moveMember(groupModels, i, i + 1))}
                               aria-label={`Move ${label} down`}
-                              title="Speak later"
+                              title="延后发言"
                               data-testid="group-order-down"
                               className="shrink-0 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-500/10 disabled:opacity-30 disabled:pointer-events-none"
                             >
@@ -499,12 +499,12 @@ export function PluginsDropdown({
                               onClick={() => setPersonaFor(listOpen ? null : m.name)}
                               aria-expanded={listOpen}
                               aria-label={`Persona for ${displayModelName(m.name)}`}
-                              title="The persona this model speaks as in this chat"
+                              title="此模型在此聊天中使用的人设"
                               data-testid="group-persona-trigger"
                               className="shrink-0 max-w-[45%] flex items-center gap-0.5 px-1.5 py-1 rounded t-micro hover:bg-purple-500/15 transition-colors"
                             >
                               <User size={8} className="shrink-0" />
-                              <span className="truncate">{ownPersona?.name ?? 'Chat persona'}</span>
+                              <span className="truncate">{ownPersona?.name ?? '聊天人设'}</span>
                               <ChevronDown size={8} className={`shrink-0 transition-transform ${listOpen ? 'rotate-180' : ''}`} />
                             </button>
                           )}
@@ -517,7 +517,7 @@ export function PluginsDropdown({
                                 setGroupModels(activeConvId, groupModels.filter((x) => x !== m.name))
                               }}
                               aria-label={`Remove ${displayModelName(m.name)} from the group`}
-                              title="Remove from the group"
+                              title="从群组中移除"
                               data-testid="group-participant-remove"
                               className="shrink-0 p-1 rounded text-gray-400 hover:bg-gray-500/15 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
                             >
@@ -532,7 +532,7 @@ export function PluginsDropdown({
                         )}
                         {listOpen && (
                           <div data-testid="group-persona-list" className="ml-3 my-0.5 pl-1.5 border-l border-purple-400/30 space-y-0.5">
-                            {[{ id: null, name: 'Chat persona' }, ...allPersonas].map((p) => {
+                            {[{ id: null, name: '聊天人设' }, ...allPersonas].map((p) => {
                               const picked = (ownPersona?.id ?? null) === p.id
                               return (
                                 <button
@@ -557,7 +557,7 @@ export function PluginsDropdown({
                     )
                   })}
                   {groupModels.length === 1 && (
-                    <p className="px-2 text-[0.5rem] text-gray-400">One more model turns this into a group.</p>
+                    <p className="px-2 text-[0.5rem] text-gray-400">再添加一个模型即可组成群组。</p>
                   )}
                 </div>
               )}

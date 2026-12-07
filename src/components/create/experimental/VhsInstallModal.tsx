@@ -19,7 +19,7 @@ export function VhsInstallModal() {
   }
 
   return (
-    <Modal open={open} onClose={() => choose('cancel')} title="Install MP4 support?">
+    <Modal open={open} onClose={() => choose('cancel')} title="安装 MP4 支持？">
       <div className="space-y-4 text-sm text-gray-200">
         {/* Der Grund stand frueher in einem gelben Kasten mit Rahmen, Fuellung
             und Warnsymbol, mitten im Dialog, der ihn ohnehin schon stellt. Der

@@ -12,7 +12,7 @@ function hasPhone(): boolean {
 }
 
 /**
- * "Continue on phone" in the chat's own strip (CHATS-V1.md): shares the open
+ * "在手机上继续" in the chat's own strip (CHATS-V1.md): shares the open
  * chat with the paired phones, or ends that. With no phone paired yet the
  * click leads to the Remote setup and shares nothing.
  */
@@ -26,7 +26,7 @@ export function ContinueOnPhoneButton() {
   }, [])
 
   if (!id) return null
-  const label = shared ? 'Stop sharing with phone' : paired ? 'Continue on phone' : 'Set up your phone'
+  const label = shared ? '停止与手机共享' : paired ? '在手机上继续' : '设置你的手机'
 
   const onClick = async () => {
     if (shared) {
@@ -54,7 +54,7 @@ export function ContinueOnPhoneButton() {
       data-testid="continue-on-phone"
     >
       <Smartphone size={10} />
-      {shared && <span>Phone</span>}
+      {shared && <span>手机</span>}
     </button>
   )
 }

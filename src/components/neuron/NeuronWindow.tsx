@@ -151,7 +151,7 @@ export function NeuronWindow() {
     <div
       ref={frame}
       role="dialog"
-      aria-label="Neurons"
+      aria-label="神经元"
       data-testid="neuron-window"
       data-collapsed={collapsed || undefined}
       style={{ left: rect.x, top: rect.y, width: rect.w, height: collapsed ? 'auto' : rect.h }}

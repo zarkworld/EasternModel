@@ -7,10 +7,10 @@ import { cx } from './common'
 import { Icon } from './Icon'
 
 export interface ToastSpec {
-  /** One sentence. "Copied", "Saved", "Installed" only after the confirmed success. */
+  /** One sentence. "Copied", "已保存", "Installed" only after the confirmed success. */
   text: string
   tone?: 'default' | 'error'
-  /** At most one action ("Undo", "Manage storage"). */
+  /** At most one action ("Undo", "管理存储"). */
   action?: { label: string; onPress: () => void }
   /** Suffix for data-testid: m-toast-<testid>. */
   testid?: string
@@ -122,7 +122,7 @@ export function coversAny(box: Box, others: readonly Box[]): boolean {
  * Pure: bottom or top, for a page without a fixed footer.
  *
  * The usual place is the bottom. There the toast slid over the buttons of a
- * page whose buttons stand low ("Key saved" over "Test connection", round 5):
+ * page whose buttons stand low ("密钥已保存" over "测试连接", round 5):
  * a quick tap on the button hit the toast, which only went away. So a place
  * that covers no control wins. When both cover one, the place farther from
  * the last tap wins: what is needed next stands near what was tapped last.
@@ -142,7 +142,7 @@ export const TOAST_CLEAR_PX = 4
  * Pure: a height on the page where the toast lies on no control.
  *
  * The bottom and the top are two places, and a page full of controls has one
- * at both ("Key saved" lay on "Test connection" while the switch "Use this
+ * at both ("密钥已保存" lay on "测试连接" while the switch "Use this
  * provider" stood at the top: re-check Android 8 GB, A-22). Between the
  * controls there is room all the same: a paragraph, a note, the space between
  * two groups. A toast may lie on words for three seconds, never on something
@@ -381,8 +381,8 @@ export function ToastHost() {
       rest = window.setTimeout(place, SCROLL_REST_MS)
     }
     document.addEventListener('scroll', onScroll, true)
-    // The page changes under the toast: "Key saved" comes in the moment the page grows a line and a button, and
-    // "Test connection" slides under the toast that was placed a moment before (re-check Android 8 GB, A-22 a).
+    // The page changes under the toast: "密钥已保存" comes in the moment the page grows a line and a button, and
+    // "测试连接" slides under the toast that was placed a moment before (re-check Android 8 GB, A-22 a).
     // So the toast looks again in the frame the page changed in, before that frame is painted, and then at most
     // every PAGE_CHANGE_MS while the page keeps changing (an answer that is being written).
     const app = layer.current?.closest('.m-app') ?? null

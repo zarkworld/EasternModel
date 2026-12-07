@@ -33,7 +33,7 @@ export function HtmlPreviewFrame({
   viewport,
   allowScripts,
   reloadKey = 0,
-  title = 'HTML Preview',
+  title='HTML 预览',
   className,
 }: FrameProps) {
   const dims = VIEWPORTS[viewport]
@@ -68,9 +68,9 @@ interface SwitcherProps {
 export function ViewportSwitcher({ viewport, onChange, compact }: SwitcherProps) {
   return (
     <div className="flex items-center gap-0.5 bg-gray-100 dark:bg-white/[0.04] rounded-md p-0.5">
-      <ViewportBtn icon={Smartphone} active={viewport === 'mobile'} onClick={() => onChange('mobile')} label="Mobile" compact={compact} />
-      <ViewportBtn icon={Tablet} active={viewport === 'tablet'} onClick={() => onChange('tablet')} label="Tablet" compact={compact} />
-      <ViewportBtn icon={Monitor} active={viewport === 'desktop'} onClick={() => onChange('desktop')} label="Desktop" compact={compact} />
+      <ViewportBtn icon={Smartphone} active={viewport === 'mobile'} onClick={() => onChange('mobile')} label="移动端" compact={compact} />
+      <ViewportBtn icon={Tablet} active={viewport === 'tablet'} onClick={() => onChange('tablet')} label="平板" compact={compact} />
+      <ViewportBtn icon={Monitor} active={viewport === 'desktop'} onClick={() => onChange('desktop')} label="桌面端" compact={compact} />
     </div>
   )
 }

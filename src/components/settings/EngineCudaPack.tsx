@@ -33,9 +33,9 @@ export interface CudaPackStatus {
 }
 
 const MODES: [EngineGpuBackend, string, string][] = [
-  ['auto', 'Auto (recommended)', 'CUDA when the pack is installed and the chat runs on an NVIDIA card that fits it, Vulkan otherwise.'],
-  ['cuda', 'CUDA', 'CUDA whenever the pack allows it. When it cannot, the chat runs on Vulkan and says why.'],
-  ['vulkan', 'Vulkan', 'Always Vulkan, as before the pack existed.'],
+  ['auto', '自动（推荐）', '装了该包且聊天跑在能容纳它的 NVIDIA 显卡上时用 CUDA，否则用 Vulkan。'],
+  ['cuda', 'CUDA', '只要该包允许就用 CUDA。不允许时，聊天改用 Vulkan 并说明原因。'],
+  ['vulkan', 'Vulkan', '始终使用 Vulkan，与该包出现前一致。'],
 ]
 
 /** Shown only where the pack exists and an NVIDIA card is there. */
@@ -46,7 +46,7 @@ export function cudaPackVisible(status: CudaPackStatus | null, gpus: { vendor: s
 
 /** The line under the bar: bytes of bytes, speed and time left. */
 export function cudaProgressLine(install: CudaPackStatus['install']): string {
-  const head = install.cancelling ? 'Stopping' : install.phase || 'Downloading'
+  const head = install.cancelling ? '正在停止' : install.phase || '下载中'
   return `${head}${downloadSuffix({ progress: install.done, total: install.total, speed: install.speed })}`
 }
 
@@ -123,7 +123,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
   return (
     <div className="pt-2 border-t border-white/[0.06] space-y-2" data-testid="engine-cuda-pack">
       <div>
-        <div className="t-micro text-gray-700 dark:text-gray-300 font-medium">CUDA for the LU Engine (NVIDIA)</div>
+        <div className="t-micro text-gray-700 dark:text-gray-300 font-medium">LU 引擎的 CUDA（NVIDIA）</div>
         <div className="t-micro text-gray-500 mt-0.5 leading-relaxed">
           Runs the local chat on CUDA instead of Vulkan. Downloaded on request, {formatBytes(status.downloadBytes)}: NVIDIA&apos;s CUDA {status.cudaVersion} runtime from nvidia.com and the CUDA module of this LU Engine from the LU release. Needs NVIDIA driver {status.minDriver} or newer.
         </div>
@@ -133,7 +133,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
       </div>
 
       {!status.available && !status.installed && (
-        <p className="t-micro text-gray-500" data-testid="engine-cuda-unavailable">The CUDA pack is not available in this build.</p>
+        <p className="t-micro text-gray-500" data-testid="engine-cuda-unavailable">此版本不提供 CUDA 包。</p>
       )}
 
       {status.available && !status.installed && !install.running && (
@@ -149,7 +149,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="t-micro text-gray-500">{cudaProgressLine(install)}</span>
-            <button type="button" className={button} onClick={stop} disabled={install.cancelling}>Stop</button>
+            <button type="button" className={button} onClick={stop} disabled={install.cancelling}>停止</button>
           </div>
         </div>
       )}
@@ -159,7 +159,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
           <span className="t-micro text-gray-500">
             Installed: CUDA {status.cudaVersion}, module for llama.cpp {status.llamaCommit.slice(0, 12)}.
           </span>
-          <button type="button" className={button} onClick={remove} disabled={install.running}>Remove</button>
+          <button type="button" className={button} onClick={remove} disabled={install.running}>移除</button>
         </div>
       )}
 
@@ -168,7 +168,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
         <Hinweis key={n}>{n}</Hinweis>
       ))}
 
-      <div className="grid grid-cols-1 gap-1" role="radiogroup" aria-label="LU Engine backend">
+      <div className="grid grid-cols-1 gap-1" role="radiogroup" aria-label="LU 引擎后端">
         {MODES.map(([val, label, help]) => (
           <label key={val} className="flex items-start gap-2 cursor-pointer p-1.5 rounded hover:bg-white/[0.04]">
             <input type="radio" name="engine-gpu-backend" checked={status.mode === val} onChange={() => pick(val)} className="mt-0.5" />
@@ -187,7 +187,7 @@ export function EngineCudaPack({ gpus }: { gpus: { vendor: string }[] }) {
       )}
       {status.note && <Hinweis>{status.note}</Hinweis>}
       {changed && (
-        <p className={`t-micro leading-relaxed ${HINWEIS_TEXT.ruhig}`}>Applies the next time a chat model loads.</p>
+        <p className={`t-micro leading-relaxed ${HINWEIS_TEXT.ruhig}`}>在下次加载聊天模型时生效。</p>
       )}
     </div>
   )

@@ -56,24 +56,24 @@ export function HfLinkDialog({ link, onCancel, onConfirm, target }: Props) {
         const budgetBytes = quantBudgetBytes(chatModelBudgetGb(isMacOS(), memoryGb || null, null))
         setBudget(budgetBytes)
         if (!Array.isArray(entries)) {
-          setLoad({ state: 'failed', message: 'Hugging Face has no public model repository under this name.' })
+          setLoad({ state: 'failed', message:'Hugging Face 上没有此名称的公开模型仓库。' })
           return
         }
         const choices = ggufChoicesFromTree(entries)
         if (choices.length === 0) {
-          setLoad({ state: 'failed', message: 'This repository has no GGUF model file. Locally Uncensored runs GGUF models.' })
+          setLoad({ state: 'failed', message:'此仓库没有 GGUF 模型文件。Locally Uncensored 运行 GGUF 模型。' })
           return
         }
         const named = link.file ? choiceForFile(choices, link.file) : defaultChoice(choices, budgetBytes)
         if (!named) {
-          setLoad({ state: 'failed', message: 'The repository has no model file under the name the link gives.' })
+          setLoad({ state: 'failed', message:'该仓库中没有链接所指名称的模型文件。' })
           return
         }
         setPicked(named.path)
         setLoad({ state: 'ready', entries: entries as HfTreeEntry[], choices })
       } catch (e) {
         log.warn('[hf-link] repository tree failed', { repo: link.repo, err: e })
-        if (!gone) setLoad({ state: 'failed', message: 'Hugging Face could not be reached, or the repository is private or gated.' })
+        if (!gone) setLoad({ state: 'failed', message:'无法访问 Hugging Face，或该仓库为私有/受限。' })
       }
     })()
     return () => { gone = true }
@@ -85,7 +85,7 @@ export function HfLinkDialog({ link, onCancel, onConfirm, target }: Props) {
   const armed = useArmedAfter(`${link.repo}|${link.file ?? ''}|${picked ?? ''}|${load.state}`)
 
   return (
-    <Modal open onClose={onCancel} title="Download from Hugging Face">
+    <Modal open onClose={onCancel} title="从 Hugging Face 下载">
       <div className="space-y-3" data-testid="hf-link-dialog">
         <p className="t-body text-gray-700 dark:text-gray-200">
           <span className="t-mono break-all font-semibold text-gray-900 dark:text-white" data-testid="hf-link-repo">{link.repo}</span>
@@ -115,19 +115,19 @@ export function HfLinkDialog({ link, onCancel, onConfirm, target }: Props) {
             )}
             {choice && (
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 t-micro" data-testid="hf-link-facts">
-                <dt className="text-gray-500">File</dt>
+                <dt className="text-gray-500">文件</dt>
                 <dd className="t-mono break-all text-gray-800 dark:text-gray-100" data-testid="hf-link-file">{choice.path}</dd>
-                <dt className="text-gray-500">Quant</dt>
+                <dt className="text-gray-500">量化</dt>
                 <dd className="text-gray-800 dark:text-gray-100" data-testid="hf-link-quant">{choice.quant ?? 'not in the name'}</dd>
                 <dt className="text-gray-500">To</dt>
                 <dd className="font-semibold text-gray-800 dark:text-gray-100" data-testid="hf-link-target">{target}</dd>
-                <dt className="text-gray-500">Size</dt>
+                <dt className="text-gray-500">大小</dt>
                 <dd className="text-gray-800 dark:text-gray-100" data-testid="hf-link-size">
                   {sizeLabel(choice.bytes)}{choice.parts > 1 ? ` in ${choice.parts} parts` : ''}{choice.incomplete ? '' : overBudgetLabel(choice.bytes, budget)}
                 </dd>
                 {choice.incomplete && (
                   <>
-                    <dt className="text-gray-500">Parts</dt>
+                    <dt className="text-gray-500">分卷</dt>
                     <dd role="alert" className="text-gray-800 dark:text-gray-100" data-testid="hf-link-incomplete">
                       Only {choice.incomplete.have} of {choice.incomplete.of} parts are on Hugging Face yet, and the model loads only with all of them. Try again later.
                     </dd>
@@ -135,7 +135,7 @@ export function HfLinkDialog({ link, onCancel, onConfirm, target }: Props) {
                 )}
                 {resolution?.imagePart && (
                   <>
-                    <dt className="text-gray-500">Image input</dt>
+                    <dt className="text-gray-500">图片输入</dt>
                     <dd className="text-gray-800 dark:text-gray-100">
                       comes along{resolution.imagePart.sizeBytes ? ` (${sizeLabel(resolution.imagePart.sizeBytes)})` : ''}
                     </dd>
@@ -149,7 +149,7 @@ export function HfLinkDialog({ link, onCancel, onConfirm, target }: Props) {
           </>
         )}
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onCancel}>Cancel</ModalButton>
+          <ModalButton variant="quiet" onClick={onCancel}>取消</ModalButton>
           <ModalButton
             variant="primary"
             disabled={!model || !armed || !!choice?.incomplete}

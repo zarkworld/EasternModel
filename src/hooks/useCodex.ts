@@ -3082,7 +3082,7 @@ export function useCodex() {
         // An empty wallet is not a crash and no retry fixes it. Replace the
         // status-code line with the plain explanation the other surfaces use.
         if (code === 'credits_exhausted') {
-          loopHalt = 'out of credits'
+          loopHalt='积分不足'
           fullContent += `\n\n${CREDITS_EXHAUSTED_MESSAGE}\n\nThe work finished so far stays in this chat. Once you top up, send a new message naming only what is still left.`
           useChatStore.getState().updateMessageContent(convId, assistantMsg.id, fullContent)
           codexStore.addEvent(convId, {

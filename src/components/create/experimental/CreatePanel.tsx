@@ -190,7 +190,7 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
         >
           <button
             onClick={() => onOpenChange(true)}
-            title="Open the gallery" aria-label="Open the gallery"
+            title="打开图库" aria-label="打开图库"
             aria-expanded={false}
             className="relative flex flex-col items-center justify-center gap-1 w-full px-1 py-1.5 rounded-md text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
           >
@@ -202,7 +202,7 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
                 </span>
               )}
             </span>
-            <span className="t-label">Gallery</span>
+            <span className="t-label">图库</span>
           </button>
         </motion.aside>
       ) : (
@@ -220,13 +220,13 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
           <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-200 dark:border-white/[0.05] shrink-0">
             <button
               onClick={() => onOpenChange(false)}
-              title="Collapse gallery" aria-label="Collapse gallery"
+              title="收起图库" aria-label="收起图库"
               className="flex items-center justify-center w-6 h-6 rounded text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
             >
               <PanelRightClose size={14} />
             </button>
             <Images size={13} className="text-gray-500" />
-            <span className="t-label text-gray-400">Gallery</span>
+            <span className="t-label text-gray-400">图库</span>
             {count > 0 && <span className="t-mono text-gray-600">{count}</span>}
             {canRestore && <RestoreFromOutputButton />}
           </div>
@@ -236,19 +236,19 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
           {notice && (
             <div role="status" className={cn(HINWEIS_ZEILE, 'items-center mx-3 mt-2 shrink-0')}>
               <p className={cn('flex-1', HINWEIS_TEXT.ruhig)}>{notice}</p>
-              <BarBtn title="Dismiss" onClick={dismissNotice}><X size={13} /></BarBtn>
+              <BarBtn title="忽略" onClick={dismissNotice}><X size={13} /></BarBtn>
             </div>
           )}
           <OnBody><MoveToFolderModal ids={moving} onClose={() => setMoving([])} /></OnBody>
           <OnBody><TagsModal ids={tagging} onClose={() => setTagging([])} /></OnBody>
           <OnBody>
-            <Modal open={confirming.length > 0} onClose={() => setConfirming([])} title="Delete from the gallery" maxWidth="max-w-md">
+            <Modal open={confirming.length > 0} onClose={() => setConfirming([])} title="从图库删除" maxWidth="max-w-md">
               <div data-testid="gallery-delete-confirm">
                 <p className="t-body text-gray-700 dark:text-gray-200">{deleteConfirmLine(deleteFates(confirming, all), isMlxImageHost())}</p>
                 <ModalActions>
-                  <ModalButton onClick={() => setConfirming([])}>Cancel</ModalButton>
+                  <ModalButton onClick={() => setConfirming([])}>取消</ModalButton>
                   <ModalButton variant="danger" onClick={deleteAll}>
-                    {confirming.length > 1 ? `Delete ${confirming.length}` : 'Delete'}
+                    {confirming.length > 1 ? `Delete ${confirming.length}` : '删除'}
                   </ModalButton>
                 </ModalActions>
               </div>
@@ -270,25 +270,25 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
               items={buildGalleryMenu(actionsFor(sel.ids), sel.ids.length)}
               x={menu.x}
               y={menu.y}
-              label={sel.ids.length > 1 ? `Actions for ${sel.ids.length} items` : 'Actions for this item'}
+              label={sel.ids.length > 1 ? `Actions for ${sel.ids.length} items` : '此项目的操作'}
               onClose={() => setMenu(null)}
             />
           )}
           {selecting && (
             <div
               role="toolbar"
-              aria-label="Selected items"
+              aria-label="已选项目"
               className="flex items-center gap-1 px-3 py-1.5 border-b border-gray-200 dark:border-white/[0.05] shrink-0"
             >
               <span className="t-label text-gray-500 dark:text-gray-400 mr-auto" aria-live="polite">{sel.ids.length} selected</span>
-              <BarBtn title="Move to folder" onClick={actionsFor(sel.ids).move}><FolderInput size={13} /></BarBtn>
-              <BarBtn title="Tags" onClick={actionsFor(sel.ids).tags}><Tag size={13} /></BarBtn>
-              <BarBtn title={showHidden ? 'Show again' : 'Hide from gallery'} onClick={actionsFor(sel.ids).hide}>
+              <BarBtn title="移动到文件夹" onClick={actionsFor(sel.ids).move}><FolderInput size={13} /></BarBtn>
+              <BarBtn title="标签" onClick={actionsFor(sel.ids).tags}><Tag size={13} /></BarBtn>
+              <BarBtn title={showHidden ? '再次显示' : '从图库隐藏'} onClick={actionsFor(sel.ids).hide}>
                 {showHidden ? <Eye size={13} /> : <EyeOff size={13} />}
               </BarBtn>
-              <BarBtn title="Download" onClick={actionsFor(sel.ids).download}><Download size={13} /></BarBtn>
-              <BarBtn title="Delete" danger onClick={actionsFor(sel.ids).remove}><Trash2 size={13} /></BarBtn>
-              <BarBtn title="Clear selection" onClick={() => setSel(EMPTY_SELECTION)}><X size={13} /></BarBtn>
+              <BarBtn title="下载" onClick={actionsFor(sel.ids).download}><Download size={13} /></BarBtn>
+              <BarBtn title="删除" danger onClick={actionsFor(sel.ids).remove}><Trash2 size={13} /></BarBtn>
+              <BarBtn title="清除选择" onClick={() => setSel(EMPTY_SELECTION)}><X size={13} /></BarBtn>
             </div>
           )}
 
@@ -296,7 +296,7 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
             {count === 0 ? (
               <p className="t-body text-gray-500 py-2">{emptyLine(all.length, { folder: folderOpen !== null, unsorted: folderOpen === UNSORTED_VIEW, tag: tagOpen !== null, hidden: showHidden })}</p>
             ) : (
-              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Gallery items" onKeyDown={onGridKey}>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="图库项目" onKeyDown={onGridKey}>
                 {shown.map((g) => (
                   <div key={g.id} className="relative group">
                     <button
@@ -344,8 +344,8 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
                       <button
                         onClick={() => setHidden([g.id], !showHidden)}
                         className="lu-on-dark absolute top-1 left-1 w-6 h-6 rounded-md bg-black/55 hover:bg-black/70 text-gray-100 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
-                        title={showHidden ? 'Show again' : 'Hide from gallery. The file stays.'}
-                        aria-label={showHidden ? 'Show again' : 'Hide from gallery'}
+                        title={showHidden ? '再次显示' : '从画廊隐藏。文件仍保留。'}
+                        aria-label={showHidden ? '再次显示' : '从图库隐藏'}
                       >
                         {showHidden ? <Eye size={12} /> : <EyeOff size={12} />}
                       </button>
@@ -353,14 +353,14 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
                     <button
                       onClick={() => setMoving([g.id])}
                       className="lu-on-dark absolute bottom-1 left-1 w-6 h-6 rounded-md bg-black/55 hover:bg-black/70 text-gray-100 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
-                      title="Move to folder" aria-label="Move to folder"
+                      title="移动到文件夹" aria-label="移动到文件夹"
                     >
                       <FolderInput size={12} />
                     </button>
                     <button
                       onClick={() => { void downloadGalleryItem(g) }}
                       className="lu-on-dark absolute bottom-1 right-1 w-6 h-6 rounded-md bg-black/55 hover:bg-black/70 text-gray-100 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
-                      title="Download"
+                      title="下载"
                     >
                       <Download size={12} />
                     </button>
@@ -383,10 +383,10 @@ export function CreatePanel({ open, onOpenChange, activeId, onSelect, onEdit }: 
 /** What an empty view says. */
 export function emptyLine(total: number, filter: { folder: boolean; unsorted?: boolean; tag: boolean; hidden: boolean }): string {
   if (total === 0) return 'Nothing generated yet.'
-  if (filter.hidden) return 'Nothing hidden here.'
-  if (filter.tag) return 'No items with this tag here.'
-  if (filter.unsorted) return 'Everything is in a folder.'
-  return filter.folder ? 'Nothing in this folder yet.' : 'Everything here is hidden.'
+  if (filter.hidden) return '这里没有隐藏项。'
+  if (filter.tag) return '这里没有此标签的项目。'
+  if (filter.unsorted) return '所有内容都在文件夹里。'
+  return filter.folder ? '此文件夹还没有内容。' : '这里的内容都已隐藏。'
 }
 
 function BarBtn({ children, title, onClick, danger }: { children: React.ReactNode; title: string; onClick: () => void; danger?: boolean }) {

@@ -20,18 +20,18 @@ import { modelLabel as resolveModelLabel } from './preset-models'
 const OP_NAME: Record<string, string> = {
   removebg: 'Background removed',
   upscale: 'Upscaled',
-  eraser: 'Object erased',
-  extend: 'Extended clip',
+  eraser: '物体已擦除',
+  extend: '已延长片段',
   motion: 'Motion transfer',
   lipsync: 'Talking character',
   'lora-train': 'Character trained',
 }
 
 const TYPE_NAME: Record<GalleryItem['type'], string> = {
-  image: 'Image',
+  image: '图像',
   video: 'Clip',
   audio: 'Audio',
-  '3d': '3D model',
+  '3d': '3D 模型',
 }
 
 // Review A kleiner Punkt 3: this used to be its own copy (STUDIO_MODELS

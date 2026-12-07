@@ -11,13 +11,13 @@ export function grabFrame(video: HTMLVideoElement, quality = 0.92): Promise<Blob
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
-  if (!ctx) return Promise.reject(new Error('Could not read this frame.'))
+  if (!ctx) return Promise.reject(new Error('无法读取此帧。'))
   return new Promise<Blob>((resolve, reject) => {
     try {
       ctx.drawImage(video, 0, 0, width, height)
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not read this frame.'))), 'image/jpeg', quality)
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('无法读取此帧。'))), 'image/jpeg', quality)
     } catch {
-      reject(new Error('Could not read this frame.'))
+      reject(new Error('无法读取此帧。'))
     }
   })
 }

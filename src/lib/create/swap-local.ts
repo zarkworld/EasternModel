@@ -25,9 +25,9 @@ export function swapLocalProblem(s: {
   swapFigures: readonly SwapFigure[]
   swapConsent: boolean
 }): string | null {
-  if (!s.videoInput) return 'Add the original video first.'
+  if (!s.videoInput) return '请先添加原视频。'
   const figures = s.swapFigures
-  if (!figures.length || !figures[0].image) return 'Pick a character or a photo for the person you replace.'
+  if (!figures.length || !figures[0].image) return '选择要替换的人物角色或照片。'
   const people = checkPeople(SWAP_LOCAL_MODEL, figures, [SWAP_LOCAL_MODEL])
   if (people.blocker) {
     const elsewhere = peopleElsewhere(figures, true, [SWAP_LOCAL_MODEL])

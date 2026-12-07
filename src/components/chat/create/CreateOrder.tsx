@@ -9,18 +9,18 @@ import { formatClock, formatCredits, orderTotals } from './format'
 const KIND_ICON: Record<CreateMediaKind, typeof ImageIcon> = { image: ImageIcon, video: Film, audio: Music }
 
 const STATE_LABEL: Record<OrderView['state'], string> = {
-  awaiting: 'Waiting for your OK',
-  running: 'Creating',
-  done: 'Done',
-  stopped: 'Stopped',
+  awaiting: '等待你确认',
+  running: '创建中',
+  done: '完成',
+  stopped: '已停止',
   declined: 'Not started',
 }
 
 function StatusMark({ status }: { status: OrderItemStatus }) {
-  if (status === 'done') return <Check size={12} className="text-emerald-600 dark:text-emerald-400" aria-label="Done" />
-  if (status === 'failed') return <X size={12} className="text-red-600 dark:text-red-400" aria-label="Failed" />
+  if (status === 'done') return <Check size={12} className="text-emerald-600 dark:text-emerald-400" aria-label="完成" />
+  if (status === 'failed') return <X size={12} className="text-red-600 dark:text-red-400" aria-label="失败" />
   if (status === 'running' || status === 'queued') {
-    return <Loader2 size={12} className="animate-spin text-lu-accent" aria-label="Running" />
+    return <Loader2 size={12} className="animate-spin text-lu-accent" aria-label="运行中" />
   }
   return null
 }
@@ -46,7 +46,7 @@ function Price({ item }: { item: OrderItemView }) {
   if (item.status === 'done' && typeof item.spent === 'number') {
     return <span className="text-gray-400">{formatCredits(item.spent)}</span>
   }
-  if (item.credits === null) return <span className="text-gray-500">Price after upload</span>
+  if (item.credits === null) return <span className="text-gray-500">上传后价格</span>
   return <span className="text-gray-300">{item.estimated ? '≈ ' : ''}{formatCredits(item.credits)}</span>
 }
 
@@ -65,7 +65,7 @@ function ItemRow({ item }: { item: OrderItemView }) {
           <div className="truncate t-micro text-gray-500">
             {running
               ? item.status === 'queued'
-                ? 'Waiting for a GPU…'
+                ? '正在等待 GPU…'
                 : `${formatClock(item.elapsed ?? 0)}${item.expected ? ` of about ${formatClock(item.expected)}` : ''}`
               : item.detail}
           </div>
@@ -127,7 +127,7 @@ export function CreateOrder({ order, onStart, onDecline, onStop }: CreateOrderPr
   const totalLabel = `${totals.estimated ? '≈ ' : ''}${formatCredits(totals.order)}${totals.unknown ? ' +' : ''}`
   return (
     <section
-      aria-label="Create order"
+      aria-label="创建订单"
       className="w-full max-w-[440px] overflow-hidden rounded-xl border border-white/[0.08] bg-white dark:bg-lu-panel"
     >
       <header className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2">
@@ -156,11 +156,11 @@ export function CreateOrder({ order, onStart, onDecline, onStop }: CreateOrderPr
         {stacked && (
           <>
             <div className="flex justify-between text-gray-500">
-              <span>Already used in this chat</span>
+              <span>已在此聊天中使用</span>
               <span>{formatCredits(totals.before!)}</span>
             </div>
             <div className="flex justify-between text-gray-400">
-              <span>This order</span>
+              <span>此订单</span>
               <span>{totalLabel}</span>
             </div>
           </>
@@ -171,7 +171,7 @@ export function CreateOrder({ order, onStart, onDecline, onStop }: CreateOrderPr
             {stacked
               ? `${totals.estimated ? '≈ ' : ''}${formatCredits(totals.together!)}${totals.unknown ? ' +' : ''}`
               : totalLabel}
-            <span className="ml-1 font-normal text-gray-500">credits</span>
+            <span className="ml-1 font-normal text-gray-500">积分</span>
           </span>
         </div>
       </div>
@@ -193,7 +193,7 @@ export function CreateOrder({ order, onStart, onDecline, onStop }: CreateOrderPr
           >
             Not now
           </button>
-          <span className="w-full t-micro text-gray-600 sm:ml-auto sm:w-auto">or just reply "yes"</span>
+          <span className="w-full t-micro text-gray-600 sm:ml-auto sm:w-auto">或直接回复「是」</span>
         </div>
       )}
 
@@ -207,7 +207,7 @@ export function CreateOrder({ order, onStart, onDecline, onStop }: CreateOrderPr
             <Square size={9} className="fill-current" />
             Stop
           </button>
-          <span className="t-micro text-gray-600 sm:ml-auto">Items that have not started are not charged</span>
+          <span className="t-micro text-gray-600 sm:ml-auto">未开始的项目不收费</span>
         </div>
       )}
     </section>

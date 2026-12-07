@@ -153,9 +153,9 @@ function parseOwn(json: string): RecipeEntry[] | string {
   try {
     data = JSON.parse(json)
   } catch {
-    return 'The own sliders in this link are damaged.'
+    return '此链接中的自定义滑块已损坏。'
   }
-  if (!Array.isArray(data) || data.length > 8) return 'The own sliders in this link are damaged.'
+  if (!Array.isArray(data) || data.length > 8) return '此链接中的自定义滑块已损坏。'
   const out: RecipeEntry[] = []
   for (const d of data) {
     if (!d || typeof d !== 'object' || Array.isArray(d)) return 'The own sliders in this link are damaged.'

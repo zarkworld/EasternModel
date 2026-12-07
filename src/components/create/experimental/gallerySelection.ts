@@ -87,10 +87,10 @@ export interface GalleryMenuHandlers {
 export function buildGalleryMenu(h: GalleryMenuHandlers, count: number): MenuAction[] {
   const n = count > 1 ? ` ${count}` : ''
   return [
-    ...(h.edit && count === 1 ? [{ id: 'edit', label: 'Edit', run: h.edit }] : []),
-    ...(h.translate && count === 1 ? [{ id: 'translate', label: 'Translate text…', run: h.translate }] : []),
-    { id: 'move', label: count > 1 ? `Move${n} to folder…` : 'Move to folder…', run: h.move },
-    ...(h.tags ? [{ id: 'tags', label: count > 1 ? `Tag${n}…` : 'Tags…', run: h.tags }] : []),
+    ...(h.edit && count === 1 ? [{ id: 'edit', label:'编辑', run: h.edit }] : []),
+    ...(h.translate && count === 1 ? [{ id: 'translate', label: '翻译文本…', run: h.translate }] : []),
+    { id: 'move', label: count > 1 ? `Move${n} to folder…` : '移到文件夹…', run: h.move },
+    ...(h.tags ? [{ id: 'tags', label: count > 1 ? `Tag${n}…` : '标签…', run: h.tags }] : []),
     ...(h.hide ? [{ id: 'hide', label: h.hidden ? `Show${n} again` : `Hide${n} from gallery`, run: h.hide }] : []),
     { id: 'download', label: `Download${n}`, run: h.download },
     { id: 'delete', label: `Delete${n}…`, run: h.remove, destructive: true },
@@ -102,7 +102,7 @@ export function buildGalleryMenu(h: GalleryMenuHandlers, count: number): MenuAct
  *  of the host, a cloud result only leaves this gallery. */
 export function deleteConfirmLine(fates: readonly DeleteFate[], mac: boolean): string {
   const n = fates.length
-  const bin = mac ? 'the Trash' : 'the Recycle Bin'
+  const bin = mac ? '废纸篓' : '回收站'
   const head = n === 1 ? 'Delete 1 item?' : `Delete ${n} items?`
   const trash = fates.filter((f) => f === 'trash').length
   const cloud = fates.filter((f) => f === 'cloud').length

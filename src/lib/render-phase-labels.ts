@@ -72,7 +72,7 @@ export function phaseForExecutingNode(
     return { phase: 'sampling', pct: 40, label: 'Enhancing the image...' }
   }
   if (LOADER_NODES.has(classType) || classType === ENHANCE_LOADER) {
-    return { phase: 'loading-model', pct: 15, label: 'Loading model...' }
+    return { phase: 'loading-model', pct: 15, label:'加载模型中…' }
   }
   if (CLIP_LOADER_NODES.has(classType)) {
     return { phase: 'loading-clip', pct: 25, label: 'Loading text encoder...' }
@@ -85,7 +85,7 @@ export function phaseForExecutingNode(
     // phase as the loader nodes above, because to the user it is one
     // uninterrupted load, and it lets the waiting area's load line explain a
     // wait that the box measured at 40 s.
-    return { phase: 'loading-model', pct: 32, label: 'Loading model...' }
+    return { phase: 'loading-model', pct: 32, label:'加载模型中…' }
   }
   if (DECODE_NODES.has(classType)) {
     // Befund 3. A still image has no frames, and nothing here is known to be

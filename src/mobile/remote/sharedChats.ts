@@ -138,7 +138,7 @@ export function readChatSummary(raw: unknown): SharedChatSummary | null {
   if (!o || !chatId) return null
   return {
     id: chatId,
-    title: cleanDesktopText(o.title, 120) || 'Chat',
+    title: cleanDesktopText(o.title, 120) || '聊天',
     updatedAt: time(o.updated_at),
     mode: MODES.includes(o.mode as SharedChatMode) ? (o.mode as SharedChatMode) : 'chat',
     model: cleanDesktopText(o.model, 300),
@@ -301,7 +301,7 @@ export async function sealedCall(
 ): Promise<Answer> {
   const callId = `shared-${newClientRequestId()}`
   const onAbort = () => void ch.invoke('remote_sealed_cancel', { callId }).catch(() => {})
-  if (opts.signal?.aborted) throw new SharedChatError('aborted', 'Stopped.')
+  if (opts.signal?.aborted) throw new SharedChatError('aborted', '已停止。')
   opts.signal?.addEventListener('abort', onAbort, { once: true })
   let answer: { status?: unknown; headers?: unknown; bodyBase64?: unknown }
   try {
@@ -321,7 +321,7 @@ export async function sealedCall(
       deviceName: null,
     })) as typeof answer
   } catch (err) {
-    if (opts.signal?.aborted) throw new SharedChatError('aborted', 'Stopped.')
+    if (opts.signal?.aborted) throw new SharedChatError('aborted', '已停止。')
     const e = err instanceof RemoteError ? err : sealedErrorPinned(err, viaTunnel(ch), channelRoute(ch) === 'wifi')
     if (e.code === 'aborted') throw new SharedChatError('aborted', 'Stopped.')
     throw e

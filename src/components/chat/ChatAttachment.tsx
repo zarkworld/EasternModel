@@ -28,7 +28,7 @@ export function ChatAttachment({ image }: { image: ImageAttachment }) {
       objectUrl = URL.createObjectURL(attachmentBlob(prepared.data, prepared.mimeType))
       setUrl(objectUrl)
       setError(undefined)
-    }).catch(() => { if (!cancelled) setError('Preview unavailable. Click to save the original.') })
+    }).catch(() => { if (!cancelled) setError('预览不可用。点击保存原始文件。') })
     return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); setUrl(undefined) }
   }, [image, visible])
   async function save() {
@@ -44,7 +44,7 @@ export function ChatAttachment({ image }: { image: ImageAttachment }) {
           await backendCall('save_chat_attachment_dialog', { id, defaultName: image.name || 'image', mimeType: image.mimeType })
         } else {
           const bytes = new Uint8Array(await attachmentBlob(image.data, image.mimeType).arrayBuffer())
-          const outcome = await saveOrShare({ filename: image.name || 'image', mime: image.mimeType, bytes }, { extension, extLabel: 'Image' })
+          const outcome = await saveOrShare({ filename: image.name || 'image', mime: image.mimeType, bytes }, { extension, extLabel: '图像' })
           if (outcome.status === 'error') throw new Error(outcome.error)
         }
         return
@@ -60,10 +60,10 @@ export function ChatAttachment({ image }: { image: ImageAttachment }) {
         if (isMobile()) { setError(outcome.error); return }
         throw new Error(outcome.error)
       }
-    } catch { setError('Attachment unavailable. Please attach the original image again.') }
+    } catch { setError('附件不可用。请重新附上原始图片。') }
   }
   return <div ref={host} className="w-[180px] min-h-[120px]">
-    <button type="button" onClick={() => void save()} title="Save original image" className="text-left">
+    <button type="button" onClick={() => void save()} title="保存原图" className="text-left">
       {url ? <img src={url} width={180} height={120} decoding="async" alt={image.name}
         className="max-w-[180px] max-h-[120px] object-contain rounded-md border border-white/10 hover:border-white/25 transition-colors" />
         : <span className="text-xs text-zinc-400">{image.name}</span>}

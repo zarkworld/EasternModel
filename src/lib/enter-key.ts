@@ -59,13 +59,13 @@ export function composerHint(mode: EnterKeyMode, mac: boolean): string {
 
 /** The same, short enough for the composer's placeholder in a narrow window. */
 export function composerShortHint(mode: EnterKeyMode, mac: boolean): string {
-  return mode === 'send' ? 'Enter to send' : `${modName(mac)}+Enter to send`
+  return mode === 'send' ? '回车发送' : `${modName(mac)}+回车发送`
 }
 
 /** The composer's placeholder. In the default mode it stays the plain
  *  "Message..." everyone knows; in "new line" mode it says how to send. */
 export function composerPlaceholder(mode: EnterKeyMode, mac: boolean): string {
-  return mode === 'send' ? 'Message...' : `Message... (${composerShortHint(mode, mac)})`
+  return mode === 'send' ? '输入消息...' : `输入消息... (${composerShortHint(mode, mac)})`
 }
 
 /** The shortcuts of the edit field's two buttons, for their titles. */

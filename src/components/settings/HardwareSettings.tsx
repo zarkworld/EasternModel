@@ -29,7 +29,7 @@ interface DetectedGpu {
 type GpuVendor = 'auto' | 'nvidia' | 'amd' | 'intel'
 
 const VENDOR_LABELS: Record<GpuVendor, string> = {
-  auto: 'Auto (let runtime decide)',
+  auto: '自动（由运行时决定）',
   nvidia: 'NVIDIA (CUDA_VISIBLE_DEVICES)',
   amd: 'AMD (HIP_VISIBLE_DEVICES)',
   intel: 'Intel (ONEAPI_DEVICE_SELECTOR)',
@@ -39,13 +39,13 @@ const VENDOR_LABELS: Record<GpuVendor, string> = {
  *  here. LU passes --cpu only to a ComfyUI it starts itself, so for that one
  *  the GPU mode does nothing at all, restart or not. */
 const COMFY_GPU_OUTSIDE_LU =
-  'Your ComfyUI is running outside LU, so LU cannot restart it, and the ComfyUI GPU setting only applies to a ComfyUI that LU starts.'
+  '你的 ComfyUI 在 LU 之外运行，因此 LU 无法重启它，且 ComfyUI 的 GPU 设置只对由 LU 启动的 ComfyUI 生效。'
 
 const VENDOR_HELP: Record<GpuVendor, string> = {
-  auto: 'No env-var set. Ollama / ComfyUI use whatever the driver picks first. This matches pre-v2.5.0 behaviour.',
-  nvidia: 'Forwards CUDA_VISIBLE_DEVICES. Use on NVIDIA-only or NVIDIA+iGPU setups.',
-  amd: 'Forwards HIP_VISIBLE_DEVICES + ROCR_VISIBLE_DEVICES. Works on ROCm Linux, ROCm-on-Windows and ZLUDA. The ROCm command line tools are not required for the card to be listed here.',
-  intel: 'Forwards ONEAPI_DEVICE_SELECTOR. For Intel Arc / Iris with IPEX-LLM. Ollama support is limited, verify your engine first.',
+  auto: '未设置环境变量。Ollama / ComfyUI 使用驱动首先选中的设备。与 v2.5.0 之前的行为一致。',
+  nvidia: '转发 CUDA_VISIBLE_DEVICES。用于纯 NVIDIA 或 NVIDIA+核显的配置。',
+  amd: '转发 HIP_VISIBLE_DEVICES + ROCR_VISIBLE_DEVICES。适用于 ROCm Linux、Windows 上的 ROCm 以及 ZLUDA。此处列出显卡不需要 ROCm 命令行工具。',
+  intel: '转发 ONEAPI_DEVICE_SELECTOR。用于搭配 IPEX-LLM 的 Intel Arc / Iris。Ollama 支持有限，请先验证你的引擎。',
 }
 
 export function HardwareSettings() {
@@ -171,12 +171,12 @@ export function HardwareSettings() {
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium">Vendor</span>
+          <span className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium">厂商</span>
           <button
             onClick={detect}
             disabled={loading}
             className="text-[0.6rem] text-gray-500 hover:text-gray-300 inline-flex items-center gap-1 disabled:opacity-50"
-            aria-label="Re-detect GPUs"
+            aria-label="重新检测 GPU"
           >
             <RefreshCw size={10} className={loading ? 'animate-spin' : ''} />
             Re-detect
@@ -202,7 +202,7 @@ export function HardwareSettings() {
       </div>
 
       <div>
-        <div className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium mb-1">Detected GPUs</div>
+        <div className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium mb-1">检测到的 GPU</div>
         {error && (
           <Hinweis ton="fehler" className="mb-1.5" icon={<AlertTriangle size={11} className="shrink-0 mt-[3px]" />}>
             {error}
@@ -210,7 +210,7 @@ export function HardwareSettings() {
         )}
         {!error && gpus.length === 0 && !loading && (
           <Hinweis className="italic">
-            No GPUs detected via nvidia-smi / rocm-smi / lspci / sysfs / wmic. The "Auto" vendor option still works, Ollama will use whatever the driver picks.
+            No GPUs detected via nvidia-smi / rocm-smi / lspci / sysfs / wmic. The "自动" vendor option still works, Ollama will use whatever the driver picks.
           </Hinweis>
         )}
         {/* A85: what an empty list, or one holding only the processor's own
@@ -295,12 +295,12 @@ export function HardwareSettings() {
           ComfyUI never launches there. */}
       {!isMlxImageHost() && (
       <div className="pt-2 border-t border-white/[0.06]">
-        <div className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium mb-1">ComfyUI GPU (image / video)</div>
+        <div className="text-[0.7rem] text-gray-700 dark:text-gray-300 font-medium mb-1">ComfyUI GPU（图片 / 视频）</div>
         <div className="grid grid-cols-1 gap-1">
           {([
-            ['auto', 'Auto (recommended)', 'NVIDIA runs on the GPU. On an AMD, Intel Arc or other card LU checks whether your ComfyUI has a GPU-capable torch (ROCm, ZLUDA or Intel XPU) and uses it, otherwise falls back to CPU.'],
-            ['gpu', 'Force GPU', 'Never fall back to CPU. Use if you run a ComfyUI of your own whose GPU torch LU cannot detect. If your ComfyUI has no working GPU torch it will fail to start. The ComfyUI log then says why and what fixes it.'],
-            ['cpu', 'Force CPU', 'Always run image / video on the CPU. Slow but stable, useful if generation crashes your GPU by running out of VRAM.'],
+            ['auto', '自动（推荐）', 'NVIDIA 在 GPU 上运行。对于 AMD、Intel Arc 或其他显卡，LU 会检查你的 ComfyUI 是否带有支持 GPU 的 torch（ROCm、ZLUDA 或 Intel XPU）并使用它，否则回退到 CPU。'],
+            ['gpu', '强制 GPU', '绝不回退到 CPU。适用于你自建 ComfyUI 而 LU 无法检测其 GPU torch 的情况。若你的 ComfyUI 没有可用的 GPU torch，它将无法启动。ComfyUI 日志会说明原因和修复方法。'],
+            ['cpu', '强制 CPU', '始终在 CPU 上运行图像 / 视频。慢但稳定，适用于生成时显存不足导致 GPU 崩溃的情况。'],
           ] as const).map(([val, label, help]) => (
             <label key={val} className="flex items-start gap-2 cursor-pointer p-1.5 rounded hover:bg-white/[0.04] border border-transparent has-[input:checked]:border-white/10 has-[input:checked]:bg-white/[0.03]">
               <input
@@ -325,7 +325,7 @@ export function HardwareSettings() {
             processor there is a decision and not a failure. */}
         {torchPlan && (
           <div className="text-[0.55rem] text-gray-400 mt-1 leading-relaxed" data-testid="comfy-torch-plan">
-            <span className="text-gray-300">What LU installs on this machine:</span> {torchPlan.summary}
+            <span className="text-gray-300">LU 在此机器上安装的内容：</span> {torchPlan.summary}
           </div>
         )}
         <div className="text-[0.55rem] text-gray-500 mt-1 leading-relaxed">
@@ -351,11 +351,11 @@ export function HardwareSettings() {
                 className="px-2 py-1 rounded t-micro bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 transition-colors disabled:opacity-30 inline-flex items-center gap-1"
               >
                 <RotateCcw size={10} className={comfyRestart.busy ? 'animate-spin' : ''} />
-                {comfyRestart.busy ? 'Restarting ComfyUI' : 'Restart ComfyUI'}
+                {comfyRestart.busy ? '正在重启 ComfyUI' : '重启 ComfyUI'}
               </button>
             )}
             {comfyRestart.done && (
-              <p className="t-micro text-emerald-400">ComfyUI is starting again with the new mode.</p>
+              <p className="t-micro text-emerald-400">ComfyUI 正在以新模式重新启动。</p>
             )}
             {comfyRestart.error && (
               <p role="alert" className={`t-micro ${HINWEIS_TEXT.fehler}`}>{comfyRestart.error}</p>
@@ -369,12 +369,12 @@ export function HardwareSettings() {
           Mac: its image engine lets go of its model when the picture is out. */}
       {!isMlxImageHost() && (
       <div className="pt-2 border-t border-white/[0.06]" data-testid="free-after-render">
-        <div className="t-label text-gray-700 dark:text-gray-300 font-medium mb-1">After a render</div>
+        <div className="t-label text-gray-700 dark:text-gray-300 font-medium mb-1">渲染后</div>
         <div className="grid grid-cols-1 gap-1">
           {([
-            ['idle', 'Free memory after 5 minutes (recommended)', 'Renders in a row stay fast. When nothing renders for 5 minutes, the image and video models leave the graphics card and the RAM.'],
-            ['now', 'Free memory right away', 'The models leave the graphics card and the RAM a few seconds after each render. The next render loads them again, which can take a minute.'],
-            ['keep', 'Keep the models loaded', 'The fastest next render. The memory stays taken until ComfyUI stops.'],
+            ['idle', '5 分钟后释放内存（推荐）', '连续渲染可保持快速。5 分钟没有渲染时，图像和视频模型会离开显卡和内存。'],
+            ['now', '立即释放内存', '每次渲染几秒后模型会离开显卡和内存。下次渲染需要重新加载，可能要一分钟。'],
+            ['keep', '保持模型加载', '下次渲染最快。内存会一直被占用，直到 ComfyUI 停止。'],
           ] as const).map(([val, label, help]) => (
             <label key={val} className="flex items-start gap-2 cursor-pointer p-1.5 rounded hover:bg-white/[0.04] border border-transparent has-[input:checked]:border-white/10 has-[input:checked]:bg-white/[0.03]">
               <input

@@ -13,7 +13,7 @@
  *  1. mark html as the mobile shell and load the stylesheet
  *  2. platform seams: viewport, keyboard, lifecycle, text scale, safe areas
  *  3. theme before the first frame
- *  4. restore stores if the WebView lost them ("Restoring your chats")
+ *  4. restore stores if the WebView lost them ("正在恢复你的聊天")
  *  5. provider keys from the keychain, at most 3 s
  *  6. provider slots and Create pinned for a phone
  *  7. the saved navigation stack, then the seams of the logic layer

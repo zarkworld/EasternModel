@@ -151,7 +151,7 @@ export function DownloadBadge() {
             ? 'text-blue-400 hover:bg-blue-500/10'
             : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5'
         }`}
-        title="Downloads"
+        title="下载"
         data-downloads-active={totalActive}
       >
         <ArrowDownToLine size={14} />
@@ -209,7 +209,7 @@ export function DownloadBadge() {
             {/* Download list */}
             <div className="max-h-[300px] overflow-y-auto">
               {!hasAny && (
-                <p className="text-center text-[0.7rem] text-gray-500 py-6">No active downloads</p>
+                <p className="text-center text-[0.7rem] text-gray-500 py-6">暂无进行中的下载</p>
               )}
 
               {/* Text model downloads (Ollama) */}
@@ -223,18 +223,18 @@ export function DownloadBadge() {
                       <p className="text-[0.7rem] font-mono text-gray-700 dark:text-gray-300 truncate">{name}</p>
                       <div className="flex items-center gap-0.5 shrink-0">
                         {!state.complete && !state.paused && (
-                          <button onClick={() => pausePull(name)} className="p-0.5 rounded hover:bg-gray-500/15 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors" title="Pause"><Pause size={11} /></button>
+                          <button onClick={() => pausePull(name)} className="p-0.5 rounded hover:bg-gray-500/15 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors" title="暂停"><Pause size={11} /></button>
                         )}
                         {state.paused && (
-                          <button onClick={() => { pullModel(name).catch(() => { /* refused while Ollama is off (3.1.4); the row stays paused */ }) }} className="p-0.5 rounded hover:bg-green-500/20 text-gray-400 hover:text-green-400 transition-colors" title="Resume"><Play size={11} /></button>
+                          <button onClick={() => { pullModel(name).catch(() => { /* refused while Ollama is off (3.1.4); the row stays paused */ }) }} className="p-0.5 rounded hover:bg-green-500/20 text-gray-400 hover:text-green-400 transition-colors" title="继续"><Play size={11} /></button>
                         )}
-                        <button onClick={() => dismissPull(name)} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title="Dismiss"><X size={11} /></button>
+                        <button onClick={() => dismissPull(name)} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title="忽略"><X size={11} /></button>
                       </div>
                     </div>
                     {state.complete ? (
-                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">Complete</span></div>
+                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">完成</span></div>
                     ) : state.paused ? (
-                      <span className={`text-[0.65rem] ${HINWEIS_TEXT.ruhig}`}>Paused</span>
+                      <span className={`text-[0.65rem] ${HINWEIS_TEXT.ruhig}`}>已暂停</span>
                     ) : (
                       <>
                         <p className="text-[0.6rem] text-gray-500 mb-1 truncate">{state.progress.status}</p>
@@ -312,10 +312,10 @@ export function DownloadBadge() {
                       <p title={singleOwnName ? bundleName : undefined} className={`${isBundle || singleOwnName ? 'text-[0.7rem] font-medium' : 'text-[0.7rem] font-mono'} text-gray-700 dark:text-gray-300 truncate`}>{singleOwnName || bundleName}</p>
                       <div className="flex items-center gap-0.5 shrink-0">
                         {resumable.length > 0 && !anyActive && (
-                          <button onClick={() => resumable.forEach(f => useDownloadStore.getState().resume(f.id))} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title="Resume"><Play size={11} /></button>
+                          <button onClick={() => resumable.forEach(f => useDownloadStore.getState().resume(f.id))} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title="继续"><Play size={11} /></button>
                         )}
                         {retryable.length > 0 && (
-                          <button onClick={() => retryable.forEach(f => useDownloadStore.getState().retry(f.id))} className="p-0.5 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors" title="Retry failed"><RotateCcw size={11} /></button>
+                          <button onClick={() => retryable.forEach(f => useDownloadStore.getState().retry(f.id))} className="p-0.5 rounded hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors" title="重试失败项"><RotateCcw size={11} /></button>
                         )}
                         {settled ? (
                           <button
@@ -323,10 +323,10 @@ export function DownloadBadge() {
                               files.forEach(f => useDownloadStore.getState().dismiss(f.id))
                               useDownloadStore.getState().forgetCancelled(cancelled)
                             }}
-                            className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title={isBundle ? 'Dismiss all' : 'Dismiss'}
+                            className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title={isBundle ? '全部忽略' : '忽略'}
                           ><X size={11} /></button>
                         ) : (
-                          <button onClick={() => files.forEach(f => useDownloadStore.getState().cancel(f.id))} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title={files.length === 1 ? 'Cancel' : 'Cancel all'}><X size={11} /></button>
+                          <button onClick={() => files.forEach(f => useDownloadStore.getState().cancel(f.id))} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors" title={files.length === 1 ? '取消' : '全部取消'}><X size={11} /></button>
                         )}
                       </div>
                     </div>
@@ -342,13 +342,13 @@ export function DownloadBadge() {
                           {files.map(({ id, d }) => (
                             <div key={id} className="flex items-center justify-between t-micro text-gray-500">
                               <span className="truncate flex-1 font-mono">{d.filename || id}</span>
-                              <span className="shrink-0 ml-2 text-green-400">Done</span>
+                              <span className="shrink-0 ml-2 text-green-400">完成</span>
                             </div>
                           ))}
                           {cancelled.map((id) => (
                             <div key={id} className="flex items-center justify-between t-micro text-gray-500">
                               <span className="truncate flex-1 font-mono">{id}</span>
-                              <span className="shrink-0 ml-2">Cancelled</span>
+                              <span className="shrink-0 ml-2">已取消</span>
                             </div>
                           ))}
                         </div>}
@@ -358,7 +358,7 @@ export function DownloadBadge() {
                         {totalBytes > 0 && <ProgressBar progress={bundleProg} />}
                         <div className="flex items-center justify-between mt-0.5">
                           <p className="text-[0.55rem] text-gray-500 lu-hud-num">
-                            {totalBytes > 0 ? `${formatBytes(doneBytes)} / ${formatBytes(totalBytes)}` : 'Starting...'}
+                            {totalBytes > 0 ? `${formatBytes(doneBytes)} / ${formatBytes(totalBytes)}` : '启动中…'}
                             {bundleProg > 0 && <span className="ml-1.5 text-blue-400">{Math.round(bundleProg)}%</span>}
                             {bundleSpeed > 0 && <span className="ml-1.5 text-gray-400">{formatBytes(bundleSpeed)}/s</span>}
                             {etaText(doneBytes, totalBytes, bundleSpeed) && <span className="ml-1.5 text-gray-400">{etaText(doneBytes, totalBytes, bundleSpeed)}</span>}
@@ -368,10 +368,10 @@ export function DownloadBadge() {
                             <button
                               onClick={() => retryable.forEach(f => useDownloadStore.getState().retry(f.id))}
                               className="flex items-center gap-1 text-[0.55rem] text-red-400 hover:text-red-300 transition-colors"
-                              title="Retry failed downloads"
+                              title="重试失败的下载"
                             >
                               <RotateCcw size={9} />
-                              <span>Retry failed</span>
+                              <span>重试失败项</span>
                             </button>
                           )}
                         </div>
@@ -398,39 +398,39 @@ export function DownloadBadge() {
                               <div key={id} className="flex items-center justify-between text-[0.55rem] text-gray-500">
                                 <span className="truncate flex-1 font-mono">{d.filename || id}</span>
                                 <span className="shrink-0 ml-2 flex items-center gap-1 lu-hud-num">
-                                  {d.status === 'complete' ? <span className="text-green-400">Done</span>
+                                  {d.status === 'complete' ? <span className="text-green-400">完成</span>
                                     : d.status === 'error' && isPermanentDownloadError(d.error) ? (
-                                      <span className="text-red-400" title={d.error}>Unavailable</span>
+                                      <span className="text-red-400" title={d.error}>不可用</span>
                                     )
                                     : d.status === 'error' ? (
                                       <button
                                         onClick={() => useDownloadStore.getState().retry(id)}
                                         className="flex items-center gap-0.5 text-red-400 hover:text-red-300 transition-colors"
-                                        title={d.error || 'Download failed, click to retry'}
+                                        title={d.error || '下载失败，点击重试'}
                                       >
                                         <RotateCcw size={8} />
-                                        <span>Retry</span>
+                                        <span>重试</span>
                                       </button>
                                     )
                                     : d.status === 'paused' ? (
                                       <button
                                         onClick={() => useDownloadStore.getState().resume(id)}
                                         className={`flex items-center gap-0.5 ${HINWEIS_TEXT.ruhig} hover:text-gray-700 dark:hover:text-gray-200 transition-colors`}
-                                        title="Resume this download"
+                                        title="继续此下载"
                                       >
                                         <Play size={8} />
-                                        <span>Resume</span>
+                                        <span>继续</span>
                                       </button>
                                     )
                                     : d.total > 0 ? <>{d.status === 'waiting' && <span className="mr-1">{d.waitingFor || 'Other computer'}:</span>}{Math.round((d.progress / d.total) * 100)}%{d.speed > 0 && <span className="ml-1 text-gray-400">{formatBytes(d.speed)}/s</span>}</>
-                                    : d.status === 'connecting' ? ((d.resumedFrom ?? 0) > 0 || d.reconnecting ? 'Resuming' : 'Connecting') : '...'}
+                                    : d.status === 'connecting' ? ((d.resumedFrom ?? 0) > 0 || d.reconnecting ? 'Resuming' : '连接中') : '...'}
                                 </span>
                               </div>
                             ))}
                             {cancelled.map((id) => (
                               <div key={id} className="flex items-center justify-between t-micro text-gray-500">
                                 <span className="truncate flex-1 font-mono">{id}</span>
-                                <span className="shrink-0 ml-2">Cancelled</span>
+                                <span className="shrink-0 ml-2">已取消</span>
                               </div>
                             ))}
                           </div>
@@ -458,19 +458,19 @@ export function DownloadBadge() {
                           <button
                             onClick={() => void useInstallJobsStore.getState().cancel(job.id)}
                             className="p-0.5 rounded hover:bg-gray-500/15 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors shrink-0"
-                            title="Stop and clean up"
+                            title="停止并清理"
                             aria-label={`Stop ${job.label}`}
                             data-install-job-stop={job.id}
                           ><X size={11} /></button>
                         )
                       ) : (
-                        <button onClick={() => useInstallJobsStore.getState().dismiss(job.id)} className="p-0.5 rounded hover:bg-gray-500/15 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors shrink-0" title="Dismiss" aria-label={`Dismiss ${job.label}`}><X size={11} /></button>
+                        <button onClick={() => useInstallJobsStore.getState().dismiss(job.id)} className="p-0.5 rounded hover:bg-gray-500/15 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors shrink-0" title="忽略" aria-label={`Dismiss ${job.label}`}><X size={11} /></button>
                       )}
                     </div>
                     {job.status === 'complete' ? (
-                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">Complete</span></div>
+                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">完成</span></div>
                     ) : (
-                      <p className={`text-[0.6rem] break-words ${job.status === 'error' ? 'text-red-400' : 'text-gray-500'}`} title={job.phase}>{stopping ? 'Stopping…' : jobLine(job)}</p>
+                      <p className={`text-[0.6rem] break-words ${job.status === 'error' ? 'text-red-400' : 'text-gray-500'}`} title={job.phase}>{stopping ? '停止中…' : jobLine(job)}</p>
                     )}
                     {live && job.total > 0 && (
                       <div className="mt-1">
@@ -504,18 +504,18 @@ export function DownloadBadge() {
                         <button
                           onClick={() => { void useMlxInstallStore.getState().stop(mlxInstallLane(e.kind)).catch(() => {}) }}
                           className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors shrink-0"
-                          title="Stop"
+                          title="停止"
                           aria-label={`Stop installing ${e.label}`}
                           data-mlx-stop={e.kind}
                         ><X size={11} /></button>
                       ) : (
-                        <button onClick={() => useMlxInstallStore.getState().dismiss(e.kind)} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors shrink-0" title="Dismiss"><X size={11} /></button>
+                        <button onClick={() => useMlxInstallStore.getState().dismiss(e.kind)} className="p-0.5 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300 transition-colors shrink-0" title="忽略"><X size={11} /></button>
                       )}
                     </div>
                     {e.status === 'complete' ? (
-                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">Complete</span></div>
+                      <div className="flex items-center gap-1.5 text-green-400"><CheckCircle size={11} /><span className="text-[0.65rem]">完成</span></div>
                     ) : e.status === 'error' ? (
-                      <p className="text-[0.6rem] text-red-400 break-words whitespace-pre-line">{withInstallerOutput('The install did not finish.', e.error)}</p>
+                      <p className="text-[0.6rem] text-red-400 break-words whitespace-pre-line">{withInstallerOutput('安装未完成。', e.error)}</p>
                     ) : e.total > 0 ? (
                       <>
                         <ProgressBar progress={prog} />
@@ -528,7 +528,7 @@ export function DownloadBadge() {
                         {installResumeLine(e.status, e.resumed) && <p className={`t-micro ${HINWEIS_TEXT.ruhig} mt-0.5`} data-mlx-resume={e.kind}>{installResumeLine(e.status, e.resumed)}</p>}
                       </>
                     ) : (
-                      <p className="text-[0.6rem] text-gray-500 truncate">{e.lastLog || 'Preparing…'}</p>
+                      <p className="text-[0.6rem] text-gray-500 truncate">{e.lastLog || '准备中…'}</p>
                     )}
                   </div>
                 )
@@ -569,7 +569,7 @@ export function DownloadBadge() {
           await fetchModels().catch(() => {})
         }}
       />
-      <Modal open={!!revealError} onClose={() => setRevealError(null)} title="Could not open the folder">
+      <Modal open={!!revealError} onClose={() => setRevealError(null)} title="无法打开文件夹">
         <p className="t-micro text-red-500 dark:text-red-400 mb-3">{revealError}</p>
         <ModalActions><ModalButton variant="primary" onClick={() => setRevealError(null)}>OK</ModalButton></ModalActions>
       </Modal>

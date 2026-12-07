@@ -118,7 +118,7 @@ export function Page(props: PageProps) {
     <section className="m-screen" aria-label={title} data-testid={screen ? `m-${screen}-screen` : undefined} data-m-foot={foot.kind} data-m-nojump-kb={noJumpWithKeyboard ? '' : undefined} {...testProps(props)}>
       <header className="m-hdr">
         <div className="m-hdr-side">
-          {noBack ? null : <IconButton icon={ChevronLeft} label="Back" testid={pageControlId('m-page-back', page?.place)} onPress={onBack ?? (() => void navApi.back())} />}
+          {noBack ? null : <IconButton icon={ChevronLeft} label="返回" testid={pageControlId('m-page-back', page?.place)} onPress={onBack ?? (() => void navApi.back())} />}
         </div>
         <h1 className="m-hdr-title" tabIndex={-1} ref={titleRef} data-m-focus-title="">
           <span className="m-hdr-text">{hyphenated(title)}</span>
@@ -126,7 +126,7 @@ export function Page(props: PageProps) {
         </h1>
         <div className="m-hdr-side m-hdr-side--end">{actions}</div>
       </header>
-      {/* One box for all notice lines, so a short screen can cap its height (styles/components.css, "Room"). */}
+      {/* One box for all notice lines, so a short screen can cap its height (styles/components.css, "房间"). */}
       <div className="m-banners">
         {needsNetwork ? chrome.offlineBanner : null}
         {banner}
@@ -181,7 +181,7 @@ export function RootPage(props: RootPageProps) {
         </h1>
         {actions ? <div className="m-hdr-actions">{actions}</div> : null}
       </header>
-      {/* One box for all notice lines, so a short screen can cap its height (styles/components.css, "Room"). */}
+      {/* One box for all notice lines, so a short screen can cap its height (styles/components.css, "房间"). */}
       <div className="m-banners">
         {needsNetwork ? chrome.offlineBanner : null}
         {banner}

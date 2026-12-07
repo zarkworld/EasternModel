@@ -281,7 +281,7 @@ export function quantFitNote(
     return `${name}: LU picked ${resolution.quant ?? 'a smaller quant'} (${gb(resolution.totalBytes)} GB), so it fits ${where} with room for the context. ${resolution.fitSwap.from} (${gb(resolution.fitSwap.fromBytes)} GB) would not fit fully and would run partly on the CPU, much slower.`
   }
   if (resolution.overBudget) {
-    return `${name}: no quant of it fits fully in ${where}. LU fetches ${resolution.quant ?? 'the GGUF'} (${gb(resolution.totalBytes)} GB); it runs, partly on the CPU and much slower. A smaller model will be faster.`
+    return `${name}: no quant of it fits fully in ${where}. LU fetches ${resolution.quant ?? 'GGUF 文件'} (${gb(resolution.totalBytes)} GB); it runs, partly on the CPU and much slower. A smaller model will be faster.`
   }
   return null
 }
@@ -405,7 +405,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
   const laneOf = new Map<string, string>([
     ...getAudioBundles().map((b) => [b.name, 'Music'] as const),
     ...getLipsyncBundles().map((b) => [b.name, 'Lip sync'] as const),
-    ...getMotionBundles().map((b) => [b.name, 'Motion'] as const),
+    ...getMotionBundles().map((b) => [b.name, '动作'] as const),
   ])
   const bundles = isImage
     ? getImageBundles()
@@ -454,7 +454,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
     return vram > 20 // highend (open-ended)
   })
 
-  // "Better Categories": what the bundle is for, the lanes of Create.
+  // "更细的分类": what the bundle is for, the lanes of Create.
   const videoItems: VideoItem[] = vramFilteredBundles.map((bundle) => ({ bundle, lane: laneOf.get(bundle.name) }))
   const categorizedBundles: ModelBundle[] = isVideo
     ? filterByCategory(videoItems, VIDEO_CATEGORIES, categoryId).map((v) => v.bundle)
@@ -509,7 +509,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
     groupName: model.group || model.name,
     load: async () => {
       const dir = await luEngineDownloadDir()
-      if (!dir) throw new Error('Could not find the model folder of the LU Engine.')
+      if (!dir) throw new Error('未找到 LU 引擎的模型文件夹。')
       return chatModelCheckTargets(model, dir)
     },
   })
@@ -652,9 +652,9 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
       setInstallError(`${bundle.name}: ${err instanceof Error ? err.message : String(err)}`)
     }
     // One poll, so the rows of the downloads that did start are in the store
-    // before the card stops saying "Installing" on its own account. From here
+    // before the card stops saying "正在安装" on its own account. From here
     // the card shows what the rows say: nothing started (no space, no network,
-    // cancelled) is "Get" again at once, a failed file is "Retry". The loop
+    // cancelled) is "获取" again at once, a failed file is "Retry". The loop
     // that stood here waited for a running row and never ended without one.
     await dlStore.getState().refresh().catch(() => {})
     setInstallingBundle(null)
@@ -858,7 +858,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
         }
         await pullModel(model.ollamaModel)
       } catch (e) {
-        log.error('Ollama pull failed', { err: e })
+        log.error('Ollama 拉取失败', { err: e })
         setInstallError(formatPullError(model.name, e))
       }
       return
@@ -997,7 +997,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
       try {
         await pullModel(ref)
       } catch (e) {
-        log.error('Ollama HF pull failed', { err: e })
+        log.error('Ollama 从 Hugging Face 拉取失败', { err: e })
         setInstallError(formatPullError(model.name, e))
       }
       return
@@ -1061,7 +1061,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
           if (outcome === 'paused') {
             setInstallNotice(`Download paused, so the chat model was not switched. Resume ${f.filename} to finish it.`)
           } else if (outcome === 'cancelled') {
-            setInstallNotice('Download cancelled, so the chat model was not switched.')
+            setInstallNotice('下载已取消，聊天模型未切换。')
           }
           return
         }
@@ -1157,7 +1157,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
     const pick = <T,>(items: readonly T[], defs: readonly CategoryDef<T>[]) => {
       const counts = categoryCounts(items, defs)
       return [
-        { id: 'all', label: 'All', hint: 'Every model of this list', count: counts.all },
+        { id: 'all', label:'全部', hint:'此列表中的每个模型', count: counts.all },
         ...defs.map((d) => ({ id: d.id, label: d.label, hint: d.hint, count: counts[d.id] ?? 0 })),
       ]
     }
@@ -1243,11 +1243,11 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
           rows on Windows and Linux, one row on the Mac. */}
       <skin.FilterBar
         catalogue={(
-          <div className={SEGMENT_TRACK} role="group" aria-label="Catalogue">
+          <div className={SEGMENT_TRACK} role="group" aria-label="目录">
             <button
               onClick={() => setSubTab('mainstream')}
               aria-pressed={subTab === 'mainstream'}
-              title="Popular models with tool calling + vision"
+              title="支持工具调用 + 视觉的热门模型"
               className="lu-control"
             >
               <ShieldCheck size={ICON_SM} /> Mainstream
@@ -1255,7 +1255,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
             <button
               onClick={() => setSubTab('uncensored')}
               aria-pressed={subTab === 'uncensored'}
-              title="No filters, no limits"
+              title="无过滤，无限制"
               className="lu-control"
             >
               <Unlock size={ICON_SM} /> Unfiltered
@@ -1264,18 +1264,18 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
         )}
         // Size chips: same buckets as the old VRAM-tier filter, plain labels
         sizes={(isImage || isVideo || (isText && (uncensoredModels.length > 0 || mainstreamModels.length > 0))) && (
-          <div className={SEGMENT_TRACK} role="group" aria-label="Size">
+          <div className={SEGMENT_TRACK} role="group" aria-label="大小">
             {([
-              { key: 'all' as SizeTier, label: 'All', desc: '' },
+              { key: 'all' as SizeTier, label:'全部', desc: '' },
               ...(sharedMemory
                 // The whole pool is what the owner knows the Mac by; the share a
                 // model can take of it is the rule behind the filter.
-                ? (isText && chatFitGb && ramGb ? [{ key: 'fit' as SizeTier, label: 'Fits my Mac', desc: `${Math.round(ramGb)} GB` }] : [])
-                : (systemVRAM ? [{ key: 'fit' as SizeTier, label: 'Fits my PC', desc: `≤${systemVRAM} GB` }] : [])),
-              { key: 'ultra' as SizeTier, label: 'Tiny', desc: '≤4 GB' },
-              { key: 'light' as SizeTier, label: 'Small', desc: '4 to 10 GB' },
-              { key: 'middle' as SizeTier, label: 'Medium', desc: '10 to 20 GB' },
-              { key: 'highend' as SizeTier, label: 'Big', desc: '>20 GB' },
+                ? (isText && chatFitGb && ramGb ? [{ key: 'fit' as SizeTier, label:'适合我的 Mac', desc: `${Math.round(ramGb)} GB` }] : [])
+                : (systemVRAM ? [{ key: 'fit' as SizeTier, label:'适配我的电脑', desc: `≤${systemVRAM} GB` }] : [])),
+              { key: 'ultra' as SizeTier, label:'极小', desc: '≤4 GB' },
+              { key: 'light' as SizeTier, label:'小', desc: '4 到 10 GB' },
+              { key: 'middle' as SizeTier, label:'中', desc: '10 到 20 GB' },
+              { key: 'highend' as SizeTier, label:'大', desc: '>20 GB' },
             ]).map(tier => (
               <button
                 key={tier.key}
@@ -1291,7 +1291,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
         )}
         categories={shownCategoryChips.length > 1 && (
           <div className="flex items-center gap-2 flex-wrap" data-testid="discover-categories">
-            <div className={SEGMENT_TRACK} role="group" aria-label="Category">
+            <div className={SEGMENT_TRACK} role="group" aria-label="类别">
               {shownCategoryChips.map((c) => (
                 <button
                   key={c.id}
@@ -1312,7 +1312,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                 value={sortChoices.some((o) => o.id === sortId) ? sortId : 'recommended'}
                 onChange={(e) => setSortId(e.target.value)}
                 className="lu-control"
-                aria-label="Sort models"
+                aria-label="模型排序"
                 data-testid="discover-sort"
               >
                 {sortChoices.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -1342,7 +1342,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
               Back to {targetName(followTarget)}
             </button>
           ) : (
-            <button className="lu-control" onClick={() => setTargetChoice('builtin')} data-testid="discover-target-builtin" title={NEURONS_ENABLED ? 'The Neuron tweaker and the LU Engine only use files in the LU Engine. Your chat model stays as it is.' : 'The LU Engine only uses files in the LU Engine. Your chat model stays as it is.'}>
+            <button className="lu-control" onClick={() => setTargetChoice('builtin')} data-testid="discover-target-builtin" title={NEURONS_ENABLED ? '神经元调节器和 LU 引擎只使用 LU 引擎中的文件。你的聊天模型保持不变。' : 'LU 引擎只使用 LU 引擎中的文件。你的聊天模型保持不变。'}>
               Send to LU Engine instead
             </button>
           ))}
@@ -1368,7 +1368,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
           <button
             onClick={() => setInstallNotice(null)}
             className="lu-control lu-control--icon shrink-0"
-            aria-label="Dismiss this notice"
+            aria-label="忽略此通知"
           >
             <X size={ICON_SM} />
           </button>
@@ -1420,8 +1420,8 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
       {(isImage || isVideo) && (
         <CivitaiSearchPanel
           modelType="Checkpoint"
-          title="Search CivitAI"
-          placeholder="e.g. flux, sdxl realistic, anime..."
+          title="搜索 CivitAI"
+          placeholder="例如 flux、sdxl realistic、anime..."
         />
       )}
 
@@ -1474,12 +1474,12 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
         <>
           {/* Start here — derived picks for the active tab */}
           {topPicks.length >= 2 && (
-            <div className={skin.cls.group} role="region" aria-label="Start here">
+            <div className={skin.cls.group} role="region" aria-label="从这里开始">
               <skin.Head
                 place="start-here"
                 Icon={Sparkles}
-                title="Start here"
-                note={sharedMemory ? 'picked for this Mac' : 'picked for your PC'}
+                title="从这里开始"
+                note={sharedMemory ? '为此 Mac 精选' : '为你的电脑精选'}
               />
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
                 {topPicks.map((g, i) => renderTile(g, i, true))}
@@ -1503,7 +1503,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
               )
             })}
             {activeTextModels.length > 0 && textGroups.length === 0 && (
-              <p className={skin.cls.searchEmpty}>No models of this category here. Pick All, or the other catalogue.</p>
+              <p className={skin.cls.searchEmpty}>此处没有该类别的模型。请选择全部或其他目录。</p>
             )}
             {activeTextModels.length === 0 && (
               <p className={skin.cls.searchEmpty}>
@@ -1541,16 +1541,16 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
             ))
             return (
               <div className={`${skin.cls.group} mt-6`} data-testid="hf-results">
-                <skin.Head place="hf-results" Icon={Search} title={wantsOriginal ? 'Original models on Hugging Face' : 'HuggingFace results'} />
+                <skin.Head place="hf-results" Icon={Search} title={wantsOriginal ? 'Hugging Face 上的原始模型' : 'Hugging Face 结果'} />
                 {wantsOriginal && originals.length === 0 && (
-                  <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-2`}>No original of this model in the results. Try a shorter search.</p>
+                  <p className={`t-body ${HINWEIS_TEXT.ruhig} mb-2`}>结果中没有此模型的原始版本。请尝试更短的搜索词。</p>
                 )}
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5" data-testid="hf-results-originals">
                   {tiles(originals)}
                 </div>
                 {changed.length > 0 && (
                   <div className="mt-5" data-testid="hf-results-changed">
-                    <p className="t-label text-gray-300 mb-0.5">Changed by others, not the original</p>
+                    <p className="t-label text-gray-300 mb-0.5">由他人修改，非原始版本</p>
                     <p className={`t-micro ${HINWEIS_TEXT.ruhig} mb-2`}>Uncensored, merged or fine-tuned versions.{NEURONS_ENABLED && ' Neuron sliders work best on the originals above.'}</p>
                     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
                       {tiles(changed)}
@@ -1564,7 +1564,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
       ) : null}
 
       {!loading && !(isText && hfSearchError) && filteredBundles.length === 0 && filteredUncensored.length === 0 && filteredMainstream.length === 0 && (
-        <p className={skin.cls.searchEmpty}>No models found</p>
+        <p className={skin.cls.searchEmpty}>未找到模型</p>
       )}
 
       {/* Details modal — the full catalog description, tags and links */}
@@ -1598,7 +1598,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                   <span className="block t-micro text-gray-500 dark:text-gray-400">
                     {wantsImagePart(infoModel)
                       ? `The download is ${downloadSizeGB(infoModel.sizeGB, infoImagePart.sizeBytes, true) ?? '?'} GB in total. With it the model can look at pictures and at the screen.`
-                      : 'Without it the model answers text only. You can add it later under Installed.'}
+                      : '没有它，模型只能回答文本。稍后可在「已安装」中添加。'}
                   </span>
                 </span>
               </label>
@@ -1613,9 +1613,9 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                 ) : fileChoices.loading ? (
                   <p className="t-micro text-gray-500 dark:text-gray-400">Reading the files of {fileChoices.repoId}…</p>
                 ) : !fileChoices.list ? (
-                  <p className="t-micro text-gray-500 dark:text-gray-400">Hugging Face did not answer, so the files cannot be listed now. Try again in a moment.</p>
+                  <p className="t-micro text-gray-500 dark:text-gray-400">Hugging Face 未响应，暂时无法列出文件。请稍后重试。</p>
                 ) : fileChoices.list.length === 0 ? (
-                  <p className="t-micro text-gray-500 dark:text-gray-400">This repository has no GGUF file.</p>
+                  <p className="t-micro text-gray-500 dark:text-gray-400">此仓库没有 GGUF 文件。</p>
                 ) : (
                   <>
                     <p className="t-micro text-gray-500 dark:text-gray-400">
@@ -1643,14 +1643,14 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                             <button
                               className="lu-control shrink-0"
                               disabled={c.incomplete}
-                              title={c.incomplete ? 'Not every part is uploaded yet, so this file cannot load.' : `Download ${c.filename}`}
+                              title={c.incomplete ? '尚未上传完所有分片，因此此文件无法加载。' : `Download ${c.filename}`}
                               onClick={() => {
                                 const picked = discoverModelForChoice(infoModel, fileChoices.repoId, c)
                                 setInfoModel(null)
                                 void handleTextDownload(picked)
                               }}
                             >
-                              {c.incomplete ? 'Incomplete' : 'Get'}
+                              {c.incomplete ? 'Incomplete' : '获取'}
                             </button>
                           </div>
                         )
@@ -1699,14 +1699,14 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
           onConfirm={(model) => {
             clearHfLink()
             handleTextDownload(model, { confirmed: true }).catch((e) => {
-              log.error('Hugging Face link download failed', { err: e })
+              log.error('Hugging Face 链接下载失败', { err: e })
               setInstallError(`Download failed: ${e instanceof Error ? e.message : String(e)}`)
             })
           }}
         />
       )}
 
-      <Modal open={!!confirmDownload} onClose={() => setConfirmDownload(null)} title="Download split model">
+      <Modal open={!!confirmDownload} onClose={() => setConfirmDownload(null)} title="下载拆分模型">
         {confirmDownload && (
           <div className="space-y-3">
             <p className="text-[12px] text-gray-700 dark:text-gray-200">
@@ -1715,7 +1715,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
               totalling <span className="font-semibold text-gray-900 dark:text-white">{confirmDownload.totalGB} GB</span>.
             </p>
             <p className="text-[0.7rem] text-gray-500">
-              All parts must download into one folder to load as a single model. Make sure you have the disk space, and the {sharedMemory ? 'memory' : 'RAM/VRAM'} to actually run it.
+              All parts must download into one folder to load as a single model. Make sure you have the disk space, and the {sharedMemory ? 'memory' : '内存/显存'} to actually run it.
             </p>
             {/* Beide Saetze standen in Gelb, also in der Farbe, mit der die
                 App bis heute alles zwischen „gut" und „kaputt" markiert hat.
@@ -1726,7 +1726,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                 Saetze darueber, damit der Absatz eine Stimme behaelt. */}
             {confirmDownload.totalGB > 60 && (
               <p className={`text-[0.7rem] ${HINWEIS_TEXT.ruhig}`}>
-                That is very large for a local model. {sharedMemory ? "Most Macs can't run it." : "Most consumer GPUs can't run it."}
+                That is very large for a local model. {sharedMemory ? "大多数 Mac 跑不动。" : "大多数消费级 GPU 跑不动。"}
               </p>
             )}
             {confirmDownload.note && (

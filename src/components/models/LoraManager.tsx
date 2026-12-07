@@ -119,22 +119,22 @@ export function LoraRowActions({ row, onEdit, onToggleHidden, onReveal, buttonCl
   return (
     <>
       {onEdit && (
-        <button onClick={() => onEdit(row.name)} title="Rename and note" aria-label={`Rename ${row.name}`} className={buttonClass}>
+        <button onClick={() => onEdit(row.name)} title="重命名并备注" aria-label={`Rename ${row.name}`} className={buttonClass}>
           <Pencil size={iconSize} />
         </button>
       )}
       {onToggleHidden && (
         <button
           onClick={() => onToggleHidden(row.name)}
-          title={row.hidden ? 'Show it in the LoRA stack of Create again' : 'Hide it from the LoRA stack of Create. The file stays.'}
-          aria-label={`${row.hidden ? 'Show' : 'Hide'} ${row.name}`}
+          title={row.hidden ? '在「创作」的 LoRA 列表中重新显示' : '从「创作」的 LoRA 列表中隐藏。文件仍保留。'}
+          aria-label={`${row.hidden ? '显示' : '隐藏'} ${row.name}`}
           className={buttonClass}
         >
           {row.hidden ? <Eye size={iconSize} /> : <EyeOff size={iconSize} />}
         </button>
       )}
       {onReveal && (
-        <button onClick={() => onReveal(row.name)} title="Show the file in its folder" aria-label={`Show ${row.name} in its folder`} className={buttonClass}>
+        <button onClick={() => onReveal(row.name)} title="在文件夹中显示文件" aria-label={`Show ${row.name} in its folder`} className={buttonClass}>
           <FolderOpen size={iconSize} />
         </button>
       )}
@@ -156,8 +156,8 @@ export function ShowHiddenLoras({ count, show, onShow, className }: { count?: nu
 /** The one sentence that says where a downloaded LoRA is actually used. The
  *  three names are the labels Create really shows: the drawer is titled
  *  "Advanced settings" (AdvancedDrawer.tsx), the group inside it "Expert" and
- *  the list "LoRA stack" (ParamGroups.tsx). */
-export const LORA_USE_HINT = 'Use them in Create, Advanced settings, Expert, LoRA stack.'
+ *  the list "LoRA 堆叠" (ParamGroups.tsx). */
+export const LORA_USE_HINT = '在 创作 > 高级设置 > 专家 > LoRA 列表 中使用。'
 
 export function LoraManager({ rows, total, searchQuery, onDelete, onInfo, onGetNew, onEdit, onToggleHidden, onReveal, hiddenCount, showHidden, onShowHidden }: LoraManagerProps) {
   const rowMenu = useLoraRowMenu({ onDelete, onInfo, onEdit, onReveal })
@@ -165,7 +165,7 @@ export function LoraManager({ rows, total, searchQuery, onDelete, onInfo, onGetN
     return (
       <ModelEmptyState
         icon={<Layers size={28} />}
-        title="No LoRAs installed yet"
+        title="尚未安装 LoRA"
         action={(
           <button onClick={onGetNew} className="lu-primary lu-control">
             <Layers size={ICON_SM} /> Get new LoRAs
@@ -179,7 +179,7 @@ export function LoraManager({ rows, total, searchQuery, onDelete, onInfo, onGetN
 
   return (
     <section className="space-y-2">
-      <SectionHead level="h2" icon={<Layers size={ICON_SM} />} title="Installed LoRAs" count={rows.length} />
+      <SectionHead level="h2" icon={<Layers size={ICON_SM} />} title="已安装的 LoRA" count={rows.length} />
       <div className="flex items-center gap-3">
         <p className="t-micro text-gray-500 dark:text-gray-400 flex-1">{LORA_USE_HINT}</p>
         <ShowHiddenLoras count={hiddenCount} show={showHidden} onShow={onShowHidden} className="t-micro text-gray-500 dark:text-gray-400" />
@@ -223,7 +223,7 @@ export function LoraManager({ rows, total, searchQuery, onDelete, onInfo, onGetN
               {onInfo && (
                 <button
                   onClick={() => onInfo(row.name)}
-                  title="Details"
+                  title="详情"
                   aria-label={`Details of ${row.name}`}
                   className="lu-control lu-control--icon lu-control--outline shrink-0"
                 >
@@ -232,7 +232,7 @@ export function LoraManager({ rows, total, searchQuery, onDelete, onInfo, onGetN
               )}
               <button
                 onClick={() => onDelete(row.name)}
-                title="Delete"
+                title="删除"
                 aria-label={`Delete ${row.name}`}
                 className="lu-control lu-control--icon lu-control--outline shrink-0"
               >

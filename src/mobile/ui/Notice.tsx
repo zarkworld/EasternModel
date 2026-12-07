@@ -57,7 +57,7 @@ export interface BannerProps extends Testable {
   children: ReactNode
   variant?: 'info' | 'warn' | 'error'
   icon?: IconType
-  /** One button at the end: the next step ("Load again"). */
+  /** One button at the end: the next step ("重新加载"). */
   action?: BannerAction
   /** Up to two buttons: the next step and the way out ("Open chat", "Dismiss"). They move under the text when the line is full. */
   actions?: readonly BannerAction[]

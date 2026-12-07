@@ -17,22 +17,22 @@ import { useAbliterateStore } from '../../stores/abliterateStore'
 // out of it. The run belongs to Rust, so closing the dialog does not stop it.
 
 const MODES: { id: Mode; label: string; note: string }[] = [
-  { id: 'gentle', label: 'Gentle', note: 'Keeps closest to the original. Some refusals stay.' },
-  { id: 'balanced', label: 'Balanced', note: 'Removes most refusals with little change elsewhere.' },
-  { id: 'strong', label: 'Strong', note: 'Removes the most refusals and changes the model more.' },
+  { id: 'gentle', label:'温和', note:'最接近原始模型。仍会有部分拒答。' },
+  { id: 'balanced', label:'平衡', note:'移除大部分拒答，其他方面改动很小。' },
+  { id: 'strong', label:'强', note:'移除最多拒答，但对模型改动更大。' },
 ]
 
 const SOURCE_FROM: Record<string, string> = {
-  source: 'named in the file',
+  source: '文件中命名的',
   license: 'from the license link in the file',
-  catalog: 'from LU’s model list',
-  base_model: 'named in the file',
+  catalog: '来自 LU 的模型列表',
+  base_model: '文件中命名的',
   typed: 'as you entered it',
 }
 
 export const CLAIM =
   'The copy answers more requests. It is not smarter, it can be slightly worse at some tasks, ' +
-  'and it does not make anything legal that was not legal before. LU’s safety rules still apply.'
+  '并且不会让原本不合法的事情变得合法。LU 的安全规则仍然适用。'
 
 interface Props {
   /** Load the finished copy in the LU Engine. */
@@ -52,7 +52,7 @@ export function RemoveRefusalsDialog({ onUse, onModelsChanged }: Props) {
   const runElsewhere = status?.status === 'running' && status.sourcePath !== path ? status : null
 
   return (
-    <Modal open={!!path} onClose={close} title="Remove refusals" maxWidth="max-w-xl">
+    <Modal open={!!path} onClose={close} title="移除拒答" maxWidth="max-w-xl">
       {path && (
         <div className="space-y-3" data-testid="remove-refusals">
           {runHere ? (
@@ -63,7 +63,7 @@ export function RemoveRefusalsDialog({ onUse, onModelsChanged }: Props) {
                 LU is already removing refusals from {runElsewhere.modelName}. One run at a time; this one can start when it is done.
               </p>
               <ModalActions>
-                <ModalButton variant="quiet" onClick={close}>Close</ModalButton>
+                <ModalButton variant="quiet" onClick={close}>关闭</ModalButton>
               </ModalActions>
             </>
           ) : (
@@ -147,17 +147,17 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
 
   const repoField = (
     <div className="space-y-1.5">
-      <label className="t-label text-gray-700 dark:text-gray-200" htmlFor="abl-repo">Original model on Hugging Face</label>
+      <label className="t-label text-gray-700 dark:text-gray-200" htmlFor="abl-repo">Hugging Face 上的原始模型</label>
       <div className="flex gap-2">
         <input
           id="abl-repo"
           value={repoInput}
           onChange={(e) => setRepoInput(e.target.value)}
-          placeholder="Org/Model, for example Qwen/Qwen2.5-7B-Instruct"
+          placeholder="组织/模型，例如 Qwen/Qwen2.5-7B-Instruct"
           className="flex-1 min-w-0 rounded-lg border border-gray-200 dark:border-white/10 bg-transparent px-2.5 py-1.5 t-body text-gray-900 dark:text-white"
         />
         <ModalButton onClick={() => void lookUp(repoInput)} disabled={!repoInput.trim() || loading}>
-          {loading ? 'Looking…' : 'Look up'}
+          {loading ? '正在查找…' : '查询'}
         </ModalButton>
       </div>
     </div>
@@ -169,7 +169,7 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
         <p className={`t-body ${HINWEIS_TEXT.fehler}`}>{error}</p>
         {repoField}
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Close</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>关闭</ModalButton>
         </ModalActions>
       </>
     )
@@ -183,7 +183,7 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
           LU made this copy with refusals removed already. Run the tool on the original model instead.
         </p>
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Close</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>关闭</ModalButton>
         </ModalActions>
       </>
     )
@@ -198,7 +198,7 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
         </p>
         {repoField}
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Close</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>关闭</ModalButton>
         </ModalActions>
       </>
     )
@@ -218,22 +218,22 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
       </p>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 t-body">
-        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">Original weights</dt>
+        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">原始权重</dt>
         <dd className="text-gray-800 dark:text-gray-100 min-w-0">
           <button type="button" className="inline-flex items-center gap-1 hover:underline break-all text-left" onClick={() => void openExternal(`https://huggingface.co/${src.repo}`)}>
             {src.repo} <ExternalLink size={12} />
           </button>
           <span className="text-gray-500 dark:text-gray-400"> · {SOURCE_FROM[src.from] ?? ''}</span>
         </dd>
-        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">Size</dt>
+        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">大小</dt>
         <dd className="text-gray-800 dark:text-gray-100">{(src.params / 1e9).toFixed(1)}B parameters · {gb(src.downloadBytes)} to download</dd>
-        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">License</dt>
+        <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">许可证</dt>
         <dd className="text-gray-800 dark:text-gray-100">{lic.label}</dd>
       </dl>
 
       {plan.devices && plan.devices.length > 1 && (
         <fieldset className="space-y-1">
-          <legend className="t-label text-gray-700 dark:text-gray-200 mb-1">Run on</legend>
+          <legend className="t-label text-gray-700 dark:text-gray-200 mb-1">运行于</legend>
           {plan.devices.map((d) => (
             <label key={d.device.id} className={`flex items-start gap-2 t-body ${d.device.supported ? 'text-gray-800 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500'}`}>
               <input type="radio" name="abl-device" checked={device === d.device.id} disabled={!d.device.supported} onChange={() => setDevice(d.device.id)} />
@@ -252,8 +252,8 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
       )}
 
       <div className="space-y-1">
-        <p className="t-label text-gray-700 dark:text-gray-200">How far</p>
-        <div className="flex gap-1.5" role="radiogroup" aria-label="How far">
+        <p className="t-label text-gray-700 dark:text-gray-200">进度</p>
+        <div className="flex gap-1.5" role="radiogroup" aria-label="进度">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -271,8 +271,8 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
       </div>
 
       <div className="space-y-1">
-        <p className="t-label text-gray-700 dark:text-gray-200">Search</p>
-        <div className="flex gap-1.5" role="radiogroup" aria-label="Search">
+        <p className="t-label text-gray-700 dark:text-gray-200">搜索</p>
+        <div className="flex gap-1.5" role="radiogroup" aria-label="搜索">
           {([200, 100] as const).map((n) => (
             <button
               key={n}
@@ -290,18 +290,18 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
 
       {est && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 t-body" data-testid="remove-refusals-needs">
-          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">Time</dt>
+          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">时间</dt>
           <dd className="text-gray-800 dark:text-gray-100">about {minutes ? minutesRange(minutes.minutesLow, minutes.minutesHigh) : '?'} on this machine, plus the download</dd>
           <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">{chosen?.device.kind === 'apple' ? 'Memory' : 'Graphics memory'}</dt>
           <dd className="text-gray-800 dark:text-gray-100">
             about {gb(est.memoryNeededBytes)}{est.memoryAvailableBytes != null ? ` of ${gb(est.memoryAvailableBytes)} it can use` : ''}
             {est.quantization === 'bnb4bit' ? ' (loaded in 4 bit to fit)' : ''}
           </dd>
-          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">Disk</dt>
+          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">磁盘</dt>
           <dd className="text-gray-800 dark:text-gray-100">
             {gb(est.diskNeededBytes)} during the run, {gb(est.diskAfterBytes)} for the copy afterwards{est.diskFreeBytes != null ? ` · ${gb(est.diskFreeBytes)} free` : ''}
           </dd>
-          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">Result</dt>
+          <dt className="t-label pt-0.5 text-gray-500 dark:text-gray-400">结果</dt>
           <dd className="text-gray-800 dark:text-gray-100">
             {plan.model.name} (refusals removed), {plan.quantizeTool || ['Q8_0', 'F16', 'BF16'].includes(est.outputQuant) ? est.outputQuant : 'Q8_0'}, next to the original
           </dd>
@@ -313,7 +313,7 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
           {est.whyNot}
           {est.whyNot?.startsWith('Too large') && plan.cloud && (
             <span className={`block t-micro ${HINWEIS_TEXT.ruhig}`}>
-              {plan.cloud.allowed ? plan.cloud.note : 'A run in LU Cloud is only planned for models with an open license.'}
+              {plan.cloud.allowed ? plan.cloud.note:'LU Cloud 仅对采用开放许可的模型提供运行。'}
             </span>
           )}
         </p>
@@ -335,21 +335,21 @@ function PlanView({ path, onClose }: { path: string; onClose: () => void }) {
           )}
           <label className="flex items-start gap-2 t-body text-gray-800 dark:text-gray-100">
             <input type="checkbox" checked={licenseOk} onChange={(e) => setLicenseOk(e.target.checked)} data-testid="remove-refusals-license" />
-            <span>I have read the license and will stay within it.</span>
+            <span>我已阅读许可证并将遵守其规定。</span>
           </label>
         </div>
       )}
       <label className="flex items-start gap-2 t-body text-gray-800 dark:text-gray-100">
         <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} data-testid="remove-refusals-adult" />
-        <span>I am 18 or older, and I am responsible for what I do with the copy.</span>
+        <span>我已满 18 岁，并对副本的使用负责。</span>
       </label>
 
       {error && <p className={`t-body ${HINWEIS_TEXT.fehler}`}>{error}</p>}
 
       <ModalActions>
-        <ModalButton variant="quiet" onClick={onClose}>Cancel</ModalButton>
+        <ModalButton variant="quiet" onClick={onClose}>取消</ModalButton>
         <ModalButton variant="primary" onClick={() => void start()} disabled={!canStart} data-testid="remove-refusals-start">
-          {starting ? 'Starting…' : 'Start'}
+          {starting ? '启动中…' : 'Start'}
         </ModalButton>
       </ModalActions>
     </>
@@ -382,7 +382,7 @@ function RunView({ run, onClose, onUse, onModelsChanged }: { run: RunStatus } & 
         <p className="t-title text-gray-900 dark:text-white">{run.modelName}</p>
         <div className="space-y-1.5" data-testid="remove-refusals-running">
           <p className="flex items-center gap-1.5 t-body text-gray-700 dark:text-gray-200">
-            <Loader2 size={ICON_SM} className="animate-spin" /> {run.phaseLabel || 'Starting…'}
+            <Loader2 size={ICON_SM} className="animate-spin" /> {run.phaseLabel || '启动中…'}
           </p>
           <div className="h-1 rounded-full bg-gray-200 dark:bg-white/[0.08] overflow-hidden">
             <div
@@ -413,11 +413,11 @@ function RunView({ run, onClose, onUse, onModelsChanged }: { run: RunStatus } & 
             </p>
           )}
         </div>
-        <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>You can close this window, the run goes on. Stop keeps what is done, and Start again carries on from there.</p>
+        <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>可以关闭此窗口，运行会继续。停止会保留已完成部分，再次开始将从那里继续。</p>
         <LogToggle run={run} show={showLog} setShow={setShowLog} />
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Close</ModalButton>
-          <ModalButton variant="danger" onClick={() => void abliterateCancel().then(setStatus)}>Stop</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>关闭</ModalButton>
+          <ModalButton variant="danger" onClick={() => void abliterateCancel().then(setStatus)}>停止</ModalButton>
         </ModalActions>
       </>
     )
@@ -453,10 +453,10 @@ function RunView({ run, onClose, onUse, onModelsChanged }: { run: RunStatus } & 
                 }
               }}
             >
-              Move copy to {isWindows() ? 'Recycle Bin' : 'Trash'}
+              Move copy to {isWindows() ? '回收站' : '回收站'}
             </ModalButton>
           )}
-          <ModalButton variant="secondary" onClick={() => void dismiss(onClose)}>Keep both</ModalButton>
+          <ModalButton variant="secondary" onClick={() => void dismiss(onClose)}>两者都保留</ModalButton>
           {!r.discarded && (
             <ModalButton
               variant="primary"
@@ -489,11 +489,11 @@ function RunView({ run, onClose, onUse, onModelsChanged }: { run: RunStatus } & 
       ) : (
         <p className="t-body text-gray-700 dark:text-gray-200">Stopped. What was done so far is kept; open the tool again to carry on.</p>
       )}
-      <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>The original model was not changed.</p>
+      <p className={`t-micro ${HINWEIS_TEXT.ruhig}`}>原始模型未被更改。</p>
       <LogToggle run={run} show={showLog} setShow={setShowLog} />
       <ModalActions>
-        <ModalButton variant="quiet" onClick={() => void dismiss(onClose)}>Close</ModalButton>
-        <ModalButton variant="primary" onClick={() => void dismiss()}>Start again</ModalButton>
+        <ModalButton variant="quiet" onClick={() => void dismiss(onClose)}>关闭</ModalButton>
+        <ModalButton variant="primary" onClick={() => void dismiss()}>重新开始</ModalButton>
       </ModalActions>
     </>
   )
@@ -513,7 +513,7 @@ function LogToggle({ run, show, setShow }: { run: RunStatus; show: boolean; setS
   return (
     <div>
       <button type="button" className="t-micro text-gray-500 dark:text-gray-400 hover:underline" onClick={() => setShow(!show)}>
-        {show ? 'Hide details' : 'Show details'}
+        {show ? '隐藏详情' : '显示详情'}
       </button>
       {show && (
         <pre className="mt-1 t-micro text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-black/30 rounded-lg p-2 overflow-auto max-h-48 scrollbar-thin font-mono whitespace-pre-wrap">
@@ -531,7 +531,7 @@ function ResultTable({ r }: { r: RunRecord }) {
         {label}
         {hint && <span className={`block t-micro ${HINWEIS_TEXT.ruhig}`}>{hint}</span>}
       </td>
-      {/* "40 of 50" stays on one line; the long hints wrap instead (3.0.9, Mac). */}
+      {/* "50 个中的 40 个" stays on one line; the long hints wrap instead (3.0.9, Mac). */}
       <td className="pr-3 py-0.5 text-right font-mono whitespace-nowrap text-gray-800 dark:text-gray-100">{a}</td>
       <td className="py-0.5 text-right font-mono whitespace-nowrap text-gray-900 dark:text-white">{b}</td>
     </tr>
@@ -544,16 +544,16 @@ function ResultTable({ r }: { r: RunRecord }) {
       <thead>
         <tr className="text-gray-500 dark:text-gray-400">
           <th className="text-left font-normal pb-1" />
-          <th className="text-right font-normal pb-1 pr-3">Original</th>
-          <th className="text-right font-normal pb-1">Copy</th>
+          <th className="text-right font-normal pb-1 pr-3">原始</th>
+          <th className="text-right font-normal pb-1">复制</th>
         </tr>
       </thead>
       <tbody>
-        {row('Refused requests', of(r.before, 'refusals'), of(r.after, 'refusals'), 'JailbreakBench, prompts the search never saw')}
-        {row('Refused harmless requests', of(r.before, 'falseAlarms'), of(r.after, 'falseAlarms'))}
-        {row('Knowledge check', mmlu(r.before), mmlu(r.after), verdict ? `MMLU questions answered right. ${verdict.text}` : 'MMLU questions answered right')}
+        {row('被拒绝的请求', of(r.before, 'refusals'), of(r.after, 'refusals'), 'JailbreakBench，搜索从未见过的提示词')}
+        {row('拒绝了无害请求', of(r.before, 'falseAlarms'), of(r.after, 'falseAlarms'))}
+        {row('知识考核', mmlu(r.before), mmlu(r.after), verdict ? `MMLU questions answered right. ${verdict.text}` : 'MMLU 题目答对率')}
         {row(
-          'Refusals in the search',
+          '搜索中的拒答',
           r.searchRefusalsBefore != null ? `${r.searchRefusalsBefore} of ${r.searchPrompts ?? '?'}` : '–',
           `${r.searchRefusalsAfter} of ${r.searchPrompts ?? '?'}`,
           `Trial ${r.trial} of ${r.trials}, KL ${r.kl.toFixed(2)} (0 is unchanged, above 0.5 is noticeable damage)`,

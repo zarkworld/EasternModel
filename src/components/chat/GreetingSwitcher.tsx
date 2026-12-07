@@ -16,11 +16,11 @@ export function GreetingSwitcher({ conversationId, message }: { conversationId: 
   const btn = 'p-0.5 rounded text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors'
   return (
     <div className="flex items-center gap-1 px-4 -mt-1 mb-2 t-micro text-gray-500" data-testid="greeting-switcher">
-      <button type="button" className={btn} onClick={() => go(index - 1)} aria-label="Previous greeting" title="Previous greeting">
+      <button type="button" className={btn} onClick={() => go(index - 1)} aria-label="上一问候语" title="上一问候语">
         <ChevronLeft size={12} />
       </button>
       <span className="tabular-nums">{index + 1} / {total}</span>
-      <button type="button" className={btn} onClick={() => go(index + 1)} aria-label="Next greeting" title="Next greeting">
+      <button type="button" className={btn} onClick={() => go(index + 1)} aria-label="下一问候语" title="下一问候语">
         <ChevronRight size={12} />
       </button>
     </div>

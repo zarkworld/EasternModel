@@ -117,9 +117,9 @@ function enqueue<T>(queue: keyof typeof queues, job: () => Promise<T>): Promise<
 }
 
 async function prepareStored<T extends { data: string; mimeType: string }>(image: T, maxEdge: number | undefined, cancelled: () => boolean): Promise<T> {
-  if (cancelled()) throw new Error('Image no longer visible.')
+  if (cancelled()) throw new Error('图片已不可见。')
   const original = await originalAttachment(image)
-  if (cancelled()) throw new Error('Image no longer visible.')
+  if (cancelled()) throw new Error('图片已不可见。')
   const file = new File([attachmentBlob(original.data, image.mimeType)], 'chat-image', { type: image.mimeType })
   const prepared = await prepareChatImage(file, { maxEdge, legacy: true })
   return { ...image, data: prepared.data, mimeType: prepared.mimeType }

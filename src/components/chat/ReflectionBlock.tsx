@@ -35,7 +35,7 @@ export function ReflectionBlock({ content }: Props) {
         className="flex items-center gap-1.5 py-0.5 text-left hover:opacity-80 transition-opacity w-full"
       >
         <MessageSquare size={10} className="text-gray-500 dark:text-gray-500 shrink-0" />
-        <span className="t-micro text-gray-600 dark:text-gray-400">notes</span>
+        <span className="t-micro text-gray-600 dark:text-gray-400">笔记</span>
         <span className="text-[0.55rem] text-gray-500 dark:text-gray-600 truncate flex-1">{preview}</span>
         <ChevronDown
           size={9}

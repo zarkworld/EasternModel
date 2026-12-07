@@ -158,7 +158,7 @@ const NOTE_309: ReleaseNote = {
   ],
   details: [
     {
-      title: 'Desktop',
+      title:'桌面端',
       items: [
         {
           title: 'A status menu in the menu bar and tray.',
@@ -167,7 +167,7 @@ const NOTE_309: ReleaseNote = {
       ],
     },
     {
-      title: 'Fixes',
+      title: '修复项',
       items: [
         {
           title: 'Train new on Windows and Linux says it trains Z-Image.',
@@ -261,7 +261,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Watchers',
+      title:'监视器',
       items: [
         {
           title: 'A watcher does only what its chat allows.',
@@ -299,7 +299,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'LU Cloud',
+      title:'LU 云端',
       items: [
         {
           title: 'A credit pack next to the subscription.',
@@ -312,7 +312,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Voice',
+      title:'语音',
       items: [
         {
           title: 'Dictate with Parakeet.',
@@ -325,7 +325,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Agent and chat',
+      title:'代理与聊天',
       items: [
         {
           title: 'Agent and Code read AGENTS.md and remember facts.',
@@ -402,7 +402,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Web',
+      title:'网页',
       items: [
         {
           title: 'The LU browser (Windows and macOS).',
@@ -415,7 +415,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Chat look',
+      title:'聊天外观',
       items: [
         {
           title: 'Colours that stay readable.',
@@ -436,7 +436,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Models',
+      title:'模型',
       items: [
         {
           title: 'Filter Get new by what a model is for.',
@@ -599,7 +599,7 @@ const NOTE_310: ReleaseNote = {
       ],
     },
     {
-      title: 'Phone',
+      title:'手机',
       items: [
         {
           title: 'Talk to your computer from the phone.',
@@ -716,7 +716,7 @@ const NOTE_313: ReleaseNote = {
   ],
   details: [
     {
-      title: 'Agent and chat',
+      title:'代理与聊天',
       items: [
         {
           title: 'A token limit per Agent run.',
@@ -745,7 +745,7 @@ const NOTE_313: ReleaseNote = {
       ],
     },
     {
-      title: 'Create',
+      title:'创作',
       items: [
         {
           title: 'A LoRA is never loaded twice.',
@@ -829,7 +829,7 @@ const NOTE_314: ReleaseNote = {
   ],
   details: [
     {
-      title: 'Create',
+      title:'创作',
       items: [
         {
           title: 'Paste a picture into Create.',
@@ -895,7 +895,7 @@ const NOTE_314: ReleaseNote = {
       ],
     },
     {
-      title: 'Agent and chat',
+      title:'代理与聊天',
       items: [
         {
           title: 'The agent works in the LU browser on a Mac.',
@@ -940,7 +940,7 @@ const NOTE_314: ReleaseNote = {
       ],
     },
     {
-      title: 'Voice',
+      title:'语音',
       items: [
         {
           title: 'Push to talk, a threshold and echo protection.',
@@ -1072,7 +1072,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         detail: 'A clip made in Chat, Agent or Code plays with controls instead of showing as a broken picture, also after a restart. When a render takes longer than a short wait, the turn ends and the clip appears in the message that asked for it while you write on. Wan 2.1 clips are mp4 now.',
       },
       {
-        title: 'A Z-Image character trained on LU Cloud can run on your machine.',
+        title: '在 LU Cloud 上训练的 Z-Image 角色可在你的机器上运行。',
         detail: 'Only a Z-Image character can be saved for local use. Characters of other model families now show a fixed Cloud only label on the cloud character shelf instead of the Use locally button, and cloud training says under the model pick that characters trained on Flux or Qwen run in LU Cloud only. The 3.0.7 notes said every cloud character could run on your machine; that was wrong.',
       },
       {
@@ -1086,7 +1086,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Chat',
+        title:'聊天',
         items: [
           {
             title: 'A picture attached in the chat reaches the image tool.',
@@ -1127,7 +1127,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Create',
+        title:'创作',
         items: [
           {
             title: 'Wan 2.2 14B runs from Animate and Video.',
@@ -1259,7 +1259,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Characters',
+        title:'角色',
         items: [
           // Baustein C6
           {
@@ -1273,7 +1273,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
           },
           // Baustein C8
           {
-            title: 'A Z-Image character trained on LU Cloud can run on your machine.',
+            title: '在 LU Cloud 上训练的 Z-Image 角色可在你的机器上运行。',
             detail: 'Use locally on the cloud character shelf saves a Z Image character into the LoRA folder of this machine, so the local Use character shelf lists it. If a file of that name is already there, LU stops and says so instead of replacing it. Characters of other model families are refused with the reason. This has run in automated tests only, not yet against the real service.',
           },
           // Baustein C9
@@ -1304,7 +1304,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Create',
+        title:'创作',
         items: [
           // Baustein C2
           {
@@ -1414,7 +1414,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Chat and Code',
+        title:'聊天与代码',
         items: [
           // Baustein C3
           {
@@ -1652,7 +1652,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'LU Cloud',
+        title:'LU 云端',
         items: [
           // Nachzug mac/307-gate
           {
@@ -1857,7 +1857,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Voice',
+        title:'语音',
         items: [
           // Baustein B2
           {
@@ -1938,7 +1938,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Computer control',
+        title:'电脑控制',
         items: [
           // Baustein B3c
           {
@@ -2055,7 +2055,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
           },
           {
             title: 'An answer cut off by a model switch says so.',
-            detail: 'Picking another local model while an answer is still being written ends that answer. It used to end with "Connection dropped before the end". What was written stays, and the line under it now reads "Stopped because you switched to another model".',
+            detail: 'Picking another local model while an answer is still being written ends that answer. It used to end with "结束前连接中断". What was written stays, and the line under it now reads "因你切换到其他模型而停止".',
           },
           {
             title: 'A compacted conversation keeps its code blocks.',
@@ -2125,7 +2125,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Create',
+        title:'创作',
         items: [
           {
             title: 'Every result in Create shows the prompt it was made from.',
@@ -2133,7 +2133,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
           },
           {
             title: 'Download a trained cloud character.',
-            detail: 'In Cloud mode, the character list under Create, Character, "Use character" has a download button next to each character. It asks where to save and writes the character as a .safetensors file. While the file comes in, a Cancel button next to the download stops it and removes the unfinished file.',
+            detail: 'In Cloud mode, the character list under Create, Character, "使用角色" has a download button next to each character. It asks where to save and writes the character as a .safetensors file. While the file comes in, a Cancel button next to the download stops it and removes the unfinished file.',
           },
           {
             title: 'A picture made in the running session can be used as a source.',
@@ -2150,7 +2150,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'LU Cloud',
+        title:'LU 云端',
         items: [
           // Baustein B16
           {
@@ -2279,7 +2279,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Chat',
+        title:'聊天',
         items: [
           {
             title: 'Each model in a group chat can have its own persona.',
@@ -2287,7 +2287,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
           },
           {
             title: 'LU Cloud picks no chat model for you.',
-            detail: 'In Cloud mode a new account chatted on the first model of the list without ever having picked it. The picker button now reads "Choose a model" until you pick one. Sending without a model keeps your message and its attachments and opens the picker. A model you picked yourself stays picked. If your Cloud chat stood on that first model, Llama 3.1 8B Turbo, the pick is cleared once. Local mode still picks a model on its own.',
+            detail: 'In Cloud mode a new account chatted on the first model of the list without ever having picked it. The picker button now reads "选择模型" until you pick one. Sending without a model keeps your message and its attachments and opens the picker. A model you picked yourself stays picked. If your Cloud chat stood on that first model, Llama 3.1 8B Turbo, the pick is cleared once. Local mode still picks a model on its own.',
           },
           {
             title: 'An answer that declines says what to do next.',
@@ -2308,7 +2308,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Fixes',
+        title: '修复项',
         items: [
           {
             title: 'Linux: speech to text and Piper install again.',
@@ -2403,7 +2403,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       },
       {
         title: 'Fewer interruptions while the agent works.',
-        detail: 'New in the Code tab keeps Ask or Bypass, whichever you picked last. In the agent chat, reading, listing and searching files in the agent\'s own folder no longer asks for approval; writing still does. When the agent fixes a failed step on its own, the steps no longer show a red mark and no line asks you to try again. After you say No to a tool, the model is told its other tools are still there, so it carries on instead of saying it has none. The clock next to "Waiting for your approval" counts the wait, and a tool\'s time no longer includes the time the card waited for you. No "Thinking" label shows while a model that does not think is working, an answer that is still arriving shows no stray backtick or asterisks, the context counter shows the right size from the first message, and the mode menu in the Code tab is no longer cut off. No approval card appears for a file outside the agent\'s folder, which it could never open anyway. Asked to write a new file somewhere outside, the agent writes it inside its folder and tells you. A new Code session lists its still empty folder as empty instead of reporting an error, a failed step shows its error once, and pressing New again on an untouched Code session adds no extra empty entry. The hint about the agent\'s folder stays with the chat it belongs to, and asking the chat to put a file name in backticks no longer starts a file write.',
+        detail: 'New in the Code tab keeps Ask or Bypass, whichever you picked last. In the agent chat, reading, listing and searching files in the agent\'s own folder no longer asks for approval; writing still does. When the agent fixes a failed step on its own, the steps no longer show a red mark and no line asks you to try again. After you say No to a tool, the model is told its other tools are still there, so it carries on instead of saying it has none. The clock next to "等待你的批准" counts the wait, and a tool\'s time no longer includes the time the card waited for you. No "思考中" label shows while a model that does not think is working, an answer that is still arriving shows no stray backtick or asterisks, the context counter shows the right size from the first message, and the mode menu in the Code tab is no longer cut off. No approval card appears for a file outside the agent\'s folder, which it could never open anyway. Asked to write a new file somewhere outside, the agent writes it inside its folder and tells you. A new Code session lists its still empty folder as empty instead of reporting an error, a failed step shows its error once, and pressing New again on an untouched Code session adds no extra empty entry. The hint about the agent\'s folder stays with the chat it belongs to, and asking the chat to put a file name in backticks no longer starts a file write.',
       },
     ],
   },
@@ -2441,7 +2441,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Create',
+        title:'创作',
         items: [
           {
             title: 'Edit keeps your photo at full strength.',
@@ -2470,7 +2470,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Chat and Code',
+        title:'聊天与代码',
         items: [
           {
             title: 'The agent shows which folder it works in, and how to reach your files.',
@@ -2650,7 +2650,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
           },
           {
             title: 'A brand new chat no longer shows a blank screen.',
-            detail: 'Right after "+ New Chat", with the side panel open, the main area could stay completely empty: no greeting, no history, nothing, even after a full reload of the same still-empty chat. Only switching to another tab and back brought it around. The greeting now shows for that chat from the first frame, the same as before the first message is sent.',
+            detail: 'Right after "+ 新建聊天", with the side panel open, the main area could stay completely empty: no greeting, no history, nothing, even after a full reload of the same still-empty chat. Only switching to another tab and back brought it around. The greeting now shows for that chat from the first frame, the same as before the first message is sent.',
           },
           {
             title: 'Switching to Cloud no longer drops a local generation running elsewhere.',
@@ -2667,7 +2667,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Create',
+        title:'创作',
         items: [
           {
             title: 'Animate this image now works from Create in the desktop app.',
@@ -2829,7 +2829,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Content policy',
+        title:'内容政策',
         items: [
           'The setting lives in your LU Cloud account and reads the same in the desktop app and in the browser, because it is one setting behind one route, not two copies.',
           'Whether Off asks you to confirm your age is decided by the server, and in this release it does not ask. The app shows that step only when the server asks for it.',
@@ -2846,7 +2846,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Fixes',
+        title: '修复项',
         items: [
           'The agent can leave a workspace folder. The x on the folder pill drops it and forgets the remembered default with it, in new chats and in old ones, and the agent falls back to ~/agent-workspace until you pick a new one. A folder that kept coming back is what made changing it feel useless.',
           'Models under 7B carry a plain warning in the catalogue and are no longer offered as a starting pick for chat.',
@@ -2892,7 +2892,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'The Cloud teaser reads your GPU size from the same hardware detection the settings use and says it on the card, so the reason a model does not fit is on screen. Its button opens signup and the Hosted checkout in one go instead of the pricing page.',
           'Privacy note: pressing the Cloud switch was already counted anonymously per day, platform and version. When you are signed in it is now also counted per account, so we can tell whether subscribers or everyone else use it. No prompt, no chat content, nothing else.',
@@ -2940,7 +2940,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Local',
+        title:'本地',
         items: [
           'The built-in engine goes by LU Engine now. It is the same engine with the same models in the same folder; only the name in Settings, in the model list and in the messages changed.',
           'An LU Engine model can be deleted from the Installed list. The rows had Bench and Details and no bin, and Details asked Ollama about a file Ollama had never seen, so a model LU downloaded could neither be removed nor found. Each row has a bin now, the confirmation names the file it removes, a split model goes as one, Details shows the file and its size, and the loaded model is taken out of the engine first. Reported in the Discord help chat.',
@@ -2977,7 +2977,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'A reasoning model gets an effort control beside its Think button. Low, Medium and High, with Max on GLM 5.3, set how many tokens a reply may spend on thinking. The steps come from the server for each model, so a model that offers only two shows two, and a model with none keeps the plain Think button it always had.',
           'GLM 5.3 (Pro) and GLM 5.3 Flash (Hosted) are in the cloud catalogue.',
@@ -3003,7 +3003,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Local',
+        title:'本地',
         items: [
           'The very first render after starting the app shows its loading texts again. The websocket was connected only after the job had been submitted, and that first connect costs up to five seconds, so every phase message in that window was lost. On the test machine that meant 74 seconds of model loading with nothing on screen but Queued.',
           'Sampling is claimed only once ComfyUI reports a step. The sampler announces itself before the work starts and the app read that as step one, so the progress line ran about forty seconds ahead of the render. That early event now says the model is loading, a still image gets a decode line that fits a picture instead of frames it never had, and the loading line stopped promising that later renders reuse the loaded model: measured on a large model a warm run took 22 seconds against 23 cold, because ComfyUI unloads after every render.',
@@ -3039,7 +3039,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'A very long hosted conversation is trimmed to fit instead of refused as too many messages. The system prompt and the newest turns are kept, tool call pairs are never split, and only when the provider still refuses does a clear message with code context_exceeded appear.',
         ],
@@ -3062,7 +3062,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Local',
+        title:'本地',
         items: [
           'Agent and Code runs trim older tool results out of what they send upstream. The newest step is always kept in full, so the model never edits against something it can no longer see, and a setting turns the whole thing off if a run ever misbehaves.',
           'The context sent on a paid step is capped, and the meter now counts against that cap instead of the whole model window, so the warning fires before a step gets expensive rather than after.',
@@ -3092,7 +3092,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'Anthropic models sent with your own key carry prompt caching markers on the system block, the last tool and the last stable message, so a repeated request reads from the cache instead of paying for the whole prompt again.',
           'The automatic memory step on LU Cloud only runs if you turn it on, and then on the cheapest capable model rather than the one you are chatting with, and at most every third turn. It used to run on the model you were chatting with, on every single round, whether you wanted it or not.',
@@ -3115,7 +3115,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Local',
+        title:'本地',
         items: [
           'The installer shuts our engine down before writing, instead of rolling the update back at a locked llama-server.exe.',
           'An approved change lands, or names the conflict. Changes waiting for approval are kept across a restart, and the plan bar no longer claims to be finished while writes are still queued.',
@@ -3141,7 +3141,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'Turning thinking off now turns it off on servers you configure yourself, not just here.',
           'Running out of credits says so immediately and offers the top up, instead of retrying a request that cannot succeed.',
@@ -3169,7 +3169,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     ],
     details: [
       {
-        title: 'Local',
+        title:'本地',
         items: [
           'Agent and Code runs no longer stall, loop, or invent results, and Stop always stops.',
           'A thinking-only round continues the run instead of ending it.',
@@ -3189,7 +3189,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         ],
       },
       {
-        title: 'Cloud',
+        title:'云端',
         items: [
           'Personal API keys: mint keys in the account settings on lu-labs.ai and use your plan from Aider or any OpenAI compatible tool.',
           'Your own lyrics really get sung, with a how-to next to the lyrics box.',

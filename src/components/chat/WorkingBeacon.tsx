@@ -39,7 +39,7 @@ export function WorkingBeacon({ anchor, kind }: Props) {
           type="button"
           data-testid="working-beacon"
           data-status={kind}
-          aria-label="Jump to the latest message"
+          aria-label="跳到最新消息"
           onClick={() => jumpToLatest(holder.current)}
           className="lu-elevated pointer-events-auto absolute bottom-1 left-1/2 flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] -translate-x-1/2 items-center justify-center rounded-full"
         >

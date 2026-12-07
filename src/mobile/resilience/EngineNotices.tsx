@@ -7,8 +7,8 @@
  *
  *  - "Loading <model>"
  *  - the model could not start, with the reason, "Try again" and
- *    "Pick another model"
- *  - "The model was unloaded to free memory." with "Load again"
+ *    "选择其他模型"
+ *  - "The model was unloaded to free memory." with "重新加载"
  *  - "Graphics acceleration is not available. LU is running on the
  *    processor, which is slower." with "Details"
  *  - on the engine pages only: the model runs, but not with the chosen

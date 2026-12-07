@@ -39,7 +39,7 @@ interface HeadProps {
   title: ReactNode
   icon?: ReactNode
   count?: number
-  /** A few quiet words after the title, such as "picked for this Mac". */
+  /** A few quiet words after the title, such as "为此 Mac 精选". */
   note?: ReactNode
   /** The heading level the lane needs here. */
   level?: 'h2' | 'h3'

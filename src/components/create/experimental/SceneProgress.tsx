@@ -34,7 +34,7 @@ export function SceneProgress() {
         <span>Whole clip · {Math.round(overall)} %</span>
         <span data-testid="scene-time-left">{left === null ? 'Estimating time…' : `About ${formatEta(left)} left`}</span>
       </div>
-      <div className="h-1 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(overall)} aria-valuemin={0} aria-valuemax={100} aria-label="Whole clip">
+      <div className="h-1 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow={Math.round(overall)} aria-valuemin={0} aria-valuemax={100} aria-label="整个片段">
         <motion.div className="h-full rounded-full bg-gray-300/70" initial={false} animate={{ width: `${overall}%` }} transition={{ duration: 0.3 }} />
       </div>
     </div>

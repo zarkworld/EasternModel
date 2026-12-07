@@ -56,17 +56,17 @@ export function HubSettings({ onOpenWorkflows }: { onOpenWorkflows?: () => void 
     <div className="lu-hub border-b border-white/10 pb-3 mb-3 space-y-1" data-hub-settings>
       {/* Swap on this computer picks its Wan 2.2 Animate file here like any
           local lane (localPick narrows the list to the Animate models). */}
-      {(!swap || backend === 'local') && !training && <Row label="Model"><ModelChip /></Row>}
+      {(!swap || backend === 'local') && !training && <Row label="模型"><ModelChip /></Row>}
       {oneClick && (
         <>
           <SwapPicks />
-          {videoInput && <Row label="Length"><SwapLength videoSeconds={videoSeconds} /><SwapPrice videoSeconds={videoSeconds} /></Row>}
+          {videoInput && <Row label="长度"><SwapLength videoSeconds={videoSeconds} /><SwapPrice videoSeconds={videoSeconds} /></Row>}
         </>
       )}
       {swap && <div className="space-y-2 pt-1"><SpecialMore intent={intent} /></div>}
       {(!swap || backend === 'local') && !training && <div className="pt-1 empty:hidden"><LaneControls /></div>}
       {takes.prompt && (
-        <Row label="Prompt">
+        <Row label="提示词">
           {takes.negative && (
             <button
               type="button"
@@ -74,7 +74,7 @@ export function HubSettings({ onOpenWorkflows }: { onOpenWorkflows?: () => void 
               aria-pressed={showNegative}
               aria-controls="negative-prompt-field"
               className={cn('t-control px-2 h-[var(--control-h-sm)] rounded-md transition-colors', showNegative ? 'bg-white/10 text-gray-200' : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.05]')}
-              title="Say what the render should avoid"
+              title="说明生成时应避免的内容"
             >
               Negative
             </button>

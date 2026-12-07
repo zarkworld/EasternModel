@@ -70,7 +70,7 @@ export const CONVERSATION_TOOLS: ReadonlySet<string> = new Set(['web_search', 'w
 export const AGENT_OFF_REFUSAL =
   'With the agent off this voice session can only look things up on the web. Tell the user that the Agent switch at the top of Voice lets it work with files, commands and the screen.'
 export const SCREEN_REFUSAL =
-  'This voice session may only work in its folder, not on the screen. Tell the user to set "Where it may work" at the top of Voice to "Whole computer" for that.'
+  'This voice session may only work in its folder, not on the screen. Tell the user to set "Where it may work" at the top of Voice to "整台电脑" for that.'
 
 /** A tool the model is shown under these switches. */
 export function toolInScope(name: string, work: VoiceWork): boolean {
@@ -187,7 +187,7 @@ export function scopeRefusal(call: ScopeCall, work: VoiceWork, workspaceRoot: st
     const outside = placeOutsideWorkspace(command, cwd, workspaceRoot)
     if (outside) {
       return `This voice session may only work in its folder, and this command names a place outside it (${outside.slice(0, 200)}). ` +
-        'It was not run. Tell the user to set "Where it may work" at the top of Voice to "Whole computer" for that.'
+        'It was not run. Tell the user to set "Where it may work" at the top of Voice to "整台电脑" for that.'
     }
   }
   return null
@@ -197,6 +197,6 @@ export function scopeRefusal(call: ScopeCall, work: VoiceWork, workspaceRoot: st
 export function scopePromptLine(work: VoiceWork): string {
   if (!work.agent) return 'You can look things up on the web. You cannot work with files, commands or the screen; if the user asks for that, say that the Agent switch at the top of Voice turns it on.'
   return work.scope === 'workspace'
-    ? 'You may only work inside the workspace folder of this session. Use relative paths. You cannot use the screen. If the user asks for something outside the folder, say that "Where it may work" at the top of Voice has to be set to "Whole computer".'
+    ? 'You may only work inside the workspace folder of this session. Use relative paths. You cannot use the screen. If the user asks for something outside the folder, say that "Where it may work" at the top of Voice has to be set to "整台电脑".'
     : 'You may work on the whole computer: files by absolute path, commands in any folder, and the screen when a screen tool is offered.'
 }

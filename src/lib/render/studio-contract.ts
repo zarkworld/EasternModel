@@ -63,7 +63,7 @@ export function unmeasuredHidden(entry: { id: string; unmeasured?: boolean }): b
 }
 export function studioSchema(id: string): Schema {
   const model = STUDIO_MODELS_WITH_RETIRED[id]
-  if (!model) throw new Error('Unknown studio model')
+  if (!model) throw new Error('未知的工作室模型')
   return (schemas as Record<string, Schema>)[model.endpoint]
 }
 export function supportsProviderField(id: string, field: string, op = 'generate', lora = false): boolean {
@@ -184,7 +184,7 @@ export function studioOptions(id: string, prompt: string, raw: unknown, checkPro
   return options
 }
 export function studioCredits(id: string, options: Record<string,unknown>, measuredSeconds?: number, imageCount = 1, promptLength = 100, referenceCount = 0): number {
-  const m = STUDIO_MODELS_WITH_RETIRED[id]; if (!m) throw new Error('Unknown studio model')
+  const m = STUDIO_MODELS_WITH_RETIRED[id]; if (!m) throw new Error('未知的工作室模型')
   const resolution = String(options[m.price.resolutionField ?? 'resolution'] ?? 'default')
   const rate = m.price.rates[m.price.qualityField ? `${resolution}/${String(options[m.price.qualityField])}` : resolution]
   if (rate === undefined) throw new Error('Unpriced resolution')

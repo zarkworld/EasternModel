@@ -54,7 +54,7 @@ export function AgentWorkspaceBadge() {
   // ueberspringt bei gesetztem Vorgabeordner den Dialog. Der Agent behielt also
   // Schreib- und Shellzugriff auf genau den Baum, den der Nutzer eben verlassen
   // hat. Steht ein Vorgabeordner, geht deshalb der Dialog auf: er ist die
-  // einzige Stelle mit "Forget it". Ohne Vorgabeordner bleibt es beim
+  // einzige Stelle mit "算了". Ohne Vorgabeordner bleibt es beim
   // bisherigen Verhalten, die Pille geht weg und der Agent fragt neu.
   const handleLeave = () => {
     useAgentModeStore.getState().clearWorkspace(activeId)
@@ -83,12 +83,12 @@ export function AgentWorkspaceBadge() {
   // der das aendert. Sie zeigt jetzt den Ort, an dem der Lauf wirklich
   // arbeitet, in derselben Reihenfolge wie resolveWorkspace in useAgentChat
   // (dieser Chat, dann der Vorgabeordner, sonst die Sandbox), und ein Klick
-  // oeffnet den Dialog mit "Pick a folder…".
+  // oeffnet den Dialog mit "选择文件夹…".
   //
   // 3.1.2: ohne Wahl und ohne Vorgabeordner ist noch nichts entschieden. Die
   // erste Nachricht fragt im Chat (WorkspaceAskCard), und bis dahin stand hier
   // ein gruenes "Sandbox", das wie eine gefallene Wahl aussah. Jetzt steht
-  // dort grau "Choose…", ein Klick oeffnet den Dialog wie bisher.
+  // dort grau "选择…", ein Klick oeffnet den Dialog wie bisher.
   if (!workspace && !defaultWorkspace) {
     return (
       <>
@@ -96,7 +96,7 @@ export function AgentWorkspaceBadge() {
           onClick={() => setDialogOpen(true)}
           data-testid="agent-workspace-pill"
           data-undecided="true"
-          title="Not chosen yet. Your first message asks: sandbox or folder."
+          title="尚未选择。你的第一条消息会询问：沙盒还是文件夹。"
           className="flex items-center gap-1 px-1.5 py-0.5 rounded border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 text-[0.55rem] bg-transparent hover:bg-white/5 transition-colors"
         >
           <FolderOpen size={10} />
@@ -138,7 +138,7 @@ export function AgentWorkspaceBadge() {
         title={
           shown.kind === 'folder'
             ? `Agent working in ${shown.path}. Click to change.`
-            : 'Agent working in its own sandbox folder, not in your files. Click to pick a folder.'
+            : '代理在自己的沙盒文件夹中工作，不会改动你的文件。点击选择文件夹。'
         }
         className="flex items-center gap-1 px-1.5 py-0.5 bg-transparent hover:bg-white/5"
       >
@@ -147,12 +147,12 @@ export function AgentWorkspaceBadge() {
       </button>
       {/* Verlassen gibt es nur fuer einen Ordner, den dieser Chat selbst
           gewaehlt hat: die Sandbox ist schon der Ausgangszustand, und den
-          Vorgabeordner vergisst der Dialog ("Forget it"). */}
+          Vorgabeordner vergisst der Dialog ("算了"). */}
       {workspace && (
         <button
           onClick={handleLeave}
-          title="Leave this folder. The agent then works in its sandbox until you pick one."
-          aria-label="Leave this workspace"
+          title="离开此文件夹。在你选择之前，代理将在其沙盒中工作。"
+          aria-label="离开此工作区"
           data-testid="agent-workspace-leave"
           className="px-1 py-0.5 bg-transparent hover:bg-white/5"
         >

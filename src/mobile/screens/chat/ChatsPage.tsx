@@ -2,7 +2,7 @@
  * C1 Chats. Route /chats, root of the tab Chat, strand 1 (Chat core).
  *
  * Large title with the Cloud switch (slot of strand 5), the segment
- * "On this phone" / "Remote desktop" (the second one shows the slot of strand
+ * "在此手机上" / "Remote desktop" (the second one shows the slot of strand
  * 6), the search, the list, and the fixed action "New chat".
  */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'

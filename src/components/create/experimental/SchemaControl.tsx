@@ -77,12 +77,12 @@ export function SchemaControl({ name, schema, value, onChange, disabled, classNa
             </select>
             <div className="flex items-end gap-2">
               <label className="flex-1 space-y-1.5">
-                <Feldname text="Strength" />
+                <Feldname text="强度" />
                 <input aria-label={`LoRA ${i + 1} strength`} type="number" step="0.1" disabled={disabled} className={fieldClass}
                   value={row.scale ?? 1} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, scale: Number(e.target.value) } : x)))} />
               </label>
               <button disabled={disabled} aria-label={`Remove LoRA ${i + 1}`} onClick={() => onChange(rows.filter((_, j) => j !== i))}
-                className="h-[var(--control-h-md)] px-2 t-control text-gray-500 transition-colors hover:text-gray-300">Remove</button>
+                className="h-[var(--control-h-md)] px-2 t-control text-gray-500 transition-colors hover:text-gray-300">移除</button>
             </div>
           </div>
         ))}
@@ -102,7 +102,7 @@ export function SchemaControl({ name, schema, value, onChange, disabled, classNa
   if (name === 'avatar' && Array.isArray(schema.enum) && schema.enum.some((v) => avatarPreview(String(v)))) {
     return (
       <div className="space-y-1.5">
-        <Feldname text="Presenter" />
+        <Feldname text="演示者" />
         <AvatarPicker names={schema.enum.map(String)} value={String(current)} onChange={onChange} disabled={disabled} />
       </div>
     )
@@ -128,7 +128,7 @@ export function SchemaControl({ name, schema, value, onChange, disabled, classNa
       <Feldname text={titel} />
       {schema.enum ? (
         <select disabled={disabled} className={cn(fieldClass, 'cursor-pointer')} value={String(current)} onChange={(e) => onChange(lesen(e.target.value))}>
-          {schema.default === undefined && <option value="">Automatic</option>}
+          {schema.default === undefined && <option value="">自动</option>}
           {schema.enum.map((v) => <option key={String(v)} value={String(v)}>{String(v)}</option>)}
         </select>
       ) : (
@@ -137,7 +137,7 @@ export function SchemaControl({ name, schema, value, onChange, disabled, classNa
             type={zahl ? 'number' : 'text'} min={schema.minimum} max={schema.maximum} step={schema.type === 'integer' ? 1 : 'any'}
             value={String(current)} onChange={(e) => onChange(lesen(e.target.value))} />
           {name === 'seed' && (
-            <button type="button" disabled={disabled} title="Randomize" aria-label="Randomize seed"
+            <button type="button" disabled={disabled} title="随机化" aria-label="随机种子"
               onClick={() => onChange(Math.floor(Math.random() * 2_147_483_647))}
               className="inline-flex aspect-square h-[var(--control-h-md)] shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-white/[0.06] text-gray-400 transition-colors hover:bg-white/10 hover:text-white">
               <Dices size={14} />

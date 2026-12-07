@@ -46,25 +46,25 @@ const CATEGORIES: {
   icon: typeof FolderOpen
   risk: 'low' | 'medium' | 'high'
 }[] = [
-  { key: 'web', label: 'Web Access', description: 'Search & fetch web pages', icon: Globe, risk: 'low' },
-  { key: 'system', label: 'System Info', description: 'OS info, process list', icon: Cpu, risk: 'low' },
+  { key: 'web', label:'网页访问', description:'搜索并获取网页', icon: Globe, risk: 'low' },
+  { key: 'system', label:'系统信息', description:'系统信息、进程列表', icon: Cpu, risk: 'low' },
   // "anywhere" stimmte nie: die Dateiwerkzeuge bleiben im Arbeitsordner des
   // Chats, der Sandbox oder dem Ordner aus dem Dialog (resolve_path in
   // commands/filesystem.rs). Discord 28.09.2026: alles auf Auto und
   // trotzdem kein Zugriff auf die eigenen Dateien.
   // Confirm fragt nur vor dem Schreiben: Lesen im eigenen Ordner laeuft ohne
   // Karte (WORKSPACE_READ_TOOLS, Gegenprobe 01.10.2026), das sagt der Satz.
-  { key: 'filesystem', label: 'Filesystem', description: "Read, write, search files in the chat's working folder. Reading there never asks", icon: FolderOpen, risk: 'medium' },
-  { key: 'image', label: 'Image Generation', description: 'Generate images', icon: Image, risk: 'medium' },
-  { key: 'video', label: 'Video Generation', description: 'Generate video', icon: Film, risk: 'medium' },
+  { key: 'filesystem', label:'文件系统', description: "在对话的工作文件夹中读取、写入、搜索文件。在那里读取不会询问", icon: FolderOpen, risk: 'medium' },
+  { key: 'image', label:'图像生成', description:'生成图像', icon: Image, risk: 'medium' },
+  { key: 'video', label:'视频生成', description:'生成视频', icon: Film, risk: 'medium' },
   // B12: MCP tools hingen frueher an dieser Zeile, ohne dass es dastand.
-  { key: 'workflow', label: 'Workflows', description: 'Saved agent workflows and sub agents. Not MCP server tools', icon: GitBranch, risk: 'medium' },
+  { key: 'workflow', label:'工作流', description:'已保存的代理工作流和子代理。不含 MCP 服务器工具', icon: GitBranch, risk: 'medium' },
   // Eigene Zeile fuer jedes Werkzeug eines MCP-Servers: ein Server kann
   // Befehle ausfuehren und Dateien schreiben, und Terminal oder Filesystem
   // decken ihn nicht ab. Darum steht sie per Vorgabe auf Ask First.
-  { key: 'mcp', label: 'MCP / External Tools', description: 'Every tool of a connected MCP server, including ones that run commands or write files', icon: Plug, risk: 'high' },
-  { key: 'terminal', label: 'Terminal / Shell', description: 'Execute commands, run code', icon: Terminal, risk: 'high' },
-  { key: 'desktop', label: 'Desktop Control', description: 'Screenshots, and clicking and typing in the LU browser. Blocked also switches computer control off', icon: Monitor, risk: 'high' },
+  { key: 'mcp', label:'MCP / 外部工具', description:'已连接 MCP 服务器的每个工具，包括运行命令或写文件的工具', icon: Plug, risk: 'high' },
+  { key: 'terminal', label:'终端 / Shell', description:'执行命令、运行代码', icon: Terminal, risk: 'high' },
+  { key: 'desktop', label:'桌面控制', description:'截图，以及在 LU 浏览器中点击和输入。选择「阻止」也会关闭计算机控制', icon: Monitor, risk: 'high' },
 ]
 
 // Eine Leiter, eine Achse: Risiko waechst, also waechst Rot. Die mittlere
@@ -79,9 +79,9 @@ const RISK_COLORS = {
 }
 
 const LEVEL_OPTIONS: { value: PermissionLevel; label: string }[] = [
-  { value: 'blocked', label: 'Blocked' },
-  { value: 'confirm', label: 'Ask First' },
-  { value: 'auto', label: 'Auto' },
+  { value: 'blocked', label:'已阻止' },
+  { value: 'confirm', label:'先询问' },
+  { value: 'auto', label:'自动' },
 ]
 
 export function PermissionSettings() {
@@ -155,14 +155,14 @@ export function PermissionSettings() {
           <Monitor size={14} className="text-gray-500 shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="t-body text-gray-300 font-medium flex items-center gap-1.5">
-              <span>Computer control</span>
+              <span>电脑控制</span>
               <BetaMark feature="computer-control" />
             </p>
             <p className="t-micro text-gray-600">
               Lets a model see your screen and use mouse and keyboard in apps you approve. You confirm every action unless you switch a session to autonomous.
             </p>
           </div>
-          <ToggleSwitch enabled={computerEnabled} onChange={setComputerEnabled} ariaLabel="Computer control" />
+          <ToggleSwitch enabled={computerEnabled} onChange={setComputerEnabled} ariaLabel="电脑控制" />
         </div>
         {/* Said in the open here, not only on hover: this is the switch. */}
         {betaNote('computer-control') && (
@@ -176,9 +176,9 @@ export function PermissionSettings() {
         </p>
         {computerEnabled && isMacOS() && <MacPermissions />}
         <ScreenModelPicker />
-        <p className="t-micro text-gray-500 mt-2">Always allowed apps</p>
+        <p className="t-micro text-gray-500 mt-2">始终允许的应用</p>
         {alwaysAllowed.length === 0 ? (
-          <p className="t-micro text-gray-600">None. An app lands here when you choose "Always allow" in its question.</p>
+          <p className="t-micro text-gray-600">无。当你在应用询问时选择「始终允许」，该应用会出现在这里。</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {alwaysAllowed.map((app) => (
@@ -218,7 +218,7 @@ function MacPermissions() {
   if (!granted || allPermissionsGranted(granted)) return null
   return (
     <div className="mt-2" data-testid="computer-permissions-settings">
-      <p className="t-micro text-gray-400">macOS has to allow computer control before it works:</p>
+      <p className="t-micro text-gray-400">macOS 需要先允许电脑控制才能使用：</p>
       <ComputerPermissionRows granted={granted} className="mt-1.5" />
       <p className="t-micro text-gray-600 mt-1.5">{PERMISSION_STALE_HINT}</p>
     </div>
@@ -281,12 +281,12 @@ function ScreenModelPicker() {
     const note = (name: string, text: string | null) =>
       [text, betaScreenModel(name) ? BETA_SCREEN_MODEL_NOTE : null].filter(Boolean).join(' ') || undefined
     return [
-      { value: CHAT_MODEL, label: 'Same as the chat model' },
+      { value: CHAT_MODEL, label:'与聊天模型相同' },
       // The chat model picked by name is still one model: nothing to swap, nothing to warn about.
       ...candidates.filter((c) => c.where === 'local').map((c) => (c.name === activeModel
-        ? { value: c.name, label: c.label, group: 'On this computer', title: note(c.name, null), tags: marks(c.name, false) }
+        ? { value: c.name, label: c.label, group: '在这台电脑上', title: note(c.name, null), tags: marks(c.name, false) }
         : {
-            value: c.name, label: c.label, group: 'On this computer', title: note(c.name, separateScreenModelHint(cardGb)),
+            value: c.name, label: c.label, group: '在这台电脑上', title: note(c.name, separateScreenModelHint(cardGb)),
             tags: marks(c.name, true),
           })),
       ...candidates.filter((c) => c.where === 'cloud').map((c) => ({ value: c.name, label: c.label, group: 'LU Cloud' })),
@@ -296,7 +296,7 @@ function ScreenModelPicker() {
   const baseHint = picked && picked.name !== activeModel
     ? picked.where === 'local'
       ? separateScreenModelHint(cardGb)
-      : 'It gets the screenshots and picks each click. The pictures of your screen go to LU Cloud for that.'
+      : '它获取截图并决定每次点击。为此，你的屏幕画面会发送到 LU Cloud。'
     : chatScreenModelHint({
         chatModel: activeModel ? displayModelName(activeModel) : null,
         sees: chatSees,
@@ -309,10 +309,10 @@ function ScreenModelPicker() {
   return (
     <div className="mt-2" data-testid="computer-screen-model">
       <div className="flex items-center justify-between gap-2">
-        <span className="t-micro text-gray-500">Model that looks at the screen</span>
+        <span className="t-micro text-gray-500">查看屏幕的模型</span>
         {/* The app's own list, a sheet that stays inside the window. */}
         <Select
-          ariaLabel="Model that looks at the screen"
+          ariaLabel="查看屏幕的模型"
           options={options}
           value={value}
           onChange={(next) => setExecutorModel(next === CHAT_MODEL ? null : next)}

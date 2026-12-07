@@ -22,7 +22,7 @@ export interface SearchProviderOption {
 export const SEARCH_PROVIDERS: readonly SearchProviderOption[] = [
   {
     id: 'auto',
-    label: 'Auto',
+    label:'自动',
     hint: 'Tries Exa, You.com, SearXNG (when it runs), DuckDuckGo and Wikipedia in turn until one answers. A key below goes first.',
   },
   { id: 'exa', label: 'Exa', hint: 'Exa first, free without a key. Auto takes over when it fails.' },

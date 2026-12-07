@@ -14,7 +14,7 @@ export default function DemoSheet() {
     return (
       <Sheet title="Sub page">
         <ListGroup>
-          <Row title="Back returns to the first page of the sheet" subtitle="The sheet itself stays open" />
+          <Row title="Back returns to the first page of the sheet" subtitle="面板本身保持打开" />
           <Row title="Close closes the whole sheet" />
         </ListGroup>
       </Sheet>
@@ -22,7 +22,7 @@ export default function DemoSheet() {
   }
   return (
     <Sheet
-      title="Demo sheet"
+      title="演示面板"
       footer={
         <Button variant="primary" block onPress={() => sheet.close()} testid="m-dev-sheet-done">
           Done
@@ -36,7 +36,7 @@ export default function DemoSheet() {
           title="Ask a question on top"
           subtitle="A dialog above the sheet"
           onPress={() => {
-            void nav.confirm({ title: 'Delete this chat?', text: 'This cannot be undone.', confirmLabel: 'Delete', cancelLabel: 'Keep', tone: 'danger', testid: 'demo' }).then((yes) => {
+            void nav.confirm({ title:'删除此聊天？', text: 'This cannot be undone.', confirmLabel: '删除', cancelLabel: 'Keep', tone: 'danger', testid: 'demo' }).then((yes) => {
               toast(yes ? 'Deleted' : 'Kept')
             })
           }}

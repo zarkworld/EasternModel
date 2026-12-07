@@ -11,14 +11,14 @@ import { HINWEIS_TEXT } from '../../lib/hinweis'
 const LOCKED: Set<ToolCategory> = new Set()
 
 const CATEGORIES: { key: ToolCategory; icon: typeof Globe; label: string }[] = [
-  { key: 'web', icon: Globe, label: 'Web' },
-  { key: 'system', icon: Cpu, label: 'System' },
-  { key: 'filesystem', icon: FolderOpen, label: 'Files' },
+  { key: 'web', icon: Globe, label:'网页' },
+  { key: 'system', icon: Cpu, label:'系统' },
+  { key: 'filesystem', icon: FolderOpen, label:'文件' },
   { key: 'terminal', icon: Terminal, label: 'Shell' },
-  { key: 'desktop', icon: Monitor, label: 'Screenshot' },
-  { key: 'image', icon: Image, label: 'Image' },
-  { key: 'video', icon: Film, label: 'Video' },
-  { key: 'workflow', icon: GitBranch, label: 'Workflows' },
+  { key: 'desktop', icon: Monitor, label:'截图' },
+  { key: 'image', icon: Image, label:'图像' },
+  { key: 'video', icon: Film, label:'视频' },
+  { key: 'workflow', icon: GitBranch, label:'工作流' },
   { key: 'mcp', icon: Plug, label: 'MCP' },
 ]
 
@@ -87,7 +87,7 @@ export function PermissionOverrideBar() {
             )}
             <span className={`flex-1 text-left ${isLocked ? 'line-through' : ''}`}>{label}</span>
             {isLocked ? (
-              <span className="text-[0.45rem] text-gray-700">soon</span>
+              <span className="text-[0.45rem] text-gray-700">即将推出</span>
             ) : (
               <div className={`w-1 h-1 rounded-full ${isOn ? 'bg-green-400' : 'bg-gray-700'}`} />
             )}

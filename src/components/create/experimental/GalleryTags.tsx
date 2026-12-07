@@ -27,7 +27,7 @@ export function TagFilter() {
   const hidden = hiddenCount(gallery)
   if (tags.length === 0 && hidden === 0 && !showHidden && tagOpen === null) return null
   const options: SelectOption[] = [
-    { value: ALL_TAGS, label: 'All tags' },
+    { value: ALL_TAGS, label:'所有标签' },
     ...tags.map((t) => ({ value: t.tag, label: `#${t.tag} (${t.count})` })),
   ]
   return (
@@ -36,7 +36,7 @@ export function TagFilter() {
         <Select
           size="sm"
           className="flex-1 min-w-0"
-          ariaLabel="Show tag"
+          ariaLabel="显示标签"
           options={options}
           value={tagOpen ?? ALL_TAGS}
           onChange={(v) => setTagOpen(v === ALL_TAGS ? null : v)}
@@ -47,7 +47,7 @@ export function TagFilter() {
           type="button"
           onClick={() => setShowHidden(!showHidden)}
           aria-pressed={showHidden}
-          title={showHidden ? 'Back to the gallery' : 'Show the hidden items'}
+          title={showHidden ? '返回画廊' : '显示隐藏项'}
           className={cn(
             'flex items-center justify-center gap-1 h-[var(--control-h-sm)] px-1.5 rounded t-label transition-colors',
             showHidden ? 'bg-white/10 text-gray-200' : 'text-gray-500 hover:text-gray-200 hover:bg-white/5',
@@ -68,7 +68,7 @@ export function TagsModal({ ids, onClose }: { ids: readonly string[]; onClose: (
     <Modal open={ids.length > 0} onClose={onClose} title={ids.length > 1 ? `Tags for ${ids.length} items` : 'Tags'} maxWidth="max-w-md">
       <TagsEditor ids={ids} />
       <ModalActions>
-        <ModalButton variant="primary" onClick={onClose}>Done</ModalButton>
+        <ModalButton variant="primary" onClick={onClose}>完成</ModalButton>
       </ModalActions>
     </Modal>
   )
@@ -91,9 +91,9 @@ function TagsEditor({ ids }: { ids: readonly string[] }) {
   }
   return (
     <div className="flex flex-col gap-3" data-testid="gallery-tags">
-      <p className="t-body text-gray-500">Tags only sort the gallery. Pick one above the gallery to see just those items.</p>
+      <p className="t-body text-gray-500">标签仅用于图库分类。在图库上方选择一个标签即可只查看对应项目。</p>
       {onThese.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Tags on these items">
+        <ul className="flex flex-wrap gap-1.5" aria-label="这些项目上的标签">
           {onThese.map((t) => (
             <li key={t.tag} className="flex items-center gap-1 pl-2 pr-1 h-6 rounded-full bg-white/[0.07] t-label text-gray-200">
               #{t.tag}
@@ -114,16 +114,16 @@ function TagsEditor({ ids }: { ids: readonly string[] }) {
         <input
           value={text}
           maxLength={TAG_MAX + 1}
-          placeholder="New tag"
-          aria-label="New tag"
+          placeholder="新标签"
+          aria-label="新标签"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') add(text) }}
           className={`flex-1 min-w-0 ${FIELD}`}
         />
-        <ModalButton onClick={() => add(text)} disabled={!cleanTag(text)}>Add</ModalButton>
+        <ModalButton onClick={() => add(text)} disabled={!cleanTag(text)}>添加</ModalButton>
       </div>
       {others.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Tags in use">
+        <div className="flex flex-wrap gap-1.5" aria-label="使用中的标签">
           {others.map((t) => (
             <button
               key={t.tag}

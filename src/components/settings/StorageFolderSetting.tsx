@@ -1,4 +1,4 @@
-// Discord "Storage Management" (12.–17.10.2026):
+// Discord "存储管理" (12.–17.10.2026):
 // choose where the models go, all of them in one folder, choose where the
 // gallery lives, and stop filling drive C:. The rows below this one place each
 // part on its own; this row places all of them in one folder and moves what is
@@ -43,7 +43,7 @@ import { HINWEIS_TEXT } from '../../lib/hinweis'
 function errorText(e: unknown): string {
   if (typeof e === 'string') return e
   if (e instanceof Error) return e.message
-  return 'Something went wrong. Try again.'
+  return '出错了，请重试。'
 }
 
 const BUTTON =
@@ -153,7 +153,7 @@ export function StorageFolderSetting() {
 
   return (
     <div className="space-y-2 py-1" data-testid="storage-folder-setting">
-      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">Storage folder</p>
+      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">存储文件夹</p>
       <div className="t-micro text-gray-500 leading-relaxed">
         One folder for everything LU downloads and makes: the models of the LU Engine{status?.comfyHere ? ' and ComfyUI' : ''}, {status?.comfyHere ? 'the gallery, ' : ''}the voice engine and LU&apos;s own Python. Pick a folder on another drive to keep the system drive free. LU shows what it would move before anything happens.
       </div>
@@ -172,7 +172,7 @@ export function StorageFolderSetting() {
             </li>
           ))}
           {!status.comfyHere && (
-            <li className="t-micro text-gray-500 leading-relaxed">On this Mac the gallery and the image and video engines keep their own folders.</li>
+            <li className="t-micro text-gray-500 leading-relaxed">在这台 Mac 上，图库与图像、视频引擎各自使用独立文件夹。</li>
           )}
         </ul>
       )}
@@ -183,8 +183,8 @@ export function StorageFolderSetting() {
           value={draft}
           onChange={(e) => { typed.current = true; setDraft(e.target.value); setPlan(null) }}
           onKeyDown={(e) => { if (e.key === 'Enter') void check(draft) }}
-          placeholder={status ? `For example ${status.example}` : 'A folder on another drive'}
-          aria-label="Storage folder"
+          placeholder={status ? `For example ${status.example}` : '另一个磁盘上的文件夹'}
+          aria-label="存储文件夹"
           disabled={working}
           className="flex-1 px-2 py-1 rounded bg-transparent border border-white/8 t-micro text-gray-700 dark:text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
@@ -208,7 +208,7 @@ export function StorageFolderSetting() {
           }}
         />
         <span>
-          <span className="font-semibold text-gray-600 dark:text-gray-400">Other computers use this folder too</span>
+          <span className="font-semibold text-gray-600 dark:text-gray-400">其他电脑也使用此文件夹</span>
           <span className="block">
             For a network share or a drive several computers reach. They share the models. LU&apos;s Python and the voice engine stay on each computer{status?.comfyHere ? ', and each computer gets its own gallery folder' : ''}. Two computers never download the same file at once: the second one waits and uses the first one&apos;s file.
           </span>
@@ -223,13 +223,13 @@ export function StorageFolderSetting() {
       {plan && (
         <div className="space-y-2 rounded-md border border-white/8 p-2" data-testid="storage-plan">
           <div className="t-micro text-gray-500 leading-relaxed">
-            <p className="font-semibold text-gray-600 dark:text-gray-400">New downloads and pictures go to</p>
+            <p className="font-semibold text-gray-600 dark:text-gray-400">新的下载和图片保存到</p>
             {layoutLines(plan).map((l) => <code key={l} className="block font-mono text-gray-400 break-all select-text">{l}</code>)}
             <p>{driveLine(plan.drive)}</p>
           </div>
           {groups.length > 0 ? (
             <div className="space-y-1">
-              <p className="t-micro font-semibold text-gray-600 dark:text-gray-400">Already there, can move along</p>
+              <p className="t-micro font-semibold text-gray-600 dark:text-gray-400">已就位，可以继续</p>
               {groups.map((g) => (
                 <label key={g.group} className="flex items-start gap-2 t-micro leading-relaxed text-gray-500">
                   <input
@@ -280,8 +280,8 @@ export function StorageFolderSetting() {
             <div className="space-y-1.5" data-testid="storage-confirm">
               <p className="t-micro text-gray-500 leading-relaxed">{moveConfirmText(plan, isWindows())}</p>
               <div className="flex gap-2">
-                <button onClick={() => void apply(true)} className={BUTTON} data-testid="storage-move-now">Move now</button>
-                <button onClick={() => setConfirming(false)} className="px-2.5 py-1 rounded-md t-micro text-gray-500">Cancel</button>
+                <button onClick={() => void apply(true)} className={BUTTON} data-testid="storage-move-now">立即移动</button>
+                <button onClick={() => setConfirming(false)} className="px-2.5 py-1 rounded-md t-micro text-gray-500">取消</button>
               </div>
             </div>
           )}
@@ -292,14 +292,14 @@ export function StorageFolderSetting() {
       {busy === 'moving' && (
         <div className="space-y-1" role="status" data-testid="storage-progress">
           <p className="t-micro text-gray-500">
-            {progress ? progressLine(progress.allDone, progress.allTotal, progress.file) : 'Moving the files. This can take a while.'}
+            {progress ? progressLine(progress.allDone, progress.allTotal, progress.file) : '正在移动文件。这可能需要一会儿。'}
           </p>
           {progress && progress.allTotal > 0 && (
             <div className="h-1 rounded bg-white/10 overflow-hidden">
               <div className="h-full bg-emerald-500/70" style={{ width: `${Math.min(100, (progress.allDone / progress.allTotal) * 100)}%` }} />
             </div>
           )}
-          <button onClick={() => void storageCancel()} className="px-2.5 py-1 rounded-md t-micro text-gray-500 hover:text-red-400">Cancel</button>
+          <button onClick={() => void storageCancel()} className="px-2.5 py-1 rounded-md t-micro text-gray-500 hover:text-red-400">取消</button>
         </div>
       )}
 

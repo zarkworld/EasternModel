@@ -8,7 +8,7 @@ import { isRecord } from '../types/json-guards'
 
 let running = false
 const changed = () => new MemorySyncError('account', 'Memory synchronization stopped because the collection changed')
-const conflictChanged = () => new MemorySyncError('conflict', 'This conflict changed. Sync again before choosing a version.')
+const conflictChanged = () => new MemorySyncError('conflict', '此冲突已变化。请重新同步后再选择版本。')
 export interface MemorySyncResolution {
   owner: string
   collectionRevision: number
@@ -60,7 +60,7 @@ export async function synchronizeMemoryCollection(owner: string, allowSensitive 
   const choice = resolution ? { ...resolution } : undefined
   if (choice && (choice.owner !== owner || choice.collectionRevision !== revision || !['local', 'cloud', 'both'].includes(choice.choice))) throw conflictChanged()
   const check = () => {
-    if (signal?.aborted) throw new MemorySyncError('cancelled', 'Memory synchronization cancelled. Some changes may already be saved.')
+    if (signal?.aborted) throw new MemorySyncError('cancelled', '记忆同步已取消。部分更改可能已保存。')
     const state = useMemoryStore.getState()
     const auth = useCloudAuthStore.getState()
     if (auth.status !== 'signed-in' || auth.user?.id !== owner || state.activeMemoryOwner !== owner ||

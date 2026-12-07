@@ -127,10 +127,10 @@ export function CustomNodesSettings() {
   }
 
   const restart = () => {
-    void run({ kind: 'restart', label: 'Restarting ComfyUI…' }, async () => {
+    void run({ kind: 'restart', label: '正在重启 ComfyUI…' }, async () => {
       await restartComfyForNewNodes()
       setNeedsRestart(false)
-      return 'ComfyUI restarted with the current node packs.'
+      return 'ComfyUI 已用当前节点包重启。'
     })
   }
 
@@ -149,11 +149,11 @@ export function CustomNodesSettings() {
 
       {!unavailable && (
         <div className="space-y-1">
-          <span className="t-body text-gray-700 dark:text-gray-400">Install from a Git link</span>
+          <span className="t-body text-gray-700 dark:text-gray-400">从 Git 链接安装</span>
           <div className="flex gap-1.5">
             <input
               type="text"
-              aria-label="Git link of a node pack"
+              aria-label="节点包的 Git 链接"
               value={link}
               onChange={(e) => { setLink(e.target.value); setConfirming(null); setError('') }}
               placeholder="https://github.com/owner/repo"
@@ -181,7 +181,7 @@ export function CustomNodesSettings() {
                 <button onClick={() => install(confirming.url, confirming.folder)} className={BTN_ACCENT}>
                   Install {confirming.folder}
                 </button>
-                <button onClick={() => setConfirming(null)} className={BTN_PLAIN}>Cancel</button>
+                <button onClick={() => setConfirming(null)} className={BTN_PLAIN}>取消</button>
               </div>
             </div>
           )}
@@ -206,7 +206,7 @@ export function CustomNodesSettings() {
           </div>
           {log.lines.length > 8 && (
             <button onClick={() => setShowLog((s) => !s)} className="t-micro text-gray-500 hover:text-gray-300">
-              {showLog ? 'Show the last lines only' : `Show the full log (${log.lines.length} lines)`}
+              {showLog ? '只显示最后几行' : `Show the full log (${log.lines.length} lines)`}
             </button>
           )}
         </div>
@@ -231,8 +231,8 @@ export function CustomNodesSettings() {
             <button
               onClick={() => void refresh()}
               disabled={loading || busy !== null}
-              title="Read the custom_nodes folder again"
-              aria-label="Refresh the node pack list"
+              title="重新读取 custom_nodes 文件夹"
+              aria-label="刷新节点包列表"
               className="p-1 rounded text-gray-500 hover:text-gray-300 disabled:opacity-30"
             >
               <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
@@ -242,7 +242,7 @@ export function CustomNodesSettings() {
             <p className="t-micro text-gray-600 font-mono break-all">{list.path}</p>
           )}
           {list?.available && packs.length === 0 && (
-            <p className="t-micro text-gray-500">No node packs in this folder yet.</p>
+            <p className="t-micro text-gray-500">此文件夹中暂无节点包。</p>
           )}
           <ul className="space-y-1" data-testid="node-pack-list">
             {packs.map((pack) => {
@@ -257,13 +257,13 @@ export function CustomNodesSettings() {
                           {pack.name}
                         </span>
                         {!pack.enabled && (
-                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">Disabled</span>
+                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">已禁用</span>
                         )}
                         {pack.kind === 'folder' && (
-                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">No git</span>
+                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">未安装 Git</span>
                         )}
                         {pack.kind === 'file' && (
-                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">Single file</span>
+                          <span className="t-micro rounded bg-white/[0.06] px-1 py-0.5 text-gray-500">单个文件</span>
                         )}
                       </div>
                       {pack.origin && (

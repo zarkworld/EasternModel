@@ -18,29 +18,29 @@ import { REMOTE_SHEETS } from '../screens/remote/sheets'
 
 const CORE_SHEETS = defineSheets({
   // ---- Chat (strand 1) ----
-  model: { code: 'C3', title: 'Model', owner: 'chat' },
-  attach: { code: 'C4', title: 'Add to message', owner: 'chat' },
-  message: { code: 'C6', title: 'Message', owner: 'chat' },
-  'chat-menu': { code: 'C7', title: 'Chat', owner: 'chat' },
+  model: { code: 'C3', title:'模型', owner: 'chat' },
+  attach: { code: 'C4', title:'添加到消息', owner: 'chat' },
+  message: { code: 'C6', title:'消息', owner: 'chat' },
+  'chat-menu': { code: 'C7', title:'聊天', owner: 'chat' },
   // ---- Agent (strand 2) ----
-  'chat-options': { code: 'C5', title: 'Chat options', owner: 'agent' },
-  approval: { code: 'C12', title: 'Allow this step?', owner: 'agent', locked: true },
+  'chat-options': { code: 'C5', title:'聊天选项', owner: 'agent' },
+  approval: { code: 'C12', title:'允许此步骤？', owner: 'agent', locked: true },
   // ---- Create (strand 3) ----
-  tools: { code: 'K2', title: 'Tools', owner: 'create' },
-  'create-model': { code: 'K3', title: 'Model', owner: 'create' },
-  'run-settings': { code: 'K4', title: 'Run settings', owner: 'create' },
-  source: { code: 'K5', title: 'Add source', owner: 'create' },
-  result: { code: 'K8', title: 'Result', owner: 'create' },
+  tools: { code: 'K2', title:'工具', owner: 'create' },
+  'create-model': { code: 'K3', title:'模型', owner: 'create' },
+  'run-settings': { code: 'K4', title:'运行设置', owner: 'create' },
+  source: { code: 'K5', title:'添加来源', owner: 'create' },
+  result: { code: 'K8', title:'结果', owner: 'create' },
   // ---- Global (strand 5), section 4.7 ----
   credits: { code: 'G5', title: "You're out of credits", owner: 'settings' },
-  session: { code: 'G6', title: 'Please sign in again', owner: 'settings' },
+  session: { code: 'G6', title:'请重新登录', owner: 'settings' },
   price: { code: 'G13', title: 'Price of this answer', owner: 'settings' },
   'link-offer': { code: 'G14', title: 'Continue?', owner: 'settings' },
   // ---- store building blocks (scaffold, src/mobile/policy) ----
   report: { code: 'P1', title: 'Report this content', owner: 'shell' },
   'ai-consent': { code: 'P2', title: 'LU Cloud processes your content', owner: 'shell' },
   // ---- internal ----
-  'dev-demo': { code: 'DEV', title: 'Demo sheet', owner: 'shell' },
+  'dev-demo': { code: 'DEV', title:'演示面板', owner: 'shell' },
 })
 
 export const SHEETS = {

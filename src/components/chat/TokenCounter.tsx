@@ -107,11 +107,11 @@ export function TokenCounter() {
   const barColor = eng ? PUNKT_FARBE.kaputt : PUNKT_FARBE.aus
 
   const source = ctx.provider === 'lmstudio'
-    ? "LM Studio loaded context"
+    ? "LM Studio 已加载上下文"
     : ctx.provider === 'ollama'
       ? 'Ollama num_ctx'
       : ctx.provider === 'builtin'
-        ? 'LU Engine loaded context'
+        ? 'LU 引擎已加载上下文'
         : ctx.provider === 'custom'
           ? `server context, ${SOURCE_LABEL[ctx.source]}`
           : `model context, ${SOURCE_LABEL[ctx.source]}`
@@ -163,7 +163,7 @@ export function TokenCounter() {
         real: fill.real,
         // Ein unbekanntes Fenster kommt hier nicht mehr an (frueher stand
         // dafuer ein 16384er-Notnagel, und 14k auf einem 128k-Modell las sich
-        // sekundenlang als "triggers on the next message").
+        // sekundenlang als "在下一条消息触发").
         windowIsTrue: window > 0,
         messageCount: sichtbareAnzahl,
         threshold: autoSchwelle,

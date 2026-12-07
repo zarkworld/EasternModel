@@ -30,7 +30,7 @@ export const MEMORY_TOOL_DEF: MCPToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      action: { type: 'string', enum: ['add', 'replace', 'remove', 'search'], description: 'What to do.' },
+      action: { type: 'string', enum: ['add', 'replace', 'remove', 'search'], description:'要做什么。' },
       content: { type: 'string', description: 'add / replace: the fact.' },
       type: { type: 'string', enum: ['user', 'feedback', 'project', 'reference'], description: 'add: what the fact is about.' },
       id: { type: 'string', description: 'replace / remove: id from search.' },

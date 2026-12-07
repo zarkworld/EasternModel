@@ -1,4 +1,4 @@
-// "Approve and run" after a Plan-mode run (plan 2.6.6, C1 / blocker S7).
+// "批准并运行" after a Plan-mode run (plan 2.6.6, C1 / blocker S7).
 //
 // The plan is a function of UNTRUSTED repo content: a README, a file name or an
 // AGENTS.md in the workspace can steer what it says. So two things are fixed
@@ -63,12 +63,12 @@ export function PlanApprovalBar({ onApprove }: { onApprove: (instruction: string
             width of one word and stood as four lines. */}
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2 py-1">
           <ClipboardCheck size={9} className="text-lu-accent shrink-0" />
-          <span className="text-[0.55rem] uppercase tracking-wider text-gray-500 shrink-0">plan ready</span>
+          <span className="text-[0.55rem] uppercase tracking-wider text-gray-500 shrink-0">计划就绪</span>
           <button
             onClick={() => setExpanded(!expanded)}
             className="flex-auto flex items-center gap-1 whitespace-nowrap text-left text-[0.55rem] text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
           >
-            <span>{expanded ? 'Hide the full plan' : 'Show the full plan'}</span>
+            <span>{expanded ? '隐藏完整计划' : '显示完整计划'}</span>
             <ChevronDown size={9} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
           <button
@@ -80,7 +80,7 @@ export function PlanApprovalBar({ onApprove }: { onApprove: (instruction: string
           </button>
           <button
             onClick={() => setPlanApproval(activeConversationId, null)}
-            title="Dismiss the plan without running it"
+            title="忽略计划但不执行"
             className="flex items-center justify-center w-4 h-4 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
           >
             <X size={10} />

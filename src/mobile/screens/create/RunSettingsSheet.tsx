@@ -7,7 +7,7 @@
  * K4.7 Prompt history (sub page), K4.8 Model settings (sub page with the
  * controls of the provider schema, drawn by parts/SchemaFields.tsx: choice
  * lists, the presenter with faces, list fields such as style LoRAs), K4.9 Save as prompt style, K4.10 Close is the
- * close button of the sheet. The footer always shows "This run" and the price.
+ * close button of the sheet. The footer always shows "本次运行" and the price.
  */
 import { Box, Cloud, History, SlidersHorizontal, Sparkles, Star, TextQuote, X } from 'lucide-react'
 import { EDIT_MAX_DENOISE, useCreateStore } from '../../../stores/createStore'

@@ -65,18 +65,18 @@ function ArtLayers() {
         </g>
       </g>
       <g className="nintro-thumb"><rect x={PUSH_X - 8} y="78" width="16" height="12" rx="4" className="nintro-accent-fill" /></g>
-      <text x={WIRE_X0 - 10} y="87.5" textAnchor="end" className="nintro-label nintro-muted-text">your words</text>
-      <text x={WIRE_X1 + 10} y="87.5" className="nintro-label nintro-muted-text nintro-ghost">answer</text>
+      <text x={WIRE_X0 - 10} y="87.5" textAnchor="end" className="nintro-label nintro-muted-text">你的话</text>
+      <text x={WIRE_X1 + 10} y="87.5" className="nintro-label nintro-muted-text nintro-ghost">回答</text>
       <text x={WIRE_X1 + 10} y="65.5" className="nintro-label nintro-accent-text nintro-when">new tone</text>
-      <text x={PUSH_X} y="21" textAnchor="middle" className="nintro-label nintro-accent-text nintro-when">push</text>
-      <text x={PUSH_X} y="156" textAnchor="middle" className="nintro-label nintro-muted-text">layers</text>
+      <text x={PUSH_X} y="21" textAnchor="middle" className="nintro-label nintro-accent-text nintro-when">推动</text>
+      <text x={PUSH_X} y="156" textAnchor="middle" className="nintro-label nintro-muted-text">层</text>
     </svg>
   )
 }
 
 /** Equalizer: five sliders that settle at different heights. */
 function ArtEqualizer() {
-  const bars = ['Creative', 'Detailed', 'Casual', 'Cheerful', 'Yours']
+  const bars = ['创意', '详细', '休闲', '愉快', '你的']
   return (
     <svg viewBox="0 0 320 168" className="w-full h-full" aria-hidden>
       {bars.map((b, i) => {
@@ -92,8 +92,8 @@ function ArtEqualizer() {
           </g>
         )
       })}
-      <text x="12" y="30" className="nintro-label nintro-muted-text">more</text>
-      <text x="12" y="128" className="nintro-label nintro-muted-text">less</text>
+      <text x="12" y="30" className="nintro-label nintro-muted-text">更多</text>
+      <text x="12" y="128" className="nintro-label nintro-muted-text">更少</text>
     </svg>
   )
 }
@@ -104,10 +104,10 @@ function ArtEqualizer() {
 function ArtCompare() {
   return (
     <div className="nintro-wipe" aria-hidden data-testid="neuron-intro-wipe">
-      <span className="nintro-wipe-tag nintro-wipe-tag--on">SLIDERS ON</span>
-      <span className="nintro-wipe-tag nintro-wipe-tag--off">SLIDERS OFF</span>
-      <p className="nintro-wipe-a nintro-wipe-a--before">It was fine. I answered a few questions, sorted some notes, and that is about all there is to say.</p>
-      <p className="nintro-wipe-a nintro-wipe-a--after">Wonderful! I got to help with so many curious questions, and every single one taught me something new.</p>
+      <span className="nintro-wipe-tag nintro-wipe-tag--on">滑块开启</span>
+      <span className="nintro-wipe-tag nintro-wipe-tag--off">滑块关闭</span>
+      <p className="nintro-wipe-a nintro-wipe-a--before">还行。我回答了几个问题，整理了一些笔记，大概就这些。</p>
+      <p className="nintro-wipe-a nintro-wipe-a--after">太好了！我帮忙解答了那么多好奇的问题，每一个都让我学到新东西。</p>
       <i className="nintro-wipe-bar" />
     </div>
   )
@@ -125,8 +125,8 @@ function ArtShare() {
       <rect x="16" y="32" width="250" height="34" rx="10" fill="none" strokeWidth="1.5" className="nintro-accent-stroke nintro-glow" />
       <path d="M150 72 C 160 100, 190 112, 214 118" fill="none" strokeWidth="2" strokeDasharray="4 5" className="nintro-accent-stroke nintro-dash" />
       <rect x="216" y="98" width="88" height="48" rx="10" className="nintro-card nintro-card--accent nintro-arrive" />
-      <text x="260" y="119" textAnchor="middle" className="nintro-label nintro-accent-text nintro-arrive">pasted</text>
-      <text x="260" y="134" textAnchor="middle" className="nintro-label nintro-muted-text nintro-arrive">same mix</text>
+      <text x="260" y="119" textAnchor="middle" className="nintro-label nintro-accent-text nintro-arrive">已粘贴</text>
+      <text x="260" y="134" textAnchor="middle" className="nintro-label nintro-muted-text nintro-arrive">相同混合</text>
     </svg>
   )
 }
@@ -135,10 +135,10 @@ function ArtShare() {
 // up, its line runs to the slider, the thumb settles and the slider gets its
 // name. The small marks are drawn for this card, no icon set.
 const WAYS = [
-  { name: 'Ready-made', slider: 'Cheerful' },
-  { name: 'From examples', slider: 'Like a pirate' },
-  { name: 'Features', slider: 'Feature 8949' },
-  { name: 'Coordinates', slider: 'L14N8949 +1.0' },
+  { name: '现成的', slider: '愉快' },
+  { name: '从示例', slider: '像海盗那样' },
+  { name: '特征', slider: '特征 8949' },
+  { name: '坐标', slider: 'L14N8949 +1.0' },
 ]
 const WAY_Y = [30, 66, 102, 138]
 const MARK_X = 56
@@ -202,36 +202,36 @@ function ArtWays() {
       {WAYS.map((w, i) => (
         <text key={w.name} x="361" y="52" textAnchor="middle" className={`nintro-name nintro-text nintro-way-name${i === 0 ? ' nintro-way-name--first' : ''}`} style={{ animationDelay: `${i * 2}s` }}>{w.slider}</text>
       ))}
-      <text x="298" y="118" className="nintro-label nintro-muted-text">less</text>
-      <text x="424" y="118" textAnchor="end" className="nintro-label nintro-muted-text">more</text>
+      <text x="298" y="118" className="nintro-label nintro-muted-text">更少</text>
+      <text x="424" y="118" textAnchor="end" className="nintro-label nintro-muted-text">更多</text>
     </svg>
   )
 }
 
 export const INTRO_CARDS: Card[] = [
   {
-    title: 'Change how your model answers, from the inside',
-    text: 'A model passes your words through many layers. Neurons adds a small push to some of them. That changes the tone and style of every answer, without touching your prompt.',
+    title:'从内部改变模型的回答方式',
+    text:'模型会把你的话传过许多层。神经元会对其中的一些层施加一点推力。这会改变每个回答的语气和风格，而无需改动你的提示词。',
     art: ArtLayers,
   },
   {
-    title: 'Sliders, like an equalizer',
-    text: 'Each slider is one trait. Right for more, left for less. At 0 the model is exactly as before, so you can always go back.',
+    title:'滑块，类似均衡器',
+    text:'每个滑块对应一种特征。向右更多，向左更少。为 0 时模型与原来完全一致，因此随时可以退回。',
     art: ArtEqualizer,
   },
   {
-    title: 'Four ways to get a slider',
-    text: 'Start with a ready-made one. Make your own from a few example lines. Search the features of a model that has them. Or paste coordinates someone shared.',
+    title:'获得滑块的四种方式',
+    text:'从现成的开始。用几句示例自行创建。搜索具备这些特征的模型。或粘贴别人分享的坐标。',
     art: ArtWays,
   },
   {
-    title: 'See the difference',
-    text: 'Compare asks the same question twice, with the sliders off and on, and shows both answers side by side.',
+    title:'看看差别',
+    text:'「对比」会把同一个问题问两遍，一次关闭滑块、一次开启，并将两个回答并排显示。',
     art: ArtCompare,
   },
   {
-    title: 'Share your mix as coordinates',
-    text: 'Copy your sliders as one short line or a link. Paste lines from others under Coordinates. LU reads only numbers and example sentences from them, never files or commands.',
+    title:'以坐标形式分享你的混合',
+    text:'把你的滑块复制成一行短文本或一个链接。在「坐标」下粘贴别人分享的行。LU 只从中读取数字和示例句子，绝不读取文件或命令。',
     art: ArtShare,
   },
 ]
@@ -240,7 +240,7 @@ export function NeuronIntro({ open, onClose }: { open: boolean; onClose: () => v
   // The Modal mounts its content only while open, so every showing starts
   // on the first card.
   return (
-    <Modal open={open} onClose={onClose} title="" ariaLabel="Introduction to Neurons" hideHeader maxWidth="max-w-xl" panelPad="p-0">
+    <Modal open={open} onClose={onClose} title="" ariaLabel="神经元简介" hideHeader maxWidth="max-w-xl" panelPad="p-0">
       <IntroCards onClose={onClose} />
     </Modal>
   )
@@ -287,7 +287,7 @@ function IntroCards({ onClose }: { onClose: () => void }) {
           <h2 className="t-display text-gray-900 dark:text-white" data-testid="neuron-intro-title">{card.title}</h2>
           <p className="t-body text-gray-300 mt-2 min-h-[4.5em]">{card.text}</p>
           <div className="flex items-center justify-between mt-4">
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Introduction cards">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="介绍卡片">
               {INTRO_CARDS.map((c, k) => (
                 <button
                   key={c.title}
@@ -301,14 +301,14 @@ function IntroCards({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <div className="flex items-center gap-2">
-              {!last && <button type="button" className="lu-control" onClick={onClose} data-testid="neuron-intro-skip">Skip</button>}
+              {!last && <button type="button" className="lu-control" onClick={onClose} data-testid="neuron-intro-skip">跳过</button>}
               {i > 0 && (
-                <button type="button" className="lu-control lu-control--outline" onClick={() => go(i - 1)} aria-label="Back" data-testid="neuron-intro-back">
+                <button type="button" className="lu-control lu-control--outline" onClick={() => go(i - 1)} aria-label="返回" data-testid="neuron-intro-back">
                   <ArrowLeft size={ICON_SM} />
                 </button>
               )}
               {last ? (
-                <button type="button" className="lu-control lu-primary" onClick={onClose} data-testid="neuron-intro-done">Start tweaking</button>
+                <button type="button" className="lu-control lu-primary" onClick={onClose} data-testid="neuron-intro-done">开始调整</button>
               ) : (
                 <button type="button" className="lu-control lu-primary" onClick={() => go(i + 1)} data-testid="neuron-intro-next" data-autofocus>
                   Next <ArrowRight size={ICON_SM} />

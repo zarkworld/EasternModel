@@ -71,20 +71,20 @@ type Rail = Mode | 'lora' | 'music'
 // marked, is the business of the face the page wears (skin/classic.tsx on
 // Windows and Linux, skin/mac.tsx on the Mac).
 const RAIL_ITEMS: { key: Mode; label: string; icon: typeof MessagesSquare }[] = [
-  { key: 'text',  label: 'Chat',  icon: MessagesSquare },
-  { key: 'image', label: 'Image', icon: Images },
-  { key: 'video', label: 'Video', icon: Clapperboard },
+  { key: 'text',  label:'聊天',  icon: MessagesSquare },
+  { key: 'image', label:'图像', icon: Images },
+  { key: 'video', label:'视频', icon: Clapperboard },
 ]
 
 /** The fourth rail entry, under Image and Video because that is what its files
  *  attach to. Its own item rather than a member of RAIL_ITEMS above: that list
  *  is typed on the store's category and this one is not a category. */
-const LORA_RAIL = { key: 'lora' as const, label: 'LoRAs', icon: Layers }
+const LORA_RAIL = { key: 'lora' as const, label:'LoRA', icon: Layers }
 
 /** The Mac's music engine (ACE-Step 1.5, commands/music.rs). Its own entry
  *  for the same reason as LoRAs, and only on the Mac: on Windows and Linux a
  *  music model is a ComfyUI checkpoint of the Image lane. */
-const MUSIC_RAIL = { key: 'music' as const, label: 'Music', icon: Music }
+const MUSIC_RAIL = { key: 'music' as const, label:'音乐', icon: Music }
 
 export function ModelManager() {
   const {
@@ -124,7 +124,7 @@ export function ModelManager() {
       await stopBundledEngine()
       engineView.setStatus(await bundledEngineStatus())
     } catch (e) {
-      setLoraNotice(e instanceof Error ? e.message : 'The LU Engine did not stop, so its model may still be loaded.')
+      setLoraNotice(e instanceof Error ? e.message:'LU 引擎未停止，其模型可能仍处于加载状态。')
     } finally {
       setUnloadingModel(null)
     }
@@ -193,11 +193,11 @@ export function ModelManager() {
 
   // On the Mac, image/video models are ComfyUI-only here (MLX has no manager
   // surface yet), so the whole media lane is dead — Discover → Install rejects
-  // with "ComfyUI path not set" and Installed shows a "Start ComfyUI" state that
+  // with "未设置 ComfyUI 路径" and Installed shows a "Start ComfyUI" state that
   // can never resolve. Pin the mode to text so a persisted image/video filter
   // never lands on it, and drop the two rail items below.
   // macOS: the ComfyUI-backed media grid below is dead there (Discover → Install
-  // rejects with "ComfyUI path not set"). It used to be hidden outright, which
+  // rejects with "未设置 ComfyUI 路径"). It used to be hidden outright, which
   // left a Mac user with no model surface for media at all. The rails are back —
   // they render the MLX catalogue instead, the same one Settings drives.
   const macMlxMedia = isMlxImageHost()
@@ -529,7 +529,7 @@ export function ModelManager() {
                 <p data-testid="remove-refusals-strip" className="t-body text-gray-500 dark:text-gray-400 mb-2">
                   Removing refusals from {ablStatus.modelName}: {ablStatus.phaseLabel || 'starting'}
                   {ablStatus.bytes && ablStatus.total > 0 && ` (${downloadLine(ablStatus)})`}.{' '}
-                  <button type="button" className="underline hover:text-gray-900 dark:hover:text-white" onClick={() => openRemoveRefusals(ablStatus.sourcePath)}>Open</button>
+                  <button type="button" className="underline hover:text-gray-900 dark:hover:text-white" onClick={() => openRemoveRefusals(ablStatus.sourcePath)}>打开</button>
                 </p>
               )}
               {counterView(installedCount, inventoryState).kind === 'loading' ? (
@@ -559,7 +559,7 @@ export function ModelManager() {
                     // tab, the ComfyUI section open.
                     action={{
                       Icon: SettingsIcon,
-                      label: 'Open Settings',
+                      label:'打开设置',
                       onClick: () => openSettingsAt({ tab: 'backends', section: 'comfyui' }),
                     }}
                   >
@@ -592,8 +592,8 @@ export function ModelManager() {
                 <skin.EmptyState
                   kind="nothing-installed"
                   Icon={PackageOpen}
-                  title="No models installed yet"
-                  action={{ Icon: Sparkles, label: 'Get new models', onClick: () => setTab('discover') }}
+                  title="尚未安装模型"
+                  action={{ Icon: Sparkles, label:'获取新模型', onClick: () => setTab('discover') }}
                 >
                   Browse curated chat, image and video models and install them with one click.
                 </skin.EmptyState>
@@ -756,8 +756,8 @@ export function ModelManager() {
                 <LoraAddons search={searchQuery} />
                 <CivitaiSearchPanel
                   modelType="LORA"
-                  title="Search CivitAI for LoRAs"
-                  placeholder="e.g. detail enhancer, pixel art, film grain..."
+                  title="在 CivitAI 搜索 LoRA"
+                  placeholder="例如 detail enhancer、pixel art、film grain..."
                   search={searchQuery}
                   searchSubmitToken={searchSubmitToken}
                 />
@@ -778,7 +778,7 @@ export function ModelManager() {
 
       <RemoveRefusalsDialog onUse={useFinishedCopy} onModelsChanged={async () => { await fetchModels() }} />
 
-      <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Delete Model">
+      <Modal open={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="删除模型">
         <p className="text-[0.7rem] text-gray-600 dark:text-gray-300 mb-3">
           Are you sure you want to delete <span className="text-gray-900 dark:text-white font-mono">{confirmDelete ? displayModelName(confirmDelete) : null}</span>?
           This removes the model file from your disk and frees the space.
@@ -803,12 +803,12 @@ export function ModelManager() {
       {/* C41, W33: one dialog for a LoRA and an image or video model. */}
       <RenameNoteDialog name={loraEdit?.name ?? null} kind={loraEdit?.kind ?? 'lora'} onClose={() => setLoraEdit(null)} />
 
-      <Modal open={!!loraNotice} onClose={() => setLoraNotice(null)} title="Could not open the folder">
+      <Modal open={!!loraNotice} onClose={() => setLoraNotice(null)} title="无法打开文件夹">
         <p className="t-micro text-red-500 dark:text-red-400 mb-3">{loraNotice}</p>
-        <ModalActions><ModalButton onClick={() => setLoraNotice(null)}>Close</ModalButton></ModalActions>
+        <ModalActions><ModalButton onClick={() => setLoraNotice(null)}>关闭</ModalButton></ModalActions>
       </Modal>
 
-      <Modal open={!!deleteError} onClose={() => setDeleteError(null)} title="Delete failed">
+      <Modal open={!!deleteError} onClose={() => setDeleteError(null)} title="删除失败">
         <p className="text-[0.7rem] text-red-500 dark:text-red-400 mb-3">{deleteError}</p>
         <ModalActions>
           <ModalButton onClick={() => setDeleteError(null)}>
@@ -817,7 +817,7 @@ export function ModelManager() {
         </ModalActions>
       </Modal>
 
-      <Modal open={!!ggufNote} onClose={() => setGgufNote(null)} title={ggufNote?.ok ? 'Model added' : 'Could not add the model'}>
+      <Modal open={!!ggufNote} onClose={() => setGgufNote(null)} title={ggufNote?.ok ? '已添加模型' : '无法添加模型'}>
         <p className={ggufNote?.ok ? 't-micro text-gray-600 dark:text-gray-300 mb-3' : 't-micro text-red-500 dark:text-red-400 mb-3'}>{ggufNote?.text}</p>
         <ModalActions>
           <ModalButton onClick={() => setGgufNote(null)}>

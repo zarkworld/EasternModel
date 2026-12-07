@@ -29,7 +29,7 @@ export function SkillsSettings() {
   const onImport = async (file: File | undefined) => {
     setImportError(null)
     if (!file) return
-    if (file.size > 16 * 1024) { setImportError('That file is larger than 16 KB. A skill is a short procedure.'); return }
+    if (file.size > 16 * 1024) { setImportError('该文件大于 16 KB。技能是一段简短流程。'); return }
     const parsed = parseSkillMd(await file.text())
     if (!parsed) { setImportError('Not a SKILL.md: it needs a header with name and description between --- lines, then the text.'); return }
     // An import is a proposal like any other: read it below, then save.
@@ -67,7 +67,7 @@ export function SkillsSettings() {
       )}
 
       {skills.length === 0
-        ? <div className="t-micro text-gray-500">No saved skills yet.</div>
+        ? <div className="t-micro text-gray-500">还没有保存的技能。</div>
         : skills.map((s) => (
           <div key={s.name} className="rounded border border-gray-200 dark:border-white/10 p-2">
             <InlineToggle label={s.name} enabled={s.enabled} onChange={() => setEnabled(s.name, !s.enabled)} />

@@ -74,7 +74,7 @@ function OwnFrame({ videoUrl, first, model }: {
 
   const take = (f: File | undefined) => {
     if (!f || locked) return
-    if (!f.type.startsWith('image/')) { setError('That file type is not supported. Use PNG, JPG or WebP.'); return }
+    if (!f.type.startsWith('image/')) { setError('不支持该文件类型。请使用 PNG、JPG 或 WebP。'); return }
     setError(null)
     void loadImageRef(f).then(
       (img) => setScene({ frame: { kind: 'upload', url: img.url, width: img.width ?? 0, height: img.height ?? 0, videoUrl } }),
@@ -123,11 +123,11 @@ function OwnFrame({ videoUrl, first, model }: {
     >
       <input ref={pick} type="file" accept={PICTURE_ACCEPT} className="hidden" data-testid="scene-frame-input"
         onChange={(e) => { take(e.target.files?.[0]); e.target.value = '' }} />
-      <p className="t-control font-medium text-gray-200">Your own first frame</p>
+      <p className="t-control font-medium text-gray-200">你自己的首帧</p>
       {busy ? (
         <div className="flex items-center gap-3" data-scene-own-busy>
-          <span className="t-body text-gray-500" role="status">{step || 'Generating…'}</span>
-          <button type="button" onClick={() => abort.current?.abort()} className="t-control text-gray-500 underline-offset-[5px] hover:text-gray-200 hover:underline">Cancel</button>
+          <span className="t-body text-gray-500" role="status">{step || '生成中…'}</span>
+          <button type="button" onClick={() => abort.current?.abort()} className="t-control text-gray-500 underline-offset-[5px] hover:text-gray-200 hover:underline">取消</button>
         </div>
       ) : (
         <div className="flex flex-row items-center gap-4">
@@ -149,13 +149,13 @@ function OwnFrame({ videoUrl, first, model }: {
       )}
       {!busy && !videoUrl && (own
         ? <p className="t-body flex items-center gap-2 text-gray-500" data-scene-own-pending>
-            <img src={own.url} alt="Your first frame" className="h-8 w-auto rounded-sm" />
+            <img src={own.url} alt="你的首帧" className="h-8 w-auto rounded-sm" />
             Goes with your scene.
-            <button type="button" onClick={() => setScene({ frame: null })} className="underline underline-offset-[5px] hover:text-gray-200" data-scene-own-remove>Remove</button>
+            <button type="button" onClick={() => setScene({ frame: null })} className="underline underline-offset-[5px] hover:text-gray-200" data-scene-own-remove>移除</button>
           </p>
-        : <p className="t-body text-gray-500" data-scene-own-hint>{cloud ? 'Add your scene to generate one.' : 'Optional. Your PC starts the clip from it.'}</p>)}
-      {!busy && videoUrl && cloud && noPrompt && <p className="t-body text-gray-500" data-scene-own-hint>Write a prompt to generate.</p>}
-      {!cloud && videoUrl && !own && <p className="t-body text-gray-500" data-scene-own-hint>Generating a first frame runs on LU Cloud. Switch to Cloud for it.</p>}
+        : <p className="t-body text-gray-500" data-scene-own-hint>{cloud ? '添加你的场景以生成。' : '可选。你的电脑会从它开始生成片段。'}</p>)}
+      {!busy && videoUrl && cloud && noPrompt && <p className="t-body text-gray-500" data-scene-own-hint>写提示词以生成。</p>}
+      {!cloud && videoUrl && !own && <p className="t-body text-gray-500" data-scene-own-hint>生成首帧在 LU 云端运行。请切换到云端。</p>}
       {own && model && cloud && !sceneReadsFrame(model) && <p className="t-body text-gray-500">{modelLabel(model)} reads no first frame.</p>}
       {error && <p className="t-body text-red-300" role="alert">{error}</p>}
     </div>
@@ -191,7 +191,7 @@ export function SceneStage() {
 
   const take = (f: File | undefined) => {
     if (!f) return
-    if (f.type && !SCENE_VIDEO_TYPES.includes(f.type)) { setError('Use an MP4, MOV or WebM video.'); return }
+    if (f.type && !SCENE_VIDEO_TYPES.includes(f.type)) { setError('请使用 MP4、MOV 或 WebM 视频。'); return }
     setError(null)
     setVideoInput(mediaRefFrom(f))
   }
@@ -221,7 +221,7 @@ export function SceneStage() {
           >
             <Film className="text-lu-accent drop-shadow-[0_0_7px_var(--color-lu-accent-ring)]" size={30} strokeWidth={ICON_STROKE_MARK} />
             <div className="text-center">
-              <div className="t-title text-gray-300">Replace any scene with its camera move.</div>
+              <div className="t-title text-gray-300">用镜头运动替换任意场景。</div>
               <div className="t-body text-gray-500">Drop a video or click · MP4, MOV, WebM · 2 to 10 s</div>
             </div>
             {input}
@@ -238,19 +238,19 @@ export function SceneStage() {
     <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto scrollbar-thin px-4 py-3" data-scene-stage>
       <div className="my-auto flex w-full max-w-[760px] flex-col items-center gap-3 [--scene-h:min(24vh,240px)]" data-scene-column>
         <div className="flex items-start justify-center gap-3" data-scene-previews>
-          <Media caption={clip ? `Scene · ${clip.seconds.toFixed(1)} s · ${sceneAspect(clip.width, clip.height)}` : 'Scene'} ratio={ratio}>
+          <Media caption={clip ? `Scene · ${clip.seconds.toFixed(1)} s · ${sceneAspect(clip.width, clip.height)}` : '场景'} ratio={ratio}>
             <video src={videoInput.url} muted loop autoPlay playsInline className="h-full w-full object-contain" data-scene-video />
           </Media>
-          <Media caption={frame ? 'Your first frame' : 'First frame'} ratio={ratio}>
-            {(frame ?? first) && <img src={(frame ?? first)!.url} alt={frame ? 'Your first frame' : 'First frame of your scene'} className="h-full w-full object-contain" data-scene-frame={frame ? 'own' : 'taken'} />}
+          <Media caption={frame ? '你的首帧' : '首帧'} ratio={ratio}>
+            {(frame ?? first) && <img src={(frame ?? first)!.url} alt={frame ? '你的首帧' : '你场景的首帧'} className="h-full w-full object-contain" data-scene-frame={frame ? 'own' : 'taken'} />}
             {!frame && !first && firstFailed && (
               <div className="t-label absolute inset-0 grid place-items-center p-2 text-center text-gray-500">
-                <button type="button" onClick={retryFirst} className="underline underline-offset-[5px] hover:text-gray-200">The first frame did not come. Try again</button>
+                <button type="button" onClick={retryFirst} className="underline underline-offset-[5px] hover:text-gray-200">首帧未生成，请重试</button>
               </div>
             )}
             {frame && (
               <button type="button" disabled={isGenerating} onClick={() => setScene({ frame: null })}
-                aria-label="Back to the first frame of the scene" title="Back to the first frame of the scene"
+                aria-label="返回场景首帧" title="返回场景首帧"
                 className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#1e1e1e] text-gray-100 hover:bg-[#2a2a2a] disabled:opacity-40"
                 data-scene-own-remove>
                 <X size={14} />

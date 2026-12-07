@@ -176,7 +176,7 @@ export interface SaveResult {
  */
 export async function saveCharacter(name: string, photos: readonly Blob[]): Promise<SaveResult> {
   const clean = name.trim().replace(/\s+/g, ' ').slice(0, MAX_CHARACTER_NAME)
-  if (!clean) throw new Error('Give the character a name.')
+  if (!clean) throw new Error('请给角色取个名字。')
   if (photos.length === 0) throw new Error('Add at least one frame first.')
   const rows = await readAll()
   const existing = rows.find((r) => r.name.toLowerCase() === clean.toLowerCase())
@@ -202,7 +202,7 @@ export async function saveCharacter(name: string, photos: readonly Blob[]): Prom
  */
 export async function renameSavedCharacter(id: string, name: string): Promise<SavedCharacter> {
   const clean = name.trim().replace(/\s+/g, ' ').slice(0, MAX_CHARACTER_NAME)
-  if (!clean) throw new Error('Give the character a name.')
+  if (!clean) throw new Error('请给角色取个名字。')
   const rows = await readAll()
   const row = rows.find((r) => r.id === id)
   if (!row) throw new Error('This character is no longer there.')

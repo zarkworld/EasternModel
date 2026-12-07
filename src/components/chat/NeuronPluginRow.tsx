@@ -13,10 +13,10 @@ import { NEURONS_HINT_LABEL, useNeuronsHint } from '../../lib/neurons-hint'
 import { HintDot, PluginRow } from './PluginRow'
 
 /** Why the switch is grey in Cloud mode. */
-export const NEURONS_CLOUD_REASON = 'Cloud models take no sliders. Neurons steers models the LU Engine runs on this computer.'
+export const NEURONS_CLOUD_REASON = '云模型不接受滑块。Neurons 只调节 LU 引擎在本机运行的模型。'
 
 /** The line under the switch while Neurons is on. */
-export const NEURONS_ON_LINE = 'Your sliders steer the LU Engine model in Chat, Code and Agent. Tools work as before.'
+export const NEURONS_ON_LINE = '你的滑块调节聊天、代码与代理中的 LU 引擎模型。工具照常工作。'
 
 export function NeuronPluginRow({ onOpenWindow, hint = false }: { onOpenWindow?: () => void; hint?: boolean }) {
   const enabled = useSettingsStore((s) => s.settings.neuronsPluginEnabled === true)
@@ -44,9 +44,9 @@ export function NeuronPluginRow({ onOpenWindow, hint = false }: { onOpenWindow?:
         if (enabled) hide()
         else { noteNeuronsOn(); open() }
       }}
-      switchLabel="Neurons"
+      switchLabel="神经元"
       switchTestId="plugins-neurons-switch"
-      switchTitle={on ? 'Turn off Neurons: the engine runs without sliders' : 'Neurons: turn traits of your local model up or down'}
+      switchTitle={on ? '关闭 Neurons：引擎将在无滑块下运行' : 'Neurons: turn traits of your local model up or down'}
     >
       <div className="flex items-start justify-between gap-2">
         <span data-testid="plugins-neurons-line" className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}>{NEURONS_ON_LINE}</span>

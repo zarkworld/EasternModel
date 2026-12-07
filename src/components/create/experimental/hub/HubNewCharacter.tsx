@@ -1,4 +1,4 @@
-// "New character" (3.1.0, David 16.11.2026): one page with one decision.
+// "新角色" (3.1.0, David 16.11.2026): one page with one decision.
 // Left the photos (only the ones the user put there, nothing before that),
 // right the name and how LU remembers the face: keep the photos (a character
 // at once, lib/saved-characters) or train a model (the photos go on to the
@@ -30,8 +30,8 @@ import { CharacterTourLink } from '../CharacterTour'
 
 type Way = 'keep' | 'train'
 
-const GOOD = ['One person, face clearly visible', 'Different angles, light and clothes', 'Close-ups and half body mixed']
-const AVOID = ['Sunglasses, masks, heavy filters', 'Other people in the picture', 'Ten copies of the same selfie']
+const GOOD = ['单人，面部清晰可见', '不同角度、光线和衣着', '特写与半身混合']
+const AVOID = ['墨镜、口罩、重度滤镜', '画面中的其他人', '同一张自拍的十份副本']
 
 function megabytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`
@@ -91,7 +91,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
     setNote(null)
     const file = list.find(isLoraFile)
     if (file) {
-      if (!desktop) { setError('A LoRA file can be added in the desktop app.'); return }
+      if (!desktop) { setError('LoRA 文件可在桌面应用中添加。'); return }
       setLora(file)
       setPhotos([])
       if (!name.trim()) setName(nameFromLoraFile(file.name))
@@ -115,11 +115,11 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
   const hint = toTraining
     ? null
     : !lora && photos.length === 0
-      ? 'Add photos first'
+      ? '请先添加照片'
       : !clean
-        ? 'Give the character a name'
+        ? '给角色起个名字'
         : lora && folder?.status !== 'ok'
-          ? 'There is no LoRA folder on this computer'
+          ? '这台电脑上没有 LoRA 文件夹'
           : null
 
   const save = async () => {
@@ -176,10 +176,10 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
     ? `LoRA file · ${megabytes(lora.size)} · goes into your LoRA folder`
     : way === 'train'
       ? photos.length === 0
-        ? 'The training is set up on the next page'
+        ? '训练将在下一页配置'
         : `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} go along · the training is set up on the next page`
       : photos.length === 0
-        ? 'No photos yet'
+        ? '还没有照片'
         : `${Math.min(photos.length, MAX_CHARACTER_PHOTOS)} ${photos.length === 1 ? 'photo' : 'photos'} · kept on this computer · free`
   const button = added ? 'Done' : lora ? (clean ? `Add ${clean}` : 'Add') : way === 'train' ? 'Continue to training' : clean ? `Save ${clean}` : 'Save'
 
@@ -190,7 +190,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
           <ChevronLeft size={13} />Characters
         </button>
         <span className="hub-dim" aria-hidden>/</span>
-        <span className="hub-text font-medium">New character</span>
+        <span className="hub-text font-medium">新角色</span>
       </div>
 
       <div className="hub-new-scroll">
@@ -198,13 +198,13 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
       <div className="hub-new">
         <div className="min-w-0">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="hub-dim hub-fs-10">{lora ? 'LoRA file' : 'Photos of the face'}</h2>
+            <h2 className="hub-dim hub-fs-10">{lora ? 'LoRA 文件' : '面部照片'}</h2>
             {!lora && photos.length > 0 && <span className="hub-dim hub-fs-12 tabular-nums" data-hub-photo-count>{photos.length} of {most}</span>}
           </div>
           <div
             role="button"
             tabIndex={0}
-            aria-label={desktop ? 'Drop photos or a LoRA file here, or choose files' : 'Drop photos here, or choose files'}
+            aria-label={desktop ? '将照片或 LoRA 文件拖到这里，或选择文件' : '将照片拖到这里，或选择文件'}
             onClick={() => input.current?.click()}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.current?.click() } }}
             onDragOver={(e) => { e.preventDefault(); setOver(true) }}
@@ -215,11 +215,11 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
           >
             <Upload size={16} className="hub-dim shrink-0" />
             <span className="hub-muted min-w-0 flex-1">
-              <span className="hub-text font-medium">{desktop ? 'Drop photos or a LoRA file here' : 'Drop photos here'}</span>, or choose files
+              <span className="hub-text font-medium">{desktop ? '将照片或 LoRA 文件拖到这里' : '将照片拖到这里'}</span>, or choose files
             </span>
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); onOpenGallery(); setNote('Open a video in the gallery and choose Save as character. Its frames become a character.') }}
+              onClick={(e) => { e.stopPropagation(); onOpenGallery(); setNote('在画廊中打开视频并选择「保存为角色」。它的帧会成为一个角色。') }}
               className="hub-muted shrink-0 underline decoration-[var(--hub-edge)] underline-offset-[3px] hub-fs-125"
             >
               Frames from a gallery video
@@ -230,14 +230,14 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
               multiple
               accept={desktop ? 'image/*,.safetensors' : 'image/*'}
               className="hidden"
-              aria-label="Photos or a LoRA file"
+              aria-label="照片或 LoRA 文件"
               onClick={(e) => e.stopPropagation()}
               onChange={(e) => { take(Array.from(e.target.files ?? [])); e.target.value = '' }}
             />
           </div>
 
           {photos.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Photos of the new character" data-hub-photos={photos.length}>
+            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="新角色的照片" data-hub-photos={photos.length}>
               {photos.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="relative">
                   {urls[i] && <img src={urls[i]} alt="" className="hub-thumb" />}
@@ -245,7 +245,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
                     type="button"
                     onClick={() => setPhotos(photos.filter((_, k) => k !== i))}
                     className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-black/55 text-white"
-                    title="Remove this photo"
+                    title="移除此照片"
                     aria-label={`Remove photo ${i + 1}`}
                   >
                     <X size={10} />
@@ -260,7 +260,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
               <span className="hub-text min-w-0 flex-1 truncate" title={lora.name}>{lora.name}</span>
               <span className="hub-dim hub-fs-125 tabular-nums">{megabytes(lora.size)}</span>
               {!busy && !added && (
-                <button type="button" onClick={() => setLora(null)} className="hub-dim p-1" title="Remove the file" aria-label="Remove the LoRA file"><X size={13} /></button>
+                <button type="button" onClick={() => setLora(null)} className="hub-dim p-1" title="移除文件" aria-label="移除 LoRA 文件"><X size={13} /></button>
               )}
             </div>
           )}
@@ -269,11 +269,11 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
           {!lora && photos.length === 0 && (
             <div className="hub-line mt-5 grid grid-cols-2 gap-6 border-t pt-3.5 hub-fs-13">
               <ul className="hub-muted space-y-1">
-                <li className="hub-text mb-1.5 flex items-center gap-1.5 font-medium"><Check size={13} className="text-emerald-500 dark:text-emerald-300" />Good</li>
+                <li className="hub-text mb-1.5 flex items-center gap-1.5 font-medium"><Check size={13} className="text-emerald-500 dark:text-emerald-300" />好</li>
                 {GOOD.map((t) => <li key={t}>{t}</li>)}
               </ul>
               <ul className="hub-muted space-y-1">
-                <li className="hub-text mb-1.5 flex items-center gap-1.5 font-medium"><X size={13} className="text-red-500 dark:text-red-300" />Avoid</li>
+                <li className="hub-text mb-1.5 flex items-center gap-1.5 font-medium"><X size={13} className="text-red-500 dark:text-red-300" />避免</li>
                 {AVOID.map((t) => <li key={t}>{t}</li>)}
               </ul>
             </div>
@@ -291,7 +291,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
                 <>
                   <p className="hub-muted flex items-start gap-2">
                     <FolderOpen size={14} className="hub-dim mt-0.5 shrink-0" />
-                    <span><span className="hub-text font-medium">Already have a LoRA?</span> Drop the .safetensors above. LU copies it into its LoRA folder under the character's name:</span>
+                    <span><span className="hub-text font-medium">已有 LoRA？</span> Drop the .safetensors above. LU copies it into its LoRA folder under the character's name:</span>
                   </p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 pl-[22px]">
                     <code className="hub-text hub-path min-w-0 break-all" title={folder.path} data-hub-lora-path>{shortFolder(folder.path)}</code>
@@ -308,7 +308,7 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
               ) : (
                 <p className="hub-dim flex items-start gap-2">
                   <FolderOpen size={14} className="mt-0.5 shrink-0" />
-                  <span>A LoRA file needs ComfyUI, and LU found none on this computer. Photos work without it.</span>
+                  <span>LoRA 文件需要 ComfyUI，但 LU 在此电脑上未找到。仅用照片则无需它。</span>
                 </p>
               )}
             </div>
@@ -318,12 +318,12 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
         </div>
 
         <div className="min-w-0">
-          <label className="hub-dim mb-2 block hub-fs-10" htmlFor="hub-new-name">Name</label>
+          <label className="hub-dim mb-2 block hub-fs-10" htmlFor="hub-new-name">名称</label>
           <input
             id="hub-new-name"
             value={name}
             maxLength={MAX_CHARACTER_NAME}
-            placeholder="Name"
+            placeholder="名称"
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') void save() }}
             className="hub-text hub-name-field w-full border-b bg-transparent pb-2 pt-1 outline-none"
@@ -336,14 +336,14 @@ export function HubNewCharacter({ onBack, onSaved, onOpenGallery }: Props) {
             </p>
           ) : (
             <>
-              <h2 className="hub-dim mb-1 mt-6 hub-fs-10">How should LU remember this face?</h2>
-              <div role="radiogroup" aria-label="How LU remembers the face" className="hub-line border-t">
+              <h2 className="hub-dim mb-1 mt-6 hub-fs-10">LU 应如何记住这张脸？</h2>
+              <div role="radiogroup" aria-label="LU 如何记住这张脸" className="hub-line border-t">
                 <WayRow
-                  on={way === 'keep'} onPick={() => setWay('keep')} id="keep" title="Keep the photos"
-                  line="Ready now and free. Enough for Swap, Motion and Talk. New pictures use the photos as a reference."
+                  on={way === 'keep'} onPick={() => setWay('keep')} id="keep" title="保留照片"
+                  line="现已就绪且免费。足以用于换脸、动作和说话。新图片会把这些照片作为参考。"
                 />
                 <WayRow
-                  on={way === 'train'} onPick={() => setWay('train')} id="train" title="Train a model"
+                  on={way === 'train'} onPick={() => setWay('train')} id="train" title="训练模型"
                   line={`Best likeness in new pictures. Needs at least ${MIN_TRAIN_IMAGES} photos, 10 or more work better. It takes a while, on this computer or for credits on LU Cloud. The next page sets it up.`}
                 />
               </div>

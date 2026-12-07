@@ -22,7 +22,7 @@ export function BrowserControls({ live }: { live: boolean }) {
   return (
     <div data-testid="browser-controls" className="mt-1 mb-1 flex flex-wrap items-center gap-1.5">
       <span className="t-micro text-gray-500 dark:text-gray-400">
-        {state.userHasControl ? 'You have the LU browser.' : 'The agent is reading in the LU browser.'}
+        {state.userHasControl ? '你有 LU 浏览器。' : '代理正在 LU 浏览器中读取。'}
       </span>
       {state.userHasControl
         ? <button type="button" data-testid="browser-hand-back" className={btn} onClick={act('hand_back')}><RotateCcw size={10} /> Hand back</button>
@@ -39,7 +39,7 @@ export function BrowserShot({ toolCallId }: { toolCallId: string }) {
     <img
       data-testid="browser-shot"
       src={src}
-      alt="Screenshot of the LU browser"
+      alt="LU 浏览器截图"
       className="mt-1 mb-1.5 max-w-xl w-full rounded-lg border border-gray-200 dark:border-white/[0.1]"
     />
   )

@@ -271,7 +271,7 @@ export const SCENE_TEMPLATES: readonly SceneTemplate[] = [
     model: SCENE_DEFAULT_MODEL, control: 'depth', strength: 1,
   },
   {
-    id: 'character', title: 'Character', summary: 'Your stand-in becomes a person.', word: 'Person',
+    id: 'character', title:'角色', summary: 'Your stand-in becomes a person.', word: 'Person',
     prompt: 'A young woman in a yellow raincoat walking through a rainy side street at night, neon signs, wet pavement',
     model: SCENE_DEFAULT_MODEL, control: 'depth', strength: 1,
   },
@@ -297,14 +297,14 @@ export interface SceneStyleDef { id: string; label: string; text: string }
 /** Common, plainly named styles, the way people search for them. */
 export const SCENE_STYLES: readonly SceneStyleDef[] = [
   { id: 'photoreal', label: 'Photoreal', text: 'photorealistic, natural light, realistic materials and textures' },
-  { id: 'cinematic', label: 'Cinematic', text: 'cinematic film look, anamorphic lens, dramatic lighting, color graded' },
+  { id: 'cinematic', label:'电影感', text: 'cinematic film look, anamorphic lens, dramatic lighting, color graded' },
   { id: 'film', label: '35mm film', text: '35mm film still, fine grain, natural colors' },
   { id: 'bw', label: 'Black and white', text: 'black and white photography, rich contrast, fine grain' },
-  { id: 'noir', label: 'Film noir', text: 'film noir, hard shadows, high contrast black and white, 1940s mood' },
+  { id: 'noir', label:'黑色电影', text: 'film noir, hard shadows, high contrast black and white, 1940s mood' },
   { id: 'vintage', label: 'Vintage', text: 'vintage 1970s film look, warm faded colors, soft grain' },
   { id: 'documentary', label: 'Documentary', text: 'documentary look, handheld feel, available light, true to life' },
-  { id: 'anime', label: 'Anime', text: 'hand-drawn anime style, clean line art, cel shading, vivid colors, painted backgrounds' },
-  { id: 'cartoon', label: 'Cartoon', text: '2D cartoon style, bold outlines, flat bright colors' },
+  { id: 'anime', label: '动漫', text: 'hand-drawn anime style, clean line art, cel shading, vivid colors, painted backgrounds' },
+  { id: 'cartoon', label:'卡通', text: '2D cartoon style, bold outlines, flat bright colors' },
   { id: '3d-animation', label: '3D animation', text: 'stylized 3D animated film look, soft shading, expressive shapes, bright colors' },
   { id: 'claymation', label: 'Claymation', text: 'claymation, handmade clay models, stop-motion look, soft daylight' },
   { id: 'comic', label: 'Comic book', text: 'comic book style, inked outlines, halftone shading, bold colors' },
@@ -337,7 +337,7 @@ export interface SceneCheck {
 
 /** What stops this scene run before anything is uploaded, or null. */
 export function sceneProblem(c: SceneCheck): string | null {
-  if (!c.hasVideo) return 'Add your scene video first.'
+  if (!c.hasVideo) return '请先添加场景视频。'
   const length = sceneLengthProblem(c.seconds)
   if (length) return length
   if (c.name !== undefined) {
@@ -348,7 +348,7 @@ export function sceneProblem(c: SceneCheck): string | null {
     const size = sceneSizeProblem(c.model, c.bytes)
     if (size) return size
   }
-  if (!c.prompt.trim()) return 'Describe the look of your scene.'
+  if (!c.prompt.trim()) return '描述你场景的外观。'
   return null
 }
 
@@ -404,9 +404,9 @@ export function sceneLocalTrimNote(seconds: number | undefined): string | null {
 
 /** What stops a local scene run before anything is uploaded, or null. */
 export function sceneLocalProblem(c: { hasVideo: boolean; seconds?: number; prompt: string }): string | null {
-  if (!c.hasVideo) return 'Add your scene video first.'
+  if (!c.hasVideo) return '请先添加场景视频。'
   const length = sceneLengthProblem(c.seconds)
   if (length) return length
-  if (!c.prompt.trim()) return 'Describe the look of your scene.'
+  if (!c.prompt.trim()) return '描述你场景的外观。'
   return null
 }

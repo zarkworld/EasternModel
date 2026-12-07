@@ -23,31 +23,31 @@ export function TranslateTextModal({ open, onClose, onContinue }: {
   const language = pick === OTHER ? cleanLanguage(typed) : pick
   const options: SelectOption[] = [
     ...TRANSLATE_LANGUAGES.map((l) => ({ value: l, label: l })),
-    { value: OTHER, label: 'Another language…' },
+    { value: OTHER, label: '其他语言…' },
   ]
   const go = () => { if (language) onContinue(language) }
   return (
-    <Modal open={open} onClose={onClose} title="Translate the text in this picture" maxWidth="max-w-md">
+    <Modal open={open} onClose={onClose} title="翻译此图片中的文字" maxWidth="max-w-md">
       <div className="flex flex-col gap-3" data-testid="translate-text">
         <p className="t-body text-gray-500">
           Opens Edit with this picture and a prompt that asks for the translation. Pick an edit model that can write text, such as Qwen Image Edit, then press Create.
         </p>
-        <Select ariaLabel="Translate into" options={options} value={pick} onChange={setPick} searchable />
+        <Select ariaLabel="翻译为" options={options} value={pick} onChange={setPick} searchable />
         {pick === OTHER && (
           <input
             autoFocus
             value={typed}
             maxLength={LANGUAGE_MAX}
-            placeholder="Language"
-            aria-label="Language"
+            placeholder="语言"
+            aria-label="语言"
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') go() }}
             className={FIELD}
           />
         )}
         <ModalActions>
-          <ModalButton variant="quiet" onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="primary" onClick={go} disabled={!language}>Open in Edit</ModalButton>
+          <ModalButton variant="quiet" onClick={onClose}>取消</ModalButton>
+          <ModalButton variant="primary" onClick={go} disabled={!language}>在编辑中打开</ModalButton>
         </ModalActions>
       </div>
     </Modal>

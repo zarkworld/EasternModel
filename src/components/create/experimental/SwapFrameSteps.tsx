@@ -13,7 +13,7 @@ import { cn } from '../ui/cn'
 // Swap Character in two steps (14.11.2026, part A of the Character Hub, port
 // of the web's SwapFrameSteps). First the customer taps each person to
 // replace in the first frame of the video. Then Nano Banana Pro builds that
-// frame with the new people ("Build first frame"), the customer checks it
+// frame with the new people ("生成首帧"), the customer checks it
 // ("Does this look right?") and confirms with Continue. Only then does Create
 // arm for the video.
 
@@ -25,7 +25,7 @@ export function firstVideoFrame(url: string, maxSide = 2048): Promise<{ url: str
   return new Promise((resolve, reject) => {
     const video = document.createElement('video')
     let done = false
-    const fail = () => reject(new Error('Could not read the first frame of your video.'))
+    const fail = () => reject(new Error('无法读取你视频的首帧。'))
     const finish = (fn: () => void) => {
       if (done) return
       done = true
@@ -225,7 +225,7 @@ export function SwapFrameBuild({ model }: { model: string }) {
   if (current?.confirmed) {
     return (
       <div className="flex w-full items-center gap-2 rounded-lg border border-white/[0.08] px-2 py-1.5" data-swap-built="confirmed">
-        <img src={current.url} alt="New first frame" className="h-10 w-10 shrink-0 rounded-md object-cover" />
+        <img src={current.url} alt="新首帧" className="h-10 w-10 shrink-0 rounded-md object-cover" />
         <span className="flex min-w-0 flex-1 items-center gap-1.5 t-body text-gray-200">
           <Check size={14} className="shrink-0 text-lu-accent" /> First frame ready. Create starts the video.
         </span>
@@ -240,9 +240,9 @@ export function SwapFrameBuild({ model }: { model: string }) {
   if (current) {
     return (
       <div className="w-full space-y-2 rounded-lg border border-white/[0.08] p-2.5" data-swap-built="review">
-        <p className="t-control font-semibold text-gray-100">Does this look right?</p>
+        <p className="t-control font-semibold text-gray-100">这样看起来对吗？</p>
         <div className="grid grid-cols-2 gap-2">
-          {[{ src: frame?.url, label: 'Original' }, { src: current.url, label: 'New first frame' }].map((p) => (
+          {[{ src: frame?.url, label:'原始' }, { src: current.url, label:'新首帧' }].map((p) => (
             <figure key={p.label} className="flex flex-col items-center gap-1">
               {p.src ? <img src={p.src} alt={p.label} className="max-h-[38vh] w-full rounded-md bg-white/[0.03] object-contain" /> : <ImageIcon size={18} />}
               <figcaption className="t-control text-gray-500">{p.label}</figcaption>
@@ -254,15 +254,15 @@ export function SwapFrameBuild({ model }: { model: string }) {
           value={extra}
           maxLength={500}
           disabled={busy}
-          aria-label="What's wrong?"
-          placeholder="What's wrong? (optional)"
+          aria-label="出了什么问题？"
+          placeholder="出了什么问题？（可选）"
           onChange={(e) => setExtra(e.target.value)}
           className="t-control h-11 w-full rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-gray-200 placeholder:text-gray-500"
         />
         {error && <p className={cn('t-body', HINWEIS_TEXT.fehler)} role="alert">{error}</p>}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button type="button" disabled={!ready} onClick={() => void build(true)} data-swap-retry className={QUIET_BUTTON}>
-            <RotateCcw size={13} /> {busy ? step || 'Building…' : `Try again · ${price}`}
+            <RotateCcw size={13} /> {busy ? step || '正在构建…' : `Try again · ${price}`}
           </button>
           <button type="button" disabled={busy} onClick={() => setBuilt({ ...current, confirmed: true })} data-swap-continue className={PRIMARY_BUTTON}>
             <Check size={14} /> Continue
@@ -279,10 +279,10 @@ export function SwapFrameBuild({ model }: { model: string }) {
           Step 1: put {who} into the first frame. You check it before the video starts.
         </span>
         <button type="button" disabled={!ready} onClick={() => void build(false)} data-swap-build
-          title={price ? `Build first frame · ${credits!.toLocaleString('en-US')} credits` : 'Build first frame'}
+          title={price ? `Build first frame · ${credits!.toLocaleString('en-US')} credits` : '生成首帧'}
           className={ready ? PRIMARY_BUTTON : cn(QUIET_BUTTON, 'cursor-not-allowed text-gray-500')}>
           <ImageIcon size={14} />
-          {busy ? step || 'Building…' : 'Build first frame'}
+          {busy ? step || '正在构建…' : '生成首帧'}
           {!busy && price && <span className="t-micro tabular-nums rounded-md bg-black/10 px-1.5 py-0.5 leading-none">{swapShortCredits(credits!)}</span>}
         </button>
       </div>

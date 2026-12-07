@@ -19,7 +19,7 @@ export function ChatBackupSettings() {
 
   const handleExport = async () => {
     if (conversations.length === 0) {
-      setMsg('No chats to export yet.')
+      setMsg('还没有可导出的对话。')
       return
     }
     const res = await exportAllConversations(conversations)
@@ -42,7 +42,7 @@ export function ChatBackupSettings() {
           : `Nothing new, all ${skipped} chat${skipped === 1 ? '' : 's'} were already here.`,
       )
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : 'Could not import that file.')
+      setMsg(err instanceof Error ? err.message:'无法导入该文件。')
     }
   }
 
@@ -67,12 +67,12 @@ export function ChatBackupSettings() {
     reader.onload = (ev) => {
       const content = ev.target?.result as string
       if (!content) {
-        setMsg('Could not read that file.')
+        setMsg('无法读取该文件。')
         return
       }
       importText(content)
     }
-    reader.onerror = () => setMsg('Could not read that file.')
+    reader.onerror = () => setMsg('无法读取该文件。')
     reader.readAsText(file)
   }
 
@@ -136,10 +136,10 @@ function RestoreFromBackup() {
       const removed = await clearChatBackup(() => useChatStore.getState().conversations)
       setNote(removed > 0
         ? `Removed ${removed} chat${removed === 1 ? '' : 's'} from the backup. Your chat list is unchanged.`
-        : 'The backup holds no chats that are not in your chat list.')
+        : '备份里没有你聊天列表之外的对话。')
       setLooked((n) => n + 1)
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'Could not clear the backup.')
+      setNote(err instanceof Error ? err.message:'无法清除备份。')
     } finally {
       setBusy(false)
     }
@@ -149,7 +149,7 @@ function RestoreFromBackup() {
     try {
       await revealChatBackup()
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'Could not open the backup folder.')
+      setNote(err instanceof Error ? err.message:'无法打开备份文件夹。')
     }
   }
 
@@ -159,7 +159,7 @@ function RestoreFromBackup() {
       const added = await restoreChatsFromBackup(() => useChatStore.getState().conversations, importConversations)
       setNote(added > 0 ? `Restored ${added} chat${added === 1 ? '' : 's'} from the backup.` : 'Nothing to restore, every chat in the backup is already here.')
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'Could not read the backup.')
+      setNote(err instanceof Error ? err.message:'无法读取备份。')
     } finally {
       setBusy(false)
     }
@@ -176,18 +176,18 @@ function RestoreFromBackup() {
       const { added, skipped } = importConversations(parseImportedChats(content), 'merge')
       setNote(added > 0
         ? `Restored ${added} chat${added === 1 ? '' : 's'} from that file${skipped ? `, ${skipped} were already here` : ''}.`
-        : 'Nothing new in that file, every chat in it is already here.')
+        : '该文件中没有新内容，里面的每个对话都已在此。')
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'Could not read that file.')
+      setNote(err instanceof Error ? err.message:'无法读取该文件。')
     } finally {
       setBusy(false)
     }
   }
 
   const label = found === null
-    ? 'Looking in the backup...'
+    ? '正在查看备份...'
     : found === 0
-      ? 'No missing chats in the backup'
+      ? '备份中没有缺失的对话'
       : `Restore chats from backup (${found} found)`
 
   return (
@@ -226,7 +226,7 @@ function RestoreFromBackup() {
         </button>
       </div>
       {confirmClear && (
-        <div role="alertdialog" aria-label="Clear backup" data-testid="chat-backup-clear-confirm" className="rounded border border-gray-300 dark:border-white/15 px-2 py-1.5 space-y-1.5">
+        <div role="alertdialog" aria-label="清除备份" data-testid="chat-backup-clear-confirm" className="rounded border border-gray-300 dark:border-white/15 px-2 py-1.5 space-y-1.5">
           <div className="t-micro text-gray-700 dark:text-gray-200 leading-relaxed">
             {found
               ? `This removes the ${found} chat${found === 1 ? '' : 's'} that ${found === 1 ? 'is' : 'are'} only in the backup, for good. They cannot be restored afterwards.`

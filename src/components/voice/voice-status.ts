@@ -24,26 +24,26 @@ export function voiceStatus(
   /** A screen task that is running: its latest step, whether it waits for an answer, and whether it is paused. */
   screen?: { step: string | null; asking: boolean; paused?: boolean } | null,
 ): VoiceStatus {
-  if (state.approval) return { kind: 'approval', word: 'Waiting for your approval' }
+  if (state.approval) return { kind: 'approval', word: '等待你的批准' }
   // Paused comes first: the question under the paused view is not on screen.
   if (screen?.paused) return { kind: 'approval', word: 'Paused' }
-  if (screen?.asking) return { kind: 'approval', word: 'Waiting for your answer' }
+  if (screen?.asking) return { kind: 'approval', word: '等待你的回答' }
   // While the assistant talks or hears the user, that is what counts.
   if (screen && state.activity !== 'speaking' && state.activity !== 'hearing') {
-    return { kind: 'looking', word: 'Working on the screen', detail: screen.step ?? undefined }
+    return { kind: 'looking', word: '正在屏幕上操作', detail: screen.step ?? undefined }
   }
   switch (state.activity) {
     case 'hearing':
       return { kind: null, word: 'Listening' }
     case 'thinking':
-      return { kind: 'thinking', word: 'Thinking' }
+      return { kind: 'thinking', word: '思考中' }
     case 'speaking':
-      return { kind: null, word: 'Speaking' }
+      return { kind: null, word: '正在说话' }
     case 'tool':
-      return state.runningTool ? toolFace(state.runningTool) : { kind: 'tool', word: 'Using tool' }
+      return state.runningTool ? toolFace(state.runningTool) : { kind: 'tool', word: '正在使用工具' }
     case 'listening':
-      if (state.pushToTalk && !state.talkHeld) return { kind: null, word: 'Hold Space to talk' }
-      return { kind: null, word: state.muted ? 'Microphone muted' : 'Listening' }
+      if (state.pushToTalk && !state.talkHeld) return { kind: null, word: '按住空格说话' }
+      return { kind: null, word: state.muted ? '麦克风已静音' : 'Listening' }
   }
 }
 

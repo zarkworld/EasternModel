@@ -54,7 +54,7 @@ export const DOCS_TITLE_CLOUD_LOCAL = platformText('docsTitleCloudLocal')
 /** Cloud mode, indexing on a remote Ollama. Names the host, because that is
  *  where whole documents would go (B2). */
 export function docsTitleRemote(endpoint: string | null): string {
-  return `Document Chat (RAG). Indexing runs on ${endpoint ?? 'your configured Ollama host'}, so whole documents are sent there. Matching passages then go to the cloud model.`
+  return `Document Chat (RAG). Indexing runs on ${endpoint ?? '你配置的 Ollama 主机'}, so whole documents are sent there. Matching passages then go to the cloud model.`
 }
 
 /** No embedding lane. The wording the owner asked for, plus the way out. */

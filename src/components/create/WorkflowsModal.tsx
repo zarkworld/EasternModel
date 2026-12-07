@@ -41,9 +41,9 @@ type FileResult = { file: string; ok: boolean; message: string }
 type ModelFilter = 'all' | WorkflowTagMode
 
 const TABS: Array<{ value: PageTab; label: string }> = [
-  { value: 'workflows', label: 'Workflows' },
-  { value: 'models', label: 'Models' },
-  { value: 'tags', label: 'Tags' },
+  { value: 'workflows', label:'工作流' },
+  { value: 'models', label:'模型' },
+  { value: 'tags', label:'标签' },
 ]
 
 const INPUT =
@@ -60,7 +60,7 @@ export function WorkflowsModal({ open, onClose }: { open: boolean; onClose: () =
   // `window` und lief damit an jedem stopPropagation vorbei — er hätte beim
   // Abbrechen einer Tag-Umbenennung zusätzlich den ganzen Dialog geschlossen.
   return (
-    <Modal open={open} onClose={onClose} title="Workflows & tags" hideHeader maxWidth="max-w-2xl" panelPad="p-0">
+    <Modal open={open} onClose={onClose} title="工作流与标签" hideHeader maxWidth="max-w-2xl" panelPad="p-0">
       <WorkflowsModalInner />
     </Modal>
   )
@@ -183,7 +183,7 @@ function WorkflowsModalInner() {
   const importSingle = async (rawText: string, suggestedName?: string) => {
     resetMessages()
     setImportBusy(true)
-    const name = importName.trim() || suggestedName?.trim() || 'Imported Workflow'
+    const name = importName.trim() || suggestedName?.trim() || '已导入工作流'
     const outcome = await importOne(rawText, name)
     setImportBusy(false)
     if (!outcome.ok) {
@@ -246,7 +246,7 @@ function WorkflowsModalInner() {
     event.target.value = ''
     if (files.length === 0) {
       resetMessages()
-      setImportError('That folder has no .json files.')
+      setImportError('该文件夹里没有 .json 文件。')
       return
     }
     await importMany(files)
@@ -276,7 +276,7 @@ function WorkflowsModalInner() {
             className="flex items-center gap-2 text-gray-400 hover:text-gray-200 transition-colors rounded-md"
           >
             <ArrowLeft size={14} />
-            <span className="t-title text-gray-900 dark:text-gray-200">How it works</span>
+            <span className="t-title text-gray-900 dark:text-gray-200">工作原理</span>
           </button>
         </div>
         <div className="max-h-[calc(62vh/var(--ui-scale))] overflow-y-auto scrollbar-thin px-5 py-4">
@@ -293,8 +293,8 @@ function WorkflowsModalInner() {
           the title for the middle. */}
       <button
         onClick={() => setHelpOpen(true)}
-        title="How it works"
-        aria-label="How it works"
+        title="工作原理"
+        aria-label="工作原理"
         className="absolute top-3 right-11 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors"
       >
         <HelpCircle size={18} />
@@ -311,7 +311,7 @@ function WorkflowsModalInner() {
             value={tab}
             onChange={setTab}
             options={TABS}
-            ariaLabel="Workflow manager section"
+            ariaLabel="工作流管理区"
           />
         </div>
       </div>
@@ -323,7 +323,7 @@ function WorkflowsModalInner() {
               <section className="rounded-[var(--radius-panel)] bg-white/[0.03] border border-white/[0.06] p-4">
                 <div className="flex items-center gap-1.5">
                   <Upload size={13} className="text-gray-500" />
-                  <span className="t-label text-gray-400">Install a workflow</span>
+                  <span className="t-label text-gray-400">安装工作流</span>
                 </div>
                 <p className="mt-1.5 t-body text-gray-500">
                   Import a ComfyUI workflow JSON, saved normally or with Save (API Format). A normal save
@@ -335,7 +335,7 @@ function WorkflowsModalInner() {
                     <input
                       value={importName}
                       onChange={(e) => setImportName(e.target.value)}
-                      placeholder="Workflow name (optional)"
+                      placeholder="工作流名称（可选）"
                       className={INPUT}
                     />
                   </div>
@@ -380,7 +380,7 @@ function WorkflowsModalInner() {
                 <textarea
                   value={importJson}
                   onChange={(e) => setImportJson(e.target.value)}
-                  placeholder="Or paste the workflow JSON here"
+                  placeholder="或将工作流 JSON 粘贴到此处"
                   className="mt-2 h-28 w-full resize-y px-2.5 py-2 t-mono text-gray-300 placeholder:text-gray-600 rounded-[var(--radius-control)] bg-white/[0.04] border border-white/[0.08] outline-none focus:border-white/20 transition-colors scrollbar-thin"
                 />
                 <div className="mt-2">
@@ -389,7 +389,7 @@ function WorkflowsModalInner() {
                     disabled={!importJson.trim() || importBusy}
                     onClick={() => void handlePasteImport()}
                   >
-                    {importBusy ? 'Importing…' : 'Install pasted workflow'}
+                    {importBusy ? '正在导入…' : '安装粘贴的工作流'}
                   </Button>
                 </div>
 
@@ -437,7 +437,7 @@ function WorkflowsModalInner() {
               <section>
                 <div className="flex items-center gap-1.5 mb-2">
                   <Workflow size={13} className="text-gray-500" />
-                  <span className="t-label text-gray-400">Installed</span>
+                  <span className="t-label text-gray-400">已安装</span>
                   <span className="t-label text-gray-600">{installedWorkflows.length}</span>
                 </div>
 
@@ -445,8 +445,8 @@ function WorkflowsModalInner() {
                   <div className="py-12">
                     <EmptyState
                       icon={Workflow}
-                      title="No workflows installed"
-                      description="Import a ComfyUI workflow above, then tag it so a model can find it."
+                      title="未安装工作流"
+                      description="先在上方导入 ComfyUI 工作流，再为它打标签，以便模型找到它。"
                     />
                   </div>
                 ) : (
@@ -469,7 +469,7 @@ function WorkflowsModalInner() {
                               </p>
                             )}
                             <div className="mt-3">
-                              <p className="mb-1.5 t-label text-gray-500">Compatibility tags</p>
+                              <p className="mb-1.5 t-label text-gray-500">兼容性标签</p>
                               <TagPicker
                                 tags={tags}
                                 selectedIds={workflowTags[workflow.id] ?? []}
@@ -502,7 +502,7 @@ function WorkflowsModalInner() {
                   <input
                     value={modelSearch}
                     onChange={(e) => setModelSearch(e.target.value)}
-                    placeholder="Search installed models"
+                    placeholder="搜索已安装模型"
                     className={cn(INPUT, 'pl-8')}
                   />
                 </div>
@@ -511,11 +511,11 @@ function WorkflowsModalInner() {
                   layoutId="workflows-model-filter"
                   value={modelFilter}
                   onChange={setModelFilter}
-                  ariaLabel="Model kind"
+                  ariaLabel="模型类型"
                   options={[
-                    { value: 'all', label: 'All' },
-                    { value: 'image', label: 'Image' },
-                    { value: 'video', label: 'Video' },
+                    { value: 'all', label:'全部' },
+                    { value: 'image', label:'图像' },
+                    { value: 'video', label:'视频' },
                   ]}
                 />
                 <Button
@@ -523,7 +523,7 @@ function WorkflowsModalInner() {
                   size="sm"
                   icon={RefreshCw}
                   iconOnly
-                  title="Refresh the model list"
+                  title="刷新模型列表"
                   onClick={() => void fetchModels()}
                 />
               </div>
@@ -532,8 +532,8 @@ function WorkflowsModalInner() {
                 <div className="py-12">
                   <EmptyState
                     icon={Search}
-                    title="No ComfyUI models found"
-                    description="Make sure ComfyUI is running, then refresh."
+                    title="未找到 ComfyUI 模型"
+                    description="请确认 ComfyUI 正在运行，然后刷新。"
                   />
                 </div>
               ) : (
@@ -553,7 +553,7 @@ function WorkflowsModalInner() {
                           <Chip>{mode}</Chip>
                         </div>
                         <div className="mt-3">
-                          <p className="mb-1.5 t-label text-gray-500">Model tags</p>
+                          <p className="mb-1.5 t-label text-gray-500">模型标签</p>
                           <TagPicker
                             tags={tags}
                             selectedIds={modelTags[key] ?? []}
@@ -576,7 +576,7 @@ function WorkflowsModalInner() {
                     value={newTagName}
                     onChange={(e) => setNewTagName(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleCreateTag() }}
-                    placeholder="New tag, for example Wan 2.2"
+                    placeholder="新标签，例如 Wan 2.2"
                     className={INPUT}
                   />
                 </div>
@@ -596,8 +596,8 @@ function WorkflowsModalInner() {
                 <div className="py-12">
                   <EmptyState
                     icon={Tags}
-                    title="No tags yet"
-                    description="A tag on a model and on a workflow is what pairs the two."
+                    title="暂无标签"
+                    description="模型与工作流上相同的标签会将二者配对。"
                   />
                 </div>
               ) : (
@@ -632,7 +632,7 @@ function WorkflowsModalInner() {
                             size="sm"
                             icon={Check}
                             iconOnly
-                            title="Save"
+                            title="保存"
                             onClick={finishRenameTag}
                           />
                           <Button
@@ -640,7 +640,7 @@ function WorkflowsModalInner() {
                             size="sm"
                             icon={X}
                             iconOnly
-                            title="Cancel"
+                            title="取消"
                             onClick={() => setEditingTagId(null)}
                           />
                         </>
@@ -654,7 +654,7 @@ function WorkflowsModalInner() {
                             size="sm"
                             icon={Pencil}
                             iconOnly
-                            title="Rename"
+                            title="重命名"
                             onClick={() => { setEditingTagId(tag.id); setEditingTagName(tag.name) }}
                           />
                           <DeleteButton
@@ -679,16 +679,16 @@ function WorkflowsModalInner() {
 function HowItWorks() {
   const steps: Array<{ title: string; body: React.ReactNode }> = [
     {
-      title: 'Save from ComfyUI',
+      title:'从 ComfyUI 保存',
       body: (
-        <>Use <b className="text-gray-300 font-medium">Save</b>, <b className="text-gray-300 font-medium">Export</b> or{' '}
-        <b className="text-gray-300 font-medium">Save (API Format)</b> in ComfyUI. A normal save is
+        <>Use <b className="text-gray-300 font-medium">保存</b>, <b className="text-gray-300 font-medium">导出</b> or{' '}
+        <b className="text-gray-300 font-medium">保存（API 格式）</b> in ComfyUI. A normal save is
         converted with the node definitions of the running ComfyUI, so keep ComfyUI started while
         you import. Subgraphs are unpacked. The older group nodes are not: export those with Save (API Format).</>
       ),
     },
     {
-      title: 'Install it',
+      title:'安装',
       body: (
         <>Pick one or more files, a whole folder, or paste the JSON on the Workflows view. Every
         file of a folder is named after the file and gets its own result. Importing again under
@@ -696,7 +696,7 @@ function HowItWorks() {
       ),
     },
     {
-      title: 'Missing nodes',
+      title:'缺失节点',
       body: (
         <>When ComfyUI does not know a node of the workflow, LU names it. For a pack LU knows it
         offers the install right there. For any other, paste the pack&apos;s Git link under
@@ -704,7 +704,7 @@ function HowItWorks() {
       ),
     },
     {
-      title: 'Pair it with a model',
+      title:'与模型配对',
       body: (
         <>Create a tag on the Tags view, for example the model family it was built for.
         Then give that same tag to the workflow here and to a model on the Models view.
@@ -712,9 +712,9 @@ function HowItWorks() {
       ),
     },
     {
-      title: 'Use it',
+      title:'使用',
       body: (
-        <>In Create, open <b className="text-gray-300 font-medium">Advanced settings</b> (the
+        <>In Create, open <b className="text-gray-300 font-medium">高级设置</b> (the
         sliders next to the Create button). The Workflow selector lists every workflow whose
         tags match the current model. Pick yours instead of Auto and the next render runs
         through your graph. Your prompt, size, steps and seed are still injected, so the
@@ -723,11 +723,11 @@ function HowItWorks() {
       ),
     },
     {
-      title: 'Back to the built-in graph',
-      body: <>Set the Workflow selector back to <b className="text-gray-300 font-medium">Auto</b>.</>,
+      title:'返回内置工作流图',
+      body: <>Set the Workflow selector back to <b className="text-gray-300 font-medium">自动</b>.</>,
     },
     {
-      title: 'Remove a workflow or tag',
+      title:'移除工作流或标签',
       body: (
         <>Click its trash icon, then click it again to confirm. Deleting a tag also detaches
         it from every workflow and model that carried it.</>

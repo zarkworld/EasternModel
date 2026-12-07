@@ -34,14 +34,14 @@ export function AvatarPicker({ names, value, onChange, disabled }: {
       <button
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
-        aria-label="Presenter"
+        aria-label="演示者"
         aria-expanded={open}
         className="t-control flex w-full items-center gap-2 rounded-md border border-white/10 bg-white/[.025] px-2 py-1.5 text-left text-gray-200 transition-colors hover:border-white/25 disabled:opacity-50"
       >
         {bild
           ? <img src={bild} alt="" width={40} height={23} className="h-[23px] w-10 shrink-0 rounded-sm object-cover" />
           : <span className="h-[23px] w-10 shrink-0 rounded-sm bg-white/[.06]" />}
-        <span className="min-w-0 flex-1 truncate">{value || 'Choose a presenter'}</span>
+        <span className="min-w-0 flex-1 truncate">{value || '选择主讲人'}</span>
         <ChevronDown size={13} className={cn('shrink-0 text-gray-500 transition-transform', open && 'rotate-180')} />
       </button>
 
@@ -53,13 +53,13 @@ export function AvatarPicker({ names, value, onChange, disabled }: {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search presenters…"
-              aria-label="Search presenters"
+              placeholder="搜索演示者…"
+              aria-label="搜索演示者"
               className="t-control w-full bg-transparent text-gray-200 placeholder-gray-600 outline-none"
             />
           </div>
           <div className="max-h-56 overflow-y-auto scrollbar-thin p-1">
-            {treffer.length === 0 && <div className="t-control px-1.5 py-2 text-gray-600">No matches</div>}
+            {treffer.length === 0 && <div className="t-control px-1.5 py-2 text-gray-600">无匹配项</div>}
             {treffer.map((name, i) => {
               const person = avatarPerson(name)
               const kopf = person !== (treffer[i - 1] ? avatarPerson(treffer[i - 1]) : null)
@@ -95,7 +95,7 @@ function AvatarKachel({ name, selected, onPick }: { name: string; selected: bool
     >
       {bild
         ? <img src={bild} alt="" width={56} height={32} loading="lazy" className={cn('h-8 w-14 shrink-0 rounded-sm object-cover', selected && 'ring-1 ring-lu-accent')} />
-        : <span className="t-micro flex h-8 w-14 shrink-0 items-center justify-center rounded-sm bg-white/[.06] text-gray-600">no photo</span>}
+        : <span className="t-micro flex h-8 w-14 shrink-0 items-center justify-center rounded-sm bg-white/[.06] text-gray-600">无照片</span>}
       <span className="min-w-0 flex-1 truncate">{szene}</span>
     </button>
   )

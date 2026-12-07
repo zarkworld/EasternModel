@@ -55,7 +55,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
   const [targets, setTargets] = useState<CheckTarget[]>([])
   const jobRef = useRef<string | null>(null)
   const runRef = useRef(0)
-  const bin = isWindows() ? 'Recycle Bin' : 'Trash'
+  const bin = isWindows() ? '回收站' : '回收站'
 
   const stopRunning = useCallback(() => {
     const id = jobRef.current
@@ -71,7 +71,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
       if (run !== runRef.current) return
       setTargets(t)
       if (t.length === 0) {
-        setPhase({ kind: 'error', message: 'The catalog names no files for this model, so there is nothing to check.' })
+        setPhase({ kind: 'error', message:'目录中未列出此模型的任何文件，因此无可校验内容。' })
         return
       }
       const id = await startFileCheck(t)
@@ -93,7 +93,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
         jobRef.current = null
         if (job.status === 'done') setPhase({ kind: 'done', files: job.files })
         else if (job.status === 'cancelled') setPhase({ kind: 'cancelled' })
-        else setPhase({ kind: 'error', message: job.error || 'The check stopped with an error.' })
+        else setPhase({ kind: 'error', message: job.error || '检查因错误中止。' })
         return
       }
     } catch (err) {
@@ -146,7 +146,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
   const optionalOf = (name: string) => !!targets.find((t) => t.filename === name)?.optional
 
   return (
-    <Modal open={!!subject} onClose={close} title="Check files">
+    <Modal open={!!subject} onClose={close} title="检查文件">
       {subject && (
         <div className="space-y-3" data-testid="model-file-check">
           <p className="t-title text-gray-900 dark:text-white">{subject.name}</p>
@@ -174,17 +174,17 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
                 Sizes are compared with the catalog, and checksums are read where the catalog lists one. Large files take a few minutes; you can keep using the app.
               </p>
               <ModalActions>
-                <ModalButton variant="quiet" onClick={cancel} disabled={phase.kind === 'starting'}>Cancel check</ModalButton>
+                <ModalButton variant="quiet" onClick={cancel} disabled={phase.kind === 'starting'}>取消检查</ModalButton>
               </ModalActions>
             </div>
           )}
 
           {phase.kind === 'cancelled' && (
             <div className="space-y-2">
-              <p className={`t-body ${HINWEIS_TEXT.ruhig}`}>Check cancelled. Nothing was changed.</p>
+              <p className={`t-body ${HINWEIS_TEXT.ruhig}`}>检查已取消。未做任何更改。</p>
               <ModalActions>
-                <ModalButton variant="quiet" onClick={close}>Close</ModalButton>
-                <ModalButton variant="primary" onClick={() => void run(subject)}>Check again</ModalButton>
+                <ModalButton variant="quiet" onClick={close}>关闭</ModalButton>
+                <ModalButton variant="primary" onClick={() => void run(subject)}>重新检查</ModalButton>
               </ModalActions>
             </div>
           )}
@@ -193,7 +193,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
             <div className="space-y-2">
               <p className={`t-body ${HINWEIS_TEXT.fehler}`}>{phase.message}</p>
               <ModalActions>
-                <ModalButton variant="quiet" onClick={close}>Close</ModalButton>
+                <ModalButton variant="quiet" onClick={close}>关闭</ModalButton>
               </ModalActions>
             </div>
           )}
@@ -230,7 +230,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
                   </p>
                 )}
                 <ModalActions>
-                  <ModalButton variant="quiet" onClick={close}>Close</ModalButton>
+                  <ModalButton variant="quiet" onClick={close}>关闭</ModalButton>
                   {broken.length > 0 && (
                     <ModalButton variant="primary" onClick={() => void repair(phase.files)}>
                       Repair {broken.length} {broken.length === 1 ? 'file' : 'files'}
@@ -254,7 +254,7 @@ export function ModelFileCheck({ subject, onClose }: { subject: FileCheckSubject
                 <p key={f.filename} className={`t-micro ${HINWEIS_TEXT.fehler}`}>{f.filename}: {f.error}</p>
               ))}
               <ModalActions>
-                <ModalButton variant="primary" onClick={close}>Close</ModalButton>
+                <ModalButton variant="primary" onClick={close}>关闭</ModalButton>
               </ModalActions>
             </div>
           )}

@@ -540,7 +540,7 @@ export async function runRemoteAgentLoop(run: RemoteAgentRun): Promise<RemoteAge
           const made = await local(name, args, run.signal)
           if (aborted()) {
             step.state = 'failed'
-            step.result = 'Stopped.'
+            step.result = '已停止。'
             publish()
             return finish('aborted', lastContent)
           }

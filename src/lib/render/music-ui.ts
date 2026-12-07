@@ -112,7 +112,7 @@ export function musicHowtoLines(
   const lines = ['Make it sing your words']
   if (backend === 'local') {
     lines.push(
-      'The prompt sets the style: comma-separated tags like slow jazz, smoky female vocals, upright bass.',
+      '提示词决定风格：用逗号分隔的标签，如 slow jazz, smoky female vocals, upright bass。',
       'Structure your lines with [Verse], [Chorus] and [Bridge] markers so the model sings them. Plain lines get wrapped in a [Verse] for you.',
       'Leave the lyrics box empty for an instrumental track, and write in the language you want sung.',
       'The length slider sets the track length, up to 4 minutes. Local runs cost nothing but time.',
@@ -125,10 +125,10 @@ export function musicHowtoLines(
   const { text, length } = cloud
   const second = text.second
   if (text.main === 'style') {
-    lines.push('The prompt sets the style: comma-separated tags like slow jazz, smoky female vocals, upright bass.')
+    lines.push('提示词决定风格：用逗号分隔的标签，如 slow jazz, smoky female vocals, upright bass。')
     lines.push(second
       ? 'Open Lyrics to write your own words. Structure them with [Verse], [Chorus] and [Bridge] markers and write in the language you want sung.'
-      : 'This model writes its own lyrics from the prompt.')
+      : '此模型会根据提示词自己写歌词。')
     if (second && !second.option) lines.push('Plain lines get wrapped in a [Verse] for you. Leave the lyrics box empty for an instrumental track.')
   } else {
     lines.push('The prompt takes your lyrics, and the model sings them as written. Structure them with [Verse], [Chorus] and [Bridge] markers and write in the language you want sung.')

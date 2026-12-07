@@ -1943,7 +1943,7 @@ export function useChat() {
       // there), load it again first; the server would refuse the picture.
       if ((messages as Array<{ images?: unknown[] }>).some((m) => m.images?.length)) {
         await ensureImagePartLoaded(activeModel, () =>
-          useRunActivityStore.getState().setActivity(convId, { label: 'Loading the image part of the model', kind: 'reading' }),
+          useRunActivityStore.getState().setActivity(convId, { label:'正在加载模型的图像部分', kind: 'reading' }),
         )
       }
       // A7: until the first token the model reads the request; say so, with

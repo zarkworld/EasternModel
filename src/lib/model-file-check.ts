@@ -230,7 +230,7 @@ export async function repairFiles(
 }
 
 /** One sentence after Repair. */
-export function repairSummary(r: RepairReport, bin = 'Trash'): string {
+export function repairSummary(r: RepairReport, bin = '回收站'): string {
   const files = (n: number) => `${n} ${n === 1 ? 'file' : 'files'}`
   const parts: string[] = []
   if (r.started.length > 0) {
@@ -240,7 +240,7 @@ export function repairSummary(r: RepairReport, bin = 'Trash'): string {
     parts.push(`The broken ${r.trashed.length === 1 ? 'file is' : 'files are'} in the ${bin}.`)
   }
   if (r.failed.length > 0) parts.push(`${files(r.failed.length)} could not be repaired.`)
-  return parts.join(' ') || 'Nothing to repair.'
+  return parts.join(' ') || '无需修复。'
 }
 
 /** A GGUF name reduced to what identifies the file: last path part, lower

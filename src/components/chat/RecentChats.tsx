@@ -23,25 +23,25 @@ const MAX_ROWS = 8
  *  like the expanded panel does (Sidebar.tsx filters its rows by chatMode).
  *  It used to show plain chats under Code and Remote too. */
 const HEADING: Record<string, string> = {
-  lu: 'Recent chats',
-  codex: 'Recent code chats',
+  lu: '最近的对话',
+  codex: '最近的代码对话',
   remote: 'Recent remote chats',
-  openclaw: 'Recent agent chats',
+  openclaw: '最近的代理对话',
 }
 const EMPTY: Record<string, string> = {
-  lu: 'No chats yet.',
-  codex: 'No code chats yet.',
+  lu: '还没有对话。',
+  codex: '还没有代码对话。',
   remote: 'No remote chats yet.',
-  openclaw: 'No agent chats yet.',
+  openclaw: '还没有代理对话。',
 }
 /** The open chat is the only one of its mode: there IS a chat, it is just
  *  not listed (it is where the user already is). "No chats yet" above the
  *  composer of that very chat read as wrong (how-it-works session, 3.0.7). */
 const NO_OTHER: Record<string, string> = {
-  lu: 'No other chats yet.',
-  codex: 'No other code chats yet.',
+  lu: '还没有其他对话。',
+  codex: '还没有其他代码对话。',
   remote: 'No other remote chats yet.',
-  openclaw: 'No other agent chats yet.',
+  openclaw: '还没有其他代理对话。',
 }
 
 export function RecentChats() {

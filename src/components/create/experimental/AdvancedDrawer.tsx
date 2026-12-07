@@ -93,7 +93,7 @@ export function AdvancedDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      title="Advanced settings"
+      title="高级设置"
       width={320}
     >
       {/* The Character tab keeps its model, size and prompt helpers here:

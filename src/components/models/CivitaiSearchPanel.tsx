@@ -165,7 +165,7 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
         : await startCivitaiDownload(model)
       if (answer?.status === 'error') why = answer.error || 'The download did not start.'
     } catch (err) {
-      why = err instanceof Error && err.message ? err.message : 'The download did not start.'
+      why = err instanceof Error && err.message ? err.message:'下载未能开始。'
     }
     if (why) {
       const reason = why
@@ -181,14 +181,14 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h3>
         {/* Mirror toggle (#53), civitai.red for regions where .com is blocked. */}
         <div className="flex items-center gap-1 t-micro">
-          <span className="text-gray-400 dark:text-gray-500 mr-0.5">mirror</span>
+          <span className="text-gray-400 dark:text-gray-500 mr-0.5">镜像</span>
           {(['civitai.com', 'civitai.red'] as const).map((h) => (
             <button
               key={h}
               onClick={() => setCivitaiHost(h)}
               title={h === 'civitai.red'
-                ? 'Use the civitai.red mirror for regions where civitai.com is blocked'
-                : 'Use civitai.com (default)'}
+                ? '在 civitai.com 被屏蔽的地区使用 civitai.red 镜像'
+                : '使用 civitai.com（默认）'}
               className={
                 'px-1.5 py-0.5 rounded font-mono transition-colors ' +
                 (civitaiHost === h
@@ -213,7 +213,7 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
         <button
           onClick={() => { void runSearch() }}
           disabled={searching || !query.trim()}
-          aria-label="Search CivitAI"
+          aria-label="搜索 CivitAI"
           className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/15 disabled:opacity-50 text-gray-700 dark:text-white transition-colors"
         >
           {searching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
@@ -240,7 +240,7 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-gray-900 dark:text-white truncate">{model.name}</span>
                     {model.sizeGB && <span className="t-micro text-gray-400 flex-shrink-0">{model.sizeGB} GB</span>}
-                    {picked[model.id] && <span className="t-micro text-gray-500 dark:text-gray-400 font-mono truncate" title="The file you picked in Details">{model.filename}</span>}
+                    {picked[model.id] && <span className="t-micro text-gray-500 dark:text-gray-400 font-mono truncate" title="你在详情中选择的文件">{model.filename}</span>}
                   </div>
                   {model.description && <p className="t-micro text-gray-500 line-clamp-1 mt-0.5">{model.description}</p>}
                   {isDl && dlState && dlState.total > 0 && (
@@ -255,7 +255,7 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {isInstalled ? (
-                    <span className="flex items-center gap-1 px-2 t-micro text-green-700 dark:text-green-400" title="This file is already in the model folder">
+                    <span className="flex items-center gap-1 px-2 t-micro text-green-700 dark:text-green-400" title="此文件已在模型文件夹中">
                       <CheckCircle size={14} />
                       Installed
                     </span>
@@ -264,7 +264,7 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
                   ) : isDl ? (
                     <Loader2 size={16} className="animate-spin text-gray-400" />
                   ) : model.downloadUrl ? (
-                    <button onClick={() => download(model)} className="p-2 rounded-lg bg-green-100 dark:bg-green-500/15 hover:bg-green-200 dark:hover:bg-green-500/25 text-green-700 dark:text-green-400 transition-colors" title="Download" aria-label="Download">
+                    <button onClick={() => download(model)} className="p-2 rounded-lg bg-green-100 dark:bg-green-500/15 hover:bg-green-200 dark:hover:bg-green-500/25 text-green-700 dark:text-green-400 transition-colors" title="下载" aria-label="下载">
                       <Download size={14} />
                     </button>
                   ) : null}
@@ -277,13 +277,13 @@ export function CivitaiSearchPanel({ modelType, title, placeholder, search = '',
                         : hit)
                     }}
                     className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 transition-colors"
-                    title="Details: full description, versions and files"
+                    title="详情：完整描述、版本和文件"
                     aria-label={`Details of ${model.name}`}
                     data-testid="civitai-details-open"
                   >
                     <Info size={14} />
                   </button>
-                  <button onClick={() => openExternal(model.sourceUrl)} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 transition-colors" title="View on CivitAI" aria-label="View on CivitAI">
+                  <button onClick={() => openExternal(model.sourceUrl)} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 transition-colors" title="在 CivitAI 查看" aria-label="在 CivitAI 查看">
                     <ExternalLink size={14} />
                   </button>
                 </div>

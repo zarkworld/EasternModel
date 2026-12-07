@@ -20,5 +20,5 @@
 import { defineRoutes } from '../../nav/define'
 
 export const MODELS_ROUTES = defineRoutes({
-  '/settings/engine/advanced': { code: 'E13.8', title: 'Advanced', kind: 'page', tab: 'settings', screen: 'settings-engine-advanced', owner: 'models' },
+  '/settings/engine/advanced': { code: 'E13.8', title:'高级', kind: 'page', tab: 'settings', screen: 'settings-engine-advanced', owner: 'models' },
 })

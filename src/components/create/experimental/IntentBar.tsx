@@ -75,7 +75,7 @@ export function IntentBar() {
   return (
     <div
       role="radiogroup"
-      aria-label="Create mode"
+      aria-label="创作模式"
       // Bis 2.6.7 stand hier `transform: scale(0.763)`, eine dritte
       // Skalierungsschicht neben dem 18,4px-Wurzelmass und dem `zoom: 1.25`
       // der Sidebar. `transform` skaliert nur das BILD: die Leiste belegte

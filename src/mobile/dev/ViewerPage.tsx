@@ -18,7 +18,7 @@ export default function ViewerPage() {
       src={PICTURE}
       title={VIEWER_FILE_NAME}
       testid="m-dev-viewer-screen"
-      actions={<IconButton icon={Share2} label="Share" onPress={() => toast('Share sheet', { testid: 'dev-viewer' })} />}
+      actions={<IconButton icon={Share2} label="分享" onPress={() => toast('Share sheet', { testid: 'dev-viewer' })} />}
     />
   )
 }

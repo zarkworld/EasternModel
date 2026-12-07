@@ -161,7 +161,7 @@ export interface SwapChainStart {
 
 /** What is missing before the chain can start, as a sentence for the customer. */
 export function swapChainProblem(start: Pick<SwapChainStart, 'frame' | 'figures' | 'frameModel' | 'consent'>): string | null {
-  if (!start.frame) return 'Add the original video first.'
+  if (!start.frame) return '请先添加原视频。'
   const missing = start.figures.findIndex((f) => !f.image)
   if (!start.figures.length || missing === 0) return 'Pick a character or a photo for the person you replace.'
   if (missing > 0) return `Pick a character or a photo for person ${missing + 1}, or remove that mark.`
@@ -169,7 +169,7 @@ export function swapChainProblem(start: Pick<SwapChainStart, 'frame' | 'figures'
   if (start.figures.length > max) {
     return `This first-frame model takes ${max} ${max === 1 ? 'person' : 'people'}. Pick another one under More options.`
   }
-  if (start.figures.some((f) => f.role.length > 200)) return 'Keep each role under 200 characters.'
+  if (start.figures.some((f) => f.role.length > 200)) return '每个角色请控制在 200 字以内。'
   if (!start.consent) return SWAP_CONSENT_MISSING
   return null
 }
@@ -190,7 +190,7 @@ export async function startSwapChain(start: SwapChainStart, deps: SwapChainDeps)
   if (problem) throw new Error(problem)
   const cur = swapChainStore.getState().chain
   if (cur && SWAP_CHAIN_RUNNING.includes(cur.stage)) throw new Error('A swap is already running.')
-  swapChainStore.setState({ busy: true, note: 'Uploading…' })
+  swapChainStore.setState({ busy: true, note: '正在上传…' })
   try {
     const framePath = await deps.uploadInput(dataUrlToBlob(start.frame!.url), 'source')
     const figurePaths: string[] = []

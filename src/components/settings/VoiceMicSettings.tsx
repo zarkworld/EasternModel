@@ -60,7 +60,7 @@ export function VoiceMicSettings() {
   return (
     <div className="space-y-1.5 pt-1" data-testid="voice-mic-settings">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor="voice-talk-mode" className={ROW_LABEL}>Voice: how you talk</label>
+        <label htmlFor="voice-talk-mode" className={ROW_LABEL}>语音：说话方式</label>
         <select
           id="voice-talk-mode"
           data-testid="voice-talk-mode"
@@ -68,18 +68,18 @@ export function VoiceMicSettings() {
           onChange={(e) => update({ loopTalkMode: e.target.value as VoiceTalkMode })}
           className="max-w-[210px] px-1.5 py-0.5 rounded bg-transparent border border-gray-300 dark:border-white/10 text-[0.65rem] text-gray-700 dark:text-gray-300 focus:outline-none"
         >
-          <option value="hands-free">Hands-free</option>
-          <option value="push-to-talk">Push to talk</option>
+          <option value="hands-free">免手操作</option>
+          <option value="push-to-talk">按键说话</option>
         </select>
       </div>
       <p className={hintCls}>
         {talkMode === 'push-to-talk'
-          ? 'Voice hears you only while you hold Space or the microphone button. Letting go ends your turn.'
-          : 'Voice listens all the time and answers when you pause.'}
+          ? '语音只在你按住空格或麦克风按钮时听你说话。松开即结束本轮。'
+          : '语音一直在听，你停顿后就会回答。'}
       </p>
 
       <SliderControl
-        label="Voice: microphone threshold"
+        label="语音：麦克风阈值"
         value={threshold}
         min={0}
         max={100}
@@ -91,7 +91,7 @@ export function VoiceMicSettings() {
         <div
           className="relative flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-white/10 overflow-hidden"
           role="meter"
-          aria-label="Microphone level"
+          aria-label="麦克风音量"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(level * 100)}
@@ -116,15 +116,15 @@ export function VoiceMicSettings() {
           aria-pressed={testing}
           className="shrink-0 px-2 py-0.5 rounded text-[0.6rem] font-medium border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors"
         >
-          {testing ? 'Stop test' : 'Test microphone'}
+          {testing ? '停止测试' : '测试麦克风'}
         </button>
       </div>
       <p className={hintCls}>
         {testing
           ? threshold === 0
-            ? 'Speak normally. Everything the bar shows is heard.'
-            : 'Speak normally. Green is heard, grey stays under the line and is not.'
-          : 'Raise it when Voice reacts to background noise. Sound under the line is not heard. Test it with the microphone.'}
+            ? '正常说话。条形图显示的部分都会被听到。'
+            : '正常说话。绿色会被听到，灰色低于阈值不会被听到。'
+          : '语音对背景噪音有反应时调高。低于阈值的声音不会被听到。可用麦克风测试。'}
       </p>
       {error && <p role="alert" className={`text-[0.55rem] leading-snug ${HINWEIS_TEXT.fehler}`}>{error}</p>}
 

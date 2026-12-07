@@ -35,7 +35,7 @@ export function isInputHint(id: CreateIntent): boolean {
 export function noPromptHint(id: CreateIntent, backend: CreateBackend = 'local', mac = false, trainKind: TrainKind = 'character'): string {
   switch (id) {
     case 'upscale':
-      return 'No prompt needed. Just hit Create to enhance the image.'
+      return '无需提示词。直接点「创作」即可增强图片。'
     case 'eraser':
       return 'No prompt needed. Paint a mask over the object to remove, then hit Create.'
     case 'character':
@@ -49,19 +49,19 @@ export function noPromptHint(id: CreateIntent, backend: CreateBackend = 'local',
     case 'lipsync':
       // A Mac makes the clip from a portrait; it has no clip to resync.
       return mac
-        ? 'Add a portrait and a voice recording above, then hit Create to make it speak.'
-        : 'Add the portrait (or clip) and a voice above, then hit Create to make it speak.'
+        ? '在上方添加人像和一段录音，然后点「创作」让它说话。'
+        : '在上方添加人像（或片段）和语音，然后点「创作」让它说话。'
     case 'motion':
       // It stands above the prompt window (Discord report, 3.0.7: the caption
       // was taken for the field). The local lanes read an optional prompt;
       // the cloud model takes none.
       return backend === 'local'
-        ? 'Add a character image and a driving dance/pose video above, then hit Create. The prompt is optional.'
-        : 'No prompt needed. Add a character image and a driving dance/pose video above, then hit Create.'
+        ? '在上方添加角色图片和驱动舞蹈/姿势视频，然后点「创作」。提示词可选。'
+        : '无需提示词。在上方添加角色图片和驱动舞蹈/姿势视频，然后点「创作」。'
     case '3d':
-      return 'No prompt needed. Add a picture or a short video of one object, then hit Create.'
+      return '无需提示词。添加一个物体的图片或短视频，然后点「创作」。'
     case 'swap_character':
-      return 'No prompt needed. Add the video and a photo of each new person above, then hit Create.'
+      return '无需提示词。在上方添加视频和每位新人的照片，然后点「创作」。'
     default:
       return 'No prompt needed. Just hit Create to remove the background.'
   }

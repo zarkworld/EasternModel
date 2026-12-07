@@ -130,7 +130,7 @@ export function GpuRolesPicker({ gpus }: { gpus: RoleCard[] }) {
         disabled={disabled}
         className={selectClass}
       >
-        <option value="">Same as above</option>
+        <option value="">同上</option>
         {cards.map((g) => (
           <option key={`${g.vendor}:${g.index}`} value={`${g.vendor}:${g.index}`}>{label(g)}</option>
         ))}
@@ -144,16 +144,16 @@ export function GpuRolesPicker({ gpus }: { gpus: RoleCard[] }) {
   return (
     <div className="pt-2 border-t border-white/[0.06] space-y-2" data-testid="gpu-roles">
       <div>
-        <div className="t-micro text-gray-700 dark:text-gray-300 font-medium">Card per task</div>
+        <div className="t-micro text-gray-700 dark:text-gray-300 font-medium">每项任务使用一张卡</div>
         <div className="t-micro text-gray-500 mt-0.5 leading-relaxed">
           Chat on one card, pictures and video on the other, so the chat stays fast while a video renders.
         </div>
       </div>
-      {select('chat', 'Chat (LU Engine, Ollama)', 'The chat model loads onto this card only.')}
+      {select('chat', '聊天（LU 引擎、Ollama）', '聊天模型只加载到这张卡上。')}
       {select(
         'comfy',
-        'Pictures and video (ComfyUI)',
-        split ? 'ComfyUI uses both cards below, so this pick waits until the split is off.' : 'ComfyUI sees this card only.',
+        '图片与视频（ComfyUI）',
+        split ? 'ComfyUI 使用下方两张卡，因此此项需等拆分关闭后才可用。' : 'ComfyUI 只能看到这张卡。',
         !!split,
       )}
       {nvCards.length >= 2 && (
@@ -163,11 +163,11 @@ export function GpuRolesPicker({ gpus }: { gpus: RoleCard[] }) {
               type="checkbox"
               checked={!!split}
               onChange={(e) => setSplit(e.target.checked ? defaultSplit(nvCards, roles.comfy) : null)}
-              aria-label="One big model across two cards"
+              aria-label="跨两张显卡运行一个大模型"
               className="mt-0.5"
             />
             <span>
-              <span className="block t-micro text-gray-700 dark:text-gray-300">One big model across two cards</span>
+              <span className="block t-micro text-gray-700 dark:text-gray-300">跨两张显卡运行一个大模型</span>
               <span className="block t-micro text-gray-500 leading-relaxed">
                 For a picture or video model that does not fit on one card. The model keeps the first card to itself, the text encoder and the VAE load onto the second, instead of spilling into system memory.
               </span>
@@ -214,7 +214,7 @@ export function GpuRolesPicker({ gpus }: { gpus: RoleCard[] }) {
       )}
       {plan && plan.length > 0 && (
         <details className="t-micro text-gray-500">
-          <summary className="cursor-pointer select-none">What each service is started with</summary>
+          <summary className="cursor-pointer select-none">各服务的启动参数</summary>
           <ul className="mt-1 space-y-1" data-testid="gpu-roles-plan">
             {plan.map((p) => (
               <li key={p.service}>

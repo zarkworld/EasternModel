@@ -198,7 +198,7 @@ export function markStaleBackgroundCallOnBlock(block: AgentBlock): boolean {
   return changed
 }
 
-export const INTERRUPTED_LINE = 'The app was closed while this rendered in the background, so it was not finished here.'
+export const INTERRUPTED_LINE = '应用在后台渲染期间被关闭，因此这里没有完成。'
 
 const GRACE_OVER = Symbol('grace-over')
 

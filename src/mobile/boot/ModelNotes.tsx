@@ -10,7 +10,7 @@
  * the same store; nothing is taken away from it here.
  *
  * One exception (short check on Android, package 8): a failed start is said
- * by the chat itself, in its notice with "Pick another model"
+ * by the chat itself, in its notice with "选择其他模型"
  * (resilience/EngineNotices.tsx). On a page that shows that notice the toast
  * would say the same long sentence a second time, and on a small phone it
  * found no free room and lay on the send button for seconds. So while that

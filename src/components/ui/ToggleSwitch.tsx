@@ -22,7 +22,7 @@ export function ToggleSwitch({ enabled, onChange, label, ariaLabel, disabled = f
       onClick={() => !disabled && onChange(!enabled)}
       disabled={disabled}
       className={`flex items-center gap-2 ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
-      aria-label={ariaLabel || label || 'Toggle'}
+      aria-label={ariaLabel || label || '切换'}
       aria-pressed={enabled}
     >
       {label && (

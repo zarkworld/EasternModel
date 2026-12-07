@@ -25,20 +25,20 @@ import { useCreateExp } from './CreateContext'
 import { Button } from '../ui/Button'
 
 export const SETUP_TEXT = {
-  macTitle: '3D on this Mac needs a one-time download',
-  macBody: 'This sets up the 3D engine and the TripoSR model, about 1.7 GB. It turns one picture into a 3D model on this Mac. Local 3D is never filtered.',
-  pcTitle: 'Local 3D needs a one-time download',
-  pcBody: 'This sets up ComfyUI itself if it is missing, plus the TRELLIS.2 model files, about 9 GB. It needs a graphics card with 12 GB or more. Local 3D is never filtered.',
-  sf3dTitle: 'Stable Fast 3D needs a one-time download',
-  sf3dBody: 'This sets up its own 3D engine and the Stable Fast 3D model, about 4 GB. It turns one picture into a 3D model with a painted texture, on this Mac.',
-  licenseLink: 'Open the model page',
-  tokenNeeded: 'Add your Hugging Face token first. Accept the licence on the model page with the same account.',
-  tokenButton: 'Open Settings',
-  install: 'Download & install',
-  recommended: 'Recommended',
-  needsToken: 'Needs a Hugging Face token.',
+  macTitle: '此 Mac 上的 3D 需要一次性下载',
+  macBody: '这会配置 3D 引擎和 TripoSR 模型，约 1.7 GB。它在这台 Mac 上把一张图片变成 3D 模型。本地 3D 永不过滤。',
+  pcTitle: '本地 3D 需要一次性下载',
+  pcBody: '这会配置缺少的 ComfyUI 本体，以及 TRELLIS.2 模型文件，约 9 GB。需要 12 GB 以上显存的显卡。本地 3D 永不过滤。',
+  sf3dTitle: 'Stable Fast 3D 需要一次性下载',
+  sf3dBody: '这会配置它自己的 3D 引擎和 Stable Fast 3D 模型，约 4 GB。它在这台 Mac 上把一张图片变成带贴图的 3D 模型。',
+  licenseLink: '打开模型页面',
+  tokenNeeded: '请先添加你的 Hugging Face 令牌。用同一账户在模型页面接受许可。',
+  tokenButton: '打开设置',
+  install: '下载并安装',
+  recommended: '推荐',
+  needsToken: '需要 Hugging Face 令牌。',
   cancel: 'Cancel',
-  checking: 'Checking for the 3D engine…',
+  checking: '正在检查 3D 引擎…',
 }
 
 interface ThreeDAnswer {
@@ -254,7 +254,7 @@ export function ThreeDSetupCard({ setup }: { setup: ThreeDSetup }) {
       <h3 className="t-title text-gray-100">{title}</h3>
       <p className="t-body text-gray-400">{body}</p>
       {setup.choices.length > 0 && (
-        <div role="radiogroup" aria-label="3D model" className="w-full flex flex-col" data-testid="three-d-choices">
+        <div role="radiogroup" aria-label="3D 模型" className="w-full flex flex-col" data-testid="three-d-choices">
           {setup.choices.map((c) => (
             <button
               key={c.id}
@@ -307,7 +307,7 @@ export function ThreeDSetupCard({ setup }: { setup: ThreeDSetup }) {
   )
 }
 
-/** The empty Stage of "From video": the video goes in the Composer, and the
+/** The empty Stage of "从视频": the video goes in the Composer, and the
  *  first still frame will stand here. */
 export function ThreeDVideoHint() {
   return (

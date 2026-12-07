@@ -4,12 +4,12 @@
  * Replaces the shell when it cannot start or when a render error reaches the
  * top. It stands outside the router (which may be the thing that broke), so
  * it uses no nav.confirm and no toast: the question before the reset and the
- * result of "Copy report" are states of this same screen.
+ * result of "复制报告" are states of this same screen.
  *
  * What it promises, and keeps:
  *   - Nothing is deleted. "Restart LU" loads the app again with everything
  *     in place, after the chat that was being written has reached the disk.
- *   - "Copy report" puts the error and the device figures on the clipboard
+ *   - "复制报告" puts the error and the device figures on the clipboard
  *     (lib/diagnostics.ts, buildDiagnosticsReport). No chat text is in it.
  *     When the clipboard refuses, the report is shown to select by hand.
  *   - "Reset settings and restart" asks first and keeps chats and models.
@@ -20,7 +20,7 @@
  * belong on a screen that promises none is lost (wish in remote.md).
  *
  *   - **G4 Fehlerschirm.** Ersetzt die Shell, wenn sie nicht starten kann. "LU could not start." Ein Satz
- *     Grund. G4.1 "Try again", G4.2 "Restore from backup", G4.3 "Share log", G4.4 "Reset settings and
+ *     Grund. G4.1 "Try again", G4.2 "Restore from backup", G4.3 "分享日志", G4.4 "Reset settings and
  *     restart".
  */
 import { useEffect, useState } from 'react'

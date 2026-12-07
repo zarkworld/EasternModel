@@ -86,8 +86,8 @@ export async function downloadGalleryItem(item: GalleryItem): Promise<void> {
     // could still be given about software they never had.
     useCreateStore.getState().setError(
       isMlxImageHost()
-        ? 'This render is not on disk any more, so there is nothing to save.'
-        : 'Download needs the local engine. Start it and try again.',
+        ? '此渲染已不在磁盘上，没有可保存的内容。'
+        : '下载需要本地引擎。启动后重试。',
     )
     return
   }

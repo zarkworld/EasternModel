@@ -12,7 +12,7 @@ import type { MoveOutcome, RuntimeEntry, RuntimeKind } from '../api/runtime-fold
 import { formatBytes } from './formatters'
 
 export const RUNTIME_KIND_LABEL: Record<RuntimeKind, string> = {
-  voice: 'Voice engine',
+  voice: '语音引擎',
   python: "LU's own Python",
   piperVoices: 'Read-aloud voices',
 }
@@ -55,7 +55,7 @@ export function canMoveRuntime(entries: RuntimeEntry[], chosen: string | null): 
 
 /** What the confirmation says before anything is copied. */
 export function moveConfirmText(onWindows: boolean): string {
-  const bin = onWindows ? 'Recycle Bin' : 'Trash'
+  const bin = onWindows ? '回收站' : '回收站'
   return `LU copies the files to the new folder, checks the copy, starts it once there, and only then puts the old files in the ${bin}. Nothing is deleted for good. Voice and dictation stop while it runs, and it can take several minutes.`
 }
 

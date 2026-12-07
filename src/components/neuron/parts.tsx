@@ -69,7 +69,7 @@ export interface SliderRowProps {
 }
 
 /** Next to "Prepare" when nothing above says how long it takes. */
-export const PREPARE_HINT = 'Once per model, seconds to a few minutes.'
+export const PREPARE_HINT = '每个模型一次，几秒到几分钟。'
 
 export function signedValue(v: number): string {
   if (v === 0) return '0'
@@ -175,7 +175,7 @@ export function WayTabs<T extends string>({ ways, current, onPick }: {
   onPick: (id: T) => void
 }) {
   return (
-    <div role="tablist" aria-label="Ways to tweak" className="flex flex-wrap gap-1 p-1 rounded-lg bg-gray-100 dark:bg-white/[0.04] mb-4">
+    <div role="tablist" aria-label="调整方式" className="flex flex-wrap gap-1 p-1 rounded-lg bg-gray-100 dark:bg-white/[0.04] mb-4">
       {ways.map((w) => (
         <button
           key={w.id}
@@ -245,7 +245,7 @@ export function JobPanel({ job, onStop, onDismiss, onGetOriginal, original }: { 
         </div>
         <div className="flex items-center justify-between gap-2">
           <p className={`t-micro font-mono ${HINWEIS_TEXT.ruhig}`} data-testid="neuron-job-progress">{progressLine(job)}</p>
-          <button type="button" onClick={onStop} className="t-micro text-red-600 dark:text-red-400 hover:underline">Stop</button>
+          <button type="button" onClick={onStop} className="t-micro text-red-600 dark:text-red-400 hover:underline">停止</button>
         </div>
         {job.logs.length > 0 && <p className={`t-micro ${HINWEIS_TEXT.ruhig} truncate`}>{job.logs[job.logs.length - 1]}</p>}
       </div>

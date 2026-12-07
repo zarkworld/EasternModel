@@ -24,7 +24,7 @@ import { countLabel, formatCount } from '../../lib/formatters'
 const PAGE = 200
 
 function parseProgressText(p: ParseProgress | null): string {
-  if (!p) return 'Reading export…'
+  if (!p) return '正在读取导出文件…'
   if (p.stage === 'reading') return p.total > 1 ? `Reading file ${Math.min(p.done + 1, p.total)} of ${p.total}…` : 'Reading export…'
   return `Reading conversations: ${formatCount(p.done)} of ${formatCount(p.total)}`
 }
@@ -82,7 +82,7 @@ export function ChatbotImporter() {
       // narrow it down before importing.
       setSelected(new Set(result.conversations.filter(c => importState(c, existing) !== 'present').map(c => c.id)))
       if (result.conversations.length === 0) {
-        setError('No conversations found in this file. Choose the .zip from the ChatGPT export, or the conversations.json inside it.')
+        setError('此文件中没有找到对话。请选择 ChatGPT 导出的 .zip，或其中的 conversations.json。')
       }
     } catch (e) {
       setError(`Could not read the file: ${e instanceof Error ? e.message : String(e)}`)
@@ -180,7 +180,7 @@ export function ChatbotImporter() {
       <div className="flex items-start gap-2.5 p-2.5 rounded-lg border border-blue-200 dark:border-blue-500/20 bg-blue-50 dark:bg-blue-500/[0.08] text-blue-900 dark:text-blue-200">
         <MessagesSquare size={14} className="mt-0.5 shrink-0" />
         <div className="t-micro leading-relaxed">
-          <strong>Bring your chat history over.</strong> Choose a ChatGPT export and every conversation becomes its own chat here, with its title, its date and its messages. Images and files from the export are not copied; a short note marks where they were. Everything stays on this machine.
+          <strong>导入你的聊天记录。</strong> Choose a ChatGPT export and every conversation becomes its own chat here, with its title, its date and its messages. Images and files from the export are not copied; a short note marks where they were. Everything stays on this machine.
         </div>
       </div>
 
@@ -199,7 +199,7 @@ export function ChatbotImporter() {
               : 'border-white/15 hover:border-white/30 text-gray-300 hover:bg-white/[0.03]'
           }`}>
             {parsing ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
-            <span>{parsing ? parseProgressText(parseProgress) : 'Choose export file (.zip or .json)'}</span>
+            <span>{parsing ? parseProgressText(parseProgress) : '选择导出文件（.zip 或 .json）'}</span>
           </div>
         </label>
         <div className="text-[0.55rem] text-gray-500 mt-1 leading-relaxed">
@@ -236,7 +236,7 @@ export function ChatbotImporter() {
               className="shrink-0 text-gray-400 hover:text-white disabled:opacity-40"
               disabled={importing || filtered.length === 0}
             >
-              {allFilteredSelected ? 'Select none' : 'Select all'}
+              {allFilteredSelected ? '不选择' : '全选'}
             </button>
           </div>
 
@@ -245,8 +245,8 @@ export function ChatbotImporter() {
               type="search"
               value={filter}
               onChange={e => { setFilter(e.target.value); setLimit(PAGE) }}
-              placeholder="Filter by title"
-              aria-label="Filter conversations by title"
+              placeholder="按标题筛选"
+              aria-label="按标题筛选对话"
               disabled={importing}
               className="w-full px-2 py-1 rounded border border-white/10 bg-transparent t-micro text-gray-200 placeholder:text-gray-500 focus:outline-none focus:border-white/25"
             />
@@ -279,13 +279,13 @@ export function ChatbotImporter() {
                     </div>
                   </div>
                   {state === 'present' && (
-                    <span className="shrink-0 t-micro text-gray-500">Already imported</span>
+                    <span className="shrink-0 t-micro text-gray-500">已导入</span>
                   )}
                   {state === 'newer' && (
-                    <span className="shrink-0 t-micro text-blue-400">Updated since last import</span>
+                    <span className="shrink-0 t-micro text-blue-400">自上次导入后有更新</span>
                   )}
                   {state === 'continued' && (
-                    <span className="shrink-0 t-micro text-blue-400">Continued in LU, imports as a separate chat</span>
+                    <span className="shrink-0 t-micro text-blue-400">在 LU 中继续的聊天，将作为独立聊天导入</span>
                   )}
                 </label>
               )
@@ -299,7 +299,7 @@ export function ChatbotImporter() {
               </button>
             )}
             {filtered.length === 0 && (
-              <div className="t-micro text-gray-500 p-1.5">No conversation matches the filter.</div>
+              <div className="t-micro text-gray-500 p-1.5">没有符合筛选条件的对话。</div>
             )}
           </div>
 
@@ -317,7 +317,7 @@ export function ChatbotImporter() {
             <button
               onClick={() => void handleImportDocuments()}
               disabled={selected.size === 0 || importing || !conversationId}
-              title={conversationId ? undefined : 'Open a chat first'}
+              title={conversationId ? undefined : '请先打开一个对话'}
               className="px-2 py-1.5 rounded t-micro text-gray-400 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Add to the open chat's documents instead
@@ -330,7 +330,7 @@ export function ChatbotImporter() {
               <span>
                 {chatResult.added + chatResult.separate > 0
                   ? `${countLabel(chatResult.added + chatResult.separate, 'chat')} imported. They are in the chat list under their original dates.`
-                  : 'Nothing new to import.'}
+                  : '没有可导入的新内容。'}
                 {chatResult.separate > 0 ? ` ${countLabel(chatResult.separate, 'chat')} you had continued here ${chatResult.separate === 1 ? 'stays' : 'stay'} as ${chatResult.separate === 1 ? 'it is' : 'they are'}; the newer export ${chatResult.separate === 1 ? 'is a separate chat' : 'came in as separate chats'} ending in "(from export)".` : ''}
                 {chatResult.skipped > 0 ? ` ${countLabel(chatResult.skipped, 'chat')} ${chatResult.skipped === 1 ? 'was' : 'were'} already there and stayed as ${chatResult.skipped === 1 ? 'it is' : 'they are'}.` : ''}
               </span>

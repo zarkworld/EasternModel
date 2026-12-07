@@ -169,7 +169,7 @@ export function VoiceButton({ ref, onTranscript, onInterim, onRecordingChange, d
         autoStopRef.current = setTimeout(() => {
           autoStopRef.current = null
           if (!useVoiceStore.getState().isRecording) return
-          useVoiceStore.getState().setSttError("Dictation limit reached, transcribing what was recorded so far")
+          useVoiceStore.getState().setSttError("已达听写上限，正在转写已录制部分")
           void finishRecording()
         }, maxRecordingMs)
       }
@@ -183,7 +183,7 @@ export function VoiceButton({ ref, onTranscript, onInterim, onRecordingChange, d
         <button
           disabled
           className="lu-control lu-control--icon"
-          aria-label="Microphone unavailable"
+          aria-label="麦克风不可用"
           title={hint}
         >
           <MicOff size={14} />
@@ -206,7 +206,7 @@ export function VoiceButton({ ref, onTranscript, onInterim, onRecordingChange, d
         disabled
         aria-busy="true"
         className="lu-control lu-control--icon"
-        aria-label="Transcribing audio"
+        aria-label="正在转录音频"
       >
         <Loader2 size={14} className="animate-spin" />
       </button>
@@ -254,7 +254,7 @@ export function VoiceButton({ ref, onTranscript, onInterim, onRecordingChange, d
         aria-busy={starting || undefined}
         data-voice-button
         data-start-ms={startMs ?? undefined}
-        aria-label={starting ? "Starting microphone" : isRecording ? "Stop recording" : "Start voice input"}
+        aria-label={starting ? "正在启动麦克风" : isRecording ? "停止录制" : "开始语音输入"}
       >
         {isRecording && !starting && <span className="lu-control__pulse" aria-hidden="true" />}
         {starting ? <Loader2 size={14} className="animate-spin" /> : <Mic size={14} />}

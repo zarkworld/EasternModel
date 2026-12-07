@@ -184,7 +184,7 @@ function UninstallBody({ request, onClose, onDone, removeOllamaModel }: Props & 
         {phase.at === 'error' && (
           <>
             <p role="alert" className="t-body text-red-500 dark:text-red-400">{phase.message}</p>
-            <ModalActions><ModalButton onClick={onClose}>Close</ModalButton></ModalActions>
+            <ModalActions><ModalButton onClick={onClose}>关闭</ModalButton></ModalActions>
           </>
         )}
         {(phase.at === 'plan' || phase.at === 'working') && (() => {
@@ -214,7 +214,7 @@ function UninstallBody({ request, onClose, onDone, removeOllamaModel }: Props & 
               </ul>
               {kept.length > 0 && (
                 <>
-                  <p className="t-micro text-gray-500 dark:text-gray-400 mt-3 mb-1">Stays on the disk:</p>
+                  <p className="t-micro text-gray-500 dark:text-gray-400 mt-3 mb-1">保留在磁盘上：</p>
                   <ul className="space-y-1" data-testid="uninstall-files-kept">
                     {kept.map((f) => (
                       <li key={f.ref} className="px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-white/[0.03]" data-testid="uninstall-file-keep">
@@ -234,7 +234,7 @@ function UninstallBody({ request, onClose, onDone, removeOllamaModel }: Props & 
                 </label>
               )}
               <ModalActions>
-                <ModalButton variant="quiet" onClick={onClose} disabled={phase.at === 'working'}>Cancel</ModalButton>
+                <ModalButton variant="quiet" onClick={onClose} disabled={phase.at === 'working'}>取消</ModalButton>
                 {going.length > 0 && (
                   <ModalButton variant="danger" onClick={() => { void run(plan) }} disabled={phase.at === 'working'} data-testid="uninstall-confirm">
                     {phase.at === 'working' ? 'Uninstalling…' : `Uninstall (${formatBytes(plan.freeBytes)})`}
@@ -248,17 +248,17 @@ function UninstallBody({ request, onClose, onDone, removeOllamaModel }: Props & 
           <>
             {phase.failed.length === 0 ? (
               <p className="t-body text-gray-700 dark:text-gray-200" data-testid="uninstall-done">
-                {phase.plan.title} is uninstalled. {formatBytes(phase.freed)} {phase.trashed ? 'moved to the Trash.' : 'freed.'}
+                {phase.plan.title} is uninstalled. {formatBytes(phase.freed)} {phase.trashed ? '已移到废纸篓。' : 'freed.'}
               </p>
             ) : (
               <>
-                <p className="t-body text-gray-700 dark:text-gray-200">{phase.freed > 0 ? `${formatBytes(phase.freed)} ${phase.trashed ? 'moved to the Trash' : 'freed'}, but not everything could go:` : 'Nothing could be removed:'}</p>
+                <p className="t-body text-gray-700 dark:text-gray-200">{phase.freed > 0 ? `${formatBytes(phase.freed)} ${phase.trashed ? '已移到废纸篓' : 'freed'}, but not everything could go:` : 'Nothing could be removed:'}</p>
                 <ul className="mt-2 space-y-1">
                   {phase.failed.map((m) => <li key={m} role="alert" className="t-micro text-red-500 dark:text-red-400 break-words">{m}</li>)}
                 </ul>
               </>
             )}
-            <ModalActions><ModalButton onClick={onClose}>Close</ModalButton></ModalActions>
+            <ModalActions><ModalButton onClick={onClose}>关闭</ModalButton></ModalActions>
           </>
         )}
       </div>

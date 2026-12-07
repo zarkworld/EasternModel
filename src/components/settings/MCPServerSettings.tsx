@@ -108,7 +108,7 @@ export function SandboxLine({ server, startedWith }: {
       {info?.sandboxOn && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
           <span className={`t-micro leading-snug ${HINWEIS_TEXT.ruhig}`}>
-            {info.exempt ? 'Runs outside the sandbox' : 'Runs in the sandbox'}
+            {info.exempt ? '在沙盒外运行' : '在沙盒中运行'}
           </span>
           <label className="flex items-center gap-1.5 t-micro text-gray-500">
             <input type="checkbox" checked={info.exempt} disabled={busy} onChange={() => { void toggle() }} />
@@ -213,7 +213,7 @@ export function MCPServerSettings() {
         if (hasMcpAuth(typed)) { await saveMcpAuth(id, typed); hasAuth = true }
         else if (forgetAuth) await deleteMcpAuth(id)
       } catch {
-        setError('LU could not save the token. Try again.')
+        setError('LU 无法保存令牌。请重试。')
         return
       }
       felder = { name: formName.trim(), transport: 'http', url: formUrl.trim(), hasAuth, command: '', args: [] }
@@ -257,14 +257,14 @@ export function MCPServerSettings() {
       // A server process can die on its own (crash, OOM kill, a bad config it
       // quits on). Before this the panel stayed green and its tools stayed in
       // the registry, so the model kept being offered a terminal that was not
-      // there and every call failed with "Not connected" until the app closed.
+      // there and every call failed with "未连接" until the app closed.
       const onExit = (id: string) => {
         if (!attempt.client || clients.get(id) !== attempt.client) return
         toolRegistry.unregisterServer(id)
         setConnected(id, false)
         clearServerTools(id)
         clients.delete(id)
-        setServerError(id, 'The server stopped. Reconnect to start it again.')
+        setServerError(id, '服务器已停止。重新连接以再次启动。')
       }
       const onProgress = (note: string | null) => markProgress(server.id, note)
       let client: ServerClient
@@ -378,7 +378,7 @@ export function MCPServerSettings() {
               {/* Status dot */}
               <div
                 data-testid="mcp-status-dot"
-                title={isConnected ? 'Connected' : rowError ? 'Not connected' : isLoading ? 'Connecting' : 'Off'}
+                title={isConnected ? '已连接' : rowError ? '未连接' : isLoading ? '连接中' : '关'}
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   isConnected ? 'bg-green-500' : rowError ? 'bg-red-500' : 'bg-gray-600'
                 }`}
@@ -408,7 +408,7 @@ export function MCPServerSettings() {
                     ? 'text-green-400 hover:text-red-400 hover:bg-red-500/10'
                     : 'text-gray-500 hover:text-green-400 hover:bg-green-500/10'
                 }`}
-                title={isConnected ? 'Disconnect' : 'Connect'}
+                title={isConnected ? '断开连接' : '连接'}
               >
                 {isLoading ? (
                   <div className="w-3 h-3 border border-gray-400 border-t-transparent rounded-full animate-spin" />
@@ -424,7 +424,7 @@ export function MCPServerSettings() {
                 <button
                   onClick={() => handleReconnect(server)}
                   className="p-1 rounded text-gray-600 hover:text-gray-300 hover:bg-white/5 transition-colors"
-                  title="Reconnect"
+                  title="重新连接"
                 >
                   <RotateCw size={11} />
                 </button>
@@ -434,7 +434,7 @@ export function MCPServerSettings() {
               <button
                 onClick={() => handleEdit(server)}
                 className="p-1 rounded text-gray-600 hover:text-gray-300 hover:bg-white/5 transition-colors"
-                title="Edit server"
+                title="编辑服务器"
               >
                 <Pencil size={11} />
               </button>
@@ -443,7 +443,7 @@ export function MCPServerSettings() {
               <button
                 onClick={() => handleRemove(server.id)}
                 className="p-1 rounded text-gray-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                title="Remove server"
+                title="移除服务器"
               >
                 <Trash2 size={11} />
               </button>
@@ -493,7 +493,7 @@ export function MCPServerSettings() {
       {/* Add Server Form */}
       {showAddForm ? (
         <div className="space-y-2 p-3 rounded-lg border border-white/10 bg-white/[0.02]">
-          <div className="flex gap-1" role="radiogroup" aria-label="How LU reaches the server">
+          <div className="flex gap-1" role="radiogroup" aria-label="LU 如何连接服务器">
             {([['stdio', 'Local command'], ['http', 'URL']] as const).map(([value, label]) => (
               <button
                 key={value}
@@ -513,7 +513,7 @@ export function MCPServerSettings() {
           <input
             value={formName}
             onChange={(e) => setFormName(e.target.value)}
-            placeholder="Server name"
+            placeholder="服务器名称"
             className={inputClass}
           />
           {isUrlForm ? (
@@ -521,7 +521,7 @@ export function MCPServerSettings() {
               <input
                 value={formUrl}
                 onChange={(e) => setFormUrl(e.target.value)}
-                placeholder="Server URL (e.g. http://localhost:8000/mcp)"
+                placeholder="服务器 URL（例如 http://localhost:8000/mcp）"
                 className={`${inputClass} font-mono`}
               />
               <input
@@ -529,14 +529,14 @@ export function MCPServerSettings() {
                 autoComplete="off"
                 value={formToken}
                 onChange={(e) => setFormToken(e.target.value)}
-                placeholder={editingHasAuth && !forgetAuth ? 'Token saved. Type a new one to replace it.' : 'Token (optional)'}
+                placeholder={editingHasAuth && !forgetAuth ? '令牌已保存。输入新的可替换。' : '令牌（可选）'}
                 className={`${inputClass} font-mono`}
               />
               <textarea
                 value={formHeaders}
                 onChange={(e) => setFormHeaders(e.target.value)}
                 rows={2}
-                placeholder="Extra headers (optional), one per line, e.g. X-Api-Key: abc"
+                placeholder="额外请求头（可选），每行一个，例如 X-Api-Key: abc"
                 className={`${inputClass} font-mono resize-none`}
               />
               {editingHasAuth && (
@@ -545,20 +545,20 @@ export function MCPServerSettings() {
                   Forget the saved token and headers
                 </label>
               )}
-              <p className="t-micro text-gray-600">Token and headers are kept in your system keychain.</p>
+              <p className="t-micro text-gray-600">令牌和请求头保存在系统钥匙串中。</p>
             </>
           ) : (
             <>
               <input
                 value={formCommand}
                 onChange={(e) => setFormCommand(e.target.value)}
-                placeholder="Command (only npx or uvx)"
+                placeholder="命令（仅限 npx 或 uvx）"
                 className={`${inputClass} font-mono`}
               />
               <input
                 value={formArgs}
                 onChange={(e) => setFormArgs(e.target.value)}
-                placeholder='Args (e.g. -y @modelcontextprotocol/server-filesystem "/My Folder")'
+                placeholder='参数（例如 -y @modelcontextprotocol/server-filesystem "/我的文件夹"）'
                 className={`${inputClass} font-mono`}
               />
             </>
@@ -569,7 +569,7 @@ export function MCPServerSettings() {
               disabled={!canSave}
               className="px-3 py-1 rounded text-[0.6rem] font-medium bg-green-500/15 border border-green-500/30 text-green-300 hover:bg-green-500/25 disabled:opacity-40 transition-colors"
             >
-              {editingId ? 'Save Changes' : 'Add Server'}
+              {editingId ? '保存更改' : '添加服务器'}
             </button>
             <button
               onClick={closeForm}

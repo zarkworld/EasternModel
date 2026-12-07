@@ -94,9 +94,9 @@ export function VoiceSettingsPopup({ open, onClose, setup }: Props) {
   const voiceLine = choosing
     ? `Getting ${voiceLabel(choosing)} ready.`
     : sample.state === 'loading'
-      ? 'Loading the voice. The first time this takes a moment.'
+      ? '正在加载语音。首次会稍慢。'
       : sessionRunning
-        ? 'A new voice speaks from the next session on. Stop the session to listen to a voice.'
+        ? '新语音从下次会话起生效。停止当前会话即可试听。'
         : `${voiceDownloadHint(voices)} A new voice speaks from the next session on.`
   const repair = () => {
     stopVoiceSession('repair')
@@ -110,37 +110,37 @@ export function VoiceSettingsPopup({ open, onClose, setup }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={close} title="Voice settings" titleMark={<BetaMark feature="voice" />} maxWidth="max-w-md">
+    <Modal open={open} onClose={close} title="语音设置" titleMark={<BetaMark feature="voice" />} maxWidth="max-w-md">
       <div className="space-y-4">
         <section className="space-y-1.5">
-          <label htmlFor="voice-mic" className={labelCls}>Microphone</label>
+          <label htmlFor="voice-mic" className={labelCls}>麦克风</label>
           <select
             id="voice-mic"
             value={selected}
             onChange={(event) => chooseMicrophone(event.target.value, mics.find((m) => m.deviceId === event.target.value)?.label ?? '')}
             className="w-full h-[var(--control-h-md)] px-2 rounded-md t-control bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-200 focus:outline-none focus:border-gray-400 dark:focus:border-white/25"
           >
-            <option value="">System default</option>
+            <option value="">系统默认</option>
             {mics.map((mic) => <option key={mic.deviceId} value={mic.deviceId}>{mic.label}</option>)}
           </select>
           {mics.length === 0 && (
-            <p className={hintCls}>Your microphones are listed here once a voice session has started.</p>
+            <p className={hintCls}>语音会话开始后，你的麦克风会列在这里。</p>
           )}
           <InlineToggle
-            label="Start with the microphone muted"
+            label="以麦克风静音状态启动"
             enabled={startMuted}
             onChange={() => updateVoiceSettings({ loopStartMuted: !startMuted })}
           />
           <InlineToggle
-            label="Play a short sound when a session starts listening"
+            label="会话开始聆听时播放短提示音"
             enabled={startSound}
             onChange={() => updateVoiceSettings({ loopStartSound: !startSound })}
           />
         </section>
 
-        <section className="space-y-1.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="Thinking">
+        <section className="space-y-1.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="思考中">
           <SliderControl
-            label="Thinking length"
+            label="思考长度"
             value={THINKING_BUDGET_STEPS.indexOf(budget as typeof THINKING_BUDGET_STEPS[number])}
             min={0}
             max={THINKING_BUDGET_STEPS.length - 1}
@@ -156,12 +156,12 @@ export function VoiceSettingsPopup({ open, onClose, setup }: Props) {
         </section>
 
         {voices.length > 1 && (
-          <section className="space-y-1.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="Voice choice">
-            <label htmlFor="voice-voice" className={labelCls}>Voice</label>
+          <section className="space-y-1.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="语音选择">
+            <label htmlFor="voice-voice" className={labelCls}>语音</label>
             <div className="flex items-center gap-2">
               <VoicePicker id="voice-voice" voices={voices} value={setup.voiceAsk?.name ?? choosing ?? voice} onChange={chooseVoice} disabled={busy || choosing !== null} engineInstalled={installed} />
               <ModalButton onClick={listen} disabled={!installed || busy || choosing !== null || (sessionRunning && !sampling)}>
-                {sampling ? 'Stop' : 'Listen'}
+                {sampling ? '停止' : '试听'}
               </ModalButton>
             </div>
             {setup.voiceAsk || setup.voiceDownload ? (
@@ -183,11 +183,11 @@ export function VoiceSettingsPopup({ open, onClose, setup }: Props) {
           </section>
         )}
 
-        <section className="space-y-2 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="Voice engine">
-          <div className={labelCls}>Voice engine</div>
+        <section className="space-y-2 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="语音引擎">
+          <div className={labelCls}>语音引擎</div>
           <p className={hintCls}>
             {installed
-              ? 'Speech recognition and speech output are installed on this computer. Repair checks the packages and every model file, and downloads again only what is missing or does not match.'
+              ? '语音识别和语音输出已安装在这台电脑上。「修复」会检查各包和每个模型文件，只重新下载缺失或不匹配的部分。'
               : setup.mode === 'removing' ? 'The voice engine is being removed.' : 'The voice engine is not installed yet.'}
           </p>
           {confirmUninstall ? (
@@ -196,20 +196,20 @@ export function VoiceSettingsPopup({ open, onClose, setup }: Props) {
                 Remove the voice engine, its packages and its speech models from this computer? Your conversations stay.
               </p>
               <div className="flex gap-2">
-                <ModalButton variant="danger" onClick={uninstall}>Remove</ModalButton>
-                <ModalButton variant="quiet" onClick={() => setConfirmUninstall(false)}>Keep</ModalButton>
+                <ModalButton variant="danger" onClick={uninstall}>移除</ModalButton>
+                <ModalButton variant="quiet" onClick={() => setConfirmUninstall(false)}>保留</ModalButton>
               </div>
             </div>
           ) : (
             <div className="flex gap-2">
-              <ModalButton onClick={repair} disabled={!installed || busy}>Repair</ModalButton>
-              <ModalButton onClick={() => setConfirmUninstall(true)} disabled={!installed || busy}>Uninstall</ModalButton>
+              <ModalButton onClick={repair} disabled={!installed || busy}>修复</ModalButton>
+              <ModalButton onClick={() => setConfirmUninstall(true)} disabled={!installed || busy}>卸载</ModalButton>
             </div>
           )}
         </section>
 
         {credits.length > 0 && (
-          <section className="space-y-0.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="Credits">
+          <section className="space-y-0.5 pt-3 border-t border-gray-200 dark:border-white/[0.08]" aria-label="积分">
             {credits.map((line) => <p key={line} className="t-micro leading-relaxed text-gray-500">{line}</p>)}
           </section>
         )}

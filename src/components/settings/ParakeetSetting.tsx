@@ -42,7 +42,7 @@ export function progressText(done: number, total: number, bytesPerSecond: number
 
 /** Where the files come from and how they are checked, said before the download. */
 export function originText(s: Pick<ParakeetStatus, 'model_source' | 'model_revision' | 'runtime'>): string {
-  const where = s.model_source ? s.model_source.replace(/^https:\/\//, '') : 'NVIDIA on Hugging Face'
+  const where = s.model_source ? s.model_source.replace(/^https:\/\//, '') : 'Hugging Face 上的 NVIDIA'
   const rev = s.model_revision ? ` at revision ${s.model_revision.slice(0, 7)}` : ''
   return `Model from ${where}${rev}, runtime ${s.runtime} from NVIDIA's GitHub release. Both are pinned and checked by SHA-256 before use.`
 }
@@ -106,7 +106,7 @@ export function ParakeetSetting() {
           <button
             onClick={() => void install()}
             className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded t-micro font-medium bg-blue-500/15 text-blue-400 border border-blue-500/30 hover:bg-blue-500/25 transition-colors"
-            title="Download Parakeet and NVIDIA's runtime for it, checked by checksum"
+            title="下载 Parakeet 及其 NVIDIA 运行时，并通过校验和验证"
           >
             <Download size={9} />
             {`Download ${formatBytes(status.download_bytes)}`}
@@ -115,7 +115,7 @@ export function ParakeetSetting() {
         {running && (
           <span className="ml-auto inline-flex items-center gap-1.5 text-gray-500 tabular-nums">
             {live && `${percentOf(live.progress, live.total)} %`}
-            <button onClick={() => void cancel()} title="Stop the download" aria-label="Stop the download" className="text-gray-500 hover:text-gray-300">
+            <button onClick={() => void cancel()} title="停止下载" aria-label="停止下载" className="text-gray-500 hover:text-gray-300">
               <X size={10} />
             </button>
           </span>

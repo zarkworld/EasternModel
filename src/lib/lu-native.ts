@@ -893,7 +893,7 @@ export interface BgCommandResult {
  * is finished, with or without a page being open.
  */
 export async function bgDownloadStart(start: BgDownloadStart): Promise<BgCommandResult> {
-  if (!hasNative()) throw new LuNativeUnavailableError('Background downloads')
+  if (!hasNative()) throw new LuNativeUnavailableError('后台下载')
   return call<BgCommandResult>('bg_download_start', {
     id: start.id,
     url: start.url,
@@ -907,7 +907,7 @@ export async function bgDownloadStart(start: BgDownloadStart): Promise<BgCommand
 }
 
 async function bgCommand(command: string, id: string): Promise<BgCommandResult> {
-  if (!hasNative()) throw new LuNativeUnavailableError('Background downloads')
+  if (!hasNative()) throw new LuNativeUnavailableError('后台下载')
   return call<BgCommandResult>(command, { id })
 }
 

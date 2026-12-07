@@ -18,13 +18,13 @@ export function ComputerChatPermission({ ask }: { ask: ComputerChatAsk }) {
   return (
     <div
       role="group"
-      aria-label="Allow computer control in this chat"
+      aria-label="允许在此聊天中控制电脑"
       data-testid="computer-chat-permission"
       className="mt-1 mb-1.5 max-w-xl rounded-lg border border-gray-200 dark:border-white/[0.1] bg-gray-50 dark:bg-white/[0.03] px-3 py-2.5"
     >
       <div className="flex items-center gap-1.5">
         <Monitor size={13} className="shrink-0 text-gray-500 dark:text-gray-400" />
-        <p className="t-body font-medium text-gray-900 dark:text-gray-100">Allow computer control in this chat?</p>
+        <p className="t-body font-medium text-gray-900 dark:text-gray-100">允许在此聊天中控制电脑？</p>
         <BetaMark feature="computer-control" className="shrink-0" />
       </div>
       <p className="mt-1 t-micro leading-relaxed text-gray-600 dark:text-gray-400">

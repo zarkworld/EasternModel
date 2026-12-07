@@ -35,14 +35,14 @@
 // never as done (a typo must not tick off work). The model replaces the whole
 // list on every `todo_write`, so a changed plan replaces this list whole.
 //
-// No count anywhere (David, 14.11.2026): the head says "Plan", the ticks say
+// No count anywhere (David, 14.11.2026): the head says "方案", the ticks say
 // how far it is. Collapsible to one line ("Plan · the step that runs"); the
 // line is the list's own first line, so folding moves nothing sideways. When
 // the run is over a closing line sits under the list only when something is
 // left: changes still waiting for approval, or a run that ended with steps
 // open, with "Continue" and "Clear plan". A plan that is through stays as it
 // is, every step ticked, until the user writes again; then it leaves the chat
-// and keeps a folded "Plan" row at its answer (PlanHistoryRow, lib/plan-pin.ts).
+// and keeps a folded "方案" row at its answer (PlanHistoryRow, lib/plan-pin.ts).
 
 import { useMemo, useState, type ReactNode } from 'react'
 import { AlertCircle, Check, Circle, ChevronDown, ChevronRight, Loader2, X } from 'lucide-react'
@@ -106,7 +106,7 @@ export function planRowStates(todos: TodoItem[], runActive: boolean): PlanRowSta
 
 /** The list's own name, the only word in its head (David, 14.11.2026: no
  *  count, not while it runs and not at the end; the ticks say it). */
-export const PLAN_TITLE = 'Plan'
+export const PLAN_TITLE = '方案'
 
 /**
  * The three greys of the list, written as the full text colour thinned out
@@ -210,7 +210,7 @@ export function PlanBar({ conversationId, onContinue }: Props) {
             type="button"
             onClick={() => setPlanOpen(conversationId, collapsed)}
             aria-expanded={!collapsed}
-            title={collapsed ? 'Show every step' : 'Collapse the plan'}
+            title={collapsed ? '显示每一步' : '收起计划'}
             className="group flex items-center gap-2 min-w-0 flex-1 text-left"
           >
             <Fold size={ICON_SM} className={`shrink-0 ${GLYPH_QUIET} group-hover:text-gray-900 dark:group-hover:text-gray-50 transition-colors`} />
@@ -239,8 +239,8 @@ export function PlanBar({ conversationId, onContinue }: Props) {
           <button
             type="button"
             onClick={() => clearTodos(conversationId)}
-            title="Clear the plan"
-            aria-label="Clear the plan"
+            title="清除计划"
+            aria-label="清除计划"
             className={`flex items-center justify-center w-5 h-5 rounded ${GLYPH_QUIET} hover:text-gray-900 dark:hover:text-gray-50 transition-colors shrink-0`}
           >
             <X size={ICON_SM} />
@@ -320,7 +320,7 @@ function PlanSteps({ todos, states, runActive }: { todos: TodoItem[]; states: Pl
 
 /**
  * What a plan leaves in the transcript once the user wrote again: one folded
- * line "Plan" under the answer it belonged to, opening to the steps with their
+ * line "方案" under the answer it belonged to, opening to the steps with their
  * ticks. Quiet, the same type and greys as the pinned list; nothing spins,
  * because that run is over.
  */
@@ -333,7 +333,7 @@ export function PlanHistoryRow({ todos, className = '' }: { todos: TodoItem[]; c
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        title={open ? 'Fold the plan' : 'Show the plan'}
+        title={open ? '折叠计划' : '显示计划'}
         className="group flex items-center gap-2 text-left"
       >
         <Fold size={ICON_SM} className={`shrink-0 ${GLYPH_QUIET} group-hover:text-gray-900 dark:group-hover:text-gray-50 transition-colors`} />

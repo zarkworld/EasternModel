@@ -60,7 +60,7 @@ export function PromptHistory({ onPick }: { onPick: (p: string) => void }) {
         size="sm"
         icon={History}
         iconOnly
-        title="Prompt history"
+        title="提示词历史"
         onClick={() => (open ? close() : setOpen(true))}
       />
       <AnimatePresence>
@@ -75,11 +75,11 @@ export function PromptHistory({ onPick }: { onPick: (p: string) => void }) {
             className={cn('lu-elevated absolute left-0 z-50 w-72 rounded-lg p-1 overflow-y-auto scrollbar-thin', panel.nachOben ? 'bottom-full mb-1.5' : 'top-full mt-1.5')}
           >
             <div className="flex items-center justify-between gap-2 px-1.5 pb-1 mb-1 border-b border-white/[0.06]">
-              <span className="t-label text-gray-500">Prompt history</span>
+              <span className="t-label text-gray-500">提示词历史</span>
               <button
                 type="button"
                 onClick={clearAll}
-                title="Delete every remembered prompt"
+                title="删除所有记住的提示词"
                 className={cn(
                   't-control inline-flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors',
                   armed
@@ -88,7 +88,7 @@ export function PromptHistory({ onPick }: { onPick: (p: string) => void }) {
                 )}
               >
                 <Trash2 size={12} />
-                {armed ? 'Click again to clear' : 'Clear all'}
+                {armed ? '再次点击以清空' : '全部清除'}
               </button>
             </div>
             <div className="max-h-56 overflow-y-auto scrollbar-thin">
@@ -106,7 +106,7 @@ export function PromptHistory({ onPick }: { onPick: (p: string) => void }) {
                       completely different action. */}
                   <button
                     type="button"
-                    title="Remove this prompt"
+                    title="移除此提示词"
                     aria-label={`Remove prompt: ${h}`}
                     onClick={() => { disarm(); removeFromPromptHistory(h) }}
                     className="shrink-0 mr-1 p-1 rounded text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors"

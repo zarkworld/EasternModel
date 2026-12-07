@@ -50,7 +50,7 @@ export function WorkflowList({ onEdit, onCreate }: WorkflowListProps) {
             <button
               onClick={() => onEdit(workflow.id)}
               className="p-1 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300"
-              title="Edit"
+              title="编辑"
             >
               <Pencil size={11} />
             </button>
@@ -58,7 +58,7 @@ export function WorkflowList({ onEdit, onCreate }: WorkflowListProps) {
           <button
             onClick={() => duplicateWorkflow(workflow.id)}
             className="p-1 rounded hover:bg-white/10 text-gray-500 hover:text-gray-300"
-            title="Duplicate"
+            title="复制"
           >
             <Copy size={11} />
           </button>
@@ -66,7 +66,7 @@ export function WorkflowList({ onEdit, onCreate }: WorkflowListProps) {
             <button
               onClick={() => handleDelete(workflow.id)}
               className={`p-1 rounded text-gray-500 ${confirmDelete === workflow.id ? 'bg-red-500/20 text-red-400' : 'hover:bg-red-500/20 hover:text-red-400'}`}
-              title={confirmDelete === workflow.id ? 'Confirm delete' : 'Delete'}
+              title={confirmDelete === workflow.id ? '确认删除' : '删除'}
             >
               <Trash2 size={11} />
             </button>
@@ -81,7 +81,7 @@ export function WorkflowList({ onEdit, onCreate }: WorkflowListProps) {
       {/* Built-in workflows */}
       {builtIn.length > 0 && (
         <div className="space-y-1">
-          <p className="t-micro text-gray-500 uppercase tracking-wider px-1">Built-in</p>
+          <p className="t-micro text-gray-500 uppercase tracking-wider px-1">内置</p>
           {builtIn.map(renderWorkflow)}
         </div>
       )}
@@ -89,13 +89,13 @@ export function WorkflowList({ onEdit, onCreate }: WorkflowListProps) {
       {/* Custom workflows */}
       {custom.length > 0 && (
         <div className="space-y-1">
-          <p className="t-micro text-gray-500 uppercase tracking-wider px-1">Custom</p>
+          <p className="t-micro text-gray-500 uppercase tracking-wider px-1">自定义</p>
           {custom.map(renderWorkflow)}
         </div>
       )}
 
       {workflows.length === 0 && (
-        <p className="text-[0.7rem] text-gray-500 text-center py-4">No workflows yet.</p>
+        <p className="text-[0.7rem] text-gray-500 text-center py-4">暂无工作流。</p>
       )}
 
       {/* Create button */}

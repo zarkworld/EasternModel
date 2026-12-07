@@ -51,7 +51,7 @@ export function FolderFilter() {
         <Select
           size="sm"
           className="flex-1 min-w-0"
-          ariaLabel="Show folder"
+          ariaLabel="显示文件夹"
           options={options}
           value={open ?? ALL}
           onChange={(v) => setOpen(v === ALL ? null : v)}
@@ -60,11 +60,11 @@ export function FolderFilter() {
       <button
         type="button"
         onClick={() => setManaging(true)}
-        title="Folders" aria-label="Folders"
+        title="文件夹" aria-label="文件夹"
         className="flex items-center justify-center gap-1 h-[var(--control-h-sm)] px-1.5 rounded t-label text-gray-500 hover:text-gray-200 hover:bg-white/5 transition-colors"
       >
         <FolderCog size={13} />
-        {folders.length === 0 && <span>Folders</span>}
+        {folders.length === 0 && <span>文件夹</span>}
       </button>
       <OnBody><ManageFoldersModal open={managing} onClose={() => setManaging(false)} /></OnBody>
     </div>
@@ -74,10 +74,10 @@ export function FolderFilter() {
 /** Make, rename, order and remove folders. Removing one keeps its items in "All". */
 export function ManageFoldersModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Modal open={open} onClose={onClose} title="Gallery folders" maxWidth="max-w-md">
+    <Modal open={open} onClose={onClose} title="图库文件夹" maxWidth="max-w-md">
       <ManageFolders />
       <ModalActions>
-        <ModalButton variant="primary" onClick={onClose}>Done</ModalButton>
+        <ModalButton variant="primary" onClick={onClose}>完成</ModalButton>
       </ModalActions>
     </Modal>
   )
@@ -123,7 +123,7 @@ function ManageFolders() {
               <button
                 type="button"
                 onClick={() => remove(f.id)}
-                title="Remove folder. Its items stay in All." aria-label={`Remove folder ${f.name}`}
+                title="移除文件夹。其中的项目仍保留在「全部」中。" aria-label={`Remove folder ${f.name}`}
                 className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-200 hover:bg-white/5"
               >
                 <Trash2 size={14} />
@@ -136,14 +136,14 @@ function ManageFolders() {
         <input
           value={name}
           maxLength={FOLDER_NAME_MAX}
-          placeholder={full ? 'No room for more folders' : 'New folder'}
-          aria-label="New folder name"
+          placeholder={full ? '没有空间再添加文件夹' : '新建文件夹'}
+          aria-label="新文件夹名称"
           disabled={full}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') create() }}
           className={ROW_FIELD}
         />
-        <ModalButton onClick={create} disabled={full || !name.trim()}>Add</ModalButton>
+        <ModalButton onClick={create} disabled={full || !name.trim()}>添加</ModalButton>
       </div>
     </div>
   )
@@ -166,7 +166,7 @@ function OrderButton({ label, disabled, onClick, children }: { label: string; di
 /** "Move to folder" for one or more gallery entries. */
 export function MoveToFolderModal({ ids, onClose }: { ids: readonly string[]; onClose: () => void }) {
   return (
-    <Modal open={ids.length > 0} onClose={onClose} title="Move to folder" maxWidth="max-w-md">
+    <Modal open={ids.length > 0} onClose={onClose} title="移动到文件夹" maxWidth="max-w-md">
       <MoveToFolder ids={ids} onClose={onClose} />
     </Modal>
   )
@@ -181,7 +181,7 @@ function MoveToFolder({ ids, onClose }: { ids: readonly string[]; onClose: () =>
   const [name, setName] = useState('')
   const options: SelectOption[] = [
     ...folders.map((f) => ({ value: f.id, label: f.name })),
-    { value: NONE, label: 'No folder (All only)' },
+    { value: NONE, label:'无文件夹（仅「全部」）' },
   ]
   const full = folders.length >= FOLDER_CAP
   const go = () => {
@@ -197,21 +197,21 @@ function MoveToFolder({ ids, onClose }: { ids: readonly string[]; onClose: () =>
   return (
     <div className="flex flex-col gap-3" data-testid="move-to-folder">
       {folders.length > 0 && (
-        <Select ariaLabel="Folder" options={options} value={target} onChange={setTarget} />
+        <Select ariaLabel="文件夹" options={options} value={target} onChange={setTarget} />
       )}
       <input
         value={name}
         maxLength={FOLDER_NAME_MAX}
-        placeholder={folders.length > 0 ? 'Or a new folder' : 'New folder'}
-        aria-label="New folder name"
+        placeholder={folders.length > 0 ? '或新建文件夹' : '新建文件夹'}
+        aria-label="新文件夹名称"
         disabled={full}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') go() }}
         className={`w-full ${FIELD}`}
       />
       <ModalActions>
-        <ModalButton variant="quiet" onClick={onClose}>Cancel</ModalButton>
-        <ModalButton variant="primary" onClick={go} disabled={folders.length === 0 && !name.trim()}>Move</ModalButton>
+        <ModalButton variant="quiet" onClick={onClose}>取消</ModalButton>
+        <ModalButton variant="primary" onClick={go} disabled={folders.length === 0 && !name.trim()}>移动</ModalButton>
       </ModalActions>
     </div>
   )

@@ -31,8 +31,8 @@ export function ChatLookButton() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        title="Chat look: colours, font, width, background, text size"
-        aria-label="Chat look"
+        title="聊天外观：颜色、字体、宽度、背景、文字大小"
+        aria-label="聊天外观"
         aria-expanded={open}
         data-testid="chat-look-button"
         className={`${HEADER_CHIP} ${open ? 'border-purple-400/50 text-purple-600 dark:text-purple-300' : 'border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 text-gray-500'}`}
@@ -96,7 +96,7 @@ function ColorRow({ label, value, onChange, mode, surface, isSurface = false }: 
     <div className={ROW}>
       <span className={TEXT}>{label}</span>
       <span className="flex items-center gap-1.5">
-        {moved && <span className={QUIET} title={`Shown as ${shown} so it stays readable in ${mode} mode`}>adjusted</span>}
+        {moved && <span className={QUIET} title={`Shown as ${shown} so it stays readable in ${mode} mode`}>已调整</span>}
         <label className="relative h-5 w-8 cursor-pointer rounded border border-gray-300 dark:border-white/15 overflow-hidden"
           style={{ background: value ?? 'repeating-linear-gradient(45deg, transparent 0 3px, rgba(127,127,127,.25) 3px 6px)' }}
           title={value ? `${label}: ${value}` : `${label}: app default`}>
@@ -108,7 +108,7 @@ function ColorRow({ label, value, onChange, mode, surface, isSurface = false }: 
             className="absolute inset-0 opacity-0 cursor-pointer"
           />
         </label>
-        <button type="button" onClick={() => onChange(null)} disabled={!value} className="p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-30" aria-label={`Reset ${label}`} title="Back to the app's colour">
+        <button type="button" onClick={() => onChange(null)} disabled={!value} className="p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-30" aria-label={`Reset ${label}`} title="恢复应用颜色">
           <X size={11} />
         </button>
       </span>
@@ -137,8 +137,8 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
     void _on
     try {
       await navigator.clipboard.writeText(JSON.stringify({ luChatLook: 1, look: rest }, null, 2))
-      setNote('Look copied. Paste it on another computer with "Paste look".')
-    } catch { setNote('Could not copy to the clipboard.') }
+      setNote('外观已复制。在另一台电脑上用「粘贴外观」贴上。')
+    } catch { setNote('无法复制到剪贴板。') }
   }
   const pasteLook = async () => {
     try {
@@ -147,8 +147,8 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
       const raw = parsed && typeof parsed === 'object' && 'look' in parsed ? (parsed as { look: unknown }).look : parsed
       // Custom CSS from someone else stays off until switched on here.
       replaceLook({ ...normalizeLook(raw), customCssOn: false })
-      setNote('Look pasted. Custom CSS from it is off until you switch it on.')
-    } catch { setNote('The clipboard holds no chat look.') }
+      setNote('外观已粘贴。其中的自定义 CSS 默认关闭，需你手动开启。')
+    } catch { setNote('剪贴板里没有聊天外观。') }
   }
 
   return createPortal(
@@ -164,7 +164,7 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 16, opacity: 0 }}
         role="dialog"
-        aria-label="Chat look"
+        aria-label="聊天外观"
         data-testid="chat-look-panel"
         className="absolute right-2 top-12 bottom-2 w-[min(340px,calc((100vw-16px)/var(--ui-scale)))] lu-dialog rounded-xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -172,13 +172,13 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100 dark:border-white/[0.06] shrink-0">
           <span className="flex items-center gap-1.5 t-small font-semibold text-gray-800 dark:text-gray-100"><Palette size={13} className="text-purple-500" /> Chat look</span>
           <span className="flex items-center gap-1">
-            <button type="button" onClick={() => { resetLook(); setNote('Back to the LU default look.') }} className={BTN} title="Back to the LU default look"><RotateCcw size={10} /> Reset</button>
-            <button type="button" onClick={onClose} className="p-1 rounded text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10" aria-label="Close"><X size={13} /></button>
+            <button type="button" onClick={() => { resetLook(); setNote('恢复 LU 默认外观。') }} className={BTN} title="恢复 LU 默认外观"><RotateCcw size={10} /> Reset</button>
+            <button type="button" onClick={onClose} className="p-1 rounded text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10" aria-label="关闭"><X size={13} /></button>
           </span>
         </div>
 
         <div className="flex-1 overflow-y-auto scrollbar-thin">
-          <Section title="Presets">
+          <Section title="预设">
             <div className="flex flex-wrap gap-1">
               {LOOK_PRESETS.map((p) => (
                 <button key={p.id} type="button" className={BTN} onClick={() => replaceLook({ ...DEFAULT_LOOK, customCss: look.customCss, customCssOn: look.customCssOn, ...p.look })}>
@@ -188,74 +188,74 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
             </div>
           </Section>
 
-          <Section title="Text size">
+          <Section title="文字大小">
             <div className={ROW}>
               <span className={QUIET}>Ctrl/Cmd + mouse wheel, or Ctrl/Cmd + and -</span>
               <span className="flex items-center gap-1">
-                <button type="button" className={BTN} aria-label="Smaller text" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom(zoom - ZOOM_STEP)}><Minus size={10} /></button>
-                <button type="button" className={`${BTN} min-w-[52px] justify-center`} title="Reset to 100%" onClick={() => setZoom(1)} data-testid="chat-look-zoom">{Math.round(zoom * 100)}%</button>
-                <button type="button" className={BTN} aria-label="Larger text" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom(zoom + ZOOM_STEP)}><Plus size={10} /></button>
+                <button type="button" className={BTN} aria-label="缩小文字" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom(zoom - ZOOM_STEP)}><Minus size={10} /></button>
+                <button type="button" className={`${BTN} min-w-[52px] justify-center`} title="重置为 100%" onClick={() => setZoom(1)} data-testid="chat-look-zoom">{Math.round(zoom * 100)}%</button>
+                <button type="button" className={BTN} aria-label="放大文字" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom(zoom + ZOOM_STEP)}><Plus size={10} /></button>
               </span>
             </div>
           </Section>
 
-          <Section title="Colours">
-            <ColorRow label="Reply text" value={look.modelText} onChange={set('modelText')} mode={mode} />
-            <ColorRow label="Your text" value={look.userText} onChange={set('userText')} mode={mode} />
-            <ColorRow label="Your bubble" value={look.userBubble} onChange={set('userBubble')} mode={mode} isSurface />
-            <ColorRow label="Reply bubble" value={look.modelBubble} onChange={set('modelBubble')} mode={mode} isSurface />
-            <p className={QUIET}>Every colour is kept readable (4.5:1) in light and in dark mode.</p>
+          <Section title="颜色">
+            <ColorRow label="回复文字" value={look.modelText} onChange={set('modelText')} mode={mode} />
+            <ColorRow label="你的文字" value={look.userText} onChange={set('userText')} mode={mode} />
+            <ColorRow label="你的气泡" value={look.userBubble} onChange={set('userBubble')} mode={mode} isSurface />
+            <ColorRow label="回复气泡" value={look.modelBubble} onChange={set('modelBubble')} mode={mode} isSurface />
+            <p className={QUIET}>浅色和深色模式下所有颜色都保持可读（4.5:1）。</p>
           </Section>
 
-          <Section title="Highlight">
+          <Section title="高亮">
             <div className={ROW}>
-              <span className={TEXT}>"Quoted speech"</span>
-              <ToggleSwitch enabled={look.highlightQuotes} onChange={set('highlightQuotes')} ariaLabel="Highlight quoted speech" />
+              <span className={TEXT}>"引用语音"</span>
+              <ToggleSwitch enabled={look.highlightQuotes} onChange={set('highlightQuotes')} ariaLabel="高亮引用的语句" />
             </div>
-            {look.highlightQuotes && <ColorRow label="Quote colour" value={look.quoteText} onChange={set('quoteText')} mode={mode} />}
+            {look.highlightQuotes && <ColorRow label="引用颜色" value={look.quoteText} onChange={set('quoteText')} mode={mode} />}
             <div className={ROW}>
               <span className={TEXT}><em>*Actions*</em></span>
-              <ToggleSwitch enabled={look.highlightActions} onChange={set('highlightActions')} ariaLabel="Highlight actions" />
+              <ToggleSwitch enabled={look.highlightActions} onChange={set('highlightActions')} ariaLabel="高亮操作" />
             </div>
-            {look.highlightActions && <ColorRow label="Action colour" value={look.actionText} onChange={set('actionText')} mode={mode} />}
+            {look.highlightActions && <ColorRow label="动作颜色" value={look.actionText} onChange={set('actionText')} mode={mode} />}
           </Section>
 
-          <Section title="Text and layout">
+          <Section title="文字与布局">
             <div className={ROW}>
-              <span className={TEXT}>Font</span>
+              <span className={TEXT}>字体</span>
               <select
                 value={look.font}
                 onChange={(e) => set('font')(e.target.value as ChatFont)}
-                aria-label="Font"
+                aria-label="字体"
                 className="rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.04] px-1.5 py-0.5 t-micro text-gray-700 dark:text-gray-200"
               >
-                <option value="app">App</option>
-                <option value="serif">Serif (book)</option>
-                <option value="sans">System sans</option>
-                <option value="mono">Monospace</option>
-                <option value="custom">Installed font...</option>
+                <option value="app">应用</option>
+                <option value="serif">衬线（书本）</option>
+                <option value="sans">系统无衬线</option>
+                <option value="mono">等宽字体</option>
+                <option value="custom">已安装字体...</option>
               </select>
             </div>
             {look.font === 'custom' && (
               <input
                 value={look.customFont}
                 onChange={(e) => set('customFont')(e.target.value)}
-                placeholder="Name of a font on this computer, e.g. Georgia"
-                aria-label="Installed font name"
+                placeholder="本机字体名称，例如 Georgia"
+                aria-label="已安装字体名称"
                 className="w-full rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-black/20 px-2 py-1 t-micro text-gray-800 dark:text-gray-200 placeholder-gray-400"
               />
             )}
             <div className={ROW}>
-              <span className={TEXT}>Line spacing</span>
-              <input type="range" min={1.2} max={2.2} step={0.05} value={look.lineHeight} onChange={(e) => set('lineHeight')(Number(e.target.value))} aria-label="Line spacing" className="w-32" />
+              <span className={TEXT}>行距</span>
+              <input type="range" min={1.2} max={2.2} step={0.05} value={look.lineHeight} onChange={(e) => set('lineHeight')(Number(e.target.value))} aria-label="行距" className="w-32" />
             </div>
             <div className={ROW}>
-              <span className={TEXT}>Width</span>
-              <Segmented<ChatWidth> label="Chat width" value={look.width} onChange={set('width')} options={[{ id: 'normal', label: 'Normal' }, { id: 'wide', label: 'Wide' }, { id: 'full', label: 'Full' }]} />
+              <span className={TEXT}>宽度</span>
+              <Segmented<ChatWidth> label="聊天宽度" value={look.width} onChange={set('width')} options={[{ id: 'normal', label:'正常' }, { id: 'wide', label:'宽' }, { id: 'full', label:'完整' }]} />
             </div>
             <div className={ROW}>
-              <span className={TEXT}>Layout</span>
-              <Segmented<ChatLayout> label="Chat layout" value={look.layout} onChange={set('layout')} options={[{ id: 'default', label: 'LU' }, { id: 'bubbles', label: 'Bubbles' }, { id: 'document', label: 'Document' }]} />
+              <span className={TEXT}>布局</span>
+              <Segmented<ChatLayout> label="聊天布局" value={look.layout} onChange={set('layout')} options={[{ id: 'default', label: 'LU' }, { id: 'bubbles', label:'气泡' }, { id: 'document', label:'文档' }]} />
             </div>
           </Section>
 
@@ -268,15 +268,15 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
             {cssOpen && (
               <>
                 <div className={ROW}>
-                  <span className={TEXT}>Use my CSS</span>
-                  <ToggleSwitch enabled={look.customCssOn} onChange={set('customCssOn')} ariaLabel="Use custom CSS" />
+                  <span className={TEXT}>使用我的 CSS</span>
+                  <ToggleSwitch enabled={look.customCssOn} onChange={set('customCssOn')} ariaLabel="使用自定义 CSS" />
                 </div>
                 <textarea
                   value={look.customCss}
                   onChange={(e) => set('customCss')(e.target.value)}
                   spellCheck={false}
                   rows={7}
-                  aria-label="Custom CSS"
+                  aria-label="自定义 CSS"
                   placeholder={'.lu-msg-model-text { letter-spacing: .01em }\n.lu-quote { font-weight: 600 }\n:scope[data-mode="dark"] .lu-msg-user-bubble { border-radius: 14px }'}
                   className="w-full rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-black/20 px-2 py-1 font-mono t-micro leading-snug text-gray-800 dark:text-gray-200 placeholder-gray-400"
                 />
@@ -293,7 +293,7 @@ function ChatLookPanel({ onClose }: { onClose: () => void }) {
             )}
           </section>
 
-          <Section title="Share">
+          <Section title="分享">
             <div className="flex flex-wrap gap-1">
               <button type="button" className={BTN} onClick={() => void copyLook()}><Copy size={10} /> Copy look</button>
               <button type="button" className={BTN} onClick={() => void pasteLook()}><ClipboardPaste size={10} /> Paste look</button>
@@ -325,8 +325,8 @@ function BackgroundSection() {
 
   if (!conversation) {
     return (
-      <Section title="Background">
-        <p className={QUIET}>Open a chat to give it a background picture.</p>
+      <Section title="背景">
+        <p className={QUIET}>打开一个聊天以设置背景图片。</p>
       </Section>
     )
   }
@@ -367,11 +367,11 @@ function BackgroundSection() {
   }
 
   return (
-    <Section title="Background">
+    <Section title="背景">
       {persona && (
         <div className={ROW}>
-          <span className={TEXT}>For</span>
-          <Segmented<'chat' | 'persona'> label="Background for" value={target} onChange={setTarget} options={[{ id: 'chat', label: 'This chat' }, { id: 'persona', label: persona.name.slice(0, 18) }]} />
+          <span className={TEXT}>用于</span>
+          <Segmented<'chat' | 'persona'> label="背景应用于" value={target} onChange={setTarget} options={[{ id: 'chat', label:'此聊天' }, { id: 'persona', label: persona.name.slice(0, 18) }]} />
         </div>
       )}
       {target === 'chat' && persona && !bg && backgrounds[bgKeyForPersona(persona.id)] && (
@@ -397,14 +397,14 @@ function BackgroundSection() {
       {picking && <GalleryPicker disabled={!!busy} onPick={(blob) => apply('gallery', () => blob().then(storeBackground))} />}
       {prompt !== null && (
         <div className="space-y-1 rounded-md border border-gray-200 dark:border-white/10 p-2">
-          <p className={QUIET}>A picture from the latest messages. Edit the description, then make it.</p>
-          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} aria-label="Background description"
+          <p className={QUIET}>从最新消息中提取的图片。编辑描述后即可生成。</p>
+          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} aria-label="背景描述"
             className="w-full rounded border border-gray-200 dark:border-white/10 bg-white dark:bg-black/20 px-2 py-1 t-micro text-gray-800 dark:text-gray-200" />
           <div className="flex flex-wrap items-center gap-1">
             {appMode === 'cloud' ? (
               <>
                 <button type="button" className={BTN} onClick={openInCreate}><Sparkles size={10} /> Open in Create</button>
-                <span className={QUIET}>Create shows the price first. Then pick the picture here under From gallery.</span>
+                <span className={QUIET}>创作会先显示价格。然后在此处的「从图库」中选择图片。</span>
               </>
             ) : busy === 'render' ? (
               <button type="button" className={BTN} onClick={() => void cancelSceneBackground(conversation.id)}><Square size={10} /> Stop</button>
@@ -413,20 +413,20 @@ function BackgroundSection() {
                 <Sparkles size={10} /> Make picture
               </button>
             )}
-            {busy !== 'render' && <button type="button" className={BTN} onClick={() => setPrompt(null)}>Cancel</button>}
-            {busy === 'render' && <span className={QUIET}>Rendering with your local image model...</span>}
+            {busy !== 'render' && <button type="button" className={BTN} onClick={() => setPrompt(null)}>取消</button>}
+            {busy === 'render' && <span className={QUIET}>正在使用本地图片模型渲染...</span>}
           </div>
         </div>
       )}
       {bg && (
         <>
           <div className={ROW}>
-            <span className={TEXT}>Readability</span>
-            <input type="range" min={SCRIM_MIN} max={0.95} step={0.01} value={bg.scrim} onChange={(e) => patchBackground(key, { scrim: Number(e.target.value) })} aria-label="Background dimming" className="w-32" />
+            <span className={TEXT}>可读性</span>
+            <input type="range" min={SCRIM_MIN} max={0.95} step={0.01} value={bg.scrim} onChange={(e) => patchBackground(key, { scrim: Number(e.target.value) })} aria-label="背景暗化" className="w-32" />
           </div>
           <div className={ROW}>
-            <span className={TEXT}>Blur</span>
-            <input type="range" min={0} max={16} step={1} value={bg.blur} onChange={(e) => patchBackground(key, { blur: Number(e.target.value) })} aria-label="Background blur" className="w-32" />
+            <span className={TEXT}>模糊</span>
+            <input type="range" min={0} max={16} step={1} value={bg.blur} onChange={(e) => patchBackground(key, { blur: Number(e.target.value) })} aria-label="背景模糊" className="w-32" />
           </div>
         </>
       )}
@@ -450,7 +450,7 @@ function GalleryPicker({ onPick, disabled }: { onPick: (blob: () => Promise<Blob
     // `ids` stands for the list; the items themselves are new objects per render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids])
-  if (images.length === 0) return <p className={QUIET}>No pictures in the Create gallery yet.</p>
+  if (images.length === 0) return <p className={QUIET}>创作图库中暂无图片。</p>
   return (
     <div className="grid grid-cols-4 gap-1 max-h-40 overflow-y-auto scrollbar-thin" data-testid="chat-bg-gallery">
       {images.map((item) => (

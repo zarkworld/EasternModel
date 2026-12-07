@@ -18,7 +18,7 @@ export function ClassicLoraManager({ rows, total, searchQuery, onDelete, onInfo,
           <Layers size={28} className="text-gray-400 dark:text-gray-500" />
         </div>
         <div className="space-y-1">
-          <p className="t-control text-gray-900 dark:text-white">No LoRAs installed yet</p>
+          <p className="t-control text-gray-900 dark:text-white">尚未安装 LoRA</p>
           <p className="t-micro text-gray-500 dark:text-gray-400 max-w-[300px] leading-relaxed">
             Get new has ready-made LoRAs, a field for a CivitAI or Hugging Face link and a CivitAI search. What you pick lands in ComfyUI&apos;s models/loras folder. {LORA_USE_HINT}
           </p>
@@ -37,7 +37,7 @@ export function ClassicLoraManager({ rows, total, searchQuery, onDelete, onInfo,
     <section className="space-y-1.5">
       <div className="flex items-center gap-2 px-1">
         <Layers size={11} className="text-gray-500 dark:text-gray-400" />
-        <h2 className="t-micro font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300">LoRAs</h2>
+        <h2 className="t-micro font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300">LoRA</h2>
         <span className="text-[0.55rem] text-gray-500 dark:text-gray-400 tabular-nums">{rows.length}</span>
         <div className="flex-1 h-px bg-gray-200 dark:bg-white/[0.07]" />
         <ShowHiddenLoras count={hiddenCount} show={showHidden} onShow={onShowHidden} className="t-micro text-gray-500 dark:text-gray-400" />
@@ -79,7 +79,7 @@ export function ClassicLoraManager({ rows, total, searchQuery, onDelete, onInfo,
               {onInfo && (
                 <button
                   onClick={() => onInfo(row.name)}
-                  title="Details"
+                  title="详情"
                   aria-label={`Details of ${row.name}`}
                   className="shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
                 >
@@ -88,7 +88,7 @@ export function ClassicLoraManager({ rows, total, searchQuery, onDelete, onInfo,
               )}
               <button
                 onClick={() => onDelete(row.name)}
-                title="Delete"
+                title="删除"
                 aria-label={`Delete ${row.name}`}
                 className="shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
               >

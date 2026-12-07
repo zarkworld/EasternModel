@@ -79,7 +79,7 @@ export function RewindHere({ conversationId, message }: Props) {
         type="button"
         disabled={busy || working}
         onClick={() => setOpen((v) => !v)}
-        title={busy ? 'Stop the run first' : 'Put the files back as they were before this message'}
+        title={busy ? '请先停止运行' : '把文件恢复到此消息之前的状态'}
         className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded t-micro text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none transition-colors"
       >
         <RotateCcw size={11} />
@@ -88,10 +88,10 @@ export function RewindHere({ conversationId, message }: Props) {
       {open && (
         <div
           role="dialog"
-          aria-label="Rewind to before this message"
+          aria-label="回退到此消息之前"
           className="absolute right-0 top-full mt-1 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-lg lu-elevated p-3 text-left"
         >
-          <div className="t-body font-medium text-gray-800 dark:text-gray-100">Rewind to before this message?</div>
+          <div className="t-body font-medium text-gray-800 dark:text-gray-100">回退到此消息之前？</div>
           <ul className="mt-1.5 space-y-0.5 max-h-32 overflow-auto">
             {files.slice(0, 6).map((e) => (
               <li key={e.target.path} className="t-micro text-gray-600 dark:text-gray-300 truncate" title={e.target.path}>
@@ -107,9 +107,9 @@ export function RewindHere({ conversationId, message }: Props) {
             </div>
           )}
           {plan.partial && (
-            <div className={`mt-1 t-micro ${HINWEIS_TEXT.ruhig}`}>Older changes were not kept, to save memory.</div>
+            <div className={`mt-1 t-micro ${HINWEIS_TEXT.ruhig}`}>为节省内存，较早的更改未保留。</div>
           )}
-          <div className="mt-1.5 t-micro text-gray-500 dark:text-gray-400">Changes made by commands stay.</div>
+          <div className="mt-1.5 t-micro text-gray-500 dark:text-gray-400">命令所做的更改会保留。</div>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             <button
               type="button"

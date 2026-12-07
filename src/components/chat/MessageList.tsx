@@ -210,7 +210,7 @@ export function MessageList({ isGenerating, isThisChatGenerating, isLoadingModel
     const id = useChatStore.getState().duplicateConversation(c.id, { endAt: messageId })
     const title = useChatStore.getState().conversations.find((x) => x.id === id)?.title
     if (id) useChatNoticeStore.getState().show('chat-branched', `New chat opened: ${title}. The original stays as it was.`, 'ruhig', CHAT_NOTICE_MS)
-    else useChatNoticeStore.getState().show('chat-branched', 'This message could not be branched.', 'fehler', CHAT_NOTICE_MS)
+    else useChatNoticeStore.getState().show('chat-branched', '此消息无法分支。', 'fehler', CHAT_NOTICE_MS)
   }, [])
 
   // Which message carries the switch of which kept version. Recomputed only
@@ -387,7 +387,7 @@ export function MessageList({ isGenerating, isThisChatGenerating, isLoadingModel
             message={lastMessage}
           />
         )}
-        {/* 3.1.2: the first agent message waits here for "Sandbox or Folder". */}
+        {/* 3.1.2: the first agent message waits here for "沙盒或文件夹". */}
         {!readOnly && onResendParked && (
           <div className="pl-12 pr-3 pt-1">
             <WorkspaceAskCard conversationId={conversation.id} resend={onResendParked} />
@@ -401,16 +401,16 @@ export function MessageList({ isGenerating, isThisChatGenerating, isLoadingModel
     </ChatLookScope>
     {/* GH #199: later speakers of this round already answered. Ask before
         anything moves. Outside the scrolling list, whose mask would clip it. */}
-    <Modal open={!!askRegen} onClose={() => setAskRegen(null)} title="Regenerate this answer" maxWidth="max-w-md">
+    <Modal open={!!askRegen} onClose={() => setAskRegen(null)} title="重新生成此回复" maxWidth="max-w-md">
       <p className="t-small text-gray-600 dark:text-gray-300" data-testid="regen-speaker-question">
         {askRegen?.later === 1 ? 'One later speaker' : `${askRegen?.later ?? 0} later speakers`} of this round already answered.
         Keep {askRegen?.later === 1 ? 'that answer' : 'their answers'}, or let {askRegen?.later === 1 ? 'it' : 'them'} answer again after the new one?
         {askRegen?.laterRounds ? ' Later rounds move into the earlier version either way; the arrows bring them back.' : ''}
       </p>
       <ModalActions>
-        <ModalButton variant="quiet" onClick={() => setAskRegen(null)}>Cancel</ModalButton>
-        <ModalButton data-testid="regen-from-here" onClick={() => answerRegen('from-here')}>Regenerate from here</ModalButton>
-        <ModalButton data-testid="regen-keep-later" variant="primary" onClick={() => answerRegen('only')}>Keep later answers</ModalButton>
+        <ModalButton variant="quiet" onClick={() => setAskRegen(null)}>取消</ModalButton>
+        <ModalButton data-testid="regen-from-here" onClick={() => answerRegen('from-here')}>从此处重新生成</ModalButton>
+        <ModalButton data-testid="regen-keep-later" variant="primary" onClick={() => answerRegen('only')}>保留后续回复</ModalButton>
       </ModalActions>
     </Modal>
     </>

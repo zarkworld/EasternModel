@@ -17,7 +17,7 @@ import { Hinweis } from '../ui/Hinweis'
  *     prompts. A live countdown auto-continues with the on-screen selection
  *     so an AFK user still gets their generation (pre-picker behaviour).
  *
- *   <ChangeModelInline/> — the mini "Change model" affordance shown on
+ *   <ChangeModelInline/> — the mini "更换模型" affordance shown on
  *     generation tool calls once a preference is saved. Opens the same
  *     list; a click rewrites the saved preference (applies from the next
  *     generation on).
@@ -26,7 +26,7 @@ import { Hinweis } from '../ui/Hinweis'
 export const PICK_KIND_LABEL: Record<ModelPickKind, string> = {
   image: 'image model',
   'video-t2v': 'video model · text-to-video',
-  'video-i2v': 'video model · image-to-video',
+  'video-i2v': '视频模型 · 图生视频',
 }
 
 export const PICK_PREF_KEY: Record<ModelPickKind, 'preferredImageModel' | 'preferredVideoT2VModel' | 'preferredVideoI2VModel'> = {
@@ -112,7 +112,7 @@ export function ModelPickerCard({ request }: { request: ModelPickRequest }) {
     <div className="mt-1 ml-5 rounded-md border border-blue-400/25 bg-blue-500/[0.04] px-2.5 py-2 space-y-1.5" data-testid="model-picker-card">
       <div className="t-micro font-medium text-gray-700 dark:text-gray-300">
         Pick the {PICK_KIND_LABEL[request.kind]}
-        <span className="ml-1 font-normal text-gray-500 dark:text-gray-500">runs before the VRAM swap</span>
+        <span className="ml-1 font-normal text-gray-500 dark:text-gray-500">在显存切换前运行</span>
       </div>
       <ModelList models={request.models} selected={selected} onPick={setSelected} />
       <div className="flex items-center gap-2 pt-0.5">
@@ -126,7 +126,7 @@ export function ModelPickerCard({ request }: { request: ModelPickRequest }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setSave(!save) }}
-          title="Remember this model for future prompts"
+          title="记住此模型以供后续提示词使用"
           className={`flex items-center gap-1 px-2 py-1 rounded text-[0.55rem] border transition-colors ${
             save
               ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
@@ -143,7 +143,7 @@ export function ModelPickerCard({ request }: { request: ModelPickRequest }) {
   )
 }
 
-// ── "Change model" mini affordance (saved preference active) ──────
+// ── "更换模型" mini affordance (saved preference active) ──────
 
 export function ChangeModelInline({ kind }: { kind: ModelPickKind }) {
   const prefKey = PICK_PREF_KEY[kind]
@@ -203,7 +203,7 @@ export function ChangeModelInline({ kind }: { kind: ModelPickKind }) {
             // Roter Ton, weil hier wirklich etwas fehlgeschlagen ist: ohne
             // Liste kann niemand waehlen. Gelb hat den Unterschied zwischen
             // „laedt noch" und „ging schief" eingeebnet (`lib/hinweis.ts`).
-            <Hinweis ton="fehler">Could not reach ComfyUI, so the model list is unavailable.</Hinweis>
+            <Hinweis ton="fehler">无法连接 ComfyUI，因此模型列表不可用。</Hinweis>
           )}
           {models !== null && models.length > 0 && (
             <ModelList
