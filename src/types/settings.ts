@@ -57,6 +57,8 @@ export interface BuiltinEngineTuning {
   mlock: boolean
   /** Disable mmap (`--no-mmap`): slower load, fewer pageouts. */
   noMmap: boolean
+  /** 投机解码模式：off（默认关闭）/ auto（--spec-default）/ mtp（--spec-type draft-mtp）/ ngram（--spec-type ngram-mod）。 */
+  speculative?: 'off' | 'auto' | 'mtp' | 'ngram'
 }
 
 export interface Settings {
@@ -238,6 +240,8 @@ export interface Settings {
   loopMaxPasses: number
   /** Override for the HuggingFace GGUF download directory. Empty = auto-detect from active openai-compat provider (e.g. LM Studio models folder). */
   hfDownloadPathOverride: string
+  /** 是否使用国内镜像 hf-mirror.com 加速 Hugging Face 模型检索与下载（默认关闭）。 */
+  hfMirrorEnabled?: boolean
   /** Cap for the model files LU downloads itself, in MB/s, shared by all
    *  downloads at once. 0 = no limit (Discord 2026-09-23). */
   downloadLimitMBps: number

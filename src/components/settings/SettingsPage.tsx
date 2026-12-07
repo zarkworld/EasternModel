@@ -1,7 +1,7 @@
 import { SkillsSettings } from './SkillsSettings'
 import { CreditLimitSettings, RunTokenLimitSettings } from './CreditLimitSettings'
 import { CommandRulesSettings } from './CommandRulesSettings'
-import { useState, useEffect, useLayoutEffect, useRef, type ReactNode, type ChangeEvent } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type ChangeEvent } from 'react'
 import { withDetail } from '../../lib/error-text'
 // `X` steht hier weiterhin, obwohl der Sprachabschnitt mit seinen Symbolen
 // nach ./SpeechSettings.tsx gezogen ist: der Dismiss-Knopf der ComfyUI-Notiz
@@ -12,6 +12,8 @@ import { type SettingsTab } from '../../lib/settings-reset'
 import { runSettingsReset } from '../../lib/run-settings-reset'
 import { armedScopeFor, type ResetArm, type ResetArmScope } from '../../lib/reset-arming'
 import { sectionAnchorId, sectionsFor, type SettingsSectionFlags } from './settings-nav'
+import { SettingsSearch } from './SettingsSearch'
+import type { SettingSearchEntry } from '../../lib/settings-search-index'
 import { AgentChangeLog } from './AgentChangeLog'
 import { WatcherSettings } from './WatcherSettings'
 import { ChatReplyTimeoutSettings } from './ChatReplyTimeoutSettings'
@@ -145,7 +147,7 @@ function AvatarSetting() {
 
   return (
     <div className="flex items-center justify-between pt-2">
-      <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Profile picture</span>
+      <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">头像</span>
       <div className="flex items-center gap-2">
         {userAvatarDataUrl ? (
           <img src={userAvatarDataUrl} alt="" className="w-7 h-7 rounded-md object-cover border border-gray-200 dark:border-white/10" />
@@ -158,7 +160,7 @@ function AvatarSetting() {
           onClick={() => inputRef.current?.click()}
           className="px-2 py-1 rounded text-[0.65rem] bg-gray-200 dark:bg-white/10 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-white/15 transition-colors"
         >
-          {userAvatarDataUrl ? 'Change' : 'Upload'}
+          {userAvatarDataUrl ? '更换' : '上传'}
         </button>
         {userAvatarDataUrl && (
           <button
@@ -192,9 +194,10 @@ function HowtoRow({ topic }: { topic: string }) {
 function Section({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   // C22: a section the user opened or closed stays so on the next visit of
   // this session, instead of folding back each time Chat was looked at.
-  const [open, setOpenState] = useState(() => usePageMemoryStore.getState().settingsSections[title] ?? defaultOpen)
+  // 设置搜索跳转（SettingsSearch）也会通过同一份记忆展开已挂载的区块，
+  // 所以展开状态直接订阅它，而不是在本地复制一份再去同步。
+  const open = usePageMemoryStore((s) => s.settingsSections[title] ?? defaultOpen)
   const setOpen = (v: boolean) => {
-    setOpenState(v)
     usePageMemoryStore.getState().setSettingsSection(title, v)
   }
   const [animating, setAnimating] = useState(false)
@@ -456,13 +459,13 @@ export function HfDownloadPathSetting() {
       // offene Tippschuld loescht und die Modellliste anstoesst.
       if (chosen) apply(chosen)
     } catch (e) {
-      setPickError(withDetail('The folder picker did not open. Type or paste the path into the field instead.', e))
+      setPickError(withDetail('文件夹选择器未打开。请改为在字段中输入或粘贴路径。', e))
     }
   }
 
   return (
     <div className="space-y-2 py-1">
-      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">LU Engine folder</p>
+      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">LU 引擎文件夹</p>
       <div className="text-[0.6rem] text-gray-500 leading-relaxed">
         LU downloads GGUFs here and reads every <code className="font-mono">.gguf</code> in a folder you set, up to four levels down. Models here run on the LU Engine. Leave it empty and LU uses its own folder, which it reads two levels down.
       </div>
@@ -474,7 +477,7 @@ export function HfDownloadPathSetting() {
           onBlur={() => apply(draft.trim())}
           onKeyDown={(e) => { if (e.key === 'Enter') apply(draft.trim()) }}
           placeholder={luEngineFolderPlaceholder(autoDir)}
-          aria-label="LU Engine folder"
+          aria-label="LU 引擎文件夹"
           className="flex-1 px-2 py-1 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-700 dark:text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
         <button
@@ -535,19 +538,19 @@ export function HfDownloadPathSetting() {
  */
 export function modelDirScanNote(status: ScannedDir['status'] | null | undefined): string {
   if (status === 'truncated') {
-    return 'This folder is too big to scan completely. Only the first files were read; pick a folder that holds just your models.'
+    return '此文件夹太大，无法完整扫描。只读取了最前面的文件；请选择一个只存放模型的文件夹。'
   }
   if (status === 'unreachable') {
-    return 'This folder cannot be reached right now (drive disconnected or path missing). Models in it are hidden until it is back.'
+    return '暂时无法访问此文件夹（磁盘已断开或路径不存在）。其中的模型会隐藏，直到恢复。'
   }
   // P3, 7.4: this used to fall into the sentence above, which sent him looking
   // for an unplugged drive while the drive was plugged in and the path was
   // spelled right. Rust reports the reason now, so the panel can name it.
   if (status === 'denied') {
-    return 'LU is not allowed to read that folder. The path is there; the account this app runs as has no access to it. Pick a folder your own account owns, or grant this app access to that one.'
+    return 'LU 无权读取该文件夹。路径存在，但此应用运行所用的账号无法访问。请选择你自己账号拥有的文件夹，或授予此应用访问该文件夹的权限。'
   }
   if (status === 'unusable') {
-    return 'This path is not a folder LU can read.'
+    return '此路径不是 LU 可读取的文件夹。'
   }
   return ''
 }
@@ -602,7 +605,7 @@ function CustomModelDirNote({ result }: { result: CustomModelDirResult }) {
     <div className={`${cls} ${HINWEIS_TEXT.ruhig}`}>
       {result.folders.length > 0
         ? <>Image and video: LU passes <code className="font-mono">{result.folders.join(', ')}</code> from this folder to ComfyUI. LU re-reads the subfolders every time it starts ComfyUI, so a subfolder you add later arrives with the next start. Only a ComfyUI that LU starts gets them.</>
-        : <>Image and video models in this folder stay invisible: ComfyUI lists only its own folders. Name the subfolders like ComfyUI does (<code className="font-mono">checkpoints</code>, <code className="font-mono">loras</code>, <code className="font-mono">vae</code>, …) and LU hands them over the next time it starts ComfyUI.</>}
+        : <>此文件夹中的图像和视频模型不会显示：ComfyUI 只列出它自己的文件夹。请按 ComfyUI 的方式命名子文件夹（<code className="font-mono">checkpoints</code>, <code className="font-mono">loras</code>, <code className="font-mono">vae</code>, …) and LU hands them over the next time it starts ComfyUI.</>}
     </div>
   )
 }
@@ -620,7 +623,7 @@ function CustomModelDirNote({ result }: { result: CustomModelDirResult }) {
 // and a sentence about who owns it.
 
 export function LmStudioFolderSetting() {
-  // null = not asked yet. Distinguished from "not installed" so the row never
+  // null = not asked yet. Distinguished from "未安装" so the row never
   // flashes the wrong verdict for the length of one backend round trip.
   const [dir, setDir] = useState<LmStudioModelDir | null>(null)
   useEffect(() => {
@@ -632,7 +635,7 @@ export function LmStudioFolderSetting() {
   const path = lmStudioFolderPath(dir)
   return (
     <div className="space-y-1 py-1 border-t border-white/5 mt-2 pt-2">
-      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">LM Studio folder</p>
+      <p className="t-micro font-semibold text-gray-700 dark:text-gray-300">LM Studio 文件夹</p>
       {path && (
         <code data-testid="lmstudio-folder-path" className="block t-micro text-gray-400 font-mono break-all select-text">{path}</code>
       )}
@@ -699,7 +702,7 @@ export function ImportLocalModels() {
         disabled={scanning}
         className="px-2.5 py-1 rounded-md text-[0.6rem] font-medium bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors disabled:opacity-50"
       >
-        {scanning ? 'Scanning…' : 'Scan for local models'}
+        {scanning ? '扫描中…' : '扫描本地模型'}
       </button>
       {errors.scan && <div className="text-[0.6rem] text-red-400">{errors.scan}</div>}
       {/* Welle 3, Listen-Ladezustand 4 von 4: waehrend des Scans stand hier
@@ -709,7 +712,7 @@ export function ImportLocalModels() {
       {scanning && <ImportScanSkeleton />}
       {candidates !== null && !errors.scan && !scanning && (
         candidates.length === 0 ? (
-          <div className="text-[0.6rem] text-gray-500">No importable models found. Looked in the Ollama store and the LM Studio models folder.</div>
+          <div className="text-[0.6rem] text-gray-500">未找到可导入的模型。已查找 Ollama 存储和 LM Studio 模型文件夹。</div>
         ) : (
           <div className="space-y-1">
             {candidates.map((c) => (
@@ -719,7 +722,7 @@ export function ImportLocalModels() {
                   <span className="text-[0.55rem] text-gray-500 uppercase">{c.source}</span>
                   <span className="text-[0.55rem] text-gray-500">{formatBytes(c.size)}</span>
                   {c.already_imported ? (
-                    <span className="text-[0.6rem] text-green-500">Imported</span>
+                    <span className="text-[0.6rem] text-green-500">已导入</span>
                   ) : (
                     <button
                       onClick={() => doImport(c)}
@@ -804,7 +807,7 @@ interface ComfyLastOutput {
   hint: string
 }
 
-/** box-gruen/n9 Punkt 87 (ENG-18): "Update ComfyUI" used to start
+/** box-gruen/n9 Punkt 87 (ENG-18): "更新 ComfyUI" used to start
  *  "Installing ComfyUI…" the moment it was clicked, no question asked, even
  *  with a live ComfyUI on the port -- the same shape as the Trainer's
  *  reinstall dialog (`SpecialIntentControls.tsx`'s `TrainerReinstallModal`)
@@ -824,7 +827,7 @@ function ComfyUpdateConfirmModal({
   onConfirm: () => void
 }) {
   return (
-    <Modal open={open} onClose={onClose} title="Update ComfyUI?">
+    <Modal open={open} onClose={onClose} title="更新 ComfyUI？">
       <div className="space-y-4 text-sm text-gray-200">
         <p className="t-body leading-relaxed text-gray-300">
           This pulls the latest ComfyUI and reinstalls its Python packages. It can take a few minutes. If ComfyUI is running and this app started it, it will be stopped first; a ComfyUI this app did not start blocks the update instead. ComfyUI starts again when the update is done.
@@ -1084,7 +1087,7 @@ export function ComfyUISettings() {
   // (`ensure_comfyui_stopped_for_update`) stop this, or refuse it.
   const handleUpdateClick = () => {
     if (status?.running && status?.ownedByApp === false) {
-      setStartError('A ComfyUI this app did not start is using this folder. Close that ComfyUI first, then try Update ComfyUI again.')
+      setStartError('有一个不是本应用启动的 ComfyUI 正在使用此文件夹。请先关闭它，然后再次尝试更新 ComfyUI。')
       return
     }
     updateConfirmedRef.current = false
@@ -1115,7 +1118,7 @@ export function ComfyUISettings() {
       // Level (c): a stop that failed leaves the panel showing "running", which
       // is the truth, but without this line the button reads as a dud. Same
       // channel as the start failure, right under the same pair of buttons.
-      setStartError(withDetail('ComfyUI did not stop. It may still be running, try again, or close it in its own window.', e))
+      setStartError(withDetail('ComfyUI 未停止。它可能仍在运行，请重试，或在其窗口中关闭它。', e))
     }
   }
 
@@ -1133,7 +1136,7 @@ export function ComfyUISettings() {
       setStatus(prev => prev ? { ...prev, found: true, path: customPath.trim() } : { running: false, found: true, path: customPath.trim() })
       setTimeout(() => setPathSuccess(false), 3000)
     } catch (err) {
-      setPathError(err instanceof Error ? err.message : 'Invalid path, main.py not found')
+      setPathError(err instanceof Error ? err.message:'路径无效，未找到 main.py')
     }
   }
 
@@ -1145,7 +1148,7 @@ export function ComfyUISettings() {
     <div className="space-y-2">
       {/* Status */}
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Status</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">状态</span>
         <div className="flex items-center gap-1.5">
           {/* Derselbe Punkt wie ueberall (lib/hinweis.ts): laeuft ist gruen,
               antwortet nicht mehr ist rot, alles andere grau. Der Punkt stand
@@ -1157,7 +1160,7 @@ export function ComfyUISettings() {
             {/* box-gruen/n9 Punkt 87 (ENG-18): "Running" alone does not say
                 WHOSE ComfyUI is on the port. `ownedByApp === false` while
                 `running` is true means a copy started outside LU, exactly
-                the shape a foreign "Update ComfyUI" click damaged for real
+                the shape a foreign "更新 ComfyUI" click damaged for real
                 on a Windows box. Kept to the strict `=== false` check so a
                 path that simply never sends the field (undefined) still
                 reads as plain "Running", not a false alarm.
@@ -1168,9 +1171,9 @@ export function ComfyUISettings() {
                 session as foreign after every app restart.
                 `ownedByApp` is the backend's one shared answer instead. */}
             {status?.running ? (status?.ownedByApp === false ? 'Running (started outside LU)' : 'Running')
-              : status?.stalled ? 'Not responding'
-              : status?.starting ? 'Starting'
-              : status?.found ? 'Stopped' : 'Not Installed'}
+              : status?.stalled ? '无响应'
+              : status?.starting ? '启动中'
+              : status?.found ? '已停止' : '未安装'}
           </span>
         </div>
       </div>
@@ -1195,7 +1198,7 @@ export function ComfyUISettings() {
 
       {/* Host - editable (supports remote ComfyUI: Docker, LAN, homelab) */}
       <div className="space-y-1">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Host</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">主机</span>
         <div className="flex gap-1.5">
           <input
             type="text"
@@ -1207,7 +1210,7 @@ export function ComfyUISettings() {
           <button
             onClick={async () => {
               const host = customHost.trim()
-              if (!host) { setHostError('Host required'); return }
+              if (!host) { setHostError('需要主机地址'); return }
               setHostError('')
               setHostSuccess(false)
               try {
@@ -1218,7 +1221,7 @@ export function ComfyUISettings() {
                 setStatus(prev => prev ? { ...prev, host, isLocal: ['localhost', '127.0.0.1', '::1', '0.0.0.0'].includes(host.toLowerCase()) } : null)
                 setTimeout(() => setHostSuccess(false), 3000)
               } catch (err) {
-                setHostError(err instanceof Error ? err.message : 'Invalid host')
+                setHostError(err instanceof Error ? err.message:'主机无效')
               }
             }}
             disabled={!customHost.trim() || customHost.trim() === status?.host}
@@ -1228,18 +1231,18 @@ export function ComfyUISettings() {
           </button>
         </div>
         {hostError && <p className="text-[0.55rem] text-red-400">{hostError}</p>}
-        {hostSuccess && <p className="text-[0.55rem] text-green-400">Host saved. Restart ComfyUI to apply.</p>}
+        {hostSuccess && <p className="text-[0.55rem] text-green-400">主机已保存。重启 ComfyUI 生效。</p>}
         {/* Nichts ist kaputt: der Nutzer hat einen fremden Host eingetragen
             und erfaehrt, was LU dort nicht kann. Ruhiger Ton. */}
         {status?.host && !status?.isLocal && (
-          <p className={`text-[0.55rem] ${HINWEIS_TEXT.ruhig}`}>Remote ComfyUI, start/stop/install not available from LU. Manage the process on the server.</p>
+          <p className={`text-[0.55rem] ${HINWEIS_TEXT.ruhig}`}>远程 ComfyUI，LU 无法启动/停止/安装。请在服务器上管理该进程。</p>
         )}
       </div>
 
       {/* Path - editable (LOCAL ONLY: remote ComfyUI manages its own path) */}
       {status?.isLocal !== false && (
       <div className="space-y-1">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Path</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">路径</span>
         <div className="flex gap-1.5">
           <input
             type="text"
@@ -1261,7 +1264,7 @@ export function ComfyUISettings() {
           <p className={`t-micro ${HINWEIS_TEXT.ruhig}`} data-testid="comfy-path-connect-hint">{COMFY_PATH_CONNECT_HINT}</p>
         )}
         {pathError && <p className="text-[0.55rem] text-red-400">{pathError}</p>}
-        {pathSuccess && <p className="text-[0.55rem] text-green-400">Path set successfully</p>}
+        {pathSuccess && <p className="text-[0.55rem] text-green-400">路径设置成功</p>}
       </div>
       )}
 
@@ -1270,10 +1273,10 @@ export function ComfyUISettings() {
 
       {/* Port - editable */}
       <div className="space-y-1">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Port</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">端口</span>
         <div className="flex gap-1.5">
           <input
-                aria-label="Port"
+                aria-label="端口"
             type="number"
             value={customPort || status?.port || 8188}
             onChange={e => { setCustomPort(e.target.value); setPortSuccess(false) }}
@@ -1295,7 +1298,7 @@ export function ComfyUISettings() {
                 // Level (c): the port was NOT saved. Without this the button
                 // just fails to produce the green "Port saved" line, which is
                 // indistinguishable from a slow save.
-                setPortError(withDetail('The port was not saved. Pick a free port and try again.', e))
+                setPortError(withDetail('端口未保存。请选一个空闲端口后重试。', e))
               }
             }}
             disabled={!customPort || parseInt(customPort) === (status?.port || 8188)}
@@ -1304,7 +1307,7 @@ export function ComfyUISettings() {
             Set
           </button>
         </div>
-        {portSuccess && <p className="text-[0.55rem] text-green-400">Port saved. Restart ComfyUI to apply.</p>}
+        {portSuccess && <p className="text-[0.55rem] text-green-400">端口已保存。重启 ComfyUI 生效。</p>}
         {portError && (
           <p role="alert" className="text-[0.55rem] text-red-500 dark:text-red-400 leading-snug whitespace-pre-line">
             {portError}
@@ -1318,14 +1321,14 @@ export function ComfyUISettings() {
       {status?.isLocal !== false && status?.found && (
         <label className="flex items-start justify-between gap-3 cursor-pointer">
           <span>
-            <span className="block t-micro text-gray-300">Start ComfyUI when LU starts</span>
+            <span className="block t-micro text-gray-300">启动 LU 时同时启动 ComfyUI</span>
             <span className={`block t-micro leading-relaxed ${HINWEIS_TEXT.ruhig}`}>
               Off: LU uses a ComfyUI that is already running and starts this one only when you click Start or create something.
             </span>
           </span>
           <input
             type="checkbox"
-            aria-label="Start ComfyUI when LU starts"
+            aria-label="启动 LU 时同时启动 ComfyUI"
             checked={status?.autostart === true}
             onChange={async (e) => {
               const enabled = e.target.checked
@@ -1370,7 +1373,7 @@ export function ComfyUISettings() {
             das hier stand, war keine Warnung, sondern nur die naechste freie
             Farbe, und es hat den Knopf wie einen Notfall aussehen lassen. */}
         {status?.found && !status?.running && installIdle && (
-          <button onClick={handleRepair} title="Rebuild the Python environment in an isolated venv (~2 GB). Models, outputs and custom nodes are left alone." className="px-2 py-1 rounded text-[0.6rem] bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors">
+          <button onClick={handleRepair} title="在独立的 venv 中重建 Python 环境（约 2 GB）。模型、输出和自定义节点保持不变。" className="px-2 py-1 rounded text-[0.6rem] bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors">
             Repair environment
           </button>
         )}
@@ -1386,9 +1389,9 @@ export function ComfyUISettings() {
             }}
             className="px-2 py-1 rounded text-[0.6rem] bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 transition-colors"
           >
-            {/* "Re-install" only for a folder that is there and broken. With
+            {/* "重新安装" only for a folder that is there and broken. With
                 no ComfyUI at all the status also says complete: false, and the
-                button read "Re-install ComfyUI" under "Not Installed"
+                button read "重新安装 ComfyUI" under "未安装"
                 (Windows run, 28.11.2026). */}
             {status?.found && status?.complete === false ? 'Re-install ComfyUI' : 'Install ComfyUI'}
           </button>
@@ -1435,13 +1438,13 @@ export function ComfyUISettings() {
                 A16 (A15-5): the counter-check reported the closing line as
                 having no dismiss at all. It had one, a bare 10px X with the
                 word only in the tooltip, standing beside a failed run whose
-                dismiss is a labelled button reading "Dismiss". One of the two
+                dismiss is a labelled button reading "忽略". One of the two
                 is findable and it was not this one. Same control, same word,
                 and the X stays as the icon beside it. */}
             <button
               onClick={clearInstallNotice}
-              aria-label="Dismiss this message"
-              title="Dismiss"
+              aria-label="关闭此消息"
+              title="忽略"
               className="shrink-0 inline-flex items-center gap-1 px-1.5 py-[1px] rounded border border-white/15 t-micro text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
             >
               <X size={9} /> Dismiss
@@ -1454,7 +1457,7 @@ export function ComfyUISettings() {
               {installPhase !== 'error' && <Loader2 size={10} className="animate-spin" />}
               <span>
                 {cancelling && installPhase !== 'error'
-                  ? 'Cancelling…'
+                  ? '正在取消…'
                   : <>
                       {installPhase === 'checking' && 'Checking Python…'}
                       {installPhase === 'python' && 'Installing Python 3.12 (~30 MB)…'}
@@ -1466,7 +1469,7 @@ export function ComfyUISettings() {
               {installPhase === 'error' && (
                 <button
                   onClick={() => useComfyInstallStore.getState().reset()}
-                  title="Clear this message"
+                  title="清除此消息"
                   className="ml-auto px-1.5 py-[1px] rounded border border-white/15 t-micro text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
                 >
                   Dismiss
@@ -1479,7 +1482,7 @@ export function ComfyUISettings() {
                   title={installPhase === 'repair' ? 'Stop the repair' : 'Stop the ComfyUI install'}
                   className="ml-auto px-1.5 py-[1px] rounded border border-red-500/40 t-micro text-red-500 dark:text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-50 disabled:cursor-default"
                 >
-                  {cancelling ? 'Cancelling…' : 'Cancel'}
+                  {cancelling ? '正在取消…' : 'Cancel'}
                 </button>
               )}
             </div>
@@ -1533,12 +1536,12 @@ function CodexAgentSettings() {
 
       {/* Architect / Editor split */}
       <InlineToggle
-        label="Architect / Editor split"
+        label="架构师 / 编辑者分工"
         enabled={settings.codexArchitectMode}
         onChange={() => updateSettings({ codexArchitectMode: !settings.codexArchitectMode })}
       />
       <div className="space-y-1 pl-1">
-        <label className="text-[0.6rem] text-gray-500 block">Architect model</label>
+        <label className="text-[0.6rem] text-gray-500 block">架构模型</label>
         <input
           type="text"
           value={settings.codexArchitectModel}
@@ -1550,7 +1553,7 @@ function CodexAgentSettings() {
         <p className="text-[0.55rem] text-gray-500">Empty = use the active coding agent model.</p>
       </div>
       <InlineToggle
-        label="Allow cloud architect models"
+        label="允许云端架构模型"
         enabled={settings.codexArchitectAllowCloud}
         onChange={() => updateSettings({ codexArchitectAllowCloud: !settings.codexArchitectAllowCloud })}
         // Cloud erlaubt ist kein Fehler, sondern eine Wahl des Nutzers, also
@@ -1566,13 +1569,13 @@ function CodexAgentSettings() {
       {/* Repo-Map */}
       <div className="pt-1.5 border-t border-white/[0.04]" />
       <InlineToggle
-        label="Repo-Map injection"
+        label="Repo-Map 注入"
         enabled={settings.codexRepoMapEnabled}
         onChange={() => updateSettings({ codexRepoMapEnabled: !settings.codexRepoMapEnabled })}
       />
       <div className={settings.codexRepoMapEnabled ? '' : 'opacity-40 pointer-events-none'}>
         <SliderControl
-          label="Repo-Map top-N files"
+          label="Repo-Map 前 N 个文件"
           value={settings.codexRepoMapLimit}
           min={1}
           max={200}
@@ -1587,13 +1590,13 @@ function CodexAgentSettings() {
       <div className="pt-1.5 border-t border-white/[0.04]" />
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="min-w-0">
-          <div className="text-[0.7rem] text-gray-700 dark:text-gray-300">Maximum /loop passes</div>
+          <div className="text-[0.7rem] text-gray-700 dark:text-gray-300">最大 /loop 轮次</div>
           <div className="text-[0.6rem] text-gray-500">
             0 means unlimited: the loop keeps checking until it reports done or you stop it.
           </div>
         </div>
         <input
-                aria-label="Maximum /loop passes"
+                aria-label="最大 /loop 轮次"
           type="number"
           min={0}
           value={settings.loopMaxPasses}
@@ -1608,17 +1611,17 @@ function CodexAgentSettings() {
           switch that used to sit here no longer decided anything and only
           hid this one, bug hunt 01.10.2026 (C5). */}
       <InlineToggle
-        label="Auto-apply changes staged in Ask mode when the run finishes (no per-file clicking)"
+        label="运行结束时自动应用「询问」模式下暂存的改动（无需逐个文件点击）"
         enabled={settings.codexAutoApply}
         onChange={() => updateSettings({ codexAutoApply: !settings.codexAutoApply })}
       />
       <InlineToggle
-        label="Code-Review mode (read-only)"
+        label="代码审查模式（只读）"
         enabled={settings.codexReviewMode}
         onChange={() => updateSettings({ codexReviewMode: !settings.codexReviewMode })}
       />
       <InlineToggle
-        label="Confirm shell & code commands (prevents prompt-injection from auto-running commands)"
+        label="确认 shell 与代码命令（防止提示词注入自动执行命令）"
         enabled={settings.codexConfirmShell}
         onChange={() => updateSettings({ codexConfirmShell: !settings.codexConfirmShell })}
       />
@@ -1627,7 +1630,7 @@ function CodexAgentSettings() {
           Bypass really bypasses. Always shown, because it governs Agent mode
           too, which ignores the Codex-only toggle above. */}
       <InlineToggle
-        label="Also confirm shell & code when Agent or Coding runs on an LU Cloud model (off by default, and it asks in Bypass too)"
+        label="当代理或编码在 LU Cloud 模型上运行时，也确认 shell 与代码命令（默认关闭，在「绕过」模式下也会询问）"
         enabled={settings.codexCloudConfirmOptIn}
         onChange={() => updateSettings({ codexCloudConfirmOptIn: !settings.codexCloudConfirmOptIn })}
       />
@@ -1652,10 +1655,10 @@ function CodexAgentSettings() {
 // survives reloads.
 const SETTINGS_TAB_KEY = 'lu-settings-tab'
 const SETTINGS_TABS: { id: SettingsTab; label: string; icon: ReactNode }[] = [
-  { id: 'general',      label: 'General',      icon: <Sliders size={11} /> },
-  { id: 'backends',     label: 'AI Backends',  icon: <Plug size={11} /> },
-  { id: 'agent',        label: 'Agent',        icon: <Bot size={11} /> },
-  { id: 'voice-remote', label: 'Voice & Remote', icon: <Phone size={11} /> },
+  { id: 'general',      label:'通用',      icon: <Sliders size={11} /> },
+  { id: 'backends',     label:'AI 后端',  icon: <Plug size={11} /> },
+  { id: 'agent',        label:'智能体',        icon: <Bot size={11} /> },
+  { id: 'voice-remote', label:'语音与远程', icon: <Phone size={11} /> },
 ]
 
 // GitHub #59, the old single "Reset to Defaults" button fired silently with
@@ -1714,7 +1717,7 @@ function ResetSection({ tab }: { tab: SettingsTab }) {
           Die gefaehrlichere traegt jetzt eine eigene Form (umrandete
           Gefahrfarbe statt Textlink), eine eigene Zeile und einen Satz, der
           den Unterschied benennt, Text UND Kante durch WCAG, also auch
-          1.4.11 (3:1) fuer die Umrandung. Vorher stand "Reset all settings"
+          1.4.11 (3:1) fuer die Umrandung. Vorher stand "重置所有设置"
           im Dunkelmodus auf gray-600, war also ausgerechnet die unlesbarere
           der beiden.
 
@@ -1790,6 +1793,55 @@ function ResetSection({ tab }: { tab: SettingsTab }) {
   )
 }
 
+const SEARCH_HIGHLIGHT_CLASSES = [
+  'bg-lu-accent-soft',
+  'ring-1',
+  'ring-lu-accent-edge',
+  'dark:ring-lu-accent',
+  'rounded-md',
+] as const
+
+/** 在已展开的 Section DOM 中定位匹配的子控件行并短暂高亮提示，返回清理函数。 */
+function highlightSettingTarget(sectionEl: HTMLElement, highlightText?: string): () => void {
+  let target: HTMLElement = sectionEl
+  const needle = highlightText?.trim().toLowerCase()
+
+  if (needle) {
+    const body = sectionEl.querySelector<HTMLElement>('[id$="-body"]') ?? sectionEl
+    const candidates = body.querySelectorAll<HTMLElement>('span, label, button, p, div, input')
+    let matchedEl: HTMLElement | null = null
+
+    for (const el of candidates) {
+      const aria = el.getAttribute('aria-label')?.toLowerCase() ?? ''
+      const ownText = el.children.length === 0 ? (el.textContent?.toLowerCase() ?? '') : ''
+      if ((aria && aria.includes(needle)) || (ownText && ownText.includes(needle))) {
+        matchedEl = el
+        break
+      }
+    }
+
+    if (matchedEl) {
+      target =
+        matchedEl.closest<HTMLElement>('label') ??
+        matchedEl.closest<HTMLElement>('[data-testid]') ??
+        matchedEl.closest<HTMLElement>('div.flex') ??
+        matchedEl
+    }
+  }
+
+  target.scrollIntoView?.({ behavior: 'smooth', block: target === sectionEl ? 'start' : 'center' })
+  target.classList.add(...SEARCH_HIGHLIGHT_CLASSES)
+
+  const clearTimer = window.setTimeout(() => {
+    target.classList.remove(...SEARCH_HIGHLIGHT_CLASSES)
+  }, 2200)
+
+  return () => {
+    window.clearTimeout(clearTimer)
+    target.classList.remove(...SEARCH_HIGHLIGHT_CLASSES)
+  }
+}
+
 export function SettingsPage() {
   const { settings, updateSettings } = useSettingsStore()
   // ENG-2, the expert panel only exists when the openai slot IS the
@@ -1804,7 +1856,7 @@ export function SettingsPage() {
   // C22: a button that sends the user to a section opens it, whatever the
   // memory of this session says about it. Once, before the sections mount.
   useState(() => {
-    const titles: Record<string, string> = { comfyui: 'ComfyUI (Image & Video)', 'comfyui-nodes': 'ComfyUI node packs' }
+    const titles: Record<string, string> = { comfyui: 'ComfyUI（图像与视频）', 'comfyui-nodes': 'ComfyUI 节点包' }
     const title = entryFocus?.section ? titles[entryFocus.section] : undefined
     if (title) usePageMemoryStore.getState().forgetSettingsSection(title)
     return null
@@ -1830,7 +1882,7 @@ export function SettingsPage() {
   useEffect(() => {
     if (entryFocus?.section !== 'comfyui-nodes') return
     const t = setTimeout(() => {
-      document.getElementById(sectionAnchorId('ComfyUI node packs'))?.scrollIntoView({ block: 'start' })
+      document.getElementById(sectionAnchorId('ComfyUI 节点包'))?.scrollIntoView({ block: 'start' })
     }, 60)
     return () => clearTimeout(t)
   }, [entryFocus])
@@ -1853,20 +1905,55 @@ export function SettingsPage() {
   }, [tab])
 
 
+  const [searchJump, setSearchJump] = useState<{
+    sectionTitle: string
+    highlightText?: string
+    nonce: number
+  } | null>(null)
+
+  const handleSearchPick = (entry: SettingSearchEntry) => {
+    usePageMemoryStore.getState().setSettingsSection(entry.sectionTitle, true)
+    setTab(entry.tab)
+    setSearchJump({
+      sectionTitle: entry.sectionTitle,
+      highlightText: entry.highlightText,
+      nonce: Date.now(),
+    })
+  }
+
+  useEffect(() => {
+    if (!searchJump) return
+    let cleanupHighlight: (() => void) | null = null
+    // 等待 Tab 切换渲染及 150ms 区块展开动画挂载主体内容后再定位高亮
+    const jumpTimer = window.setTimeout(() => {
+      const sectionEl = document.getElementById(sectionAnchorId(searchJump.sectionTitle))
+      if (sectionEl) {
+        cleanupHighlight = highlightSettingTarget(sectionEl, searchJump.highlightText)
+      }
+    }, 180)
+    return () => {
+      window.clearTimeout(jumpTimer)
+      cleanupHighlight?.()
+    }
+  }, [searchJump])
+
   // D-S27: die Bedingungen, unter denen einzelne Sektionen ueberhaupt
   // erscheinen, stehen ab hier EINMAL, die Rail liest sie ueber
   // sectionsFor(), das JSX weiter unten benutzt dieselben Ausdruecke.
-  const sectionFlags: SettingsSectionFlags = {
-    gpuPicker: !isMlxImageHost(),
+  const isMlxHost = isMlxImageHost()
+  const isDesktop = isTauri()
+  const isCloudMode = settings.appMode === 'cloud'
+  const sectionFlags: SettingsSectionFlags = useMemo(() => ({
+    gpuPicker: !isMlxHost,
     builtinExpert: builtinManaged,
-    comfyui: !isMlxImageHost(),
+    comfyui: !isMlxHost,
     agentMode: FEATURE_FLAGS.AGENT_MODE,
     agentWorkflows: FEATURE_FLAGS.AGENT_WORKFLOWS,
     // C71: the Mac's image engine goes by the Image timeout too.
-    mediaTimeouts: settings.appMode !== 'cloud',
-    chatTimeout: settings.appMode !== 'cloud',
-    watchers: isTauri(),
-  }
+    mediaTimeouts: !isCloudMode,
+    chatTimeout: !isCloudMode,
+    watchers: isDesktop,
+  }), [isMlxHost, builtinManaged, isCloudMode, isDesktop])
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto scrollbar-thin">
@@ -1906,13 +1993,13 @@ export function SettingsPage() {
           className="hidden lg:flex w-[200px] shrink-0 flex-col gap-4 sticky top-4 self-start max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin"
         >
           <div className="flex items-center gap-2">
-            <button onClick={() => setView('chat')} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-white/5 text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors" aria-label="Back to chat">
+            <button onClick={() => setView('chat')} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-white/5 text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors" aria-label="返回聊天">
               <ArrowLeft size={16} />
             </button>
             {/* D-S28: die Spitze der Leiter. 1.15rem = 21,2px bei 18,4px
                 Wurzelmass, eine Stufe der 12/13/15/17/21/28-Skala des
                 Audits, und endlich groesser als ein Sektionskopf. */}
-            <h1 className="text-[1.15rem] font-semibold leading-tight text-gray-900 dark:text-gray-100">Settings</h1>
+            <h1 className="text-[1.15rem] font-semibold leading-tight text-gray-900 dark:text-gray-100">设置</h1>
           </div>
 
           <div className="flex flex-col gap-0.5">
@@ -1962,7 +2049,7 @@ export function SettingsPage() {
           <button onClick={() => setView('chat')} className="p-1 rounded hover:bg-gray-200 dark:hover:bg-white/5 text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
             <ArrowLeft size={16} />
           </button>
-          <h1 className="text-[1.15rem] font-semibold leading-tight text-gray-900 dark:text-gray-100">Settings</h1>
+          <h1 className="text-[1.15rem] font-semibold leading-tight text-gray-900 dark:text-gray-100">设置</h1>
         </div>
 
         {/* P5: top-level tabs. Sticky so the user can switch tabs from
@@ -1990,9 +2077,13 @@ export function SettingsPage() {
           </div>
         </div>
 
+        <div className="mb-3">
+          <SettingsSearch flags={sectionFlags} onPick={handleSearchPick} />
+        </div>
+
         {/* ── General tab ──────────────────────────────── */}
         {tab === 'general' && (<>
-          <Section title="LU Cloud Account" defaultOpen>
+          <Section title="LU 云端账户" defaultOpen>
             <AccountPanel />
             {/* Local-mode discovery layer (2.5.8): the locked Create tabs +
                 hosted-model rows. The teaser sheet's "Don't show Cloud
@@ -2000,7 +2091,7 @@ export function SettingsPage() {
                 on that sheet does; this is the way back on. */}
             <div className="flex items-center justify-between pt-1">
               <div className="min-w-0 pr-3">
-                <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Show Cloud features in Local mode</span>
+                <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">在本地模式显示云端功能</span>
                 <p className="text-[0.6rem] text-gray-500 dark:text-gray-600 leading-snug">
                   Cloud previews on Create tools and model lists, plus Try cloud tags on the tools that run both ways. Never blocks a local flow.
                 </p>
@@ -2012,7 +2103,7 @@ export function SettingsPage() {
                 }`}
                 role="switch"
                 aria-checked={settings.cloudTeasersEnabled}
-                aria-label="Show Cloud features in Local mode"
+                aria-label="在本地模式显示云端功能"
               >
                 <span
                   className={`absolute top-[2px] w-3.5 h-3.5 rounded-full bg-white shadow transition-all ${
@@ -2024,12 +2115,12 @@ export function SettingsPage() {
           </Section>
           {/* Dieselbe Einstellung wie in der Webanwendung, ueber dieselbe
               Route. Zwei Kopien waeren zwei Wahrheiten. */}
-          <Section title="Content policy">
+          <Section title="内容政策">
             <ContentPolicySettings />
           </Section>
           {/* Keys are minted and revoked on lu-labs.ai only; the desktop app
               never sees the plaintext, so this section just points there. */}
-          <Section title="Cloud API Keys">
+          <Section title="云端 API 密钥">
             <p className="text-[0.6rem] text-gray-500 leading-relaxed">
               Use the chat models of your plan from Aider, LibreChat or any OpenAI-compatible tool.
               Base URL <code className="font-mono select-text text-gray-700 dark:text-gray-300">{CLOUD_BASE}/api/inference/v1</code>, your key as the API key.
@@ -2042,7 +2133,7 @@ export function SettingsPage() {
               <KeyRound size={11} /> Generate API key on lu-labs.ai
             </button>
           </Section>
-          <Section title="Appearance">
+          <Section title="外观">
             {/* D-S30, zweite Haelfte des Befundes: „Dark" (ein ZUSTAND) und
                 „Upload" in AvatarSetting (eine AKTION) trugen beide
                 `bg-gray-200 dark:bg-white/10`. Zustand spricht ab hier
@@ -2050,7 +2141,7 @@ export function SettingsPage() {
                 mit Akzentkante, und die neutrale graue Flaeche bleibt den
                 Aktionen. */}
             <div className="flex items-center justify-between">
-              <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Theme</span>
+              <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">主题</span>
               <div className="flex gap-1">
                 <button
                   onClick={() => updateSettings({ theme: 'light' })}
@@ -2072,14 +2163,14 @@ export function SettingsPage() {
             </div>
             <AvatarSetting />
             <InlineToggle
-              label="Turn :) into 🙂 while typing"
+              label="输入时把 :) 变成 🙂"
               enabled={settings.emojiAutoReplace}
               onChange={() => updateSettings({ emojiAutoReplace: !settings.emojiAutoReplace })}
             />
             {/* GH #202: what Enter does in the chat box and in an edit. */}
             <div className="flex items-center justify-between gap-2" data-testid="enter-key-setting">
-              <span className="t-control text-gray-700 dark:text-gray-400" title="In the chat box and when you edit an earlier message.">Enter key</span>
-              <div className="flex gap-1" role="radiogroup" aria-label="Enter key">
+              <span className="t-control text-gray-700 dark:text-gray-400" title="在聊天框内，以及编辑早前消息时。">回车键</span>
+              <div className="flex gap-1" role="radiogroup" aria-label="回车键">
                 {([['send', 'Sends'], ['newline', 'New line']] as const).map(([mode, text]) => (
                   <button
                     key={mode}
@@ -2098,8 +2189,8 @@ export function SettingsPage() {
             <p className="t-micro text-gray-500 -mt-1" data-testid="enter-key-hint">{composerHint(enterKeyMode(settings.enterKey), isMacOS())}{enterKeyMode(settings.enterKey) === 'newline' ? '. In an edit, add Shift to save and resend.' : '.'}</p>
           </Section>
 
-          <Section title="Generation">
-            <SliderControl label="Temperature" help={{ text: TEMPERATURE_HELP, label: TEMPERATURE_HELP_LABEL }} value={settings.temperature} min={0} max={TEMPERATURE_MAX} step={0.1} onChange={(v) => updateSettings({ temperature: v })} />
+          <Section title="生成">
+            <SliderControl label="温度" help={{ text: TEMPERATURE_HELP, label: TEMPERATURE_HELP_LABEL }} value={settings.temperature} min={0} max={TEMPERATURE_MAX} step={0.1} onChange={(v) => updateSettings({ temperature: v })} />
             {/* A33: every chat that never moved its own slider follows this
                 one, so a high value here turns all of them into noise. */}
             <HighTemperatureWarning
@@ -2116,9 +2207,9 @@ export function SettingsPage() {
                 `.t-mono` ihr Rezept fuer eine Zahl (Ziffernbreite fest, damit
                 die Werte untereinander nicht wandern). */}
             <div className="flex items-center justify-between">
-              <span className="t-micro text-gray-700 dark:text-gray-400">Max Tokens</span>
+              <span className="t-micro text-gray-700 dark:text-gray-400">最大令牌数</span>
               <BoundedNumberInput
-                ariaLabel="Max Tokens"
+                ariaLabel="最大令牌数"
                 value={settings.maxTokens}
                 max={MAX_TOKENS_MAX}
                 onCommit={(v) => updateSettings({ maxTokens: v })}
@@ -2131,10 +2222,10 @@ export function SettingsPage() {
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="Most tokens a model may spend thinking while Think is on. 0 = auto. Used by the LU Engine and Anthropic; Ollama, LM Studio, other OpenAI-compatible servers and LU Cloud have no token budget and ignore it."
-              >Think budget</span>
+                title="开启「思考」时模型最多可用于思考的 token 数。0 = 自动。用于 LU 引擎和 Anthropic；Ollama、LM Studio、其他 OpenAI 兼容服务器和 LU Cloud 没有 token 预算，会忽略此项。"
+              >思考预算</span>
               <input
-                aria-label="Think budget"
+                aria-label="思考预算"
                 type="number"
                 value={normalizeThinkBudget(settings.thinkingBudget)}
                 onChange={(e) => updateSettings({ thinkingBudget: normalizeThinkBudget(parseInt(e.target.value) || 0) })}
@@ -2152,9 +2243,9 @@ export function SettingsPage() {
                 clips RAG / long chats). Bump up to use the model's full
                 context window. Ignored by Anthropic / OpenAI providers. */}
             <div className="flex items-center justify-between">
-              <span className="t-micro text-gray-700 dark:text-gray-400" title="Forwarded as Ollama num_ctx. 0 = provider default (Ollama defaults to 2048, which clips RAG and long chats). Bump up to use the model's full context. Ignored by cloud providers: for an API model whose server reports no window, set it from the context button in the chat.">Context window (Ollama)</span>
+              <span className="t-micro text-gray-700 dark:text-gray-400" title="作为 Ollama num_ctx 转发。0 = 提供方默认（Ollama 默认 2048，会截断 RAG 和长对话）。调高可使用模型的完整上下文。云提供方忽略此项：对于服务器未报告窗口的 API 模型，可在聊天中用上下文按钮设置。">上下文窗口（Ollama）</span>
               <BoundedNumberInput
-                ariaLabel="Context window (Ollama)"
+                ariaLabel="上下文窗口（Ollama）"
                 value={settings.contextWindowOverride ?? 0}
                 max={CONTEXT_WINDOW_MAX}
                 onCommit={(v) => updateSettings({ contextWindowOverride: v })}
@@ -2170,15 +2261,15 @@ export function SettingsPage() {
                 shape as the context window row above, whose 0 also hands the
                 choice to the model. */}
             <InlineToggle
-              label="Auto-compact"
+              label="自动压缩"
               enabled={settings.autoCompact !== false}
               onChange={() => updateSettings({ autoCompact: settings.autoCompact === false })}
             />
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="When the conversation or a running tool chain fills this much of the window, the model writes a summary of the older part and that part stops being sent. 0 = fit the model's context window, from 32K up. The full history stays in the chat either way; only what is sent changes."
-              >Compact at</span>
+                title="当对话或正在运行的工具链占用窗口达到此比例时，模型会为较早部分写摘要，该部分不再发送。0 = 适配模型上下文窗口，从 32K 起。完整历史仍保留在聊天中；改变的只是发送内容。"
+              >压缩阈值</span>
               <div className="flex items-center gap-1">
                 <CompactThresholdInput />
                 <span className="t-mono text-gray-500 w-3">%</span>
@@ -2194,10 +2285,10 @@ export function SettingsPage() {
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="The most an attached text file may take of one message, in tokens. 0 = as much as the model's context window allows next to the conversation and room for the answer. When a file is cut, the chat says how much was sent and why."
-              >Attached file limit</span>
+                title="一个附加文本文件在单条消息中最多可占的 token 数。0 = 在对话和回答空间之外，尽可能用满模型上下文窗口。文件被截断时，聊天会说明发送了多少以及原因。"
+              >附件大小限制</span>
               <input
-                aria-label="Attached file limit"
+                aria-label="附件大小限制"
                 type="number"
                 value={settings.attachmentTokenLimit ?? 0}
                 onChange={(e) => updateSettings({ attachmentTokenLimit: Math.max(0, parseInt(e.target.value) || 0) })}
@@ -2222,11 +2313,11 @@ export function SettingsPage() {
               unified memory, and ComfyUI never launches). The Mac gets a plain
               readout in its place: chip, shared memory, Metal, no control. */}
           {!isMlxImageHost() ? (
-            <Section title="Hardware (GPU picker)">
+            <Section title="硬件（GPU 选择）">
               <HardwareSettings />
             </Section>
           ) : (
-            <Section title="Hardware">
+            <Section title="硬件">
               <AppleHardwareInfo />
             </Section>
           )}
@@ -2235,17 +2326,17 @@ export function SettingsPage() {
               ChatGPT / Claude / Gemini export JSON (or .zip); since 3.0.8
               (D26) every picked conversation becomes its own chat, the old
               RAG-document path stays as the second button. */}
-          <Section title="Import from other chatbots">
+          <Section title="从其他聊天机器人导入">
             <ChatbotImporter />
           </Section>
 
-          <Section title="Chat Backup">
+          <Section title="聊天备份">
             <ChatBackupSettings />
           </Section>
 
           {/* Issue 177: the wait for the first byte of a local chat answer. */}
           {settings.appMode !== 'cloud' && (
-          <Section title="Chat Reply Timeout">
+          <Section title="聊天回复超时">
             <ChatReplyTimeoutSettings />
           </Section>
           )}
@@ -2254,16 +2345,16 @@ export function SettingsPage() {
               also the one the MLX image engine goes by (C71); video there has
               its own, so its row stays ComfyUI-only. */}
           {settings.appMode !== 'cloud' && (
-          <Section title="Image / Video Generation Timeouts">
+          <Section title="图像 / 视频生成超时">
             <div className="text-[0.6rem] text-gray-500 dark:text-gray-500 leading-relaxed pb-1.5">
               {isMlxImageHost()
-                ? 'Minutes an image may go without any progress before LU stops it. Loading a model always gets at least 15 minutes. Raise this for large models with many steps, where a single step can take minutes.'
+                ? '图片在无任何进展的情况下可等待多少分钟，超过后 LU 会停止它。加载模型始终至少有 15 分钟。对于步数很多、单步可能耗时数分钟的大模型，请调高此值。'
                 : 'Minutes a ComfyUI generation may go without any progress before LU stops it. Raise these if you run on iGPU or CPU only, because a single step of a 1024px image on integrated graphics can take many minutes.'}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Image timeout (min)</span>
+              <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">图片超时（分钟）</span>
               <input
-                aria-label="Image timeout (min)"
+                aria-label="图片超时（分钟）"
                 type="number"
                 value={settings.imageGenTimeoutMinutes ?? 20}
                 onChange={(e) => updateSettings({ imageGenTimeoutMinutes: Math.min(480, Math.max(1, parseInt(e.target.value) || 20)) })}
@@ -2275,9 +2366,9 @@ export function SettingsPage() {
             </div>
             {!isMlxImageHost() && (
               <div className="flex items-center justify-between">
-                <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">Video timeout (min)</span>
+                <span className="text-[0.7rem] text-gray-700 dark:text-gray-400">视频超时（分钟）</span>
                 <input
-                  aria-label="Video timeout (min)"
+                  aria-label="视频超时（分钟）"
                   type="number"
                   value={settings.videoGenTimeoutMinutes ?? 60}
                   onChange={(e) => updateSettings({ videoGenTimeoutMinutes: Math.min(480, Math.max(1, parseInt(e.target.value) || 60)) })}
@@ -2294,9 +2385,9 @@ export function SettingsPage() {
           {/* 3.0.8 (A2): a long picture or video from the chat goes on in the
               background and the chat stays usable (lib/background-tools.ts). */}
           {settings.appMode !== 'cloud' && (
-          <Section title="Pictures and Video from the Chat">
+          <Section title="来自聊天的图片和视频">
             <InlineToggle
-              label="Keep chatting while it renders"
+              label="渲染时继续聊天"
               enabled={settings.backgroundMediaTools !== false}
               onChange={() => updateSettings({ backgroundMediaTools: settings.backgroundMediaTools === false })}
             />
@@ -2306,7 +2397,7 @@ export function SettingsPage() {
           </Section>
           )}
 
-          <Section title="Privacy">
+          <Section title="隐私">
             {settings.appMode === 'cloud' ? (
               /* Cloud mode: the 100%-local pledge doesn't hold, say so
                  honestly, mirroring the Speech section's cloud copy. */
@@ -2314,14 +2405,14 @@ export function SettingsPage() {
                 <div className="flex items-start gap-2">
                   <Lock size={12} className="mt-0.5 shrink-0 text-sky-500" />
                   <div>
-                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">Cloud mode is active.</p>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">云端模式已启用。</p>
                     <p>Chat, Create renders and voice run on lu-labs.ai against your LU account and are metered against your credits; generated media and job records are stored with your account. Switch to Local in the header to run everything on your machine. What local mode still sends is listed in this section once you are there.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2 pt-1.5">
                   <Shield size={12} className="mt-0.5 shrink-0 text-emerald-500" />
                   <div>
-                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">Local mode runs on your machine.</p>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">本地模式在你的机器上运行。</p>
                     <p>In local mode chat, agent runs, and image &amp; video generation all execute on your machine. LU has no analytics kit and sends no crash reports. In both modes it checks GitHub Releases for updates and counts each press of the Cloud switch. Your local data lives in <DataFolderWhere />.</p>
                   </div>
                 </div>
@@ -2331,17 +2422,17 @@ export function SettingsPage() {
                 <div className="flex items-start gap-2">
                   <Lock size={12} className="mt-0.5 shrink-0 text-emerald-500" />
                   <div>
-                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">Local by default.</p>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">默认使用本地。</p>
                     <p>Chat, agent runs, image &amp; video generation all execute on your machine. LU has no analytics kit and sends no crash reports.</p>
                     <p className="mt-1">On its own LU uses the network for two things. It asks GitHub Releases for a new version a few seconds after start and at most every six hours after that; a new version is downloaded in the background unless you switch that off under Updates, and installing always needs your click. And it counts each press of the Cloud switch with LU Labs: which way it was pressed, platform and app version, no identifier. A click on a way into LU Cloud counts the same way (a model, a plan, a pack, the sign in, or hiding the Cloud features), never which model.</p>
-                    <p className="mt-1">While you are signed in to LU Cloud, the app also checks your account at lu-labs.ai every five minutes, and a press of the Cloud switch is counted for your account as well.</p>
-                    <p className="mt-1">Everything else that goes online you start yourself: model and engine downloads, cloud providers you set up with your own API keys, web search in agent runs, and Remote Access.</p>
+                    <p className="mt-1">登录 LU Cloud 期间，应用还会每五分钟在 lu-labs.ai 检查你的账户，并且每次按下「云端」开关也会计入你的账户。</p>
+                    <p className="mt-1">其他一切联网行为都由你自己发起：模型与引擎下载、用你自己的 API 密钥配置的云服务商、代理运行中的网页搜索，以及远程访问。</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2 pt-1.5">
                   <Shield size={12} className="mt-0.5 shrink-0 text-emerald-500" />
                   <div>
-                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">You own your data.</p>
+                    <p className="text-gray-700 dark:text-gray-300 font-medium mb-0.5">你的数据归你所有。</p>
                     <p>Conversations, memories, and generated media live in <DataFolderWhere />. <DataFolderAfterword /></p>
                   </div>
                 </div>
@@ -2349,7 +2440,7 @@ export function SettingsPage() {
             )}
           </Section>
 
-          <Section title="Onboarding">
+          <Section title="新手引导">
             <div className="flex items-center justify-between py-1">
               <div className="flex items-start gap-2">
                 <GraduationCap size={12} className="mt-0.5 shrink-0 text-gray-500" />
@@ -2384,30 +2475,30 @@ export function SettingsPage() {
 
           <UpdateSection />
 
-          <Section title="Troubleshoot">
+          <Section title="排查问题">
             <TroubleshootSection />
           </Section>
         </>)}
 
         {/* ── AI Backends tab ──────────────────────────── */}
         {tab === 'backends' && (<>
-          <Section title="Providers" defaultOpen>
+          <Section title="服务商" defaultOpen>
             <ProviderSettings />
           </Section>
 
           {/* GH #235: for every local backend, so not in the LU Engine section. */}
-          <Section title="Unused models">
+          <Section title="未使用的模型">
             <IdleUnloadSetting />
           </Section>
 
-          <Section title="Storage">
+          <Section title="存储">
             <HowtoRow topic="storage" />
             <HowtoRow topic="gguf-file" />
-            {/* Discord "Storage Management": one folder for the models, the
+            {/* Discord "存储管理": one folder for the models, the
                 gallery and the runtime, and a safe move of what is there. The
                 rows below place each part on its own. Desktop only. */}
             {isTauri() && <StorageFolderSetting />}
-            {isTauri() && <p className="t-micro font-semibold text-gray-500 pt-2 border-t border-white/5 mt-2">Each part on its own</p>}
+            {isTauri() && <p className="t-micro font-semibold text-gray-500 pt-2 border-t border-white/5 mt-2">各部分单独存放</p>}
             <HfDownloadPathSetting />
             <DownloadLimitSetting />
             <LmStudioFolderSetting />
@@ -2424,18 +2515,18 @@ export function SettingsPage() {
               tester saved a filesystem path as his API key. A credential and a
               folder do not belong in one list, so the key has a section of its
               own now, and the field says what a key looks like. */}
-          <Section title="CivitAI API key">
+          <Section title="CivitAI API 密钥">
             <CivitaiApiKeySetting />
           </Section>
 
           {/* Same reasoning, other hub: the downloader sends this token to
               huggingface.co, and a gated repository's 401 names this field. */}
-          <Section title="Hugging Face token">
+          <Section title="Hugging Face 令牌">
             <HfTokenSetting />
           </Section>
 
           {builtinManaged && (
-            <Section title="LU Engine (expert)">
+            <Section title="LU 引擎（专家）">
               <BuiltinEngineSettings />
             </Section>
           )}
@@ -2455,7 +2546,7 @@ export function SettingsPage() {
             // this Section mounts, which is the moment a section switch brings
             // it back.
             <>
-            <Section title="ComfyUI (Image & Video)" defaultOpen={entryFocus?.section === 'comfyui' || comfySectionShouldOpen(useComfyInstallStore.getState())}>
+            <Section title="ComfyUI（图像与视频）" defaultOpen={entryFocus?.section === 'comfyui' || comfySectionShouldOpen(useComfyInstallStore.getState())}>
               {settings.appMode === 'cloud' && (
                 <p className="text-[0.55rem] text-gray-500 leading-snug pb-1">
                   Local mode only. Cloud renders run on lu-labs.ai and never use ComfyUI.
@@ -2466,12 +2557,12 @@ export function SettingsPage() {
             </Section>
             {/* GitHub wish #14: the packs in ComfyUI/custom_nodes. Same gate
                 as the section above, the Mac has no ComfyUI. */}
-            <Section title="ComfyUI node packs" defaultOpen={entryFocus?.section === 'comfyui-nodes'}>
+            <Section title="ComfyUI 节点包" defaultOpen={entryFocus?.section === 'comfyui-nodes'}>
               <CustomNodesSettings />
             </Section>
             </>
           ) : (
-            <Section title="Local Media (Apple MLX)">
+            <Section title="本地媒体（Apple MLX）">
               {settings.appMode === 'cloud' && (
                 <p className="text-[0.55rem] text-gray-500 leading-snug pb-1">
                   Local mode only. Cloud renders run on lu-labs.ai and never touch these models.
@@ -2484,22 +2575,22 @@ export function SettingsPage() {
 
         {/* ── Agent tab ─────────────────────────────────── */}
         {tab === 'agent' && (<>
-          <Section title="Personas">
+          <Section title="人设">
             <HowtoRow topic="persona-sampling" />
             <PersonaPanel />
           </Section>
 
-          <Section title="Memory">
+          <Section title="记忆">
             <MemorySettings />
           </Section>
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Agent Permissions">
+            <Section title="代理权限">
               <PermissionSettings />
               {/* C44 (Discord 05.11.2026): the loop guard can be switched off
                   completely. On by default (owner, 05.11.). */}
               <InlineToggle
-                label="Loop guard"
+                label="循环防护"
                 enabled={settings.agentLoopGuard !== false}
                 onChange={() => updateSettings({ agentLoopGuard: settings.agentLoopGuard === false })}
               />
@@ -2510,7 +2601,7 @@ export function SettingsPage() {
               <RunTokenLimitSettings />
               {/* 3.1.2 (A39, GitHub #257): the clock line of agent runs. */}
               <InlineToggle
-                label="Share date and time with the model"
+                label="与模型共享日期和时间"
                 enabled={settings.shareClockWithModel !== false}
                 onChange={() => updateSettings({ shareClockWithModel: settings.shareClockWithModel === false })}
               />
@@ -2519,7 +2610,7 @@ export function SettingsPage() {
               </div>
               {/* CA (14.11.2026, AG10): the shell stays in the agent's folder. */}
               <InlineToggle
-                label="Let the agent look outside its folder"
+                label="允许代理查看其文件夹之外"
                 enabled={settings.agentShellOutsideFolder === true}
                 onChange={() => updateSettings({ agentShellOutsideFolder: settings.agentShellOutsideFolder !== true })}
               />
@@ -2532,7 +2623,7 @@ export function SettingsPage() {
               {isTauri() && <AgentApprovalSetting />}
               {/* C59 A2: the compact profile for local models, on by default. */}
               <InlineToggle
-                label="Short tool list for local models"
+                label="本地模型的精简工具列表"
                 enabled={settings.agentCompactAuto !== false}
                 onChange={() => updateSettings({ agentCompactAuto: settings.agentCompactAuto === false })}
               />
@@ -2549,14 +2640,14 @@ export function SettingsPage() {
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Changes by the agent">
+            <Section title="代理的改动">
               {/* C60 (3.1.0): what the agent asked to change in LU, the answer, Undo. */}
               <AgentChangeLog />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && isTauri() && (
-            <Section title="Watchers">
+            <Section title="监视器">
               {/* Scheduled turns: only the notification of the system. */}
               <WatcherSettings />
             </Section>
@@ -2564,24 +2655,24 @@ export function SettingsPage() {
 
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Sub-agents">
+            <Section title="子代理">
             {/* Die Kappen fuer einen delegierten Agenten. Sie standen bis zum
                 03.09.2026 unter General → Generation, neben Temperatur und
                 Auto-Compact; eine Persona suchte sie beim Agenten und fand sie
                 dort nicht. Der Gegenstand ist auch ein anderer: beim Hauptlauf
                 sitzt der Nutzer davor und kann Stop druecken, ein Sub-Agent
                 laeuft ohne Zuschauer. Darum sind diese Zahlen klein und darum
-                heisst 0 hier "Vorgabe" und nicht "unbegrenzt",                 Unbegrenztheit soll man an einer unbeaufsichtigten Schleife
+                heisst 0 hier "默认值" und nicht "unbegrenzt",                 Unbegrenztheit soll man an einer unbeaufsichtigten Schleife
                 nicht aus Versehen einstellen. */}
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="How many tool calls one delegated sub-agent may make."
+                title="每个委派的子代理最多可发起多少次工具调用。"
               >
                 Sub-agent tool calls
               </span>
               <BoundedNumberInput
-                ariaLabel="Sub-agent tool calls"
+                ariaLabel="子代理工具调用"
                 value={settings.subAgentMaxToolCalls ?? 0}
                 max={SUB_AGENT_LIMIT_MAX}
                 placeholder="10"
@@ -2591,12 +2682,12 @@ export function SettingsPage() {
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="How many think-act rounds one delegated sub-agent may run."
+                title="每个委派的子代理最多可运行多少轮「思考-行动」。"
               >
                 Sub-agent steps
               </span>
               <BoundedNumberInput
-                ariaLabel="Sub-agent steps"
+                ariaLabel="子代理步骤"
                 value={settings.subAgentMaxIterations ?? 0}
                 max={SUB_AGENT_LIMIT_MAX}
                 placeholder="5"
@@ -2610,41 +2701,41 @@ export function SettingsPage() {
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Skills">
+            <Section title="技能">
               <SkillsSettings />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Allowed commands">
+            <Section title="允许的命令">
               <CommandRulesSettings />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_WORKFLOWS && (
-            <Section title="Agent Workflows">
+            <Section title="代理工作流">
               <WorkflowSection />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="MCP Servers">
+            <Section title="MCP 服务器">
               <MCPServerSettings />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Coding Agent">
+            <Section title="编程智能体">
               <CodexAgentSettings />
             </Section>
           )}
 
           {FEATURE_FLAGS.AGENT_MODE && (
-            <Section title="Search Provider">
+            <Section title="搜索服务商">
               <div className="space-y-3">
                 <div>
-                  <span className="t-micro text-gray-500 block mb-1">Web search asks first</span>
-                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Web search service">
+                  <span className="t-micro text-gray-500 block mb-1">网页搜索先询问</span>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="网络搜索服务">
                     {SEARCH_PROVIDERS.map(p => (
                       <button
                         key={p.id}
@@ -2668,14 +2759,14 @@ export function SettingsPage() {
                 </div>
                 <div data-testid="web-strict-urls">
                   <InlineToggle
-                    label="Ask before unknown web addresses (an address the model made up can carry chat text out)"
+                    label="遇到未知网址时先询问（模型编造的地址可能把聊天内容带出去）"
                     enabled={settings.webStrictUrls !== false}
                     onChange={() => updateSettings({ webStrictUrls: settings.webStrictUrls === false })}
                   />
                   <span className="t-micro text-gray-500 mt-0.5 block">On: web tools open addresses you wrote or that came from web results; anything else asks first.</span>
                 </div>
                 <div>
-                  <label className="text-[0.6rem] text-gray-500 block mb-1">Brave Search API Key</label>
+                  <label className="text-[0.6rem] text-gray-500 block mb-1">Brave 搜索 API 密钥</label>
                   <input
                     type="password"
                     value={settings.braveApiKey}
@@ -2686,7 +2777,7 @@ export function SettingsPage() {
                   <span className="text-[0.5rem] text-gray-500 mt-0.5 block">$5 free credit each month (about 1000 searches). Get key at brave.com/search/api</span>
                 </div>
                 <div>
-                  <label className="text-[0.6rem] text-gray-500 block mb-1">Tavily API Key</label>
+                  <label className="text-[0.6rem] text-gray-500 block mb-1">Tavily API 密钥</label>
                   <input
                     type="password"
                     value={settings.tavilyApiKey}
@@ -2694,20 +2785,20 @@ export function SettingsPage() {
                     placeholder="tvly-..."
                     className="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[0.65rem] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/25"
                   />
-                  <span className="text-[0.5rem] text-gray-500 mt-0.5 block">AI-optimized search. Free tier: 1000 queries/month. Get key at tavily.com</span>
+                  <span className="text-[0.5rem] text-gray-500 mt-0.5 block">AI 优化搜索。免费额度：每月 1000 次查询。密钥可在 tavily.com 获取</span>
                 </div>
                 <div>
-                  <label htmlFor="search-exa-key" className="t-micro text-gray-500 block mb-1">Exa API Key (optional)</label>
+                  <label htmlFor="search-exa-key" className="t-micro text-gray-500 block mb-1">Exa API 密钥（可选）</label>
                   <input
                     id="search-exa-key"
                     type="password"
                     value={settings.exaApiKey ?? ''}
                     onChange={(e) => updateSettings({ exaApiKey: e.target.value })}
-                    placeholder="Empty = free without a key"
+                    placeholder="留空 = 免费且无需密钥"
                     autoComplete="off"
                     className="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[0.65rem] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/25"
                   />
-                  <span className="t-micro text-gray-500 mt-0.5 block">Exa works without a key. Your own key lifts its rate limit. Get one at exa.ai</span>
+                  <span className="t-micro text-gray-500 mt-0.5 block">Exa 无需密钥即可使用。使用自己的密钥可提高速率上限。可在 exa.ai 获取</span>
                 </div>
                 <div>
                   {/* D16 (3.0.7): the User-Agent of the free tiers and of
@@ -2720,7 +2811,7 @@ export function SettingsPage() {
                     type="text"
                     value={settings.searchUserAgent ?? ''}
                     onChange={(e) => updateSettings({ searchUserAgent: e.target.value })}
-                    placeholder="Default"
+                    placeholder="默认"
                     spellCheck={false}
                     autoComplete="off"
                     className="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[0.65rem] t-mono text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/25"
@@ -2728,7 +2819,7 @@ export function SettingsPage() {
                   {userAgentProblem(settings.searchUserAgent) ? (
                     <span className={`text-[0.5rem] ${HINWEIS_TEXT.fehler} mt-0.5 block`} data-testid="search-user-agent-problem">{userAgentProblem(settings.searchUserAgent)}</span>
                   ) : (
-                    <span className="text-[0.5rem] text-gray-500 mt-0.5 block">Sent by the free search tiers and when the agent reads a page. Leave empty for the default.</span>
+                    <span className="text-[0.5rem] text-gray-500 mt-0.5 block">免费搜索服务和代理读取网页时使用。留空则用默认值。</span>
                   )}
                 </div>
               </div>
@@ -2738,21 +2829,21 @@ export function SettingsPage() {
 
         {/* ── Voice & Remote tab ────────────────────────── */}
         {tab === 'voice-remote' && (<>
-          <Section title="Speech" defaultOpen>
+          <Section title="语音" defaultOpen>
             <HowtoRow topic="dictation" />
             <SpeechSettings />
           </Section>
 
-          <Section title="Remote Access">
+          <Section title="远程访问">
             <RemoteAccessSettings />
             {/* §16, real step-by-step docs (F5/X2 shipped only a 1-line
                 blurb). Collapsed by default so the settings stay compact. */}
-            <Disclosure label="How it works">
+            <Disclosure label="工作原理">
               <RemoteAccessDocs />
             </Disclosure>
           </Section>
 
-          <Section title="Local API">
+          <Section title="本地 API">
             <LocalApiSettings />
           </Section>
         </>)}
@@ -2791,11 +2882,11 @@ export function UpdateSection() {
   const reopenReleaseNotes = useReleaseNotesStore((s) => s.reopen)
 
   return (
-    <Section title="Updates">
+    <Section title="更新">
       <div className="space-y-3 py-2">
         {/* Current version */}
         <div className="flex items-center justify-between">
-          <span className="text-[0.65rem] text-gray-500">Current Version</span>
+          <span className="text-[0.65rem] text-gray-500">当前版本</span>
           <span className="flex items-center gap-2">
             {/* The sheet shows once after an update; this brings it back. */}
             {releaseNoteFor(currentVersion) && (
@@ -2810,7 +2901,7 @@ export function UpdateSection() {
         {/* Latest version, only show if it's actually newer than current */}
         {displayLatestVersion && (
           <div className="flex items-center justify-between">
-            <span className="text-[0.65rem] text-gray-500">Latest Version</span>
+            <span className="text-[0.65rem] text-gray-500">最新版本</span>
             <span className={`text-[0.65rem] font-mono ${showUpdate ? 'text-emerald-400' : 'text-gray-300'}`}>
               v{displayLatestVersion}
             </span>
@@ -2824,7 +2915,7 @@ export function UpdateSection() {
           <div className="rounded-lg bg-emerald-500/[0.08] border border-emerald-500/20 p-3">
             <div className="flex items-center gap-2 mb-2">
               <ArrowUpCircle size={14} className="text-emerald-600 dark:text-emerald-400" />
-              <span className="text-[0.65rem] font-medium text-emerald-400">Update available!</span>
+              <span className="text-[0.65rem] font-medium text-emerald-400">有可用更新！</span>
             </div>
             {releaseNotes && downloadStatus !== 'downloading' && downloadStatus !== 'downloaded' && (
               <p className="text-[0.55rem] text-gray-500 leading-relaxed mb-2.5 line-clamp-4 whitespace-pre-line">{releaseNotes}</p>
@@ -2952,7 +3043,7 @@ export function UpdateSection() {
             the app never restarts under the user's hands. */}
         <label className="flex items-start justify-between gap-3 cursor-pointer">
           <span>
-            <span className="block text-[0.65rem] text-gray-300">Download updates automatically</span>
+            <span className="block text-[0.65rem] text-gray-300">自动下载更新</span>
             <span className="block text-[0.55rem] text-gray-600 leading-relaxed">
               Fetches the update in the background so installing is one click. Never restarts on its own.
             </span>
@@ -2971,7 +3062,7 @@ export function UpdateSection() {
           disabled={isChecking}
           className="text-[0.6rem] text-gray-500 hover:text-gray-300 transition-colors disabled:opacity-40"
         >
-          {isChecking ? 'Checking...' : 'Check for updates'}
+          {isChecking ? '检查中…' : '检查更新'}
         </button>
       </div>
     </Section>
@@ -2987,7 +3078,7 @@ export interface BackendProbe {
   // 'timeout': the connection went through but nothing answered within the
   // probe window, a cold-starting or busy server, not a dead one (R8/T5,
   // 2026-09-18). Rust's probe_http now tells these apart instead of folding
-  // a slow-but-alive backend into the same "not running" verdict as one that
+  // a slow-but-alive backend into the same "未运行" verdict as one that
   // was never started.
   status: 'ok' | 'unreachable' | 'timeout' | 'not_installed' | 'error'
   detail: string
@@ -3020,9 +3111,9 @@ interface SystemHealthReport {
 // instead of through the whole page, the same pattern ModelSelector.tsx uses
 // for its LM Studio helpers.
 export function ProbeBadge({ probe, switchedOff }: { probe: BackendProbe; switchedOff?: boolean }) {
-  // "Not running" und "Not installed" sind beide nur ein Nein und tragen
+  // "未运行" und "Not installed" sind beide nur ein Nein und tragen
   // deshalb dasselbe Grau; der Unterschied steht im Wort, nicht in der Farbe.
-  // Das Gelb, das "Not running" frueher trug, hat einen ausgeschalteten
+  // Das Gelb, das "未运行" frueher trug, hat einen ausgeschalteten
   // Dienst zu einem halben Fehler gemacht.
   const RUHIG = 'bg-gray-500/15 text-gray-500 border-gray-500/30'
   const colors: Record<BackendProbe['status'], string> = {
@@ -3037,19 +3128,19 @@ export function ProbeBadge({ probe, switchedOff }: { probe: BackendProbe; switch
     error: 'bg-red-500/15 text-red-500 border-red-500/30',
   }
   const labels: Record<BackendProbe['status'], string> = {
-    ok: 'Reachable',
-    unreachable: 'Not running',
-    // Was folded into "Not running" before, which told the owner of a live
+    ok: '可连接',
+    unreachable: '未运行',
+    // Was folded into "未运行" before, which told the owner of a live
     // but cold-starting/busy backend to go restart something that was fine
     // (review T5, 2026-09-18: the umgekehrte T5-Fehler).
-    timeout: 'Reachable, slow to answer',
-    not_installed: 'Not installed',
-    error: 'Error',
+    timeout: '可连接，响应慢',
+    not_installed: '未安装',
+    error: '错误',
   }
   // D1 (3.0.1): the probe itself only asks the fixed default address whether
   // something answers there, it does not know, and cannot say, whether LU
   // has this backend switched OFF in Settings. Reachable-but-off used to read
-  // as plain "Reachable", telling a customer with Ollama installed but turned
+  // as plain "可连接", telling a customer with Ollama installed but turned
   // off that it is in use when it plainly is not. This is the half of the fix
   // this file can make on its own: the word changes to name both facts at
   // once. The other half, asking the CONFIGURED address instead of the
@@ -3123,7 +3214,7 @@ function TroubleshootSection() {
     <div className="space-y-3 py-2">
       <p className="text-[0.6rem] text-gray-500 leading-relaxed">
         One-shot probe of the local backends and host facts. Use this when
-        the app behaves oddly. Most "model not found" / {isMlxImageHost() ? '"backend doesn\'t respond"' : '"ComfyUI doesn\'t respond"'} issues become obvious here.
+        the app behaves oddly. Most "model not found" / {isMlxImageHost() ? '"backend doesn\'t respond"' : '"ComfyUI 无响应"'} issues become obvious here.
       </p>
 
       {hinweis && (
@@ -3149,7 +3240,7 @@ function TroubleshootSection() {
         <div className="space-y-2">
           {/* Backends */}
           <div className="rounded-lg border border-white/[0.06] p-2.5 space-y-2">
-            <div className="text-[0.55rem] uppercase tracking-widest text-gray-500">Backends</div>
+            <div className="text-[0.55rem] uppercase tracking-widest text-gray-500">后端</div>
             <div className="flex items-center justify-between">
               <span className="text-[0.65rem] text-gray-300">Ollama</span>
               <ProbeBadge probe={report.ollama} switchedOff={!ollamaEnabled} />
@@ -3168,9 +3259,9 @@ function TroubleshootSection() {
 
           {/* Host facts */}
           <div className="rounded-lg border border-white/[0.06] p-2.5 space-y-1.5">
-            <div className="text-[0.55rem] uppercase tracking-widest text-gray-500">Host</div>
+            <div className="text-[0.55rem] uppercase tracking-widest text-gray-500">主机</div>
             <div className="flex items-center justify-between text-[0.65rem]">
-              <span className="text-gray-500">LU version</span>
+              <span className="text-gray-500">LU 版本</span>
               <span className="text-gray-300 font-mono">v{report.version}</span>
             </div>
             <div className="flex items-center justify-between text-[0.65rem]">
@@ -3178,7 +3269,7 @@ function TroubleshootSection() {
               <span className="text-gray-300 font-mono">{report.host.os} {report.host.os_version}</span>
             </div>
             <div className="flex items-center justify-between text-[0.65rem]">
-              <span className="text-gray-500">Arch / CPUs</span>
+              <span className="text-gray-500">架构 / CPU</span>
               <span className="text-gray-300 font-mono">{report.host.arch} / {report.host.cpu_count}</span>
             </div>
             <div className="flex items-center justify-between text-[0.65rem]">
@@ -3186,7 +3277,7 @@ function TroubleshootSection() {
               <span className="text-gray-300 font-mono">{report.host.ram_gb} GB</span>
             </div>
             <div className="flex items-center justify-between text-[0.65rem]">
-              <span className="text-gray-500">Disk free (home)</span>
+              <span className="text-gray-500">磁盘可用空间（主目录）</span>
               {/* Unter 10 GB passt kein Modell mehr und keine ComfyUI-Umgebung:
                   das ist der Grund, aus dem der Nutzer diese Seite meist
                   aufmacht, also der Fehlerton statt des alten Gelbs. */}
@@ -3196,16 +3287,16 @@ function TroubleshootSection() {
             </div>
             {/* Not on a Mac: it has no graphics memory of its own, the RAM row
                 above IS the pool its graphics unit draws from, and the row
-                could only ever read "not detected" there. */}
+                could only ever read "未检测到" there. */}
             {!isMacOS() && (
             <div className="flex items-center justify-between text-[0.65rem]">
-              <span className="text-gray-500">VRAM (GPU)</span>
+              <span className="text-gray-500">显存 (GPU)</span>
               <span className="text-gray-300 font-mono">
                 {report.host.vram_total_gb != null
                   ? (report.host.vram_free_gb != null
                       ? `${report.host.vram_free_gb} / ${report.host.vram_total_gb} GB free`
                       : `${report.host.vram_total_gb} GB`)
-                  : 'not detected'}
+                  : '未检测到'}
               </span>
             </div>
             )}
@@ -3218,7 +3309,7 @@ function TroubleshootSection() {
         disabled={loading}
         className="w-full px-3 py-1.5 rounded-md text-[0.65rem] font-medium bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 transition-colors disabled:opacity-50"
       >
-        {loading ? 'Probing…' : 'Re-probe'}
+        {loading ? '探测中…' : '重新探测'}
       </button>
     </div>
   )

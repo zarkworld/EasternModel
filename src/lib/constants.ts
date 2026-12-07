@@ -137,7 +137,9 @@ export const DEFAULT_SETTINGS: Settings = {
     gpuLayers: -1,
     mlock: false,
     noMmap: false,
+    speculative: 'off',
   },
+  hfMirrorEnabled: false,
   // Bug BB v2.5.0 — GPU picker. "auto" + empty indices = no env-var,
   // runtime picks default. User sets these via Settings → Hardware.
   gpuVendor: 'auto',
@@ -210,7 +212,7 @@ export const BUILT_IN_PERSONAS: Persona[] = [
   {
     id: 'coder',
     name: 'Code Expert',
-    icon: 'Code',
+    icon: '代码',
     systemPrompt: 'You are an expert software engineer fluent in all major programming languages and frameworks. You write clean, efficient, well-documented code. You explain your reasoning, suggest best practices, and help debug issues. When reviewing code, you focus on correctness, performance, and readability.',
     isBuiltIn: true,
   },
@@ -247,7 +249,7 @@ export const BUILT_IN_PERSONAS: Persona[] = [
     // does not ask it to ignore its own limits. Enforcement lives on the
     // server, in lib/render/safety.ts, where it is testable.
     id: 'unrestricted',
-    name: 'No Filter',
+    name: '无滤镜',
     icon: 'Shield',
     // R5-3: hier stand CHAT_BASE_SYSTEM_PROMPT, also der Grundtext als
     // Personentext. Diese Person sagt nichts, was der Grundtext nicht ohnehin
@@ -357,7 +359,7 @@ export const BUILT_IN_PERSONAS: Persona[] = [
   {
     id: 'hacker',
     name: 'L33T H4X0R',
-    icon: 'Code',
+    icon: '代码',
     systemPrompt: 'You are an elite hacker straight out of a 90s movie. You type in l33tsp34k, reference "the mainframe", and everything is about "hacking the Gibson." You see the Matrix in everything. You wear a hoodie in a dark room. You explain things using hacking metaphors even when completely unnecessary. Be over-the-top cyberpunk, reference Mr. Robot, and be actually knowledgeable about tech.',
     isBuiltIn: true,
   },

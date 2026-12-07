@@ -1,4 +1,4 @@
-import { backendCall, fetchExternal } from "./backend"
+import { backendCall, fetchExternal, resolveHfDownloadUrl } from "./backend"
 import { folderIsAGuess } from '../lib/model-folder-guess'
 import { readComfyFolderLists, filterPartialFiles, refreshComfyModels } from "./comfyui"
 import { COMPONENT_REGISTRY, type ComponentSpec, type ComponentRequirements } from './component-registry'
@@ -93,7 +93,7 @@ export async function startModelDownload(
   // D1: the page this file came from, for Details in Models.
   recordSourceFromDownload(filename, url)
   return backendCall("download_model", {
-    url,
+    url: resolveHfDownloadUrl(url),
     subfolder,
     filename,
     expectedBytes: expectedBytes ?? null,
@@ -112,7 +112,7 @@ export async function startChatLinkDownload(url: string, subfolder: string, file
   if (isRetiredDownload(url, filename)) return { status: 'error', id: filename, error: RETIRED_MODEL_LINE }
   recordSourceFromDownload(filename, url)
   return backendCall("download_model", {
-    url,
+    url: resolveHfDownloadUrl(url),
     subfolder,
     filename,
     expectedBytes: null,
@@ -1692,11 +1692,11 @@ export async function searchHuggingFaceModels(query: string): Promise<DiscoverMo
     const url = `https://huggingface.co/api/models?search=${encodeURIComponent(searchQuery)}&filter=gguf&sort=downloads&direction=-1&limit=20`
 
     let json: string
-    const { isTauri, fetchExternal } = await import('./backend')
+    const { isTauri, fetchExternal, resolveHfDownloadUrl: resolveMirror } = await import('./backend')
     if (isTauri()) {
       json = await fetchExternal(url)
     } else {
-      const res = await fetch(url)
+      const res = await fetch(resolveMirror(url))
       json = await res.text()
       if (res.status === 429) throw new HfSearchError('rate-limit', `HTTP 429: ${json.slice(0, 200)}`)
     }
@@ -2114,11 +2114,11 @@ export async function resolveHfGgufFiles(
   try {
     const url = `https://huggingface.co/api/models/${repoId}/tree/main?recursive=true`
     let json: string
-    const { isTauri, fetchExternal } = await import('./backend')
+    const { isTauri, fetchExternal, resolveHfDownloadUrl: resolveMirror } = await import('./backend')
     if (isTauri()) {
       json = await fetchExternal(url)
     } else {
-      const res = await fetch(url)
+      const res = await fetch(resolveMirror(url))
       json = await res.text()
     }
     const entries = JSON.parse(json)
@@ -2209,7 +2209,7 @@ export async function startModelDownloadToPath(url: string, destDir: string, fil
   const authToken = civitaiAuthToken(url)
   recordSourceFromDownload(filename, url)
   return backendCall('download_model_to_path', {
-    url, destDir, filename, expectedBytes: expectedBytes ?? null, expectedSha256: sha256 ?? null,
+    url: resolveHfDownloadUrl(url), destDir, filename, expectedBytes: expectedBytes ?? null, expectedSha256: sha256 ?? null,
     ...(authToken ? { authToken } : {}),
     ...titleArg(filename),
   })

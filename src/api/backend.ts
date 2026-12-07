@@ -12,6 +12,7 @@ import { log } from "../lib/logger";
 import { shouldLogRepeat } from "../lib/probe-backoff";
 import { chatFirstReplyMs, FIRST_REPLY_TIMEOUT } from "../lib/chat-reply-timeout";
 import { useSettingsStore } from "../stores/settingsStore";
+import { rewriteHfUrl } from "../lib/hf-mirror";
 import { isIOS, isAndroid, isMobile, isMacOS } from "../lib/device-kind";
 
 // Hosts whose proxy failure has already been logged, host -> timestamp. Keeps
@@ -1124,8 +1125,14 @@ export async function oauthWait(port: number, timeoutSecs: number): Promise<stri
   return (await invoke('oauth_wait', { port, timeoutSecs })) as string
 }
 
+/** 根据设置决定是否将 Hugging Face 链接重写为国内镜像 hf-mirror.com。 */
+export function resolveHfDownloadUrl(url: string): string {
+  return rewriteHfUrl(url, useSettingsStore.getState().settings.hfMirrorEnabled === true);
+}
+
 /** Fetch an external URL as text — works in both Tauri and dev mode */
 export async function fetchExternal(url: string, authToken?: string | null): Promise<string> {
+  const targetUrl = resolveHfDownloadUrl(url);
   if (isTauri()) {
     const invoke = await getInvoke();
     // Rust sends this as a Bearer header and only to a CivitAI host. The web
@@ -1133,21 +1140,22 @@ export async function fetchExternal(url: string, authToken?: string | null): Pro
     // query parameter, and a credential in a query parameter is a credential in
     // every log that quotes it. An anonymous CivitAI search still works, it is
     // only filtered and rate limited.
-    return invoke('fetch_external', { url, authToken: authToken ?? null }) as Promise<string>;
+    return invoke('fetch_external', { url: targetUrl, authToken: authToken ?? null }) as Promise<string>;
   }
-  const res = await fetch(`/local-api/proxy-download?url=${encodeURIComponent(url)}`);
+  const res = await fetch(`/local-api/proxy-download?url=${encodeURIComponent(targetUrl)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
 }
 
 /** Fetch an external URL as bytes — works in both Tauri and dev mode */
 export async function fetchExternalBytes(url: string): Promise<ArrayBuffer> {
+  const targetUrl = resolveHfDownloadUrl(url);
   if (isTauri()) {
     const invoke = await getInvoke();
-    const bytes = await invoke('fetch_external_bytes', { url }) as number[];
+    const bytes = await invoke('fetch_external_bytes', { url: targetUrl }) as number[];
     return new Uint8Array(bytes).buffer;
   }
-  const res = await fetch(`/local-api/proxy-download?url=${encodeURIComponent(url)}`);
+  const res = await fetch(`/local-api/proxy-download?url=${encodeURIComponent(targetUrl)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.arrayBuffer();
 }
@@ -1319,7 +1327,14 @@ const CSP_DIRECT_HOSTS = new Set([
   'api.anthropic.com',
   'ollama.com',
   'huggingface.co',
+  'hf-mirror.com',
   'civitai.com',
+  'dashscope.aliyuncs.com',
+  'open.bigmodel.cn',
+  'api.moonshot.cn',
+  'api.siliconflow.cn',
+  'ark.cn-beijing.volces.com',
+  'qianfan.baidubce.com',
 ])
 
 export function isDirectFetchAllowed(hostname: string): boolean {
@@ -1327,6 +1342,7 @@ export function isDirectFetchAllowed(hostname: string): boolean {
   if (!h) return false
   return CSP_DIRECT_HOSTS.has(h)
     || h.endsWith('.huggingface.co')
+    || h.endsWith('.hf-mirror.com')
     || h.endsWith('.civitai.com')
 }
 

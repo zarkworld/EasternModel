@@ -23,12 +23,16 @@ import { useEffect, useState } from 'react'
 import { KeyRound, Check } from 'lucide-react'
 import { secretGet, secretSet, secretStoreInfo, openExternal, type SecretStoreInfo } from '../../api/backend'
 import { applyHfToken, HF_TOKEN_ACCOUNT } from '../../api/mlx-image'
+import { useSettingsStore } from '../../stores/settingsStore'
 import { Hinweis } from '../ui/Hinweis'
+import { InlineToggle } from './InlineToggle'
 
 /** Where Hugging Face issues tokens. A read token is enough. */
 export const HF_TOKEN_PAGE = 'https://huggingface.co/settings/tokens'
 
 export function HfTokenSetting() {
+  const hfMirrorEnabled = useSettingsStore((s) => s.settings.hfMirrorEnabled === true)
+  const updateSettings = useSettingsStore((s) => s.updateSettings)
   const [draft, setDraft] = useState('')
   const [stored, setStored] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -61,10 +65,20 @@ export function HfTokenSetting() {
 
   return (
     <div className="space-y-2 py-1">
+      <div className="pb-2 border-b border-gray-100 dark:border-white/[0.06] space-y-1">
+        <InlineToggle
+          label="使用 HF-Mirror 国内下载加速镜像（hf-mirror.com）"
+          enabled={hfMirrorEnabled}
+          onChange={() => updateSettings({ hfMirrorEnabled: !hfMirrorEnabled })}
+        />
+        <div className="t-micro text-gray-500 leading-relaxed">
+          开启后，模型检索与 GGUF/权重下载将自动把 huggingface.co 路由至国内镜像源 hf-mirror.com，显著提升直连下载速度。
+        </div>
+      </div>
       <div className="flex items-center gap-1.5">
         <KeyRound size={12} className="text-gray-500" />
-        <span className="t-micro text-gray-800 dark:text-gray-200">Hugging Face token</span>
-        <span className="t-micro text-gray-500">optional</span>
+        <span className="t-micro text-gray-800 dark:text-gray-200">Hugging Face 令牌</span>
+        <span className="t-micro text-gray-500">可选</span>
       </div>
       <div className="t-micro text-gray-500 leading-relaxed">
         Sent to huggingface.co with every model download, and nowhere else. Without it downloads go out
@@ -81,7 +95,7 @@ export function HfTokenSetting() {
           placeholder="hf_..."
           spellCheck={false}
           autoComplete="off"
-          aria-label="Hugging Face token"
+          aria-label="Hugging Face 令牌"
           className="flex-1 min-w-0 px-2 py-1 rounded bg-transparent border border-white/8 t-micro text-gray-700 dark:text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
         <button
@@ -89,7 +103,7 @@ export function HfTokenSetting() {
           className="px-2.5 py-1 rounded-md t-micro font-medium inline-flex items-center gap-1 bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors"
         >
           {saved && <Check size={11} />}
-          {saved ? 'Saved' : 'Save'}
+          {saved ? '已保存' : '保存'}
         </button>
         {stored && (
           <button

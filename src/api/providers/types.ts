@@ -135,6 +135,13 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   { id: 'mistral', name: 'Mistral', providerId: 'openai', baseUrl: 'https://api.mistral.ai/v1', isLocal: false, placeholder: 'sk-...' },
   { id: 'minimax', name: 'MiniMax', providerId: 'openai', baseUrl: 'https://api.minimax.io/v1', isLocal: false, placeholder: 'API key' },
   { id: 'openai', name: 'OpenAI', providerId: 'openai', baseUrl: 'https://api.openai.com/v1', isLocal: false, placeholder: 'sk-...' },
+  // ── 国内主流云端大模型预设（OpenAI 兼容接口）──────────────
+  { id: 'dashscope', name: '通义千问 (DashScope)', providerId: 'openai', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', isLocal: false, placeholder: 'sk-...' },
+  { id: 'zhipu', name: '智谱 GLM', providerId: 'openai', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', isLocal: false, placeholder: 'API key' },
+  { id: 'moonshot', name: 'Kimi (Moonshot)', providerId: 'openai', baseUrl: 'https://api.moonshot.cn/v1', isLocal: false, placeholder: 'sk-...' },
+  { id: 'siliconflow', name: '硅基流动 (SiliconFlow)', providerId: 'openai', baseUrl: 'https://api.siliconflow.cn/v1', isLocal: false, placeholder: 'sk-...' },
+  { id: 'volcengine', name: '火山方舟 (Volcengine)', providerId: 'openai', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', isLocal: false, placeholder: 'API key' },
+  { id: 'qianfan', name: '百度千帆', providerId: 'openai', baseUrl: 'https://qianfan.baidubce.com/v2', isLocal: false, placeholder: 'bce-v3/...' },
   { id: 'custom-openai', name: 'Custom (OpenAI-compat)', providerId: 'openai', baseUrl: '', isLocal: false },
 
   // Anthropic (own API format)

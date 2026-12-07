@@ -1259,7 +1259,7 @@ const CHAT_DOWNLOAD_FOLDERS: [&str; 10] = [
 /// The hosts a link from the user may point at, for a download the chat
 /// starts (C60, David's decision 3 of 09.11.2026). Exact names: a subdomain is
 /// not the host. The SSRF guard still checks every redirect on the way.
-const CHAT_DOWNLOAD_HOSTS: [&str; 2] = ["huggingface.co", "civitai.com"];
+const CHAT_DOWNLOAD_HOSTS: [&str; 3] = ["huggingface.co", "hf-mirror.com", "civitai.com"];
 
 /// May the chat start this download? Pure, so it is under test.
 pub(crate) fn chat_download_allowed(url: &str, subfolder: &str, filename: &str) -> Result<(), String> {
@@ -1291,8 +1291,11 @@ mod chat_download_tests {
     #[test]
     fn a_link_to_huggingface_or_civitai_for_a_safetensors_file_is_allowed() {
         assert!(chat_download_allowed("https://huggingface.co/a/b/resolve/main/m.safetensors", "loras", "m.safetensors").is_ok());
+        assert!(chat_download_allowed("https://hf-mirror.com/a/b/resolve/main/m.gguf", "unet", "m.gguf").is_ok());
         assert!(chat_download_allowed("https://civitai.com/api/download/models/123", "checkpoints", "x.safetensors").is_ok());
         assert!(chat_download_allowed("https://huggingface.co/a/b/resolve/main/m.gguf", "unet", "m.gguf").is_ok());
+        assert!(super::is_huggingface_host("https://hf-mirror.com/a/b/resolve/main/m.gguf"));
+        assert!(super::is_huggingface_host("https://cdn.hf-mirror.com/repos/x"));
     }
 
     #[test]
@@ -1901,7 +1904,11 @@ pub(crate) fn is_huggingface_host(url: &str) -> bool {
         Ok(u) => u.host_str().unwrap_or("").to_ascii_lowercase(),
         Err(_) => return false,
     };
-    host == "huggingface.co" || host == "hf.co" || host.ends_with(".huggingface.co")
+    host == "huggingface.co"
+        || host == "hf.co"
+        || host.ends_with(".huggingface.co")
+        || host == "hf-mirror.com"
+        || host.ends_with(".hf-mirror.com")
 }
 
 /// What the user reads when a download comes back refused.

@@ -20,12 +20,20 @@ import { isMacOS, isWindows } from '../../api/backend'
 import { engineOffloadWords, gpuLayersHint, gpuLayersLabel, gpuLayersTitle } from '../../lib/mac-pc-words'
 
 type KvType = BuiltinEngineTuning['cacheTypeK']
+type SpeculativeMode = NonNullable<BuiltinEngineTuning['speculative']>
+
+const SPECULATIVE_OPTIONS: { id: SpeculativeMode; label: string; title: string }[] = [
+  { id: 'off', label: '关闭', title: '不启用投机解码（默认）' },
+  { id: 'auto', label: '自动', title: '传 --spec-default，由 llama.cpp 自动选择策略' },
+  { id: 'mtp', label: 'MTP', title: '传 --spec-type draft-mtp（适合内置 MTP 头的模型）' },
+  { id: 'ngram', label: 'n-gram', title: '传 --spec-type ngram-mod（无需草稿模型，适合本地长文本和代码加速）' },
+]
 
 const KV_OPTIONS: { id: KvType; label: string }[] = [
-  { id: 'f16', label: 'f16 — full precision (default)' },
-  { id: 'bf16', label: 'bf16 — full size, wider range' },
-  { id: 'q8_0', label: 'q8_0 — ~½ memory, near-lossless' },
-  { id: 'q4_0', label: 'q4_0 — ~¼ memory, visible quality loss' },
+  { id: 'f16', label: 'f16 — 完整精度（默认）' },
+  { id: 'bf16', label: 'bf16 — 完整大小，范围更广' },
+  { id: 'q8_0', label: 'q8_0 — 约 ½ 内存，接近无损' },
+  { id: 'q4_0', label: 'q4_0 — 约 ¼ 内存，质量明显下降' },
 ]
 
 const numberInputCls =
@@ -59,7 +67,7 @@ export function BuiltinEngineSettings() {
   const [error, setError] = useState<string | null>(null)
 
   // A restart this panel started reads the status itself when it is done, and
-  // a poll landing in the middle of it would show the gap as "not running".
+  // a poll landing in the middle of it would show the gap as "未运行".
   // Die Schleife selbst steht in hooks/useBuiltinEngineStatus, weil die
   // Models-Seite dieselbe Frage stellen muss (Persona P2, 04.09.2026).
   const busyRef = useRef(false)
@@ -122,7 +130,7 @@ export function BuiltinEngineSettings() {
             {typeof status?.ctx === 'number' ? <> · ctx {String(status.ctx)}</> : null}
           </>
         ) : (
-          'Engine not running, settings apply automatically on the next start.'
+          '引擎未运行，设置将在下次启动时自动应用。'
         )}
       </div>
       {/* C81 (3.1.0): the last engine died on its own; say how, until the next start. */}
@@ -167,7 +175,7 @@ export function BuiltinEngineSettings() {
 
       {/* Context length */}
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="Total context in tokens, shared dynamically across the server's parallel slots (unified KV cache). Bigger = more memory.">Context length (tokens)</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="上下文总 token 数，在服务器的并行槽之间动态共享（统一 KV 缓存）。越大越占内存。">上下文长度（令牌）</span>
         <input
           type="number"
           value={tuning.ctx}
@@ -189,7 +197,7 @@ export function BuiltinEngineSettings() {
 
       {/* Flash attention */}
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="Faster attention kernel with lower memory use. Auto lets llama.cpp decide per model/GPU.">Flash attention</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="更快的注意力内核，内存占用更低。自动模式让 llama.cpp 按模型/GPU 决定。">Flash 注意力</span>
         <div className="flex gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-white/5">
           {(['auto', 'on', 'off'] as const).map((v) => (
             <button
@@ -209,7 +217,7 @@ export function BuiltinEngineSettings() {
 
       {/* KV cache quantization */}
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="Precision of the K cache. Quantizing trades a little quality for a lot of memory — q8_0 is usually indistinguishable.">KV cache — K type</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="K 缓存的精度。量化以少量质量换取大量内存 — q8_0 通常几乎无差别。">KV cache — K type</span>
         <select value={tuning.cacheTypeK} onChange={(e) => patch({ cacheTypeK: e.target.value as KvType })} className={selectCls}>
           {KV_OPTIONS.map((o) => (
             <option key={o.id} value={o.id}>{o.label}</option>
@@ -217,7 +225,7 @@ export function BuiltinEngineSettings() {
         </select>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="Precision of the V cache. Quantized V requires flash attention.">KV cache — V type</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="V 缓存的精度。量化 V 需要 Flash 注意力。">KV cache — V type</span>
         <select value={tuning.cacheTypeV} onChange={(e) => patch({ cacheTypeV: e.target.value as KvType })} className={selectCls}>
           {KV_OPTIONS.map((o) => (
             <option key={o.id} value={o.id}>{o.label}</option>
@@ -233,9 +241,39 @@ export function BuiltinEngineSettings() {
         </Hinweis>
       )}
 
+      {/* 投机解码加速 */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="启用投机解码可提升长回复与代码生成的 tokens/s 速度，无需额外草稿模型即可选择 n-gram 或自动模式。">
+          投机解码加速
+        </span>
+        <div className="flex gap-1 p-0.5 rounded-lg bg-gray-100 dark:bg-white/5">
+          {SPECULATIVE_OPTIONS.map((opt) => {
+            const currentSpec = tuning.speculative ?? 'off'
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                title={opt.title}
+                onClick={() => patch({ speculative: opt.id })}
+                className={`px-2 py-1 rounded text-[0.65rem] transition-colors ${
+                  currentSpec === opt.id
+                    ? 'bg-gray-200 dark:bg-white/10 text-gray-900 dark:text-white'
+                    : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
+              >
+                {opt.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="text-[0.6rem] text-gray-500 leading-relaxed">
+        推荐：不确定时保持关闭；本地 Qwen4 / 代码续写推荐选择 n-gram（对应 --spec-type ngram-mod）。
+      </div>
+
       {/* Threads */}
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="CPU threads for generation. -1 = auto (llama.cpp picks).">CPU threads</span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="用于生成的 CPU 线程数。-1 = 自动（由 llama.cpp 决定）。">CPU 线程</span>
         <input
           type="number"
           value={tuning.threads}
@@ -266,14 +304,14 @@ export function BuiltinEngineSettings() {
       <label className="flex items-start gap-2 cursor-pointer">
         <input type="checkbox" checked={tuning.mlock} onChange={(e) => patch({ mlock: e.target.checked })} className="mt-0.5" />
         <div>
-          <div className="text-[0.65rem] text-gray-300">Lock model in RAM (mlock)</div>
-          <div className="text-[0.55rem] text-gray-500 leading-relaxed">Prevents the OS from swapping the model out. Needs enough free RAM for the whole model.</div>
+          <div className="text-[0.65rem] text-gray-300">将模型锁定在内存中（mlock）</div>
+          <div className="text-[0.55rem] text-gray-500 leading-relaxed">防止系统将模型换出。需要足够的可用内存来容纳整个模型。</div>
         </div>
       </label>
       <label className="flex items-start gap-2 cursor-pointer">
         <input type="checkbox" checked={tuning.noMmap} onChange={(e) => patch({ noMmap: e.target.checked })} className="mt-0.5" />
         <div>
-          <div className="text-[0.65rem] text-gray-300">Load fully into RAM (disable mmap)</div>
+          <div className="text-[0.65rem] text-gray-300">完整加载到内存（禁用 mmap）</div>
           <div className="text-[0.55rem] text-gray-500 leading-relaxed">
             Slower start, but can smooth out generation on slow disks / network drives.
             {isWindows() && ' On Windows LU already loads without mmap whenever layers go to the graphics card, so the model is not held in RAM a second time.'}
@@ -287,9 +325,9 @@ export function BuiltinEngineSettings() {
           <div className="text-[0.6rem] text-gray-500 leading-relaxed">
             {running
               ? dirty
-                ? 'Changes are not live yet — restart the engine to apply them.'
-                : 'Engine is running with the settings above.'
-              : 'No restart needed — the next engine start uses these settings.'}
+                ? '更改尚未生效 — 重启引擎以应用。'
+                : '引擎正以上述设置运行。'
+              : '无需重启 — 下次启动引擎时会使用这些设置。'}
           </div>
           <button
             onClick={apply}
@@ -297,7 +335,7 @@ export function BuiltinEngineSettings() {
             className="shrink-0 px-2.5 py-1 rounded-md text-[0.6rem] font-medium bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
           >
             {busy ? <Loader2 size={10} className="animate-spin" /> : applied ? <Check size={10} className="text-emerald-600 dark:text-emerald-400" /> : null}
-            {busy ? 'Restarting…' : 'Apply & Restart Engine'}
+            {busy ? '正在重启…' : '应用并重启引擎'}
           </button>
         </div>
         {error && (

@@ -36,7 +36,18 @@ import type { SettingsTab } from '../../lib/settings-reset'
  * vergeben).
  */
 export function sectionAnchorId(title: string): string {
-  return `set-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
+  const asciiSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  if (/^[\x20-\x7e]+$/.test(title) && asciiSlug.length > 0) {
+    return `set-${asciiSlug}`
+  }
+  // 含中文等非 ASCII 字符的标题追加确定性 FNV-1a 短哈希，避免多个纯中文标题退化为空白导致锚点碰撞
+  let hash = 2166136261
+  for (let i = 0; i < title.length; i++) {
+    hash ^= title.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  const suffix = (hash >>> 0).toString(36)
+  return asciiSlug ? `set-${asciiSlug}-${suffix}` : `set-${suffix}`
 }
 
 /**
@@ -79,52 +90,52 @@ export function sectionsFor(tab: SettingsTab, flags: SettingsSectionFlags): stri
   switch (tab) {
     case 'general':
       return [
-        'LU Cloud Account',
-        'Content policy',
-        'Cloud API Keys',
-        'Appearance',
-        'Generation',
-        flags.gpuPicker ? 'Hardware (GPU picker)' : 'Hardware',
-        'Import from other chatbots',
-        'Chat Backup',
-        ...(flags.chatTimeout ? ['Chat Reply Timeout'] : []),
-        ...(flags.mediaTimeouts ? ['Image / Video Generation Timeouts'] : []),
+        'LU 云端账户',
+        '内容政策',
+        '云端 API 密钥',
+        '外观',
+        '生成',
+        flags.gpuPicker ? '硬件（GPU 选择）' : '硬件',
+        '从其他聊天机器人导入',
+        '聊天备份',
+        ...(flags.chatTimeout ? ['聊天回复超时'] : []),
+        ...(flags.mediaTimeouts ? ['图像 / 视频生成超时'] : []),
         // 3.0.8 (A2): local only, the same condition as the reply timeout.
-        ...(flags.chatTimeout ? ['Pictures and Video from the Chat'] : []),
-        'Privacy',
-        'Onboarding',
-        'Updates',
-        'Troubleshoot',
+        ...(flags.chatTimeout ? ['来自聊天的图片和视频'] : []),
+        '隐私',
+        '新手引导',
+        '更新',
+        '排查问题',
       ]
     case 'backends':
       return [
-        'Providers',
-        'Unused models',
-        'Storage',
-        'CivitAI API key',
-        'Hugging Face token',
-        ...(flags.builtinExpert ? ['LU Engine (expert)'] : []),
-        ...(flags.comfyui ? ['ComfyUI (Image & Video)', 'ComfyUI node packs'] : ['Local Media (Apple MLX)']),
+        '服务商',
+        '未使用的模型',
+        '存储',
+        'CivitAI API 密钥',
+        'Hugging Face 令牌',
+        ...(flags.builtinExpert ? ['LU 引擎（专家）'] : []),
+        ...(flags.comfyui ? ['ComfyUI（图像与视频）', 'ComfyUI 节点包'] : ['本地媒体（Apple MLX）']),
       ]
     case 'agent':
       return [
-        'Personas',
-        'Memory',
-        ...(flags.agentMode ? ['Agent Permissions'] : []),
+        '人设',
+        '记忆',
+        ...(flags.agentMode ? ['代理权限'] : []),
         // C60 (3.1.0): what the agent changed in LU itself, with Undo.
-        ...(flags.agentMode ? ['Changes by the agent'] : []),
+        ...(flags.agentMode ? ['代理的改动'] : []),
         // Watchers: the notification when one ran (desktop app only).
-        ...(flags.agentMode && flags.watchers ? ['Watchers'] : []),
+        ...(flags.agentMode && flags.watchers ? ['监视器'] : []),
         // Die Kappen fuer delegierte Agenten. Sie standen bis zum
         // 03.09.2026 unter General → Generation, zwischen Temperatur und
         // Auto-Compact; eine Persona suchte sie beim Agenten und fand sie
         // dort nicht. Ein delegierter Lauf hat keinen Zuschauer — das ist
         // ein anderer Gegenstand als die Werte des Zugs, vor dem man sitzt.
-        ...(flags.agentMode ? ['Sub-agents', 'Skills', 'Allowed commands'] : []),
-        ...(flags.agentWorkflows ? ['Agent Workflows'] : []),
-        ...(flags.agentMode ? ['MCP Servers', 'Coding Agent', 'Search Provider'] : []),
+        ...(flags.agentMode ? ['子代理', '技能', '允许的命令'] : []),
+        ...(flags.agentWorkflows ? ['代理工作流'] : []),
+        ...(flags.agentMode ? ['MCP 服务器', '编程智能体', '搜索服务商'] : []),
       ]
     case 'voice-remote':
-      return ['Speech', 'Remote Access', 'Local API']
+      return ['语音', '远程访问', '本地 API']
   }
 }

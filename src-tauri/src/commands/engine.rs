@@ -117,6 +117,9 @@ pub struct EngineTuning {
     /// Disable mmap (`--load-mode none`): slower load, fewer pageouts. On Windows
     /// a start with layers on the card has it off anyway (`mmap_off`).
     pub no_mmap: bool,
+    /// 投机解码加速白名单："off"（默认，不传参数）、"auto"（--spec-default）、
+    /// "mtp"（--spec-type draft-mtp）、"ngram"（--spec-type ngram-mod）。
+    pub speculative: String,
     /// The person chose `ctx` (Settings or the chat's context menu, GH #129
     /// `ctxChosen`). A chosen context is never changed by the VRAM plan; the
     /// default one may be raised while everything fits (vram_plan.rs).
@@ -151,6 +154,7 @@ impl Default for EngineTuning {
             gpu_layers: -1,
             mlock: false,
             no_mmap: false,
+            speculative: "off".into(),
             ctx_chosen: false,
             plan_cpu_moe: 0,
             plan_cpu_ffn: 0,
@@ -991,6 +995,20 @@ pub(crate) fn server_args(
     if let Some(mode) = load_mode(tuning.mlock, no_mmap) {
         args.push("--load-mode".into());
         args.push(mode.into());
+    }
+    match tuning.speculative.as_str() {
+        "auto" => {
+            args.push("--spec-default".into());
+        }
+        "mtp" => {
+            args.push("--spec-type".into());
+            args.push("draft-mtp".into());
+        }
+        "ngram" => {
+            args.push("--spec-type".into());
+            args.push("ngram-mod".into());
+        }
+        _ => {}
     }
     // 3.0.8 (A25): what the VRAM plan decided beyond the layer count. The
     // experts of the first layers of an MoE model stay on the processor
@@ -8672,6 +8690,26 @@ program_source:1571:27: note: subexpression not valid in a constant expression
                 "-lv", "4",
             ]
         );
+    }
+
+    #[test]
+    fn speculative_decoding_modes_are_whitelisted() {
+        let off = build_server_args("/m.gguf", &EngineTuning { speculative: "off".into(), ..Default::default() }, 8127, None, None, None);
+        assert!(!off.iter().any(|a| a.starts_with("--spec")));
+
+        let invalid = build_server_args("/m.gguf", &EngineTuning { speculative: "'; evil".into(), ..Default::default() }, 8127, None, None, None);
+        assert!(!invalid.iter().any(|a| a.starts_with("--spec")));
+
+        let auto = build_server_args("/m.gguf", &EngineTuning { speculative: "auto".into(), ..Default::default() }, 8127, None, None, None);
+        assert!(auto.iter().any(|a| a == "--spec-default"));
+
+        let mtp = build_server_args("/m.gguf", &EngineTuning { speculative: "mtp".into(), ..Default::default() }, 8127, None, None, None);
+        let mtp_idx = mtp.iter().position(|a| a == "--spec-type").unwrap();
+        assert_eq!(mtp[mtp_idx + 1], "draft-mtp");
+
+        let ngram = build_server_args("/m.gguf", &EngineTuning { speculative: "ngram".into(), ..Default::default() }, 8127, None, None, None);
+        let ng_idx = ngram.iter().position(|a| a == "--spec-type").unwrap();
+        assert_eq!(ngram[ng_idx + 1], "ngram-mod");
     }
 
     #[test]
