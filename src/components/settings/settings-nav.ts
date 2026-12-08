@@ -98,6 +98,7 @@ export function sectionsFor(tab: SettingsTab, flags: SettingsSectionFlags): stri
         flags.gpuPicker ? '硬件（GPU 选择）' : '硬件',
         '从其他聊天机器人导入',
         '聊天备份',
+        '快捷浮窗与划词助手',
         ...(flags.chatTimeout ? ['聊天回复超时'] : []),
         ...(flags.mediaTimeouts ? ['图像 / 视频生成超时'] : []),
         // 3.0.8 (A2): local only, the same condition as the reply timeout.

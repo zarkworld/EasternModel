@@ -8,6 +8,7 @@ import { deleteMcpAuth, hasMcpAuth, loadMcpAuth, parseHeaderLines, saveMcpAuth }
 import { joinArgs, parseArgs } from '../../lib/mcp-args'
 import { HINWEIS_TEXT } from '../../lib/hinweis'
 import { forgetMcpSandboxExempt, mcpRoute, setMcpSandboxExempt, staleRouteNote, type McpRouteInfo } from '../../api/mcp/stdio-sandbox'
+import { MCPMarketPanel } from './MCPMarketPanel'
 // Beide Clients werden unten bewusst dynamisch geladen, damit der Tauri-Import
 // im Dev-Modus nicht mitkommt. `ServerClient` ist die Flaeche, die das Panel
 // von beiden braucht; die Klassen erfuellen sie strukturell, das prueft tsc
@@ -356,6 +357,8 @@ export function MCPServerSettings() {
       <p className="text-[0.6rem] text-gray-500">
         Connect external MCP servers to extend Agent capabilities with community tools.
       </p>
+
+      <MCPMarketPanel />
 
       {/* Server List */}
       {servers.map((server) => {

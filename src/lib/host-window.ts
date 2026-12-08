@@ -17,11 +17,14 @@
  */
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 
-export type HostWindow = 'main' | 'onboarding' | 'browser'
+export type HostWindow = 'main' | 'onboarding' | 'quick-ask' | 'browser'
 
 /** Das Label des Onboarding-Fensters — dasselbe Literal wie `ONBOARDING` in
  *  `onboarding_window.rs`; ein Rust-Test hält beide gleich. */
 export const ONBOARDING_WINDOW_LABEL = 'onboarding'
+
+/** 全局快捷提问与划词浮窗标签（对应 `commands/quick_assist.rs` 中的 `QUICK_ASK_LABEL`）。 */
+export const QUICK_ASK_WINDOW_LABEL = 'quick-ask'
 
 /** Das Ereignis, mit dem Rust dem wartenden Hauptfenster sagt, dass der
  *  Marker geschrieben ist — `DONE_EVENT` drüben. */
@@ -35,7 +38,9 @@ export const ONBOARDING_DONE_EVENT = 'onboarding:done'
  */
 export function hostWindowFrom(label: string | null): HostWindow {
   if (label === null) return 'browser'
-  return label === ONBOARDING_WINDOW_LABEL ? 'onboarding' : 'main'
+  if (label === ONBOARDING_WINDOW_LABEL) return 'onboarding'
+  if (label === QUICK_ASK_WINDOW_LABEL) return 'quick-ask'
+  return 'main'
 }
 
 function currentLabel(): string | null {

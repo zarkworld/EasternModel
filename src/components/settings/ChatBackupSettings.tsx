@@ -4,6 +4,7 @@ import { useChatStore } from '../../stores/chatStore'
 import { exportAllConversations, parseImportedChats, missingImagesNote } from '../../lib/chat-export'
 import { backendCall, isTauri } from '../../api/backend'
 import { countRestorableChats, restoreChatsFromBackup, clearChatBackup, revealChatBackup } from '../../lib/chat-rescue'
+import { WebDavSyncPanel } from './WebDavSyncPanel'
 
 /**
  * Chat Backup (a user 2026-06-28) — export ALL conversations to one JSON file
@@ -99,6 +100,7 @@ export function ChatBackupSettings() {
       </div>
       {msg && <div className="text-[0.6rem] text-gray-500 dark:text-gray-400">{msg}</div>}
       {isTauri() && <RestoreFromBackup />}
+      <WebDavSyncPanel />
     </div>
   )
 }

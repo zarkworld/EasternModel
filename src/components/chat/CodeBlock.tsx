@@ -8,11 +8,13 @@ import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-light'
 import oneDark from 'react-syntax-highlighter/dist/esm/styles/prism/one-dark'
 import a11yOneLight from 'react-syntax-highlighter/dist/esm/styles/prism/a11y-one-light'
 import { useSettingsStore } from '../../stores/settingsStore'
+import { isMermaidLanguage } from '../../lib/markdown-mermaid'
 import { Copy, Check, ChevronDown, Play } from 'lucide-react'
 
 // Loaded on the first Preview click only: most chats never open one.
 const HtmlPreviewPanel = lazy(() => import('./HtmlPreviewPanel').then((m) => ({ default: m.HtmlPreviewPanel })))
 const HtmlPreviewModal = lazy(() => import('./HtmlPreviewModal').then((m) => ({ default: m.HtmlPreviewModal })))
+const MermaidBlock = lazy(() => import('./MermaidBlock').then((m) => ({ default: m.MermaidBlock })))
 
 // ── Grammars ───────────────────────────────────────────────────────────────
 //
@@ -208,6 +210,20 @@ export function CodeBlock({ code, language }: Props) {
   // state, never stored, so reopening a chat shows code and runs nothing.
   const canPreview = isHtmlSnippet(code, language)
   const [preview, setPreview] = useState<'off' | 'inline' | 'large'>('off')
+
+  if (isMermaidLanguage(language)) {
+    return (
+      <Suspense
+        fallback={
+          <pre className="rounded-lg p-3 my-1.5 bg-gray-50 dark:bg-black/30 border border-gray-200 dark:border-white/5 text-xs font-mono text-gray-600 dark:text-gray-300 overflow-x-auto">
+            {code}
+          </pre>
+        }
+      >
+        <MermaidBlock code={code} />
+      </Suspense>
+    )
+  }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code)

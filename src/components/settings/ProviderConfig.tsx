@@ -32,6 +32,7 @@ import { parkApiKeyForBackend, restoreParkedApiKeyForBackend } from '../../lib/p
 import { isBuiltinEngineMissing } from '../../lib/builtin-engine-presence'
 import { providerBadgeClass } from '../../lib/provider-badge'
 import { engineNoticeDismissed as engineNoticeDismissedThisSession, dismissEngineNoticeForSession, resetEngineNoticeDismissal } from '../../lib/engine-notice-session'
+import { MagnitudeEngineCard } from './MagnitudeEngineCard'
 
 const isTauri = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__
 
@@ -1022,6 +1023,9 @@ export function ProviderSettings() {
           </div>
         )}
       </div>
+
+      {/* Magnitude 独立推理引擎状态与一键接入卡片 */}
+      <MagnitudeEngineCard />
 
       {/* Cloud privacy warning popup */}
       <Modal open={showCloudWarning} onClose={() => { setShowCloudWarning(false); setPendingPreset(null) }} title="启用云端提供商">

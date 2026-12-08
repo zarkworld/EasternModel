@@ -556,6 +556,22 @@ export interface Settings {
    * subfolders with it. Unset is none.
    */
   galleryRestoreSkip?: string[]
+  /** 全局快捷提问浮窗开关（桌面端）。 */
+  quickAskEnabled?: boolean
+  /** 全局快捷提问浮窗快捷键（如 Alt+Space）。 */
+  quickAskShortcut?: string
+  /** 系统级划词助手开关（桌面端）。 */
+  selectionAssistEnabled?: boolean
+  /** 系统级划词助手快捷键（如 Alt+Q）。 */
+  selectionAssistShortcut?: string
+  /** 划词助手应用黑名单（进程名，逗号分隔）。 */
+  selectionBlockedApps?: string
+  /** WebDAV 云同步服务端地址。 */
+  webdavUrl?: string
+  /** WebDAV 云同步账号（密码与端到端加密口令仅存系统密钥库）。 */
+  webdavUsername?: string
+  /** WebDAV 远端备份目录名。 */
+  webdavRemotePath?: string
 }
 
 export interface Persona {

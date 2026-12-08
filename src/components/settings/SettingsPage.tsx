@@ -49,6 +49,7 @@ import { useAgentModeStore } from '../../stores/agentModeStore'
 import { DEFAULT_SETTINGS, FEATURE_FLAGS } from '../../lib/constants'
 import { MemorySettings } from './MemorySettings'
 import { ChatBackupSettings } from './ChatBackupSettings'
+import { QuickAssistSettings } from './QuickAssistSettings'
 import { ImportScanSkeleton } from '../layout/ViewSkeletons'
 import { LocalApiSettings } from './LocalApiSettings'
 import { RemoteAccessSettings } from './RemoteAccessSettings'
@@ -2332,6 +2333,10 @@ export function SettingsPage() {
 
           <Section title="聊天备份">
             <ChatBackupSettings />
+          </Section>
+
+          <Section title="快捷浮窗与划词助手">
+            <QuickAssistSettings />
           </Section>
 
           {/* Issue 177: the wait for the first byte of a local chat answer. */}

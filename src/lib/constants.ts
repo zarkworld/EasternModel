@@ -185,6 +185,15 @@ export const DEFAULT_SETTINGS: Settings = {
   preferredImageModel: '',
   preferredVideoT2VModel: '',
   preferredVideoI2VModel: '',
+  // v3.1.9: 全局快捷浮窗、系统划词助手与 WebDAV 加密云同步（默认关闭，纯增量键兼容降级）。
+  quickAskEnabled: false,
+  quickAskShortcut: 'Alt+Space',
+  selectionAssistEnabled: false,
+  selectionAssistShortcut: 'Alt+Q',
+  selectionBlockedApps: '',
+  webdavUrl: '',
+  webdavUsername: '',
+  webdavRemotePath: 'EasternModel',
 }
 
 /** Caveman mode system prompt prefixes — credit: github.com/JuliusBrussee/caveman (MIT) */

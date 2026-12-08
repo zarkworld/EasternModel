@@ -26,6 +26,8 @@ export const SETTINGS_TAB_RESET_KEYS: Record<SettingsTab, (keyof Settings)[]> = 
     'autoCompact', 'autoCompactThreshold', 'attachmentTokenLimit',
     'gpuVendor', 'gpuIndices',
     'imageGenTimeoutMinutes', 'videoGenTimeoutMinutes', 'chatFirstReplyTimeoutSeconds',
+    'quickAskEnabled', 'quickAskShortcut', 'selectionAssistEnabled', 'selectionAssistShortcut', 'selectionBlockedApps',
+    'webdavUrl', 'webdavUsername', 'webdavRemotePath',
   ],
   backends: ['apiEndpoint', 'hfDownloadPathOverride', 'hfMirrorEnabled', 'downloadLimitMBps', 'exclusiveVramMode', 'builtinEngine', 'engineIdleUnloadMinutes'],
   agent: [

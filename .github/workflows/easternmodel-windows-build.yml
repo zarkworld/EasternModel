@@ -49,6 +49,7 @@ jobs:
           src/components/settings/__tests__/settings-search.test.tsx
           src/components/settings/__tests__/settings-rail-und-rang.test.ts
           src/lib/__tests__/easternmodel-customizations.test.ts
+          src/lib/__tests__/v319-features.test.ts
           src/lib/__tests__/every-tab-field-is-reset.test.ts
           src/lib/__tests__/kein-gelb-in-der-oberflaeche.test.ts
           src/api/__tests__/csp-direct-hosts.test.ts
@@ -115,7 +116,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Rust unit tests (identity, engine args, download mirror)
+      - name: Rust unit tests (identity, engine args, download mirror, v3.1.9 modules)
         working-directory: src-tauri
         shell: bash
         run: |
@@ -123,6 +124,10 @@ jobs:
           cargo test --lib app_identity::tests
           cargo test --lib commands::engine::tests::speculative
           cargo test --lib commands::download::chat_download_tests
+          cargo test --lib commands::local_api_anthropic::tests
+          cargo test --lib commands::install::magnitude::tests
+          cargo test --lib commands::quick_assist::tests
+          cargo test --lib commands::webdav::tests
 
       - name: Build Windows NSIS installer
         run: npx tauri build --bundles nsis

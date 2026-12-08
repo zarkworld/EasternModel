@@ -802,6 +802,23 @@ pub fn run() {
             #[cfg(desktop)]
             commands::install::lmstudio_unload_model,
             #[cfg(desktop)]
+            commands::install::magnitude_server_status,
+            #[cfg(desktop)]
+            commands::install::start_magnitude_server,
+            // 全局快捷浮窗与系统级划词助手
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_configure,
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_open,
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_hide,
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_handoff_to_main,
+            // WebDAV 端到端加密云同步
+            commands::webdav::webdav_test,
+            commands::webdav::webdav_push,
+            commands::webdav::webdav_pull,
+            #[cfg(desktop)]
             commands::install::install_python,
             #[cfg(desktop)]
             commands::install::install_python_status,

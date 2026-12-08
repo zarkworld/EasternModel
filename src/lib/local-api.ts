@@ -27,6 +27,7 @@ export const BELEGTE_PORTS: Record<number, string> = {
   5273: 'the Vite dev server LU runs in development',
   8127: 'the LU Engine (llama-server)',
   8188: 'ComfyUI',
+  10100: 'Magnitude',
   11434: 'Ollama',
   11435: 'the Remote Access server for your phone',
 }
@@ -62,6 +63,32 @@ export function pruefePort(port: number): PortUrteil {
 export function localApiBaseUrl(port: number, lan: boolean, lanHost?: string): string {
   if (!lan) return `http://127.0.0.1:${port}/v1`
   return `http://${lanHost && lanHost.trim() ? lanHost.trim() : '<this-machine-IP>'}:${port}/v1`
+}
+
+/** Anthropic Messages API 根地址（不含 /v1，因为 Claude Code 和 Anthropic SDK 会自动追加 /v1/messages）。 */
+export function anthropicBaseUrl(port: number, lan: boolean, lanHost?: string): string {
+  return localApiBaseUrl(port, lan, lanHost).replace(/\/v1$/, '')
+}
+
+/** 生成可直接粘贴运行的 Claude Code 本地接入命令（支持 PowerShell 与 Bash）。 */
+export function claudeCodeEnvSnippet(
+  anthropicBase: string,
+  token: string,
+  model: string,
+  shell: 'pwsh' | 'bash' = 'pwsh',
+): string {
+  if (shell === 'bash') {
+    return [
+      `export ANTHROPIC_BASE_URL="${anthropicBase}"`,
+      `export ANTHROPIC_AUTH_TOKEN="${token}"`,
+      `claude --model "${model}"`,
+    ].join('\n')
+  }
+  return [
+    `$env:ANTHROPIC_BASE_URL="${anthropicBase}"`,
+    `$env:ANTHROPIC_AUTH_TOKEN="${token}"`,
+    `claude --model "${model}"`,
+  ].join('\n')
 }
 
 /**
@@ -125,8 +152,16 @@ export function clientAnleitung(base: string): AnleitungsAbschnitt[] {
       titel: 'Any other OpenAI-compatible app',
       schritte: [
         'Set the Base URL and the API Key from above. The key is required, also on this machine.',
-        'Model: an id from GET /v1/models, for example lu/<model name>.',
+        'Model: an id from GET /v1/models, for example lu/<model name>, ollama/<name>, lmstudio/<name> or magnitude/<name>.',
         'An LU Engine model that is not loaded is loaded by the first request, so the first answer takes longer.',
+      ],
+    },
+    {
+      titel: 'Claude Code / Anthropic Messages API',
+      schritte: [
+        `ANTHROPIC_BASE_URL: ${base.replace(/\/v1$/, '')} (supports POST /v1/messages and /v1/messages/count_tokens).`,
+        'ANTHROPIC_AUTH_TOKEN: paste the API key from above.',
+        'Run claude --model lu/<model> (or ollama/..., lmstudio/..., magnitude/...) to use local models directly.',
       ],
     },
   ]

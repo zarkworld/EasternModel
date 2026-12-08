@@ -1,6 +1,6 @@
 {
   "name": "locally-uncensored",
-  "version": "3.1.8",
+  "version": "3.1.9",
   "private": false,
   "description": "The all-in-one local AI studio for your desktop: chat, images, video and a coding agent in one app.",
   "license": "AGPL-3.0-only",
@@ -57,6 +57,7 @@
     "katex": "^0.17.0",
     "lucide-react": "^1.0.1",
     "mammoth": "^1.12.0",
+    "mermaid": "12.4.1",
     "pdfjs-dist": "^6.3.289",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

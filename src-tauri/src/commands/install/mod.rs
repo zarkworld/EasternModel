@@ -71,6 +71,7 @@ mod env_check;
 mod ollama;
 mod lmstudio;
 mod lmstudio_install;
+mod magnitude;
 mod python;
 mod voice;
 pub(crate) mod piper_env;
@@ -91,6 +92,7 @@ pub(crate) use self::{
     ollama::*,
     lmstudio::*,
     lmstudio_install::*,
+    magnitude::*,
     python::*,
     voice::*,
     custom_nodes::*,
@@ -123,6 +125,7 @@ mod tests {
         ("lmstudio.rs", include_str!("lmstudio.rs")),
         ("lu_node_packs.rs", include_str!("lu_node_packs.rs")),
         ("lmstudio_install.rs", include_str!("lmstudio_install.rs")),
+        ("magnitude.rs", include_str!("magnitude.rs")),
         ("ollama.rs", include_str!("ollama.rs")),
         ("pip.rs", include_str!("pip.rs")),
         ("pip_scratch.rs", include_str!("pip_scratch.rs")),

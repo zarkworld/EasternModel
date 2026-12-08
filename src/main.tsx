@@ -80,6 +80,11 @@ async function treeForThisWindow(): Promise<ReactNode> {
     return <OnboardingWindow />
   }
 
+  if (hostWindow === 'quick-ask') {
+    const { QuickAskWindow } = await import('./components/quick-assist/QuickAskWindow')
+    return <QuickAskWindow />
+  }
+
   // Das Hauptfenster wartet, solange das Onboarding drüben läuft — und zwar
   // VOR dem ersten Store-Import, damit es nachher frisch aus localStorage
   // liest, was der Assistent geschrieben hat. Ohne Onboarding-Fenster löst

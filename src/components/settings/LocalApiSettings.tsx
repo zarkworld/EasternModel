@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Copy, Check, KeyRound, Eye, EyeOff, Globe, ChevronDown, ChevronRight } from 'lucide-react'
 import { useLocalApiStore } from '../../stores/localApiStore'
 import {
-  localApiBaseUrl, curlBeispiel, clientFelder, reichweiteText, kannStarten, pruefePort,
+  localApiBaseUrl, anthropicBaseUrl, claudeCodeEnvSnippet, curlBeispiel, clientFelder, reichweiteText, kannStarten, pruefePort,
   corsText, nutzungZeilen, ohneZahlenText, clientAnleitung, type LocalApiNutzung,
 } from '../../lib/local-api'
 import { backendCall } from '../../api/backend'
@@ -28,6 +28,7 @@ export function LocalApiSettings() {
   const { port, lan, token, corsOrigins, mitLuStarten, laeuft, fehler, setPort, setLan, setCors, setMitLuStarten, neuesToken, starten, stoppen, auffrischen } = useLocalApiStore()
   const [zeigeToken, setZeigeToken] = useState(false)
   const [kopiert, setKopiert] = useState<string | null>(null)
+  const [claudeShell, setClaudeShell] = useState<'pwsh' | 'bash'>('pwsh')
   const [anleitungOffen, setAnleitungOffen] = useState(false)
   // Der Rohtext bleibt lokal: gespeichert wird nur, was die Pruefung
   // uebersteht. Sonst stuende in der Datei eine Freigabe, die nie greift.
@@ -56,6 +57,7 @@ export function LocalApiSettings() {
   }, [laeuft])
 
   const base = localApiBaseUrl(port, lan)
+  const anthBase = anthropicBaseUrl(port, lan)
   const startbar = kannStarten(token, port)
   const portUrteil = pruefePort(port)
 
@@ -70,10 +72,9 @@ export function LocalApiSettings() {
   return (
     <div className="space-y-3">
       <p className="t-micro text-gray-600">
-        One OpenAI-compatible address for every model on this machine: LU Engine, Ollama
-        and LM Studio under a single URL. Anything that can talk to OpenAI can talk to your
-        local models through it. It always needs the API key LU generates below, also on
-        this machine.
+        One unified OpenAI and Anthropic (/v1/messages) address for every local model on this machine: LU Engine, Ollama,
+        LM Studio and Magnitude under a single URL. Works with Claude Code, Cline, SillyTavern and any OpenAI or Anthropic
+        SDK client. It always needs the API key LU generates below, also on this machine.
       </p>
 
       <div className="flex items-center justify-between">
@@ -212,12 +213,54 @@ export function LocalApiSettings() {
               </button>
             </div>
           ))}
-          <button
-            onClick={() => kopiere('curl', curlBeispiel(base, token, 'ollama/smollm2:135m'))}
-            className="t-micro text-blue-400 hover:text-blue-300"
-          >
-            {kopiert === 'curl' ? 'Copied' : 'Copy an example call (curl)'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => kopiere('curl', curlBeispiel(base, token, 'ollama/smollm2:135m'))}
+              className="t-micro text-blue-400 hover:text-blue-300"
+            >
+              {kopiert === 'curl' ? 'Copied' : 'Copy an example call (curl)'}
+            </button>
+          </div>
+
+          <div className="mt-2 p-2.5 rounded border border-gray-200 dark:border-white/10 bg-black/5 dark:bg-black/25 space-y-2" data-testid="local-api-claude-code">
+            <div className="flex items-center justify-between gap-2">
+              <span className="t-micro font-medium text-gray-700 dark:text-gray-300">
+                Claude Code / Anthropic (/v1/messages)
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setClaudeShell('pwsh')}
+                  className={`px-1.5 py-0.5 rounded t-micro ${claudeShell === 'pwsh' ? 'bg-blue-600 text-white' : 'bg-white/5 text-gray-500 hover:text-gray-300'}`}
+                >
+                  PowerShell
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClaudeShell('bash')}
+                  className={`px-1.5 py-0.5 rounded t-micro ${claudeShell === 'bash' ? 'bg-blue-600 text-white' : 'bg-white/5 text-gray-500 hover:text-gray-300'}`}
+                >
+                  Bash
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-24 shrink-0 t-micro text-gray-500">Anthropic URL</span>
+              <code className="flex-1 truncate bg-black/30 border border-white/10 rounded px-2 py-1 t-mono">
+                {anthBase}
+              </code>
+              <button onClick={() => kopiere('anth-url', anthBase)} className="p-1 text-gray-500 hover:text-gray-300" title="复制">
+                {kopiert === 'anth-url' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => kopiere('claude-cmd', claudeCodeEnvSnippet(anthBase, token, 'lu/<model>', claudeShell))}
+              className="t-micro text-blue-400 hover:text-blue-300"
+            >
+              {kopiert === 'claude-cmd' ? '已复制 Claude Code 接入命令' : `一键复制 Claude Code 启动命令 (${claudeShell === 'pwsh' ? 'PowerShell' : 'Bash'})`}
+            </button>
+          </div>
         </div>
       )}
 
