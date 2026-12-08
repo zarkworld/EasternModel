@@ -499,9 +499,9 @@ async fn handle_incoming_message(
                 let overflow = entry.len() - max_items;
                 entry.drain(0..overflow);
             }
+            let active_model = guard.active_model.clone();
             guard.push_log(format!(
-                "{platform_label} 已回复会话 {session_key}（模型 {}）",
-                guard.active_model
+                "{platform_label} 已回复会话 {session_key}（模型 {active_model}）"
             ));
             reply
         }
@@ -1364,10 +1364,11 @@ pub async fn im_bridge_start(config: ImBridgeConfig) -> Result<ImBridgeStatus, S
     let shared = Arc::new(Mutex::new(BridgeShared::new(config.clone())));
     {
         let mut guard = shared.lock().await;
+        let active_model = guard.active_model.clone();
         guard.push_log(format!(
             "IM 桥接服务已启动（后端 {}，模型 {}）",
             normalize_openai_chat_url(&config.backend_base_url),
-            guard.active_model
+            active_model
         ));
     }
 
