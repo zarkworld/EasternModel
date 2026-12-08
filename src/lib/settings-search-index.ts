@@ -235,13 +235,13 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
   },
   {
     id: 'general-quick-assist',
-    label: '快捷浮窗与系统级划词助手',
+    label: '快捷浮窗、划词助手与框选截屏识图',
     tab: 'general',
     tabLabel: '通用',
     sectionTitle: '快捷浮窗与划词助手',
-    description: '配置全局快捷键唤起置顶提问浮窗、系统划词翻译解释总结及应用黑名单',
+    description: '配置全局快捷键唤起置顶提问浮窗、系统划词翻译、框选截屏识图（OCR/公式/报错解释）及应用黑名单',
     highlightText: '启用全局快捷提问浮窗',
-    keywords: ['quick ask', 'selection', 'shortcut', 'hotkey', 'popup', 'floating', '快捷浮窗', '全局快捷键', '划词助手', '划词翻译', '黑名单'],
+    keywords: ['quick ask', 'selection', 'screenshot', 'ocr', 'vision', 'shortcut', 'hotkey', 'popup', 'floating', '快捷浮窗', '全局快捷键', '划词助手', '划词翻译', '截屏识图', '框选截屏', '黑名单'],
   },
   {
     id: 'general-chat-timeout',
@@ -587,6 +587,15 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     requires: 'agentMode',
   },
   {
+    id: 'agent-knowledge-base',
+    label: '跨对话知识库 2.0（BM25 / 向量混合检索与 Reranker 精排）',
+    tab: 'agent',
+    tabLabel: '智能体',
+    sectionTitle: '知识库',
+    description: '创建持久知识库、绑定本地目录增量同步、配置双语 BM25/向量 RRF 混合检索与 SiliconFlow/Cohere/Jina/TEI Reranker 精排',
+    keywords: ['knowledge base', 'kb', 'rag', 'bm25', 'rrf', 'rerank', 'reranker', 'siliconflow', 'cohere', 'jina', 'tei', '知识库', '混合检索', '精排', '本地目录同步'],
+  },
+  {
     id: 'agent-codex',
     label: '编程智能体（Codex / Architect / RepoMap）',
     tab: 'agent',
@@ -638,13 +647,22 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
   },
   {
     id: 'local-api-anthropic',
-    label: 'Claude Code / Anthropic (/v1/messages) 本地接入',
+    label: 'Claude Code / Codex / OpenCode 与 /v1/responses 本地接入',
     tab: 'voice-remote',
     tabLabel: '语音与远程',
     sectionTitle: '本地 API',
-    description: '复制 ANTHROPIC_BASE_URL 与启动命令，让 Claude Code 直连本地内置引擎、Ollama 或 Magnitude',
+    description: '兼容 OpenAI /v1/responses 与 Anthropic /v1/messages，并支持一键检测与拉起 Claude Code、Codex CLI、OpenCode',
     highlightText: 'Claude Code',
-    keywords: ['claude code', 'anthropic', 'v1/messages', 'count_tokens', 'anthropic_base_url', 'cline', 'roo code', '编程接入'],
+    keywords: ['claude code', 'codex', 'opencode', 'anthropic', 'responses', 'v1/responses', 'v1/messages', 'count_tokens', 'anthropic_base_url', 'cline', 'roo code', 'cli', '一键拉起', '编程接入'],
+  },
+  {
+    id: 'im-remote-bridge',
+    label: 'IM 远程桥接（Telegram / 飞书 / Discord 零公网接入）',
+    tab: 'voice-remote',
+    tabLabel: '语音与远程',
+    sectionTitle: 'IM 远程桥接',
+    description: '免公网 IP 通过出站长轮询将本地大模型桥接到 Telegram、飞书或 Discord，支持用户白名单与远程 /model 切换',
+    keywords: ['im', 'bridge', 'telegram', 'feishu', 'lark', 'discord', 'bot', 'webhook', '机器人', '飞书', '远程桥接', '零公网'],
   },
 ]
 

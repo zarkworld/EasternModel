@@ -32,6 +32,8 @@ import { explicitSearchQuery } from "../lib/explicit-search"
 import { isSearchStopped, waitForSlotOrStop } from "../lib/slot-wait"
 import { sourcesFromChunks } from "../lib/rag-sources"
 import { buildRagSuffix, RETRIEVAL_FAILED_MESSAGE } from "../lib/rag-prompt"
+import { buildKnowledgeBaseSuffix } from "../lib/kb-hybrid-search"
+import { useKnowledgeBaseStore } from "../stores/knowledgeBaseStore"
 import { buildTurnContext, withTurnContext } from "../lib/turn-context"
 import { getChatWindowTokens, capMessageCount, compactMessages, compactMessagesWithCount, estimateMessageTokens, shortenLongTurns, COMPACT_TRIGGER_RATIO } from "../lib/context-compaction"
 import { contextOverflowOf, shrunkSendWindow } from "./codex/context-overflow"
@@ -1434,6 +1436,29 @@ export function useChat() {
           ragState.setRetrievalError(phoneReason ? `${RETRIEVAL_FAILED_PREFIX}${phoneReason}` : RETRIEVAL_FAILED_MESSAGE)
         }
       }
+    }
+
+    // 跨对话知识库 2.0 混合检索（BM25 + 向量 RRF + 可选 Reranker）
+    try {
+      const kbHits = await useKnowledgeBaseStore.getState().searchMountedBases(convId, content, 6)
+      if (kbHits.length > 0) {
+        const kbSuffix = buildKnowledgeBaseSuffix(kbHits)
+        ragSuffix = ragSuffix ? `${ragSuffix}${kbSuffix}` : kbSuffix
+        const kbSources = kbHits.map((h) => ({
+          documentName: `[${h.chunk.kbName}] ${h.chunk.docName}`,
+          chunkIndex: h.chunk.index,
+          preview: h.chunk.content.replace(/\s+/g, ' ').trim().slice(0, 200),
+        }))
+        const convCur = useChatStore.getState().conversations.find((c) => c.id === convId)
+        const existingSources = convCur?.messages.find((m) => m.id === assistantMessage.id)?.sources ?? []
+        useChatStore.getState().updateMessageSources(
+          convId,
+          assistantMessage.id,
+          [...existingSources, ...kbSources],
+        )
+      }
+    } catch (err) {
+      log.warn('Knowledge Base 2.0 retrieval failed, continuing without KB context', { err: String(err) })
     }
 
     // The model's context window, resolved once: the memory budget below reads

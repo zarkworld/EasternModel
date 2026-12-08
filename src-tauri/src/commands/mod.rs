@@ -66,6 +66,12 @@ pub mod self_migrate_cmd;
 pub mod local_api;
 pub mod local_api_anthropic;
 pub mod local_api_engine;
+pub mod local_api_responses;
+pub mod knowledge_base;
+#[cfg(desktop)]
+pub mod cli_launcher;
+#[cfg(desktop)]
+pub mod im_bridge;
 pub mod logging;
 pub mod media_cmds;
 // Create, 3D: open a model in Blender or have Blender make a .blend or FBX.

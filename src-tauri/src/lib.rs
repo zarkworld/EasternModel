@@ -805,7 +805,7 @@ pub fn run() {
             commands::install::magnitude_server_status,
             #[cfg(desktop)]
             commands::install::start_magnitude_server,
-            // 全局快捷浮窗与系统级划词助手
+            // 全局快捷浮窗、系统划词与框选截屏识图助手
             #[cfg(desktop)]
             commands::quick_assist::quick_assist_configure,
             #[cfg(desktop)]
@@ -814,6 +814,27 @@ pub fn run() {
             commands::quick_assist::quick_assist_hide,
             #[cfg(desktop)]
             commands::quick_assist::quick_assist_handoff_to_main,
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_capture_screen,
+            #[cfg(desktop)]
+            commands::quick_assist::quick_assist_open_screenshot,
+            // 跨对话持久知识库 2.0 与 Reranker 精排
+            commands::knowledge_base::kb_scan_folder,
+            commands::knowledge_base::kb_rerank,
+            // 一键检测并拉起外部编程 CLI（Claude Code / Codex / OpenCode）
+            #[cfg(desktop)]
+            commands::cli_launcher::detect_coding_clis,
+            #[cfg(desktop)]
+            commands::cli_launcher::launch_coding_cli,
+            // IM 机器人零公网远程桥接（Telegram / 飞书 / Discord）
+            #[cfg(desktop)]
+            commands::im_bridge::im_bridge_start,
+            #[cfg(desktop)]
+            commands::im_bridge::im_bridge_stop,
+            #[cfg(desktop)]
+            commands::im_bridge::im_bridge_status,
+            #[cfg(desktop)]
+            commands::im_bridge::im_bridge_test_connection,
             // WebDAV 端到端加密云同步
             commands::webdav::webdav_test,
             commands::webdav::webdav_push,

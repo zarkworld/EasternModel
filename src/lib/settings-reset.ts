@@ -27,6 +27,7 @@ export const SETTINGS_TAB_RESET_KEYS: Record<SettingsTab, (keyof Settings)[]> = 
     'gpuVendor', 'gpuIndices',
     'imageGenTimeoutMinutes', 'videoGenTimeoutMinutes', 'chatFirstReplyTimeoutSeconds',
     'quickAskEnabled', 'quickAskShortcut', 'selectionAssistEnabled', 'selectionAssistShortcut', 'selectionBlockedApps',
+    'screenshotAssistEnabled', 'screenshotAssistShortcut',
     'webdavUrl', 'webdavUsername', 'webdavRemotePath',
   ],
   backends: ['apiEndpoint', 'hfDownloadPathOverride', 'hfMirrorEnabled', 'downloadLimitMBps', 'exclusiveVramMode', 'builtinEngine', 'engineIdleUnloadMinutes'],
@@ -39,5 +40,11 @@ export const SETTINGS_TAB_RESET_KEYS: Record<SettingsTab, (keyof Settings)[]> = 
     'codexRepoMapEnabled', 'codexRepoMapLimit', 'codexAutoApply', 'codexReviewMode',
     'codexConfirmShell', 'codexCloudConfirmOptIn',
   ],
-  'voice-remote': ['remotePageTitle', 'shareNewChatsWithPhone'],
+  'voice-remote': [
+    'remotePageTitle', 'shareNewChatsWithPhone',
+    'imBridgeBaseUrl', 'imBridgeModel', 'imBridgeSystemPrompt',
+    'imTelegramEnabled', 'imTelegramAllowedUsers',
+    'imDiscordEnabled', 'imDiscordAllowedChannels', 'imDiscordAllowedUsers',
+    'imFeishuEnabled', 'imFeishuAppId', 'imFeishuChatIds', 'imFeishuAllowedUsers',
+  ],
 }

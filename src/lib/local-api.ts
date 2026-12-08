@@ -91,6 +91,37 @@ export function claudeCodeEnvSnippet(
   ].join('\n')
 }
 
+/** 生成 OpenAI Responses API (/v1/responses) 的 curl 测试命令。 */
+export function responsesCurlSnippet(base: string, token: string, model: string): string {
+  return [
+    `curl ${base}/responses \\`,
+    `  -H "Authorization: Bearer ${token}" \\`,
+    `  -H "Content-Type: application/json" \\`,
+    `  -d '{"model":"${model}","input":"Hello from Responses API"}'`,
+  ].join('\n')
+}
+
+/** 生成 OpenAI Codex CLI 或 OpenCode 直连本地网关的启动命令。 */
+export function codexCliEnvSnippet(
+  base: string,
+  token: string,
+  model: string,
+  shell: 'pwsh' | 'bash' = 'pwsh',
+): string {
+  if (shell === 'bash') {
+    return [
+      `export OPENAI_BASE_URL="${base}"`,
+      `export OPENAI_API_KEY="${token}"`,
+      `codex --model "${model}"`,
+    ].join('\n')
+  }
+  return [
+    `$env:OPENAI_BASE_URL="${base}"`,
+    `$env:OPENAI_API_KEY="${token}"`,
+    `codex --model "${model}"`,
+  ].join('\n')
+}
+
 /**
  * Ein Aufruf, der wirklich laeuft — zum Kopieren.
  *
@@ -162,6 +193,14 @@ export function clientAnleitung(base: string): AnleitungsAbschnitt[] {
         `ANTHROPIC_BASE_URL: ${base.replace(/\/v1$/, '')} (supports POST /v1/messages and /v1/messages/count_tokens).`,
         'ANTHROPIC_AUTH_TOKEN: paste the API key from above.',
         'Run claude --model lu/<model> (or ollama/..., lmstudio/..., magnitude/...) to use local models directly.',
+      ],
+    },
+    {
+      titel: 'OpenAI Responses API (/v1/responses) & Codex CLI',
+      schritte: [
+        `OPENAI_BASE_URL: ${base} (supports POST /v1/responses with streaming and function tools).`,
+        'OPENAI_API_KEY: paste the API key from above.',
+        'Run codex --model lu/<model> or click the one-click launcher button above.',
       ],
     },
   ]

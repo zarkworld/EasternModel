@@ -48,10 +48,12 @@ import { ModalActions, ModalButton } from '../ui/ModalActions'
 import { useAgentModeStore } from '../../stores/agentModeStore'
 import { DEFAULT_SETTINGS, FEATURE_FLAGS } from '../../lib/constants'
 import { MemorySettings } from './MemorySettings'
+import { KnowledgeBaseSettings } from './KnowledgeBaseSettings'
 import { ChatBackupSettings } from './ChatBackupSettings'
 import { QuickAssistSettings } from './QuickAssistSettings'
 import { ImportScanSkeleton } from '../layout/ViewSkeletons'
 import { LocalApiSettings } from './LocalApiSettings'
+import { ImBridgeSettings } from './ImBridgeSettings'
 import { RemoteAccessSettings } from './RemoteAccessSettings'
 import { RemoteAccessDocs } from './RemoteAccessDocs'
 import { HardwareSettings } from './HardwareSettings'
@@ -2589,6 +2591,10 @@ export function SettingsPage() {
             <MemorySettings />
           </Section>
 
+          <Section title="知识库">
+            <KnowledgeBaseSettings />
+          </Section>
+
           {FEATURE_FLAGS.AGENT_MODE && (
             <Section title="代理权限">
               <PermissionSettings />
@@ -2850,6 +2856,10 @@ export function SettingsPage() {
 
           <Section title="本地 API">
             <LocalApiSettings />
+          </Section>
+
+          <Section title="IM 远程桥接">
+            <ImBridgeSettings />
           </Section>
         </>)}
 

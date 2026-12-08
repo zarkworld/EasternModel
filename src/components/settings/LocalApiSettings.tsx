@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Copy, Check, KeyRound, Eye, EyeOff, Globe, ChevronDown, ChevronRight } from 'lucide-react'
+import { Copy, Check, KeyRound, Eye, EyeOff, Globe, ChevronDown, ChevronRight, Terminal, FolderOpen, RefreshCw } from 'lucide-react'
 import { useLocalApiStore } from '../../stores/localApiStore'
 import {
-  localApiBaseUrl, anthropicBaseUrl, claudeCodeEnvSnippet, curlBeispiel, clientFelder, reichweiteText, kannStarten, pruefePort,
+  localApiBaseUrl, anthropicBaseUrl, claudeCodeEnvSnippet, codexCliEnvSnippet, responsesCurlSnippet, curlBeispiel, clientFelder, reichweiteText, kannStarten, pruefePort,
   corsText, nutzungZeilen, ohneZahlenText, clientAnleitung, type LocalApiNutzung,
 } from '../../lib/local-api'
-import { backendCall } from '../../api/backend'
+import { backendCall, isTauri } from '../../api/backend'
 import { InlineToggle } from './InlineToggle'
 import { HINWEIS_TEXT } from '../../lib/hinweis'
 
@@ -30,11 +30,33 @@ export function LocalApiSettings() {
   const [kopiert, setKopiert] = useState<string | null>(null)
   const [claudeShell, setClaudeShell] = useState<'pwsh' | 'bash'>('pwsh')
   const [anleitungOffen, setAnleitungOffen] = useState(false)
+  const [detectedClis, setDetectedClis] = useState<Array<{ id: string; label: string; protocol: string; installed: boolean }>>([])
+  const [cliCwd, setCliCwd] = useState('')
+  const [cliModel, setCliModel] = useState('lu/<model>')
+  const [cliMsg, setCliMsg] = useState<string | null>(null)
+  const [cliLoading, setCliLoading] = useState(false)
   // Der Rohtext bleibt lokal: gespeichert wird nur, was die Pruefung
   // uebersteht. Sonst stuende in der Datei eine Freigabe, die nie greift.
   const [corsRoh, setCorsRoh] = useState(corsOrigins.join(', '))
 
   useEffect(() => { auffrischen() }, [auffrischen])
+
+  const scanClis = async () => {
+    if (!isTauri()) return
+    setCliLoading(true)
+    try {
+      const list = await backendCall<Array<{ id: string; label: string; protocol: string; installed: boolean }>>('detect_coding_clis')
+      setDetectedClis(list)
+    } catch {
+      setDetectedClis([])
+    } finally {
+      setCliLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void scanClis()
+  }, [])
 
   // GH Discussion #4: what went through the API since it started.
   // Asked every three seconds while it runs and the panel is open.
@@ -72,9 +94,9 @@ export function LocalApiSettings() {
   return (
     <div className="space-y-3">
       <p className="t-micro text-gray-600">
-        One unified OpenAI and Anthropic (/v1/messages) address for every local model on this machine: LU Engine, Ollama,
-        LM Studio and Magnitude under a single URL. Works with Claude Code, Cline, SillyTavern and any OpenAI or Anthropic
-        SDK client. It always needs the API key LU generates below, also on this machine.
+        One unified OpenAI (/v1/chat/completions, /v1/responses) and Anthropic (/v1/messages) address for every local
+        model on this machine: LU Engine, Ollama, LM Studio and Magnitude under a single URL. Works with Claude Code,
+        Codex CLI, OpenCode, Cline and SillyTavern. It always needs the API key LU generates below, also on this machine.
       </p>
 
       <div className="flex items-center justify-between">
@@ -253,14 +275,119 @@ export function LocalApiSettings() {
                 {kopiert === 'anth-url' ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => kopiere('claude-cmd', claudeCodeEnvSnippet(anthBase, token, 'lu/<model>', claudeShell))}
-              className="t-micro text-blue-400 hover:text-blue-300"
-            >
-              {kopiert === 'claude-cmd' ? '已复制 Claude Code 接入命令' : `一键复制 Claude Code 启动命令 (${claudeShell === 'pwsh' ? 'PowerShell' : 'Bash'})`}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => kopiere('claude-cmd', claudeCodeEnvSnippet(anthBase, token, cliModel || 'lu/<model>', claudeShell))}
+                className="t-micro text-blue-400 hover:text-blue-300"
+              >
+                {kopiert === 'claude-cmd' ? '已复制 Claude Code 命令' : `复制 Claude Code 命令 (${claudeShell === 'pwsh' ? 'PowerShell' : 'Bash'})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => kopiere('codex-cmd', codexCliEnvSnippet(base, token, cliModel || 'lu/<model>', claudeShell))}
+                className="t-micro text-blue-400 hover:text-blue-300"
+              >
+                {kopiert === 'codex-cmd' ? '已复制 Codex CLI 命令' : '复制 Codex (/v1/responses) 命令'}
+              </button>
+              <button
+                type="button"
+                onClick={() => kopiere('resp-curl', responsesCurlSnippet(base, token, cliModel || 'lu/<model>'))}
+                className="t-micro text-blue-400 hover:text-blue-300"
+              >
+                {kopiert === 'resp-curl' ? '已复制 /v1/responses 示例' : '复制 /v1/responses curl'}
+              </button>
+            </div>
           </div>
+
+          {isTauri() && (
+            <div className="mt-2 p-2.5 rounded border border-gray-200 dark:border-white/10 bg-black/5 dark:bg-black/25 space-y-2" data-testid="local-api-cli-launcher">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 t-micro font-medium text-gray-700 dark:text-gray-300">
+                  <Terminal size={12} className="text-blue-400" />
+                  一键拉起外部编程 CLI (自动注入本地网关)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void scanClis()}
+                  disabled={cliLoading}
+                  className="p-1 text-gray-500 hover:text-gray-300 disabled:opacity-40"
+                  title="重新探测本机 CLI"
+                >
+                  <RefreshCw size={11} className={cliLoading ? 'animate-spin' : ''} />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={cliModel}
+                  onChange={(e) => setCliModel(e.target.value)}
+                  placeholder="默认模型 (如 lu/qwen3)"
+                  className="px-2 py-1 rounded bg-black/30 border border-white/10 text-xs font-mono"
+                />
+                <div className="flex gap-1">
+                  <input
+                    type="text"
+                    value={cliCwd}
+                    onChange={(e) => setCliCwd(e.target.value)}
+                    placeholder="项目目录 (可选)"
+                    className="flex-1 min-w-0 px-2 py-1 rounded bg-black/30 border border-white/10 text-xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const picked = await backendCall<string | null>('pick_folder').catch(() => null)
+                      if (picked) setCliCwd(picked)
+                    }}
+                    className="px-2 py-1 rounded bg-white/5 border border-white/10 text-gray-400 hover:text-white"
+                    title="选择项目文件夹"
+                  >
+                    <FolderOpen size={11} />
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(detectedClis.length > 0 ? detectedClis : [
+                  { id: 'claude', label: 'Claude Code', protocol: 'Anthropic (/v1/messages)', installed: false },
+                  { id: 'codex', label: 'OpenAI Codex CLI', protocol: 'OpenAI (/v1/responses)', installed: false },
+                  { id: 'opencode', label: 'OpenCode', protocol: 'OpenAI (/v1/chat/completions)', installed: false },
+                ]).map((cli) => (
+                  <button
+                    key={cli.id}
+                    type="button"
+                    disabled={!cli.installed || !laeuft}
+                    onClick={async () => {
+                      setCliMsg(null)
+                      try {
+                        const res = await backendCall<string>('launch_coding_cli', {
+                          toolId: cli.id,
+                          openaiBaseUrl: base,
+                          apiKey: token,
+                          model: cliModel,
+                          cwd: cliCwd || null,
+                        })
+                        setCliMsg(res)
+                      } catch (err) {
+                        setCliMsg(err instanceof Error ? err.message : String(err))
+                      }
+                    }}
+                    title={cli.installed ? `启动 ${cli.label} (${cli.protocol})` : `本机未检测到 ${cli.label}`}
+                    className={`px-2.5 py-1 rounded t-micro border transition-colors ${
+                      cli.installed && laeuft
+                        ? 'bg-blue-600/15 border-blue-500/35 text-blue-700 dark:text-blue-300 hover:bg-blue-600/25'
+                        : 'bg-white/5 border-white/10 text-gray-500 opacity-50 cursor-not-allowed'
+                    }`}
+                  >
+                    启动 {cli.label}{cli.installed ? '' : ' (未安装)'}
+                  </button>
+                ))}
+              </div>
+              {!laeuft && (
+                <div className="t-micro text-gray-500">请先点击上方 Start 启动本地 API 后再一键拉起终端。</div>
+              )}
+              {cliMsg && <div className="t-micro text-gray-400">{cliMsg}</div>}
+            </div>
+          )}
         </div>
       )}
 

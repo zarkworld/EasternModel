@@ -27,6 +27,7 @@ import { useEmbedLane } from '../../hooks/useEmbedLane'
 import { laneIsOnThisMachine } from '../../api/embed-availability'
 import { formatBytes } from '../../lib/formatters'
 import { MOTION_S } from '../ui/motion'
+import { KnowledgeBaseMountBar } from './KnowledgeBaseMountBar'
 
 interface Props {
   conversationId: string | null
@@ -281,6 +282,8 @@ function RAGPanelInner({ conversationId, onClose }: { conversationId: string; on
           </button>
         )}
       </div>
+
+      <KnowledgeBaseMountBar conversationId={conversationId} />
 
       {/* Where the text actually goes, said in Cloud mode because in Cloud mode
           it is a fair question (A9). The sentence follows the measured lane:

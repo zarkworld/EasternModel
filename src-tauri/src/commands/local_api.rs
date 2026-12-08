@@ -1518,6 +1518,264 @@ async fn handle_anthropic_count_tokens(body: Koerper) -> Response {
     Json(serde_json::json!({ "input_tokens": input_tokens })).into_response()
 }
 
+/// POST `/v1/responses` — OpenAI Responses API 兼容网关（支持 Codex CLI / OpenAI Agents SDK / LM Studio 客户端）。
+async fn handle_openai_responses(
+    AxumState(state): AxumState<LocalApiState>,
+    headers: HeaderMap,
+    body: Koerper,
+) -> Response {
+    let bytes = match body {
+        Ok(b) => b,
+        Err(e) => return koerper_abgelehnt(e),
+    };
+
+    let req_json: serde_json::Value = match serde_json::from_slice(&bytes) {
+        Ok(v) => v,
+        Err(e) => {
+            return fehler_mit(
+                StatusCode::BAD_REQUEST,
+                "invalid_request_error",
+                &format!("Body is not JSON: {}", e),
+                None,
+                Some("invalid_body"),
+            )
+        }
+    };
+
+    let raw_model = req_json
+        .get("model")
+        .and_then(|m| m.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let nutzung = Arc::clone(&state.nutzung);
+    let waechter = nutzung.beginn(&raw_model);
+
+    if raw_model.is_empty() {
+        nutzung.fehler();
+        return fehler_mit(
+            StatusCode::BAD_REQUEST,
+            "invalid_request_error",
+            "Missing required parameter: 'model'.",
+            Some("model"),
+            Some("missing_required_parameter"),
+        );
+    }
+
+    let mut gewuenscht = raw_model;
+    if let Some(neu) = alte_engine_id_lesen(&gewuenscht) {
+        gewuenscht = neu;
+    }
+
+    let k = katalog(&state).await;
+    let ziel = match resolve_model(&gewuenscht, &k) {
+        Ok(m) => m,
+        Err(e) => {
+            nutzung.fehler();
+            let code = match e {
+                ResolveError::Ambiguous { .. } => StatusCode::BAD_REQUEST,
+                ResolveError::Unknown(_) | ResolveError::LaneLeer { .. } => StatusCode::NOT_FOUND,
+            };
+            return fehler_mit(code, "invalid_request_error", &e.message(), Some("model"), Some(e.code()));
+        }
+    };
+
+    let oai_body = match super::local_api_responses::responses_to_openai_request(&req_json, &ziel.upstream_id) {
+        Ok(v) => v,
+        Err(msg) => {
+            nutzung.fehler();
+            return fehler_mit(
+                StatusCode::BAD_REQUEST,
+                "invalid_request_error",
+                &msg,
+                Some("input"),
+                Some("missing_required_parameter"),
+            );
+        }
+    };
+
+    let stream_gewuenscht = oai_body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
+
+    let mut engine_port: Option<u16> = None;
+    if ziel.lane == Lane::Engine {
+        if let Some(host) = &state.engine {
+            let modelle = engine_modelle(host).await;
+            if let Some(m) = modelle.into_iter().find(|m| m.name == ziel.upstream_id) {
+                match bereitstellen(
+                    Arc::clone(host),
+                    &state.lade_schloss,
+                    &state.http,
+                    &m,
+                    WARTEN_AUF_FREI,
+                    WARTEN_AUF_BEREIT,
+                )
+                .await
+                {
+                    Ok(p) => engine_port = Some(p),
+                    Err(e) => {
+                        nutzung.fehler();
+                        let code = match e {
+                            super::local_api_engine::LadeFehler::Belegt { .. } => StatusCode::SERVICE_UNAVAILABLE,
+                            super::local_api_engine::LadeFehler::Start { .. } => StatusCode::INTERNAL_SERVER_ERROR,
+                        };
+                        return fehler_mit(code, "api_error", &e.message(), Some("model"), Some(e.code()));
+                    }
+                }
+            }
+        }
+    }
+
+    let base = match engine_port {
+        Some(p) => format!("http://127.0.0.1:{}/v1", p),
+        None => match upstreams_jetzt(&state)
+            .await
+            .into_iter()
+            .find(|u| u.lane() == Some(ziel.lane))
+        {
+            Some(u) => u.base.trim_end_matches('/').to_string(),
+            None => {
+                nutzung.fehler();
+                return fehler(
+                    StatusCode::BAD_GATEWAY,
+                    "api_error",
+                    &format!("{} has no configured address.", ziel.lane.label()),
+                );
+            }
+        },
+    };
+
+    let ziel_url = format!("{}/chat/completions", base);
+    let mut req = state.http.post(&ziel_url);
+    for (k_hdr, v_hdr) in forward_headers(&header_map_to_btree(&headers)) {
+        if let (Ok(name), Ok(val)) = (HeaderName::try_from(k_hdr.as_str()), HeaderValue::from_str(&v_hdr)) {
+            req = req.header(name, val);
+        }
+    }
+    if let Some(s) = engine_schluessel(ziel.lane, &ziel_url) {
+        req = req.header(header::AUTHORIZATION, s);
+    }
+
+    let antwort = match req.json(&oai_body).send().await {
+        Ok(r) => r,
+        Err(e) => {
+            nutzung.fehler();
+            return fehler(
+                StatusCode::BAD_GATEWAY,
+                "api_error",
+                &format!(
+                    "{} did not answer at {}: {}",
+                    ziel.lane.label(),
+                    base,
+                    crate::os_error::english(&e)
+                ),
+            );
+        }
+    };
+
+    let status = antwort.status();
+    let qualifiziert = qualified_id(ziel.lane, &ziel.upstream_id);
+
+    if !status.is_success() {
+        nutzung.fehler();
+        let err_bytes = antwort.bytes().await.unwrap_or_default();
+        let msg = serde_json::from_slice::<serde_json::Value>(&err_bytes)
+            .ok()
+            .and_then(|v| {
+                v.get("error")
+                    .and_then(|e| e.get("message"))
+                    .and_then(|m| m.as_str())
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| {
+                let raw = String::from_utf8_lossy(&err_bytes).trim().to_string();
+                if raw.is_empty() {
+                    format!("Upstream {} returned HTTP {}", ziel.lane.label(), status.as_u16())
+                } else {
+                    raw
+                }
+            });
+        return fehler(status, "api_error", &msg);
+    }
+
+    if !stream_gewuenscht {
+        let resp_bytes = match antwort.bytes().await {
+            Ok(b) => b,
+            Err(e) => {
+                nutzung.fehler();
+                return fehler(
+                    StatusCode::BAD_GATEWAY,
+                    "api_error",
+                    &format!(
+                        "{} broke off mid-answer: {}",
+                        ziel.lane.label(),
+                        crate::os_error::english(&e)
+                    ),
+                );
+            }
+        };
+        let oai_resp: serde_json::Value = match serde_json::from_slice(&resp_bytes) {
+            Ok(v) => v,
+            Err(e) => {
+                nutzung.fehler();
+                return fehler(
+                    StatusCode::BAD_GATEWAY,
+                    "api_error",
+                    &format!("Upstream returned non-JSON body: {}", e),
+                );
+            }
+        };
+        nutzung.zahlen(usage_lesen(&oai_resp));
+        drop(waechter);
+        let resp_obj = super::local_api_responses::openai_to_responses_object(&oai_resp, &qualifiziert);
+        return (StatusCode::OK, Json(resp_obj)).into_response();
+    }
+
+    let quelle = antwort.bytes_stream();
+    let translator = super::local_api_responses::ResponsesSseTranslator::new(&qualifiziert);
+    let strom = futures_util::stream::unfold(
+        (quelle, translator, false, Some(waechter), nutzung),
+        move |(mut quelle, mut tr, fertig, mut waechter, nutzung)| async move {
+            use futures_util::StreamExt;
+            if fertig {
+                return None;
+            }
+            match quelle.next().await {
+                Some(Ok(chunk)) => {
+                    let raus = tr.push(&chunk);
+                    Some((
+                        Ok::<_, std::io::Error>(axum::body::Bytes::from(raus)),
+                        (quelle, tr, false, waechter, nutzung),
+                    ))
+                }
+                Some(Err(e)) => {
+                    nutzung.fehler();
+                    waechter.take();
+                    Some((
+                        Err(std::io::Error::other(e.to_string())),
+                        (quelle, tr, true, waechter, nutzung),
+                    ))
+                }
+                None => {
+                    let rest = tr.finish();
+                    nutzung.zahlen(tr.usage);
+                    waechter.take();
+                    Some((
+                        Ok(axum::body::Bytes::from(rest)),
+                        (quelle, tr, true, waechter, nutzung),
+                    ))
+                }
+            }
+        },
+    );
+
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, HeaderValue::from_static("text/event-stream; charset=utf-8"))
+        .header(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"))
+        .body(Body::from_stream(strom))
+        .unwrap_or_else(|_| fehler(StatusCode::INTERNAL_SERVER_ERROR, "api_error", "Could not build stream response."))
+}
+
 /// Was gerade laeuft und wohin geleitet wird. Auch das steht hinter dem Token.
 async fn handle_health(AxumState(state): AxumState<LocalApiState>) -> Response {
     let cfg = state.cfg.read().await.clone();
@@ -1654,6 +1912,7 @@ fn lu_doku() -> serde_json::Value {
             { "method": "POST", "path": "/v1/embeddings",        "note": "Requires `model` and `input`." },
             { "method": "POST", "path": "/v1/messages",          "note": "Anthropic Messages API compatible endpoint (Claude Code, Cline, Anthropic SDK)." },
             { "method": "POST", "path": "/v1/messages/count_tokens", "note": "Estimate input tokens for Anthropic Messages API clients." },
+            { "method": "POST", "path": "/v1/responses",         "note": "OpenAI Responses API compatible endpoint (Codex CLI, OpenAI Agents SDK, streaming & tools)." },
             { "method": "GET",  "path": "/lu/v1/health",         "note": "Per-lane state: address, reachable, model count." },
             { "method": "GET",  "path": "/lu/v1/tools",          "note": "Catalogue of LU agent tools. Not callable over HTTP yet." },
             { "method": "GET",  "path": "/lu/v1/docs",           "note": "This page." },
@@ -1772,6 +2031,7 @@ pub fn build_local_api_router(state: LocalApiState) -> Router {
         .route("/v1/embeddings", post(handle_embeddings))
         .route("/v1/messages", post(handle_anthropic_messages))
         .route("/v1/messages/count_tokens", post(handle_anthropic_count_tokens))
+        .route("/v1/responses", post(handle_openai_responses))
         .route("/lu/v1/health", get(handle_health))
         .route("/lu/v1/tools", get(handle_tools))
         .route("/lu/v1/docs", get(handle_docs))
@@ -1779,7 +2039,7 @@ pub fn build_local_api_router(state: LocalApiState) -> Router {
             fehler(
                 StatusCode::NOT_FOUND,
                 "invalid_request_error",
-                &format!("No route {} {}. This server speaks /v1/models, /v1/chat/completions, /v1/completions, /v1/embeddings, /v1/messages, /v1/messages/count_tokens, /lu/v1/health, /lu/v1/tools and /lu/v1/docs — the last one describes all of them.", method, uri.path()),
+                &format!("No route {} {}. This server speaks /v1/models, /v1/chat/completions, /v1/completions, /v1/embeddings, /v1/messages, /v1/messages/count_tokens, /v1/responses, /lu/v1/health, /lu/v1/tools and /lu/v1/docs — the last one describes all of them.", method, uri.path()),
             )
         })
         .layer(axum::extract::DefaultBodyLimit::max(MAX_KOERPER_BYTES))

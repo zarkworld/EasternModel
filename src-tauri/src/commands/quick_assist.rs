@@ -34,6 +34,10 @@ pub struct QuickAssistConfig {
     pub selection_enabled: bool,
     pub selection_shortcut: String,
     #[serde(default)]
+    pub screenshot_enabled: bool,
+    #[serde(default)]
+    pub screenshot_shortcut: String,
+    #[serde(default)]
     pub blocked_apps: Vec<String>,
 }
 
@@ -42,6 +46,7 @@ pub struct QuickAssistConfig {
 pub struct QuickAssistApplyResult {
     pub quick_ask_registered: bool,
     pub selection_registered: bool,
+    pub screenshot_registered: bool,
     pub warnings: Vec<String>,
 }
 
@@ -49,6 +54,7 @@ pub struct QuickAssistApplyResult {
 struct RegisteredState {
     quick_ask: Option<String>,
     selection: Option<String>,
+    screenshot: Option<String>,
     blocked_apps: Vec<String>,
 }
 
@@ -211,14 +217,61 @@ fn ensure_quick_ask_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     Ok(win)
 }
 
-fn show_quick_ask(app: &AppHandle, mode: &str, text: String) -> Result<(), String> {
+fn show_quick_ask(
+    app: &AppHandle,
+    mode: &str,
+    text: String,
+    image_base64: Option<String>,
+) -> Result<(), String> {
     let win = ensure_quick_ask_window(app)?;
     let _ = win.center();
     let _ = win.show();
     let _ = win.unminimize();
     let _ = win.set_focus();
-    let _ = win.emit(QUICK_ASK_OPEN_EVENT, json!({ "mode": mode, "text": text }));
+    let _ = win.emit(
+        QUICK_ASK_OPEN_EVENT,
+        json!({
+            "mode": mode,
+            "text": text,
+            "imageBase64": image_base64,
+        }),
+    );
     Ok(())
+}
+
+/// 抓取当前主显示器画面并缩放至最长边 ≤ 1920px，编码为 PNG Base64 字符串。
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn capture_primary_screen_png_base64() -> Result<String, String> {
+    use base64::engine::general_purpose::STANDARD as B64;
+    use base64::Engine;
+    use image::{DynamicImage, ImageFormat};
+    use std::io::Cursor;
+
+    let monitors = xcap::Monitor::all().map_err(|e| format!("枚举显示器失败: {}", e))?;
+    let monitor = monitors
+        .iter()
+        .find(|m| m.is_primary().unwrap_or(false))
+        .or_else(|| monitors.first())
+        .ok_or_else(|| "未检测到可用显示器。".to_string())?;
+
+    let rgba = monitor
+        .capture_image()
+        .map_err(|e| format!("抓取屏幕画面失败: {}", e))?;
+    let mut dyn_img = DynamicImage::ImageRgba8(rgba);
+    if dyn_img.width() > 1920 || dyn_img.height() > 1920 {
+        dyn_img = dyn_img.resize(1920, 1920, image::imageops::FilterType::Triangle);
+    }
+
+    let mut png_buf = Cursor::new(Vec::new());
+    dyn_img
+        .write_to(&mut png_buf, ImageFormat::Png)
+        .map_err(|e| format!("编码截图 PNG 失败: {}", e))?;
+    Ok(B64.encode(png_buf.into_inner()))
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn capture_primary_screen_png_base64() -> Result<String, String> {
+    Err("快捷截屏问答当前支持 Windows 与 macOS 桌面端。".into())
 }
 
 fn toggle_quick_ask(app: &AppHandle) {
@@ -228,7 +281,7 @@ fn toggle_quick_ask(app: &AppHandle) {
             return;
         }
     }
-    let _ = show_quick_ask(app, "ask", String::new());
+    let _ = show_quick_ask(app, "ask", String::new(), None);
 }
 
 fn handle_selection_hotkey(app: AppHandle) {
@@ -256,7 +309,36 @@ fn handle_selection_hotkey(app: AppHandle) {
             .trim()
             .to_string();
 
-        let _ = show_quick_ask(&app, "selection", selected);
+        let _ = show_quick_ask(&app, "selection", selected, None);
+    });
+}
+
+fn handle_screenshot_hotkey(app: AppHandle) {
+    let blocked = shared_state()
+        .lock()
+        .map(|s| s.blocked_apps.clone())
+        .unwrap_or_default();
+
+    tauri::async_runtime::spawn(async move {
+        let fg = tokio::task::spawn_blocking(foreground_app_name)
+            .await
+            .ok()
+            .flatten();
+        if is_app_blocked(fg.as_deref(), &blocked) {
+            return;
+        }
+
+        if let Some(win) = app.get_webview_window(QUICK_ASK_LABEL) {
+            let _ = win.hide();
+        }
+        tokio::time::sleep(Duration::from_millis(120)).await;
+
+        let captured = tokio::task::spawn_blocking(capture_primary_screen_png_base64)
+            .await
+            .ok()
+            .and_then(Result::ok);
+
+        let _ = show_quick_ask(&app, "screenshot", String::new(), captured);
     });
 }
 
@@ -278,10 +360,14 @@ pub fn quick_assist_configure(
     if let Some(old) = state.selection.take() {
         let _ = app.global_shortcut().unregister(old.as_str());
     }
+    if let Some(old) = state.screenshot.take() {
+        let _ = app.global_shortcut().unregister(old.as_str());
+    }
     state.blocked_apps = config.blocked_apps;
 
     let mut quick_ask_ok = false;
     let mut selection_ok = false;
+    let mut screenshot_ok = false;
 
     // 2. 注册全局快捷浮窗热键
     if config.quick_ask_enabled {
@@ -329,9 +415,42 @@ pub fn quick_assist_configure(
         }
     }
 
+    // 4. 注册全局快捷截屏识图热键
+    if config.screenshot_enabled {
+        let raw_sc = if config.screenshot_shortcut.trim().is_empty() {
+            "Alt+S"
+        } else {
+            config.screenshot_shortcut.as_str()
+        };
+        match validate_shortcut(raw_sc) {
+            Ok(norm) => {
+                if state.quick_ask.as_deref() == Some(norm.as_str())
+                    || state.selection.as_deref() == Some(norm.as_str())
+                {
+                    warnings.push("截屏问答快捷键与其他快捷热键重复，请设置不同组合。".into());
+                } else {
+                    let app_handle = app.clone();
+                    match app.global_shortcut().on_shortcut(norm.as_str(), move |_app, _s, event| {
+                        if event.state == ShortcutState::Pressed {
+                            handle_screenshot_hotkey(app_handle.clone());
+                        }
+                    }) {
+                        Ok(_) => {
+                            state.screenshot = Some(norm);
+                            screenshot_ok = true;
+                        }
+                        Err(e) => warnings.push(format!("截屏问答热键 {} 注册失败: {}", raw_sc, e)),
+                    }
+                }
+            }
+            Err(e) => warnings.push(e),
+        }
+    }
+
     Ok(QuickAssistApplyResult {
         quick_ask_registered: quick_ask_ok,
         selection_registered: selection_ok,
+        screenshot_registered: screenshot_ok,
         warnings,
     })
 }
@@ -340,7 +459,47 @@ pub fn quick_assist_configure(
 #[tauri::command]
 pub fn quick_assist_open(app: AppHandle, mode: Option<String>, text: Option<String>) -> Result<(), String> {
     let m = mode.unwrap_or_else(|| "ask".into());
-    show_quick_ask(&app, &m, text.unwrap_or_default())
+    show_quick_ask(&app, &m, text.unwrap_or_default(), None)
+}
+
+/// 隐藏快捷浮窗后抓取主屏画面并返回 PNG Base64，随后恢复显示浮窗。
+#[tauri::command]
+pub async fn quick_assist_capture_screen(app: AppHandle) -> Result<String, String> {
+    let was_visible = app
+        .get_webview_window(QUICK_ASK_LABEL)
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false);
+    if was_visible {
+        if let Some(win) = app.get_webview_window(QUICK_ASK_LABEL) {
+            let _ = win.hide();
+        }
+        tokio::time::sleep(Duration::from_millis(160)).await;
+    }
+
+    let result = tokio::task::spawn_blocking(capture_primary_screen_png_base64)
+        .await
+        .map_err(|e| format!("截屏任务异常: {}", e))?;
+
+    if was_visible {
+        if let Some(win) = app.get_webview_window(QUICK_ASK_LABEL) {
+            let _ = win.show();
+            let _ = win.set_focus();
+        }
+    }
+    result
+}
+
+/// 截屏并直接唤起快捷浮窗进入框选识图问答模式。
+#[tauri::command]
+pub async fn quick_assist_open_screenshot(app: AppHandle) -> Result<(), String> {
+    if let Some(win) = app.get_webview_window(QUICK_ASK_LABEL) {
+        let _ = win.hide();
+    }
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    let img = tokio::task::spawn_blocking(capture_primary_screen_png_base64)
+        .await
+        .map_err(|e| format!("截屏任务异常: {}", e))??;
+    show_quick_ask(&app, "screenshot", String::new(), Some(img))
 }
 
 /// 隐藏快捷浮窗。

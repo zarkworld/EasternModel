@@ -566,12 +566,40 @@ export interface Settings {
   selectionAssistShortcut?: string
   /** 划词助手应用黑名单（进程名，逗号分隔）。 */
   selectionBlockedApps?: string
+  /** 全局快捷截屏识图开关（桌面端，v3.2.0）。 */
+  screenshotAssistEnabled?: boolean
+  /** 全局快捷截屏识图快捷键（默认 Alt+S）。 */
+  screenshotAssistShortcut?: string
   /** WebDAV 云同步服务端地址。 */
   webdavUrl?: string
   /** WebDAV 云同步账号（密码与端到端加密口令仅存系统密钥库）。 */
   webdavUsername?: string
   /** WebDAV 远端备份目录名。 */
   webdavRemotePath?: string
+  /** IM 远程桥接指向的本地 OpenAI 兼容网关地址（留空默认本机本地 API 端口）。 */
+  imBridgeBaseUrl?: string
+  /** IM 远程桥接默认模型 ID（留空沿用当前激活模型）。 */
+  imBridgeModel?: string
+  /** IM 远程桥接系统提示词。 */
+  imBridgeSystemPrompt?: string
+  /** IM 桥接：启用 Telegram 通道。 */
+  imTelegramEnabled?: boolean
+  /** IM 桥接：Telegram 白名单（用户 ID / 用户名 / Chat ID）。 */
+  imTelegramAllowedUsers?: string
+  /** IM 桥接：启用 Discord 通道。 */
+  imDiscordEnabled?: boolean
+  /** IM 桥接：Discord 监听频道 ID 列表。 */
+  imDiscordAllowedChannels?: string
+  /** IM 桥接：Discord 允许用户白名单。 */
+  imDiscordAllowedUsers?: string
+  /** IM 桥接：启用飞书 Feishu 通道。 */
+  imFeishuEnabled?: boolean
+  /** IM 桥接：飞书自建应用 App ID（App Secret 仅存系统密钥库）。 */
+  imFeishuAppId?: string
+  /** IM 桥接：飞书监听群 Chat ID 列表。 */
+  imFeishuChatIds?: string
+  /** IM 桥接：飞书发言人白名单。 */
+  imFeishuAllowedUsers?: string
 }
 
 export interface Persona {

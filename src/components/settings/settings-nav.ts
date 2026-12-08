@@ -122,6 +122,7 @@ export function sectionsFor(tab: SettingsTab, flags: SettingsSectionFlags): stri
       return [
         '人设',
         '记忆',
+        '知识库',
         ...(flags.agentMode ? ['代理权限'] : []),
         // C60 (3.1.0): what the agent changed in LU itself, with Undo.
         ...(flags.agentMode ? ['代理的改动'] : []),
@@ -137,6 +138,6 @@ export function sectionsFor(tab: SettingsTab, flags: SettingsSectionFlags): stri
         ...(flags.agentMode ? ['MCP 服务器', '编程智能体', '搜索服务商'] : []),
       ]
     case 'voice-remote':
-      return ['语音', '远程访问', '本地 API']
+      return ['语音', '远程访问', '本地 API', 'IM 远程桥接']
   }
 }

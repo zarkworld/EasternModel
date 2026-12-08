@@ -7,8 +7,74 @@ import { useSettingsStore } from '../stores/settingsStore'
 
 export const DEFAULT_QUICK_ASK_SHORTCUT = 'Alt+Space'
 export const DEFAULT_SELECTION_SHORTCUT = 'Alt+Q'
+export const DEFAULT_SCREENSHOT_SHORTCUT = 'Alt+S'
 export const QUICK_ASK_OPEN_EVENT = 'quick-assist://open'
 export const QUICK_ASK_HANDOFF_EVENT = 'quick-assist://handoff'
+
+export interface ScreenshotAction {
+  id: 'ocr' | 'translate_img' | 'debug_err' | 'to_table' | 'to_latex'
+  label: string
+  prompt: string
+}
+
+export const SCREENSHOT_ACTIONS: readonly ScreenshotAction[] = [
+  {
+    id: 'ocr',
+    label: 'OCR 提取文字',
+    prompt: '请完整、准确地识别并提取这张截图中的全部文字内容，保持原有段落与层级结构，直接输出结果。',
+  },
+  {
+    id: 'translate_img',
+    label: '翻译图中内容',
+    prompt: '请识别这张截图中的文字并自然流畅地翻译为简体中文（若原文为中文则译为地道英文），直接给出译文。',
+  },
+  {
+    id: 'debug_err',
+    label: '解释报错 / 界面',
+    prompt: '请分析这张截图中的报错信息、代码或界面状态，指出核心原因并给出可执行的排查与修复步骤。',
+  },
+  {
+    id: 'to_table',
+    label: '转 Markdown 表格',
+    prompt: '请把这张截图中的结构化数据、表格或清单精准整理为标准 Markdown 表格，保留全部数值与表头。',
+  },
+  {
+    id: 'to_latex',
+    label: '公式转 LaTeX',
+    prompt: '请精准识别这张截图中的数学公式或推导步骤，以标准 LaTeX 格式输出并简要说明各符号含义。',
+  },
+]
+
+/** 根据视觉快捷动作构造截屏识图提示词。 */
+export function buildScreenshotPrompt(actionId: ScreenshotAction['id'], extraQuestion?: string): string {
+  const action = SCREENSHOT_ACTIONS.find((a) => a.id === actionId) ?? SCREENSHOT_ACTIONS[0]
+  const extra = extraQuestion?.trim()
+  return extra ? `${action.prompt}\n\n补充要求：${extra}` : action.prompt
+}
+
+export interface NormalizedCropRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** 将起止坐标规范化为 [0, 1] 比例矩形；若选区过小（< 2%）返回 null 表示使用整图。 */
+export function normalizeCropRect(
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+): NormalizedCropRect | null {
+  const x1 = Math.min(1, Math.max(0, Math.min(startX, endX)))
+  const y1 = Math.min(1, Math.max(0, Math.min(startY, endY)))
+  const x2 = Math.min(1, Math.max(0, Math.max(startX, endX)))
+  const y2 = Math.min(1, Math.max(0, Math.max(startY, endY)))
+  const width = x2 - x1
+  const height = y2 - y1
+  if (width < 0.02 || height < 0.02) return null
+  return { x: x1, y: y1, width, height }
+}
 
 export interface SelectionAction {
   id: 'translate' | 'explain' | 'summarize' | 'polish'
@@ -57,6 +123,7 @@ export function parseBlockedApps(raw: string | undefined | null): string[] {
 export interface QuickAssistApplyResult {
   quickAskRegistered: boolean
   selectionRegistered: boolean
+  screenshotRegistered: boolean
   warnings: string[]
 }
 
@@ -72,6 +139,8 @@ export async function pushQuickAssistConfig(): Promise<QuickAssistApplyResult | 
       quickAskShortcut: (s.quickAskShortcut || DEFAULT_QUICK_ASK_SHORTCUT).trim(),
       selectionEnabled: !!s.selectionAssistEnabled,
       selectionShortcut: (s.selectionAssistShortcut || DEFAULT_SELECTION_SHORTCUT).trim(),
+      screenshotEnabled: !!s.screenshotAssistEnabled,
+      screenshotShortcut: (s.screenshotAssistShortcut || DEFAULT_SCREENSHOT_SHORTCUT).trim(),
       blockedApps: parseBlockedApps(s.selectionBlockedApps),
     },
   })
@@ -92,6 +161,8 @@ export function startQuickAssistSync(): void {
       s.quickAskShortcut ?? DEFAULT_QUICK_ASK_SHORTCUT,
       !!s.selectionAssistEnabled,
       s.selectionAssistShortcut ?? DEFAULT_SELECTION_SHORTCUT,
+      !!s.screenshotAssistEnabled,
+      s.screenshotAssistShortcut ?? DEFAULT_SCREENSHOT_SHORTCUT,
       s.selectionBlockedApps ?? '',
     ])
     if (nextKey === prevKey) return

@@ -191,9 +191,23 @@ export const DEFAULT_SETTINGS: Settings = {
   selectionAssistEnabled: false,
   selectionAssistShortcut: 'Alt+Q',
   selectionBlockedApps: '',
+  screenshotAssistEnabled: false,
+  screenshotAssistShortcut: 'Alt+S',
   webdavUrl: '',
   webdavUsername: '',
   webdavRemotePath: 'EasternModel',
+  imBridgeBaseUrl: '',
+  imBridgeModel: '',
+  imBridgeSystemPrompt: '',
+  imTelegramEnabled: false,
+  imTelegramAllowedUsers: '',
+  imDiscordEnabled: false,
+  imDiscordAllowedChannels: '',
+  imDiscordAllowedUsers: '',
+  imFeishuEnabled: false,
+  imFeishuAppId: '',
+  imFeishuChatIds: '',
+  imFeishuAllowedUsers: '',
 }
 
 /** Caveman mode system prompt prefixes — credit: github.com/JuliusBrussee/caveman (MIT) */
