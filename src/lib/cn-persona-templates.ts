@@ -228,7 +228,7 @@ export const CN_PERSONA_TEMPLATES: readonly CnPersonaTemplate[] = [
 export function buildPersonaGeneratorPrompt(idea: string): string {
   const clean = idea.trim()
   return [
-    '你是一个专门设计 AI 助手人设配置的配置生成器。请根据用户的描述，返回一个严格合法的 JSON 对象（不要包含多余解释），字段要求如下：',
+    '你是一个专门设计 AI 助手人设配置的配置生成器。请根据用户的描述，直接输出一行严格合法的 JSON 对象（不要包含 Markdown 代码围栏、思考过程或任何多余解释，字符串内换行请使用 \\n 转义），字段要求如下：',
     '1. "name": 简短清晰的中文角色名称（2-8个字）',
     `2. "icon": 从以下图标名中选一个最匹配的：${ALLOWED_PERSONA_ICONS.join(', ')}`,
     '3. "systemPrompt": 专业、具体、可执行的简体中文系统提示词（80-240字），明确角色定位、思考步骤、输出结构与约束边界。',
@@ -243,46 +243,131 @@ export interface GeneratedPersonaDraft {
   systemPrompt: string
 }
 
+/** 修复 JSON 字符串字面量内未转义的真实换行与回车符。 */
+function escapeRawNewlinesInJsonStrings(input: string): string {
+  let out = ''
+  let inString = false
+  let escaped = false
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i]
+    if (inString) {
+      if (escaped) {
+        out += ch
+        escaped = false
+        continue
+      }
+      if (ch === '\\') {
+        out += ch
+        escaped = true
+        continue
+      }
+      if (ch === '"') {
+        out += ch
+        inString = false
+        continue
+      }
+      if (ch === '\r') {
+        if (input[i + 1] === '\n') {
+          i += 1
+        }
+        out += '\\n'
+        continue
+      }
+      if (ch === '\n') {
+        out += '\\n'
+        continue
+      }
+      out += ch
+    } else {
+      if (ch === '"') {
+        inString = true
+      }
+      out += ch
+    }
+  }
+  return out
+}
+
+function tryParsePersonaObject(text: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(text) as unknown
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>
+    }
+  } catch {
+    // 尝试修复未转义换行后再解析一次
+  }
+  try {
+    const sanitized = escapeRawNewlinesInJsonStrings(text)
+    if (sanitized !== text) {
+      const parsed = JSON.parse(sanitized) as unknown
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>
+      }
+    }
+  } catch {
+    // 忽略
+  }
+  return null
+}
+
 /**
- * 从模型输出中稳健解析人设 JSON（自动剥离 `<think>` 推理标签与 Markdown 代码围栏）。
+ * 从模型输出中稳健解析人设 JSON（自动剥离 `<think>` 推理标签、孤立 `</think>` 前缀、
+ * Markdown 代码围栏与字符串内未转义换行）。
  */
 export function parseGeneratedPersona(
   raw: string,
   fallbackName = '定制助手',
 ): GeneratedPersonaDraft | null {
   if (!raw || !raw.trim()) return null
-  const withoutThink = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+  let cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+
+  const closeTagIdx = cleaned.toLowerCase().lastIndexOf('</think>')
+  if (closeTagIdx >= 0) {
+    cleaned = cleaned.slice(closeTagIdx + '</think>'.length).trim()
+  } else if (/<think>/i.test(cleaned)) {
+    const afterOpen = cleaned.replace(/^[\s\S]*?<think>/i, '').trim()
+    const braceStart = afterOpen.indexOf('{')
+    if (braceStart < 0) return null
+    cleaned = afterOpen.slice(braceStart)
+  }
+
+  if (!cleaned) return null
 
   const candidates: string[] = []
-  const fenced = withoutThink.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i)
   if (fenced?.[1]) {
     candidates.push(fenced[1].trim())
   }
-  const firstBrace = withoutThink.indexOf('{')
-  const lastBrace = withoutThink.lastIndexOf('}')
+  const firstBrace = cleaned.indexOf('{')
+  const lastBrace = cleaned.lastIndexOf('}')
   if (firstBrace >= 0 && lastBrace > firstBrace) {
-    candidates.push(withoutThink.slice(firstBrace, lastBrace + 1))
+    candidates.push(cleaned.slice(firstBrace, lastBrace + 1))
   }
-  candidates.push(withoutThink)
+  candidates.push(cleaned)
 
   for (const text of candidates) {
-    try {
-      const parsed = JSON.parse(text) as Record<string, unknown>
-      if (!parsed || typeof parsed !== 'object') continue
-      const sys = typeof parsed.systemPrompt === 'string' ? parsed.systemPrompt.trim() : ''
-      if (!sys) continue
-      const name =
-        typeof parsed.name === 'string' && parsed.name.trim()
-          ? parsed.name.trim().slice(0, 24)
-          : fallbackName
-      const rawIcon = typeof parsed.icon === 'string' ? parsed.icon.trim() : 'Sparkles'
-      const icon = (ALLOWED_PERSONA_ICONS as readonly string[]).includes(rawIcon)
-        ? rawIcon
-        : 'Sparkles'
-      return { name, icon, systemPrompt: sys }
-    } catch {
-      // 尝试下一个候选片段
-    }
+    const parsed = tryParsePersonaObject(text)
+    if (!parsed) continue
+    const rawPrompt =
+      typeof parsed.systemPrompt === 'string'
+        ? parsed.systemPrompt
+        : typeof parsed.system_prompt === 'string'
+          ? parsed.system_prompt
+          : typeof parsed.prompt === 'string'
+            ? parsed.prompt
+            : ''
+    const sys = rawPrompt.trim()
+    if (!sys) continue
+    const name =
+      typeof parsed.name === 'string' && parsed.name.trim()
+        ? parsed.name.trim().slice(0, 24)
+        : fallbackName
+    const rawIcon = typeof parsed.icon === 'string' ? parsed.icon.trim() : 'Sparkles'
+    const icon = (ALLOWED_PERSONA_ICONS as readonly string[]).includes(rawIcon)
+      ? rawIcon
+      : 'Sparkles'
+    return { name, icon, systemPrompt: sys }
   }
   return null
 }

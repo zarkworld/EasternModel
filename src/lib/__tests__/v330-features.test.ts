@@ -92,6 +92,28 @@ describe('v3.3.0 特性 2：中文实用工作模板库与 AI 一句话生成助
     expect(parseGeneratedPersona('没有JSON的内容')).toBeNull()
     expect(parseGeneratedPersona('{"name":"缺少prompt"}')).toBeNull()
   })
+
+  it('parseGeneratedPersona 兼容孤立 </think> 前缀、未转义换行与 system_prompt 别名字段', () => {
+    const orphanCloseThink = parseGeneratedPersona(
+      '思考过程省去开头标签……</think>\n{"name":"逆向助手","icon":"Code","systemPrompt":"专注反汇编、IDA 伪代码分析与固件解包。"}',
+    )
+    expect(orphanCloseThink).toEqual({
+      name: '逆向助手',
+      icon: 'Code',
+      systemPrompt: '专注反汇编、IDA 伪代码分析与固件解包。',
+    })
+
+    const rawNewlineAndAlias = parseGeneratedPersona(
+      '{"name":"协议分析","icon":"Shield","system_prompt":"第一步：识别字节序\n第二步：还原结构体"}',
+    )
+    expect(rawNewlineAndAlias).toEqual({
+      name: '协议分析',
+      icon: 'Shield',
+      systemPrompt: '第一步：识别字节序\n第二步：还原结构体',
+    })
+
+    expect(parseGeneratedPersona('<think>只有未闭合思考过程没有正文')).toBeNull()
+  })
 })
 
 describe('v3.3.0 特性 3：轮次导航轨道与支线追问侧栏', () => {

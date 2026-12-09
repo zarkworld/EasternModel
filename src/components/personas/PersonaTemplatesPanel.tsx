@@ -64,18 +64,34 @@ export function PersonaTemplatesPanel() {
       const { provider, modelId } = getProviderForModel(model)
       const prompt = buildPersonaGeneratorPrompt(clean)
       let fullText = ''
+      let thinkingText = ''
+      let finishReason: string | undefined
       for await (const chunk of provider.chatStream(
         modelId,
         [{ role: 'user', content: prompt }],
-        { temperature: 0.4, maxTokens: 600 },
+        { temperature: 0.4, maxTokens: 1600, thinking: false },
       )) {
         if (chunk.content) {
           fullText += chunk.content
         }
+        if (chunk.thinking) {
+          thinkingText += chunk.thinking
+        }
+        if (chunk.finishReason) {
+          finishReason = chunk.finishReason
+        }
       }
-      const draft = parseGeneratedPersona(fullText, clean.slice(0, 12))
+      const fallbackName = clean.slice(0, 12)
+      const draft =
+        parseGeneratedPersona(fullText, fallbackName) ??
+        parseGeneratedPersona(thinkingText, fallbackName)
       if (!draft) {
-        setNotice({ ok: false, text: '模型返回格式未能解析，请换个模型或换一句话重试。' })
+        const errMsg = !fullText.trim()
+          ? finishReason === 'length'
+            ? '模型输出超出长度预算未生成正文，请重试或切换更快的模型。'
+            : '模型未输出正文（可能思考链过长或超时），请重试或切换更快的模型。'
+          : '模型返回格式未能解析，请换个模型或换一句话重试。'
+        setNotice({ ok: false, text: errMsg })
         return
       }
       const id = uuid()
