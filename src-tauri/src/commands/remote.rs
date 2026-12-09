@@ -1220,7 +1220,7 @@ async fn handle_agent_tool(
             // Remote clients carry no provider settings: 'auto' without keys,
             // i.e. the free tiers (Exa, You.com, SearXNG, DuckDuckGo,
             // Wikipedia), each tier's own User-Agent (D16), no Exa key.
-            else { crate::commands::search::web_search(query, count, None, None, None, None, None, app_state).await }
+            else { crate::commands::search::web_search(query, count, None, None, None, None, None, None, app_state).await }
         }
         "web_fetch" => {
             let url = body.args.get("url").and_then(|v| v.as_str()).unwrap_or("").to_string();
