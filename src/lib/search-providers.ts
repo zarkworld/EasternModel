@@ -22,9 +22,11 @@ export interface SearchProviderOption {
 export const SEARCH_PROVIDERS: readonly SearchProviderOption[] = [
   {
     id: 'auto',
-    label:'自动',
-    hint: 'Tries Exa, You.com, SearXNG (when it runs), DuckDuckGo and Wikipedia in turn until one answers. A key below goes first.',
+    label: '自动',
+    hint: '优先使用已配置的密钥引擎（博查/Brave/Tavily），随后依次尝试 Exa、You.com、SearXNG、DuckDuckGo、Bing 国内直连与维基百科。',
   },
+  { id: 'bocha', label: '博查 Bocha', hint: '国产低延迟 AI 联网搜索（免代理直连，含完整摘要）。需在下方填写博查 API 密钥。' },
+  { id: 'bing_cn', label: 'Bing 国内直连', hint: '国内免密钥直连 cn.bing.com，无结果时由自动链路兜底。' },
   { id: 'exa', label: 'Exa', hint: 'Exa first, free without a key. Auto takes over when it fails.' },
   { id: 'you', label: 'You.com', hint: 'You.com first, free. Auto takes over when it fails.' },
   { id: 'searxng', label: 'SearXNG', hint: 'Your own SearXNG on localhost:8888 first. Auto takes over when it fails.' },
@@ -35,6 +37,8 @@ export const SEARCH_PROVIDERS: readonly SearchProviderOption[] = [
 ]
 
 const TIER_NAMES: Record<string, string> = {
+  bocha: '博查 Bocha',
+  bing_cn: 'Bing 国内直连',
   exa: 'Exa',
   you: 'You.com',
   searxng: 'SearXNG',

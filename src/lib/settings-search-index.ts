@@ -450,8 +450,8 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     tab: 'agent',
     tabLabel: '智能体',
     sectionTitle: '人设',
-    description: '启用或管理 AI 角色人设与系统提示词模板',
-    keywords: ['persona', 'system prompt', '人设', '提示词', '角色扮演'],
+    description: '启用或管理 AI 角色人设、20+ 中文实用模板库与 AI 一句话生成助手',
+    keywords: ['persona', 'system prompt', '人设', '提示词', '角色扮演', '中文模板', '模板库', '一句话生成助手'],
   },
   {
     id: 'agent-memory',
@@ -611,9 +611,9 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     tab: 'agent',
     tabLabel: '智能体',
     sectionTitle: '搜索服务商',
-    description: '选择优先搜索引擎（Auto/DuckDuckGo/Brave/Tavily/Exa）、填写密钥与未知网址拦截开关',
+    description: '选择优先搜索引擎（Auto/博查 Bocha/Bing 国内直连/DuckDuckGo/Brave/Tavily/Exa）、填写密钥与未知网址拦截开关',
     highlightText: '遇到未知网址时先询问',
-    keywords: ['search provider', 'brave', 'tavily', 'exa', 'searxng', 'duckduckgo', 'user-agent', 'web strict', '搜索引擎', '联网搜索'],
+    keywords: ['search provider', 'bocha', 'bing', 'bing_cn', '博查', '国内搜索', 'brave', 'tavily', 'exa', 'searxng', 'duckduckgo', 'user-agent', 'web strict', '搜索引擎', '联网搜索'],
     requires: 'agentMode',
   },
 

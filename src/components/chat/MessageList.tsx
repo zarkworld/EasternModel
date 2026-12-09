@@ -13,6 +13,7 @@ import { WorkingAnchor } from './WorkingAnchor'
 import { useComputerStore } from '../../stores/computerStore'
 import { CompactBlock } from './CompactBlock'
 import { CompactLayerBanner, CompactLayerRail, useCompactLayers } from './CompactLayerRail'
+import { ChatTurnMinimap } from './ChatTurnMinimap'
 import { Hinweis } from '../ui/Hinweis'
 import { TRANSCRIPT_MAX_PX } from './composer-width'
 import { ChatLookScope } from './ChatLookScope'
@@ -296,6 +297,7 @@ export function MessageList({ isGenerating, isThisChatGenerating, isLoadingModel
             // it adds no layout of its own.
             <div
               key={message.id}
+              id={`chat-turn-${message.id}`}
               style={skipOffscreen && index < tailStart ? SKIPPABLE : undefined}
             >
               {message.role === 'assistant' && message.historyTrim && (
@@ -398,6 +400,7 @@ export function MessageList({ isGenerating, isThisChatGenerating, isLoadingModel
       </div>
     </div>
     <CompactLayerRail view={layers} />
+    <ChatTurnMinimap messages={visibleMessages} />
     </ChatLookScope>
     {/* GH #199: later speakers of this round already answered. Ask before
         anything moves. Outside the scrolling list, whose mask would clip it. */}

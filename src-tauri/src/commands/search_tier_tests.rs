@@ -62,6 +62,8 @@ impl Stub {
             wikipedia: format!("{}/wiki/{{lang}}/w/api.php", self.base),
             brave: format!("{}/brave", self.base),
             tavily: format!("{}/tavily", self.base),
+            bocha: format!("{}/bocha", self.base),
+            bing_cn: format!("{}/bing_cn", self.base),
         }
     }
 }

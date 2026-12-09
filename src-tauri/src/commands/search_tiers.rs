@@ -63,6 +63,8 @@ pub(crate) struct Endpoints {
     pub wikipedia: String,
     pub brave: String,
     pub tavily: String,
+    pub bocha: String,
+    pub bing_cn: String,
 }
 
 impl Default for Endpoints {
@@ -77,6 +79,8 @@ impl Default for Endpoints {
             wikipedia: "https://{lang}.wikipedia.org/w/api.php".into(),
             brave: "https://api.search.brave.com/res/v1/web/search".into(),
             tavily: "https://api.tavily.com/search".into(),
+            bocha: "https://api.bochaai.com/v1/web-search".into(),
+            bing_cn: "https://cn.bing.com/search".into(),
         }
     }
 }
@@ -107,11 +111,14 @@ pub(crate) struct Keys {
     pub brave: String,
     pub tavily: String,
     pub exa: String,
+    pub bocha: String,
 }
 
 /// The tiers by the names Settings stores.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Tier {
+    Bocha,
+    BingCn,
     Brave,
     Tavily,
     Exa,
@@ -124,6 +131,8 @@ pub(crate) enum Tier {
 impl Tier {
     pub fn id(self) -> &'static str {
         match self {
+            Tier::Bocha => "bocha",
+            Tier::BingCn => "bing_cn",
             Tier::Brave => "brave",
             Tier::Tavily => "tavily",
             Tier::Exa => "exa",
@@ -136,6 +145,8 @@ impl Tier {
 
     pub fn from_id(id: &str) -> Option<Tier> {
         Some(match id.trim().to_ascii_lowercase().as_str() {
+            "bocha" => Tier::Bocha,
+            "bing_cn" | "bing" => Tier::BingCn,
             "brave" => Tier::Brave,
             "tavily" => Tier::Tavily,
             "exa" => Tier::Exa,
@@ -149,6 +160,8 @@ impl Tier {
 
     fn label(self) -> &'static str {
         match self {
+            Tier::Bocha => "Bocha",
+            Tier::BingCn => "Bing CN",
             Tier::Brave => "Brave",
             Tier::Tavily => "Tavily",
             Tier::Exa => "Exa",
@@ -187,6 +200,11 @@ pub(crate) struct Request<'a> {
 /// David asked for it (20.10.2026).
 pub(crate) const UNAVAILABLE: &str = "Web search is unavailable right now. Do not repeat the same search. Answer from what you know and say that you could not search.";
 
+fn contains_cjk(text: &str) -> bool {
+    text.chars()
+        .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c) || ('\u{3400}'..='\u{4dbf}').contains(&c))
+}
+
 /// The order the tiers are asked in. A chosen tier goes first; the rest of
 /// Auto follows so that one dead service never ends the search. A key the user
 /// set means they want that service, so keyed tiers come before the free ones.
@@ -195,11 +213,18 @@ pub(crate) fn chain(req: &Request) -> Vec<Tier> {
     if let Some(first) = Tier::from_id(req.provider) {
         out.push(first);
     }
+    if !req.keys.bocha.trim().is_empty() {
+        out.push(Tier::Bocha);
+    }
     if !req.keys.brave.trim().is_empty() {
         out.push(Tier::Brave);
     }
     if !req.keys.tavily.trim().is_empty() {
         out.push(Tier::Tavily);
+    }
+    // 中文查询优先用国内直连 Bing 兜底，避免无代理环境下 Exa/DuckDuckGo 超时影响体验
+    if contains_cjk(req.query) {
+        out.push(Tier::BingCn);
     }
     out.push(Tier::Exa);
     out.push(Tier::You);
@@ -279,6 +304,11 @@ pub(crate) async fn run(req: &Request<'_>, ends: &Endpoints, timing: &Timing) ->
 async fn ask(tier: Tier, req: &Request<'_>, count: usize, ends: &Endpoints, timing: &Timing, left: Duration) -> Outcome {
     let within = |d: Duration| d.min(left);
     match tier {
+        Tier::Bocha => bocha(req.query, count, req.keys.bocha.trim(), &ends.bocha, within(timing.page)).await,
+        Tier::BingCn => {
+            let ua = req.user_agent.unwrap_or(DDG_USER_AGENT);
+            bing_cn(req.query, count, &ends.bing_cn, ua, within(timing.page)).await
+        }
         Tier::Brave => brave(req.query, count, req.keys.brave.trim(), &ends.brave, within(timing.page)).await,
         Tier::Tavily => tavily(req.query, count, req.keys.tavily.trim(), &ends.tavily, within(timing.page)).await,
         Tier::Exa => {
@@ -938,6 +968,112 @@ async fn wikipedia_once(lang: &str, query: &str, count: usize, template: &str, u
     hits_or_empty(results, count)
 }
 
+// ── 博查 Bocha 与国内 Bing 直连线路 (v3.3.0) ─────────────────────────────
+
+/// 解析博查 Bocha Web Search API 返回 JSON（优先提取精确摘要 `summary`）。
+pub(crate) fn parse_bocha_results(json: &Value, count: usize) -> Vec<SearchResult> {
+    let items = json
+        .pointer("/data/webPages/value")
+        .or_else(|| json.pointer("/webPages/value"))
+        .and_then(|v| v.as_array());
+    let Some(arr) = items else {
+        return Vec::new();
+    };
+    arr.iter()
+        .take(count)
+        .filter_map(|r| {
+            let title = r.get("name").or_else(|| r.get("title"))?.as_str()?.trim();
+            let url = r.get("url")?.as_str()?.trim();
+            if title.is_empty() || url.is_empty() {
+                return None;
+            }
+            let snippet = r
+                .get("summary")
+                .and_then(|s| s.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| r.get("snippet").and_then(|s| s.as_str()))
+                .unwrap_or("");
+            Some(SearchResult {
+                title: html_decode(&strip_html(title)),
+                url: url.to_string(),
+                snippet: clip_chars(&html_decode(&strip_html(snippet)), 420),
+            })
+        })
+        .collect()
+}
+
+async fn bocha(query: &str, count: usize, key: &str, endpoint: &str, timeout: Duration) -> Outcome {
+    if key.is_empty() {
+        return Outcome::Failed("no API key set (Settings, Search Provider)".to_string());
+    }
+    let client = match client(timeout, &APP_USER_AGENT) {
+        Ok(c) => c,
+        Err(e) => return Outcome::Failed(e),
+    };
+    let req = client
+        .post(endpoint)
+        .header("Authorization", format!("Bearer {key}"))
+        .json(&json!({
+            "query": query,
+            "summary": true,
+            "count": count.min(20),
+        }));
+    let text = match read_ok(req).await {
+        Ok(t) => t,
+        Err(e) => return Outcome::Failed(format!("{e} (check Bocha API key)")),
+    };
+    match serde_json::from_str::<Value>(&text) {
+        Ok(v) => hits_or_empty(parse_bocha_results(&v, count), count),
+        Err(e) => Outcome::Failed(format!("invalid JSON: {e}")),
+    }
+}
+
+/// 解析国内 cn.bing.com 搜索结果 HTML 页面的 `li.b_algo` 列表。
+pub(crate) fn parse_bing_cn_html(html: &str, count: usize) -> Vec<SearchResult> {
+    let li_re = regex::Regex::new(r#"(?s)<li\b[^>]*class\s*=\s*["'][^"']*\bb_algo\b[^"']*["'][^>]*>(.*?)</li>"#).unwrap();
+    let link_re = regex::Regex::new(r#"(?s)<h2\b[^>]*>.*?<a\b[^>]*href\s*=\s*["'](https?://[^"']+)["'][^>]*>(.*?)</a>"#).unwrap();
+    let p_re = regex::Regex::new(r#"(?s)<p\b[^>]*>(.*?)</p>"#).unwrap();
+
+    let mut out = Vec::new();
+    for cap in li_re.captures_iter(html) {
+        if out.len() >= count {
+            break;
+        }
+        let block = &cap[1];
+        let Some(link_cap) = link_re.captures(block) else {
+            continue;
+        };
+        let url = html_decode(link_cap[1].trim());
+        let title = html_decode(&strip_html(&link_cap[2])).trim().to_string();
+        if title.is_empty() || (!url.starts_with("http://") && !url.starts_with("https://")) {
+            continue;
+        }
+        let snippet = p_re
+            .captures(block)
+            .map(|c| html_decode(&strip_html(&c[1])).trim().to_string())
+            .unwrap_or_default();
+        out.push(SearchResult { title, url, snippet });
+    }
+    out
+}
+
+async fn bing_cn(query: &str, count: usize, endpoint: &str, ua: &str, timeout: Duration) -> Outcome {
+    let client = match client(timeout, ua) {
+        Ok(c) => c,
+        Err(e) => return Outcome::Failed(e),
+    };
+    let req = client
+        .get(endpoint)
+        .query(&[("q", query), ("setlang", "zh-Hans"), ("ensearch", "0")])
+        .header("Accept", "text/html,application/xhtml+xml")
+        .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+    let text = match read_ok(req).await {
+        Ok(t) => t,
+        Err(e) => return Outcome::Failed(e),
+    };
+    hits_or_empty(parse_bing_cn_html(&text, count), count)
+}
+
 // ── Text helpers ─────────────────────────────────────────────────────────
 
 pub(crate) fn clip_chars(s: &str, max: usize) -> String {
@@ -960,3 +1096,66 @@ pub(crate) fn bound_text(s: &str) -> (String, bool) {
 #[cfg(test)]
 #[path = "search_tier_tests.rs"]
 mod search_tier_tests;
+
+#[cfg(test)]
+mod cn_search_tests {
+    use super::*;
+
+    #[test]
+    fn parses_bocha_web_pages_json() {
+        let v = json!({
+            "code": 200,
+            "data": {
+                "webPages": {
+                    "value": [
+                        {
+                            "name": "EasternModel 发布 v3.3.0",
+                            "url": "https://easternmodel.pages.dev/",
+                            "snippet": "短摘要",
+                            "summary": "完整 AI 摘要：支持知识库 2.0 与博查直连。"
+                        }
+                    ]
+                }
+            }
+        });
+        let hits = parse_bocha_results(&v, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].title, "EasternModel 发布 v3.3.0");
+        assert!(hits[0].snippet.contains("完整 AI 摘要"));
+    }
+
+    #[test]
+    fn parses_bing_cn_algo_html() {
+        let html = r#"
+          <ol id="b_results">
+            <li class="b_algo">
+              <h2><a href="https://example.cn/doc?a=1&amp;b=2">本地<b>大模型</b>指南</a></h2>
+              <div class="b_caption"><p>开箱即用的离线 AI 桌面工作台。</p></div>
+            </li>
+          </ol>
+        "#;
+        let hits = parse_bing_cn_html(html, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].title, "本地大模型指南");
+        assert_eq!(hits[0].url, "https://example.cn/doc?a=1&b=2");
+        assert_eq!(hits[0].snippet, "开箱即用的离线 AI 桌面工作台。");
+    }
+
+    #[test]
+    fn chain_prioritizes_bocha_key_and_includes_bing_cn_for_cjk() {
+        let req = Request {
+            query: "最新国产开源大模型",
+            count: 5,
+            provider: "auto",
+            keys: Keys {
+                bocha: "sk-bocha-demo".into(),
+                ..Keys::default()
+            },
+            user_agent: None,
+            searxng_running: false,
+        };
+        let c = chain(&req);
+        assert_eq!(c[0], Tier::Bocha);
+        assert!(c.contains(&Tier::BingCn));
+    }
+}

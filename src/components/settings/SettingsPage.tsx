@@ -100,7 +100,7 @@ import { CivitaiApiKeySetting } from './CivitaiApiKeySetting'
 import { HfTokenSetting } from './HfTokenSetting'
 import { HINWEIS_TEXT, PUNKT_FARBE } from '../../lib/hinweis'
 import { userAgentProblem } from '../../lib/search-user-agent'
-import { SEARCH_PROVIDERS, normalizeSearchProvider } from '../../lib/search-providers'
+import { SEARCH_PROVIDERS, normalizeSearchProvider, searchProviderLabel } from '../../lib/search-providers'
 import { ContentPolicySettings } from './ContentPolicySettings'
 import { isLmStudioProvider } from '../../lib/hf-to-provider'
 import { TEMPERATURE_MAX, TEMPERATURE_HELP, TEMPERATURE_HELP_LABEL } from '../../lib/sampling'
@@ -111,6 +111,68 @@ import { usePageMemoryStore } from '../../stores/pageMemoryStore'
 import { SeparateComfyInstall, COMFY_PATH_CONNECT_HINT } from './SeparateComfyInstall'
 import { GitInstallButton } from '../ui/GitInstallButton'
 import { isGitMissing } from '../../lib/git-missing'
+
+function SearchConnectivityProbe() {
+  const settings = useSettingsStore((s) => s.settings)
+  const [testing, setTesting] = useState(false)
+  const [resultMsg, setResultMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const handleTest = async () => {
+    if (!isTauri()) {
+      setResultMsg({ ok: false, text: '联网搜索连通性测试仅在桌面客户端中可用。' })
+      return
+    }
+    setTesting(true)
+    setResultMsg(null)
+    try {
+      const res = await backendCall<{
+        results?: unknown[]
+        provider?: string
+        providerError?: string
+        error?: string
+      }>('web_search', {
+        query: settings.searchProvider === 'bocha' || settings.searchProvider === 'bing_cn' ? '人工智能大模型' : 'EasternModel',
+        count: 3,
+        provider: normalizeSearchProvider(settings.searchProvider),
+        braveApiKey: settings.braveApiKey,
+        tavilyApiKey: settings.tavilyApiKey,
+        exaApiKey: settings.exaApiKey ?? '',
+        bochaApiKey: settings.bochaApiKey ?? '',
+        userAgent: settings.searchUserAgent?.trim() || undefined,
+      })
+      const count = Array.isArray(res?.results) ? res.results.length : 0
+      if (count > 0) {
+        const used = searchProviderLabel(res.provider)
+        setResultMsg({ ok: true, text: `连通成功：通过 ${used} 检索到 ${count} 条结果。` })
+      } else {
+        setResultMsg({ ok: false, text: res?.providerError || res?.error || '未能获取到有效搜索结果，请检查网络或密钥。' })
+      }
+    } catch (err) {
+      setResultMsg({ ok: false, text: err instanceof Error ? err.message : String(err) })
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  return (
+    <div className="pt-1 space-y-1">
+      <button
+        type="button"
+        disabled={testing}
+        onClick={() => void handleTest()}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-white/5 text-[0.62rem] text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-50"
+      >
+        {testing && <Loader2 size={11} className="animate-spin" />}
+        <span>{testing ? '正在探测搜索链路…' : '一键测试搜索连通'}</span>
+      </button>
+      {resultMsg && (
+        <div className={`text-[0.6rem] ${resultMsg.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
+          {resultMsg.text}
+        </div>
+      )}
+    </div>
+  )
+}
 
 // ── User profile picture (Appearance) ───────────────────────────
 // Self-contained like HfDownloadPathSetting. Stores the picture as a
@@ -2777,6 +2839,19 @@ export function SettingsPage() {
                   <span className="t-micro text-gray-500 mt-0.5 block">On: web tools open addresses you wrote or that came from web results; anything else asks first.</span>
                 </div>
                 <div>
+                  <label htmlFor="search-bocha-key" className="text-[0.6rem] text-gray-500 block mb-1">博查 Bocha API 密钥（国内直连）</label>
+                  <input
+                    id="search-bocha-key"
+                    type="password"
+                    value={settings.bochaApiKey ?? ''}
+                    onChange={(e) => updateSettings({ bochaApiKey: e.target.value })}
+                    placeholder="sk-..."
+                    autoComplete="off"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[0.65rem] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/25"
+                  />
+                  <span className="text-[0.5rem] text-gray-500 mt-0.5 block">国内毫秒级 AI 搜索（含完整网页摘要），免代理直连。密钥可在 open.bochaai.com 获取</span>
+                </div>
+                <div>
                   <label className="text-[0.6rem] text-gray-500 block mb-1">Brave 搜索 API 密钥</label>
                   <input
                     type="password"
@@ -2833,6 +2908,7 @@ export function SettingsPage() {
                     <span className="text-[0.5rem] text-gray-500 mt-0.5 block">免费搜索服务和代理读取网页时使用。留空则用默认值。</span>
                   )}
                 </div>
+                <SearchConnectivityProbe />
               </div>
             </Section>
           )}

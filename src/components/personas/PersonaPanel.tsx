@@ -9,6 +9,7 @@ import type { Persona } from '../../types/settings'
 import { Hinweis } from '../ui/Hinweis'
 import { PersonaCard } from './PersonaCard'
 import { SystemPromptEditor } from './SystemPromptEditor'
+import { PersonaTemplatesPanel } from './PersonaTemplatesPanel'
 
 export function PersonaPanel() {
   const { personas, activePersonaId, setActivePersona, removePersona, addPersona } = useSettingsStore()
@@ -209,6 +210,8 @@ export function PersonaPanel() {
       ) : showEditor ? (
         <SystemPromptEditor onDone={() => setShowEditor(false)} />
       ) : null}
+
+      <PersonaTemplatesPanel />
     </div>
   )
 }

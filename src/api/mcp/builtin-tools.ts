@@ -644,6 +644,7 @@ async function executeWebSearch(args: ToolArgs, run?: AgentRunContext): Promise<
     braveApiKey: searchCall.braveApiKey,
     tavilyApiKey: searchCall.tavilyApiKey,
     exaApiKey: (searchSettings.exaApiKey || '').trim(),
+    bochaApiKey: (searchSettings.bochaApiKey || '').trim(),
     // D16: empty = each free tier keeps its own User-Agent.
     userAgent: searchUserAgentArg(searchSettings.searchUserAgent),
   })
@@ -678,6 +679,7 @@ async function executeWebResearch(args: ToolArgs, run?: AgentRunContext): Promis
     braveApiKey: searchCall.braveApiKey,
     tavilyApiKey: searchCall.tavilyApiKey,
     exaApiKey: (searchSettings.exaApiKey || '').trim(),
+    bochaApiKey: (searchSettings.bochaApiKey || '').trim(),
     userAgent: searchUserAgentArg(searchSettings.searchUserAgent),
   })
   const sources = Array.isArray(data.sources) ? data.sources : null

@@ -10,6 +10,8 @@ import type { EffortLevel } from '../lib/effort'
  */
 export type SearchProvider =
   | 'auto'
+  | 'bocha'
+  | 'bing_cn'
   | 'exa'
   | 'you'
   | 'searxng'
@@ -171,6 +173,8 @@ export interface Settings {
    * only, like the Brave and Tavily keys.
    */
   exaApiKey?: string
+  /** 博查 Bocha AI 联网搜索 API 密钥（国内低延迟直连，v3.3.0）。 */
+  bochaApiKey?: string
   /**
    * D16 (3.0.7): the User-Agent the free search tiers and `web_fetch` send.
    * Empty or absent = the one each of them always sent. Optional on purpose:

@@ -184,11 +184,12 @@ pub async fn web_search(
     tavily_api_key: Option<String>,
     user_agent: Option<String>,
     exa_api_key: Option<String>,
+    bocha_api_key: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<serde_json::Value, String> {
     // D16: the tiers that read a public page as a browser would (DuckDuckGo,
     // Wikipedia) send the user's own User-Agent when one is set. The APIs
-    // (Exa, You.com, Brave, Tavily) and the local SearXNG get the app's name.
+    // (Exa, You.com, Brave, Tavily, Bocha) and the local SearXNG get the app's name.
     let user_agent = custom_user_agent(user_agent.as_deref());
     let provider = provider.unwrap_or_else(|| "auto".to_string());
     let request = search_tiers::Request {
@@ -199,6 +200,7 @@ pub async fn web_search(
             brave: brave_api_key.unwrap_or_default(),
             tavily: tavily_api_key.unwrap_or_default(),
             exa: exa_api_key.unwrap_or_default(),
+            bocha: bocha_api_key.unwrap_or_default(),
         },
         user_agent: user_agent.as_deref(),
         searxng_running: state.searxng_available.load(Ordering::Relaxed),
@@ -219,6 +221,7 @@ pub async fn web_research(
     tavily_api_key: Option<String>,
     user_agent: Option<String>,
     exa_api_key: Option<String>,
+    bocha_api_key: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<serde_json::Value, String> {
     let user_agent = custom_user_agent(user_agent.as_deref());
@@ -232,6 +235,7 @@ pub async fn web_research(
             brave: brave_api_key.unwrap_or_default(),
             tavily: tavily_api_key.unwrap_or_default(),
             exa: exa_api_key.unwrap_or_default(),
+            bocha: bocha_api_key.unwrap_or_default(),
         },
         user_agent: user_agent.as_deref(),
         searxng_running: state.searxng_available.load(Ordering::Relaxed),

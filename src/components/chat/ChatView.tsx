@@ -27,7 +27,7 @@ import { HowItWorks } from '../ui/HowItWorks'
 import { HANDBOOK_START, handbookUrl } from '../../lib/howto'
 import { openExternal } from '../../api/backend'
 import { useDismissOnEscape } from '../../hooks/useDismissOnEscape'
-import { ChevronDown, Download, Wrench, Radio, RefreshCw, X } from 'lucide-react'
+import { ChevronDown, Download, Wrench, Radio, RefreshCw, X, MessageSquarePlus } from 'lucide-react'
 import { PluginsDropdown } from './PluginsDropdown'
 import { ModelSelector } from '../models/ModelSelector'
 import { useConversationModelHint } from './ConversationModelNote'
@@ -42,6 +42,7 @@ import { TokenCounter } from './TokenCounter'
 import { ContextDropdown } from './ContextDropdown'
 import { SmallModelModeToggle } from './SmallModelModeToggle'
 import { ABCompare } from './ABCompare'
+import { SideChatDrawer } from './SideChatDrawer'
 import { RecentChats } from './RecentChats'
 import { RemoteEntry } from '../remote/RemoteEntry'
 import { showsRemoteEntry } from '../remote/remote-entry'
@@ -130,6 +131,7 @@ export function ChatView() {
   // marks itself with a dot and says the whole sentence in its tooltip.
   const conversationModelHint = useConversationModelHint()
   const [ragPanelOpen, setRagPanelOpen] = useState(false)
+  const [sideChatOpen, setSideChatOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exportToast, setExportToast] = useState<string>('')
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false)
@@ -709,6 +711,23 @@ export function ChatView() {
                           picker; 2026-07-11). View / add / delete injected context. */}
                       <MemoryDebugToggle />
 
+                      {/* 支线追问（Side Chats，v3.3.0） */}
+                      <button
+                        type="button"
+                        onClick={() => setSideChatOpen((v) => !v)}
+                        data-testid="side-chat-toggle"
+                        aria-pressed={sideChatOpen}
+                        title="开启支线追问侧栏（不污染主对话）"
+                        className={`${HEADER_CHIP} ${
+                          sideChatOpen
+                            ? 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-300'
+                            : 'border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 text-gray-500'
+                        }`}
+                      >
+                        <MessageSquarePlus size={10} />
+                        <span>支线</span>
+                      </button>
+
                       {/* Chat look (3.1.0, C58): colours, font, width,
                           background, text size. */}
                       <ChatLookButton />
@@ -962,6 +981,13 @@ export function ChatView() {
             </ErrorBoundary>
           )}
         </AnimatePresence>
+
+        {/* Side Chat Drawer */}
+        {sideChatOpen && (
+          <ErrorBoundary fallbackClassName="w-[340px] shrink-0 h-full border-l border-gray-200 dark:border-white/5 bg-white dark:bg-lu-overlay flex flex-col items-center justify-center p-6 gap-3">
+            <SideChatDrawer conversationId={activeConversationId} onClose={() => setSideChatOpen(false)} />
+          </ErrorBoundary>
+        )}
 
         {/* Hintergrundagenten, ganz aussen rechts.
             HIER und nicht in CodexView, obwohl der Code-Modus eigene Spalten

@@ -51,6 +51,7 @@ jobs:
           src/lib/__tests__/easternmodel-customizations.test.ts
           src/lib/__tests__/v319-features.test.ts
           src/lib/__tests__/v320-features.test.ts
+          src/lib/__tests__/v330-features.test.ts
           src/lib/__tests__/every-tab-field-is-reset.test.ts
           src/lib/__tests__/kein-gelb-in-der-oberflaeche.test.ts
           src/api/__tests__/csp-direct-hosts.test.ts
@@ -133,6 +134,7 @@ jobs:
           cargo test --lib commands::knowledge_base::tests
           cargo test --lib commands::cli_launcher::tests
           cargo test --lib commands::im_bridge::tests
+          cargo test --lib commands::search_tiers::cn_search_tests
 
       - name: Build Windows NSIS installer
         run: npx tauri build --bundles nsis
