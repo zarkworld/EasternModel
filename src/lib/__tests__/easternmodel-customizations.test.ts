@@ -68,16 +68,16 @@ describe('默认配置与版本一致性', () => {
     expect(SETTINGS_TAB_RESET_KEYS.backends).toContain('builtinEngine')
   })
 
-  it('package.json / tauri.conf.json / Cargo.toml 版本号同步为 3.3.0 且保留原数据目录标识', () => {
+  it('package.json / tauri.conf.json / Cargo.toml 版本号同步为 3.3.1 且保留原数据目录标识', () => {
     const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'))
     const tauri = JSON.parse(readFileSync(resolve(ROOT, 'src-tauri/tauri.conf.json'), 'utf8'))
     const winConf = JSON.parse(readFileSync(resolve(ROOT, 'src-tauri/tauri.windows.conf.json'), 'utf8'))
     const cargoToml = readFileSync(resolve(ROOT, 'src-tauri/Cargo.toml'), 'utf8')
     const appIdentity = readFileSync(resolve(ROOT, 'src-tauri/src/app_identity.rs'), 'utf8')
 
-    expect(pkg.version).toBe('3.3.0')
-    expect(tauri.version).toBe('3.3.0')
-    expect(cargoToml).toContain('version = "3.3.0"')
+    expect(pkg.version).toBe('3.3.1')
+    expect(tauri.version).toBe('3.3.1')
+    expect(cargoToml).toContain('version = "3.3.1"')
     expect(winConf.productName).toBe('EasternModel')
     expect(tauri.identifier).toBe('com.purpledoubled.locally-uncensored')
     expect(appIdentity).toContain('pub const APP_DISPLAY_DIR: &str = "Locally Uncensored";')
