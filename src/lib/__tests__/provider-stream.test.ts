@@ -45,12 +45,15 @@ describe('streamProviderTurn', () => {
     const calls = [{ id: '1', function: { name: 'file_read', arguments: { path: 'a' } } }]
     const provider = fakeProvider([
       { content: 'ok', done: false },
-      { content: '', done: true, toolCalls: calls, promptEvalCount: 120, evalCount: 34, finishReason: 'tool_calls' },
+      { content: '', done: true, toolCalls: calls, promptEvalCount: 120, evalCount: 34, evalDurationMs: 6400, promptEvalDurationMs: 2000, finishReason: 'tool_calls' },
     ])
     const turn = await streamProviderTurn(provider, 'm', [], {})
     expect(turn.toolCalls).toEqual(calls)
     expect(turn.promptEvalCount).toBe(120)
     expect(turn.evalCount).toBe(34)
+    // Server timings ride along for the exact tok/s readout (Agent/Code).
+    expect(turn.evalDurationMs).toBe(6400)
+    expect(turn.promptEvalDurationMs).toBe(2000)
     expect(turn.finishReason).toBe('tool_calls')
   })
 
