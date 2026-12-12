@@ -150,6 +150,7 @@ import { createAgentBlockSink } from './codex/agent-blocks'
 import { createLivePaint } from './codex/live-paint'
 import { seedEstimatedUsage, reportTurnUsage } from './codex/turn-usage'
 import { lastRequestUsageNotice, requestUsageTracker } from '../lib/request-usage'
+import { speedFeed } from '../lib/speed-feed'
 import { shouldDowngradeThinking, engineDeniedThinking } from './codex/thinking-downgrade'
 import { recoverTurnCalls } from '../lib/agent-core/recover'
 import { codexStallVerdict } from './codex/stall-verdict'
@@ -1663,7 +1664,13 @@ export function useCodex() {
           paint: (text) => useChatStore.getState().updateMessageContent(convId!, assistantMsg.id, text),
         })
         const settleLivePaint = livePaint.settle
-        const liveContent = livePaint.feed
+        // Live tok/s for the status strip, one feed per model call
+        // (lib/speed-feed) — same missing wiring as Agent mode.
+        const speed = speedFeed(convId)
+        const liveContent = (c: string) => {
+          speed.feedCumulative('content', c)
+          livePaint.feed(c)
+        }
 
         // The three transports, in one try for the context refusal below.
         try {
@@ -1830,6 +1837,7 @@ export function useCodex() {
                     { temperature: 0.1, thinking: chatOptions.thinking, maxTokens: chatOptions.maxTokens, window: chatOptions.window, signal: abort.signal },
                     liveContent,
                     (t) => {
+                      speed.feedCumulative('thinking', t)
                       if (keepThinking) {
                         const combined = thinkingContent ? thinkingContent + '\n\n' + t : t
                         useChatStore.getState().updateMessageThinking(convId!, assistantMsg.id, combined)
@@ -1886,6 +1894,7 @@ export function useCodex() {
             turnFinishReason = turn.doneReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
             requestUsage.add(turn)
+            speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
             diagLog('streamWithTools-return', {
@@ -1920,6 +1929,7 @@ export function useCodex() {
             let turn: StreamedProviderTurn
             const streamOpts = { ...chatOptions, tools }
             const liveThinking = (t: string) => {
+              speed.feedCumulative('thinking', t)
               if (keepThinking) {
                 const combined = thinkingContent ? thinkingContent + '\n\n' + t : t
                 useChatStore.getState().updateMessageThinking(convId!, assistantMsg.id, combined)
@@ -1946,6 +1956,7 @@ export function useCodex() {
             turnFinishReason = turn.finishReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
             requestUsage.add(turn)
+            speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
             // GH #147: a model on LU Cloud wrote its calls into the text
@@ -2028,6 +2039,7 @@ export function useCodex() {
             )
           }
           const feedUI = (part: { prose: string; thinking: string }) => {
+            speed.feed(part.thinking)
             if (part.thinking) {
               thinkSink.inline(part.thinking)
               paintThink()
@@ -2060,7 +2072,7 @@ export function useCodex() {
             // thinking callback at all and then never read hermesTurn.thinking
             // either, so that reasoning fell on the floor and the block stayed
             // empty with the Think button switched on.
-            (full) => { thinkSink.native(full); paintThink() },
+            (full) => { speed.feedCumulative('native-thinking', full); thinkSink.native(full); paintThink() },
           )
           try {
             hermesTurn = await runHermes(hermesOpts)
@@ -2087,6 +2099,7 @@ export function useCodex() {
           // Gleiche Stelle wie in useAgentChat.
           turnFinishReason = hermesTurn.finishReason
           requestUsage.add(hermesTurn)
+          speed.finish(hermesTurn)
           calib.observe(stepPromptEstimate + stepToolsEstimate, hermesTurn.promptEvalCount)
           costBrake.record(hermesTurn.promptEvalCount, { output: hermesTurn.evalCount, billing: billingOf(hermesTurn) })
           if (keepThinking && hermesTurn.thinking) {
