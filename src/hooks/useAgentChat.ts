@@ -22,6 +22,7 @@ import {
 import { v4 as uuid } from 'uuid'
 import { streamProviderTurn, type StreamedProviderTurn } from '../lib/provider-stream'
 import { requestUsageTracker } from '../lib/request-usage'
+import { speedFeed } from '../lib/speed-feed'
 import { createHermesDisplayFilter, createThinkStreamSplitter, createTurnThinkingSink } from '../lib/hermes-stream'
 import { beginAgentRun, endAgentRun, getActiveWorkspace, setActiveAgentModel, renderWorkspaceSection, takeChatArtifacts, type AgentRunContext } from '../api/agent-context'
 import { commandAllowedHere, ruleScope } from '../stores/commandRulesStore'
@@ -2145,6 +2146,10 @@ export function useAgentChat() {
           })
         }
 
+        // Live tok/s for the status strip, one feed per model call
+        // (lib/speed-feed). Missing here until 2026-12-13: agent runs
+        // generated for minutes with no speed readout.
+        const speed = speedFeed(convId)
         if (strategy === 'native') {
           // No placeholder block while the model works: an "Analyzing..."
           // thinking block showed as a "Thinking" chip, also for models that
@@ -2296,12 +2301,14 @@ export function useAgentChat() {
                   },
                   (c) => {
                     markFirstSign()
+                    speed.feedCumulative('content', c)
                     if (holdLiveText()) return
                     runState.content = c
                     scheduleUIUpdate()
                   },
                   (t) => {
                     markFirstSign()
+                    speed.feedCumulative('thinking', t)
                     // The one gate for the whole step. Reading the raw setting
                     // here disagreed with the end-of-turn routing for an
                     // 'always' reasoner: nothing streamed live, then the whole
@@ -2352,6 +2359,7 @@ export function useAgentChat() {
                       signal: abort.signal,
                     },
                     (c) => {
+                      speed.feedCumulative('content', c)
                       if (holdLiveText()) return
                       runState.content = c
                       scheduleUIUpdate()
@@ -2397,12 +2405,14 @@ export function useAgentChat() {
             // of times; a 4xx is deterministic and still surfaces.
             const onLiveContent = (c: string) => {
               markFirstSign()
+              speed.feedCumulative('content', c)
               if (holdLiveText()) return
               runState.content = c
               scheduleUIUpdate()
             }
             const onLiveThinking = (t: string) => {
               markFirstSign()
+              speed.feedCumulative('thinking', t)
               // Same gate as the end-of-turn routing, see the Ollama branch.
               if (keepThinking) {
                 runState.thinking = t
@@ -2491,6 +2501,7 @@ export function useAgentChat() {
             })
           }
           requestUsage.add(turn)
+          speed.finish(turn)
           calib.observe(stepEstimate, turn.promptEvalCount)
           costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
           // Native thinking field (Ollama; LU Cloud reasoning_content)
@@ -2528,6 +2539,8 @@ export function useAgentChat() {
             scheduleUIUpdate()
           }
           const feedUI = (chunk: { prose: string; thinking: string }) => {
+            speed.feed(chunk.prose)
+            speed.feed(chunk.thinking)
             if (chunk.thinking && keepThinking) {
               thinkSink.inline(chunk.thinking)
               paintThink()
@@ -2564,7 +2577,7 @@ export function useAgentChat() {
             // `thinking`. This branch passed no thinking callback and never
             // read hermesTurn.thinking either, so that reasoning fell on the
             // floor and the block stayed empty with the Think button on.
-            (full) => { thinkSink.native(full); paintThink() },
+            (full) => { speed.feedCumulative('native-thinking', full); thinkSink.native(full); paintThink() },
           )
           try {
             hermesTurn = await runHermes(hermesOpts)
@@ -2586,6 +2599,7 @@ export function useAgentChat() {
           // abschneiden, und dann steht hier ebenfalls kein Werkzeugaufruf.
           turnFinishReason = hermesTurn.finishReason
           requestUsage.add(hermesTurn)
+          speed.finish(hermesTurn)
           calib.observe(stepEstimate, hermesTurn.promptEvalCount)
           costBrake.record(hermesTurn.promptEvalCount, { output: hermesTurn.evalCount, billing: billingOf(hermesTurn) })
           notePhoneCount(hermesTurn.promptEvalCount)
