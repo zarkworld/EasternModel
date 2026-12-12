@@ -155,7 +155,7 @@ brotli = { version = "8", default-features = false, features = ["std"] }
 zstd = { version = "0.14.3", default-features = false }
 local-ip-address = "0.6"
 socket2 = "0.5"
-# Structured tracing â€?used for the JSON-log mode behind `LU_LOG_FORMAT=json`
+# Structured tracing â€” used for the JSON-log mode behind `LU_LOG_FORMAT=json`
 # (the web app Phase 3 parity). Default formatter is the compact text layer so
 # the existing console output stays readable for a desktop user.
 # Local time with a real UTC offset for the agent's get_current_time tool.
@@ -164,7 +164,7 @@ socket2 = "0.5"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
-# Audit #01 â€?the rolling log FILE. A shipped desktop app has no stdout, so
+# Audit #01 â€” the rolling log FILE. A shipped desktop app has no stdout, so
 # until this crate arrived every line the app produced was thrown away and a
 # user's crash left no artefact to ask for. 0.2 is the series that pairs with
 # tracing-subscriber 0.3 (it re-exports `MakeWriter` from it); `max_log_files`
@@ -326,12 +326,12 @@ windows-sys = { version = "0.59", features = ["Win32_System_JobObjects", "Win32_
 # The accessibility tree for computer use (Apache-2.0). "input" is the one
 # feature its core module does not compile without.
 uiautomation = { version = "0.25", default-features = false, features = ["input"] }
-# Registry access for LM Studio install-path lookup (Bug #2 â€?system-wide
+# Registry access for LM Studio install-path lookup (Bug #2 â€” system-wide
 # installs in C:\Program Files\LM Studio that a user reported on v2.4.3).
 winreg = "0.55"
 
 # OS keychain for provider API keys (H5). Windows Credential Manager + macOS
-# Keychain only â€?both backends are built into the OS, so no extra system
+# Keychain only â€” both backends are built into the OS, so no extra system
 # libraries are pulled in. Deliberately NOT on Linux: the secret-service
 # backend needs libdbus/gnome-keyring and fails on headless/minimal desktops,
 # so Linux keeps the obfuscated-localStorage path (the frontend falls back when
