@@ -60,9 +60,9 @@ export async function streamOllamaChatWithTools(
   messages: ChatMessage[],
   tools: ToolDefinition[],
   options: { temperature?: number; thinking?: boolean; maxTokens?: number; window?: WindowChoice; signal?: AbortSignal },
-  onContent: (content: string) => void,
-  onThinking: (thinking: string) => void,
-): Promise<{ content: string; toolCalls: ToolCall[]; thinking: string; promptEvalCount: number; evalCount: number; doneReason?: string }> {
+  onContent: (content: string, delta: string) => void,
+  onThinking: (thinking: string, delta: string) => void,
+): Promise<{ content: string; toolCalls: ToolCall[]; thinking: string; promptEvalCount: number; evalCount: number; evalDurationMs?: number; promptEvalDurationMs?: number; doneReason?: string }> {
   // Bug B3: this path talks to /api/chat behind the provider's back, so it
   // needs the same contract. It always sends a native `tools` payload (the
   // strategy resolution only routes here after Ollama reported the model's
@@ -174,6 +174,10 @@ export async function streamOllamaChatWithTools(
   // TokenCounter shows 100% real usage instead of a char/4 estimate.
   let promptEvalCount = 0
   let evalCount = 0
+  // Server-reported durations (nanoseconds on the wire), for the exact
+  // tok/s readout — same conversion ollama-provider.ts applies.
+  let evalDurationMs: number | undefined
+  let promptEvalDurationMs: number | undefined
   // Why the turn ENDED, straight from Ollama's final chunk. `wire.ts` has
   // always parsed it and `ollama-provider.ts` has always handed it on as
   // `finishReason`; this transport dropped it, and the coding loop therefore
@@ -240,11 +244,11 @@ export async function streamOllamaChatWithTools(
       if (j.message) {
         if (j.message.content) {
           content += j.message.content
-          onContent(content)
+          onContent(content, j.message.content)
         }
         if (j.message.thinking) {
           thinking += j.message.thinking
-          onThinking(thinking)
+          onThinking(thinking, j.message.thinking)
         }
         if (j.message.tool_calls) {
           appendCalls(j.message.tool_calls)
@@ -252,6 +256,8 @@ export async function streamOllamaChatWithTools(
       }
       if (j.prompt_eval_count !== undefined) promptEvalCount = j.prompt_eval_count
       if (j.eval_count !== undefined) evalCount = j.eval_count
+      if (j.eval_duration !== undefined) evalDurationMs = j.eval_duration / 1_000_000
+      if (j.prompt_eval_duration !== undefined) promptEvalDurationMs = j.prompt_eval_duration / 1_000_000
       if (j.done_reason) doneReason = j.done_reason
     }
   }
@@ -274,17 +280,19 @@ export async function streamOllamaChatWithTools(
       }
       if (j.message?.content) {
         content += j.message.content
-        onContent(content)
+        onContent(content, j.message.content)
       }
       if (j.message?.thinking) {
         thinking += j.message.thinking
-        onThinking(thinking)
+        onThinking(thinking, j.message.thinking)
       }
       if (j.prompt_eval_count !== undefined) promptEvalCount = j.prompt_eval_count
       if (j.eval_count !== undefined) evalCount = j.eval_count
+      if (j.eval_duration !== undefined) evalDurationMs = j.eval_duration / 1_000_000
+      if (j.prompt_eval_duration !== undefined) promptEvalDurationMs = j.prompt_eval_duration / 1_000_000
       if (j.done_reason) doneReason = j.done_reason
     }
   }
 
-  return { content, toolCalls, thinking, promptEvalCount, evalCount, doneReason }
+  return { content, toolCalls, thinking, promptEvalCount, evalCount, evalDurationMs, promptEvalDurationMs, doneReason }
 }
