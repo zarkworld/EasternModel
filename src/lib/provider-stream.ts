@@ -30,6 +30,11 @@ export interface StreamedProviderTurn {
   thinking: string
   promptEvalCount?: number
   evalCount?: number
+  /** Server-reported generation / prompt time (llama.cpp timings, Ollama
+   *  durations) — the exact tok/s for the status strip. Dropped here until
+   *  2026-12-13, so Agent/Code turns could only ever estimate. */
+  evalDurationMs?: number
+  promptEvalDurationMs?: number
   /** Of promptEvalCount, served from the upstream's prompt cache. */
   cachedPromptCount?: number
   finishReason?: string
@@ -73,6 +78,8 @@ export async function streamProviderTurn(
       if (chunk.toolCalls?.length) turn.toolCalls = chunk.toolCalls
       turn.promptEvalCount = chunk.promptEvalCount
       turn.evalCount = chunk.evalCount
+      turn.evalDurationMs = chunk.evalDurationMs
+      turn.promptEvalDurationMs = chunk.promptEvalDurationMs
       turn.cachedPromptCount = chunk.cachedPromptCount
       turn.finishReason = chunk.finishReason
       turn.billing = chunk.billing
