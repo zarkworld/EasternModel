@@ -579,9 +579,13 @@ export function estimateLmsTextVramBytes(id: string): number | undefined {
 // The HTTP rides the Rust side (kv_slot_action): the webview cannot reach the
 // engine port, all engine traffic goes through the proxy anyway.
 
-/** What `kv_slot_action` answers. `skipped: 'multimodal'` is an engine running
- *  with its image part: llama-server refuses slot save and restore there with
- *  501, so the Rust side does not ask and logs that once per model. */
+/** What `kv_slot_action` answers. `skipped: 'multimodal'` is legacy: the
+ *  Rust side used to skip engines running with an image part because old
+ *  llama.cpp (b9949) refused slot save/restore there with 501. Measured
+ *  working 2026-12-11 (b13019, 35B + mmproj; bundled b11960 has no such
+ *  check), so the gate is gone and a refusal now arrives as plain
+ *  `ok: false`. The field stays in the type so an older bridge answering
+ *  `skipped` still reads as "never possible", not as a failure. */
 export interface KvSlotReply {
   ok?: boolean
   skipped?: string

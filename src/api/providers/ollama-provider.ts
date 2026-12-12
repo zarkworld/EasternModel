@@ -280,6 +280,7 @@ export class OllamaProvider implements ProviderClient {
             evalCount: chunk.eval_count,
             promptEvalCount: chunk.prompt_eval_count,
             evalDurationMs: chunk.eval_duration !== undefined ? chunk.eval_duration / 1_000_000 : undefined,
+            promptEvalDurationMs: chunk.prompt_eval_duration !== undefined ? chunk.prompt_eval_duration / 1_000_000 : undefined,
           }
         }
       } catch (err) {
@@ -308,7 +309,7 @@ export class OllamaProvider implements ProviderClient {
     messages: ChatMessage[],
     tools: ToolDefinition[],
     options?: ChatOptions,
-  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; thinking?: string }> {
+  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; evalDurationMs?: number; promptEvalDurationMs?: number; thinking?: string }> {
     // Bug B3: same contract as chatStream. A turn that really carries a
     // `tools` payload keeps the native tool channel. The strategy resolution
     // only sends one after Ollama itself reported the `tools` capability for
@@ -409,6 +410,8 @@ export class OllamaProvider implements ProviderClient {
       // falls back to a char/4 estimate for every Ollama tool turn.
       promptEvalCount: asNumber(prop(data, 'prompt_eval_count')),
       evalCount: asNumber(prop(data, 'eval_count')),
+      evalDurationMs: (() => { const ns = asNumber(prop(data, 'eval_duration')); return ns !== undefined ? ns / 1_000_000 : undefined })(),
+      promptEvalDurationMs: (() => { const ns = asNumber(prop(data, 'prompt_eval_duration')); return ns !== undefined ? ns / 1_000_000 : undefined })(),
     }
   }
 

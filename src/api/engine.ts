@@ -30,7 +30,11 @@ import { ENGINE_EFFORT_LEVELS } from '../lib/local-effort'
  * post-offload self-heal all honor it without threading it through callsites.
  * Undefined (pre-migration blob) is fine — Rust falls back to its defaults. */
 function tuningFromSettings(): BuiltinEngineTuning | undefined {
-  return useSettingsStore.getState().settings.builtinEngine
+  const settings = useSettingsStore.getState().settings
+  if (!settings.builtinEngine) return undefined
+  // The KV cache folder rides along so a changed path is a changed argv
+  // and the engine restarts onto the new --slot-save-path.
+  return { ...settings.builtinEngine, kvCacheDir: settings.kvCacheDir ?? '' }
 }
 
 export interface BundledModel {

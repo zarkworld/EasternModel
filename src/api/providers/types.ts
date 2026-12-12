@@ -368,7 +368,8 @@ export interface ChatStreamChunk {
   // timeout, upstream cut). Lets the chat layer explain an empty reply
   // instead of rendering silent dead air.
   finishReason?: string
-  // Server-reported generation metrics (Bug M v2.4.7, Ollama only). Released
+  // Server-reported generation metrics (Bug M v2.4.7; Ollama eval_duration,
+  // llama.cpp timings on the OpenAI-compatible path). Released
   // in the final done:true chunk. Authoritative tok/s = evalCount /
   // (evalDurationMs / 1000). Prefer these over client-side JS timing whenever
   // available, because WebView2 release-mode often buffers the response and
@@ -380,6 +381,7 @@ export interface ChatStreamChunk {
    *  prompt_cache_hit_tokens). CA, 14.11.2026. */
   cachedPromptCount?: number
   evalDurationMs?: number // generation time in ms (excludes prompt eval + load)
+  promptEvalDurationMs?: number // prompt processing time in ms, when reported
   /** How LU Cloud billed this request (`x-lu-chat-billing`): 'flash' drew no
    *  credits. Absent on every other backend and when the header was missing. */
   billing?: ChatBilling
@@ -427,7 +429,7 @@ export interface ProviderClient {
     messages: ChatMessage[],
     tools: ToolDefinition[],
     options?: ChatOptions
-  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; cachedPromptCount?: number; thinking?: string; billing?: ChatBilling }>
+  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; cachedPromptCount?: number; evalDurationMs?: number; promptEvalDurationMs?: number; thinking?: string; billing?: ChatBilling }>
 
   /** List available models from this provider. */
   listModels(): Promise<ProviderModel[]>

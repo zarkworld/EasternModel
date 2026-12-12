@@ -402,6 +402,17 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     requires: 'builtinExpert',
   },
   {
+    id: 'backends-engine-kv-cache-persist',
+    label: 'LU 引擎：长对话缓存持久化（KV cache）',
+    tab: 'backends',
+    tabLabel: 'AI 后端',
+    sectionTitle: 'LU 引擎（专家）',
+    description: '按对话保存 KV cache 到磁盘，重开长对话不用重新处理全部历史；含开关、缓存上限、目录与清空',
+    highlightText: '长对话缓存持久化',
+    keywords: ['kv cache', 'kv-cache', 'slot-save-path', 'cache persist', '长对话', '缓存持久化', '缓存上限', '清空缓存'],
+    requires: 'builtinExpert',
+  },
+  {
     id: 'backends-engine-layers',
     label: 'LU 引擎：GPU 层数、CPU 线程、mlock/mmap',
     tab: 'backends',

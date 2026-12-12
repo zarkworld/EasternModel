@@ -361,4 +361,12 @@ export interface RequestUsage {
   /** Of inputTokens, how many the backend served from its prompt cache (CA).
    *  Absent when no call reported it. */
   cachedTokens?: number
+  /** Summed server-reported generation time; tok/s = outputTokens / this. */
+  generationMs?: number
+  /** Summed server-reported prompt processing time. */
+  promptMs?: number
+  /** Output/input tokens of only the calls that reported durations, so a
+   *  call without timings cannot skew the tok/s average. */
+  generationTokens?: number
+  promptTokensTimed?: number
 }

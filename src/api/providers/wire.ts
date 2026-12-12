@@ -123,6 +123,7 @@ export interface OllamaChatChunk {
   eval_count?: number
   prompt_eval_count?: number
   eval_duration?: number
+  prompt_eval_duration?: number
   error?: string
 }
 
@@ -150,6 +151,7 @@ export function parseOllamaChatChunk(raw: unknown): OllamaChatChunk {
     eval_count: asNumber(prop(raw, 'eval_count')),
     prompt_eval_count: asNumber(prop(raw, 'prompt_eval_count')),
     eval_duration: asNumber(prop(raw, 'eval_duration')),
+    prompt_eval_duration: asNumber(prop(raw, 'prompt_eval_duration')),
     error: asString(prop(raw, 'error')),
   }
 }
@@ -189,6 +191,32 @@ export interface OpenAIUsage {
   total_tokens?: number
 }
 
+/**
+ * llama.cpp's `timings` block (built-in LU Engine and any llama-server
+ * behind an OpenAI-compatible endpoint). The only source of exact
+ * generation speed on that path: `usage` carries counts, never durations.
+ */
+export interface LlamaTimings {
+  cache_n?: number
+  prompt_n?: number
+  prompt_ms?: number
+  predicted_n?: number
+  predicted_ms?: number
+}
+
+function parseLlamaTimings(raw: unknown): LlamaTimings | undefined {
+  const t = prop(raw, 'timings')
+  if (!isRecord(t)) return undefined
+  const timings: LlamaTimings = {
+    cache_n: asNumber(t.cache_n),
+    prompt_n: asNumber(t.prompt_n),
+    prompt_ms: asNumber(t.prompt_ms),
+    predicted_n: asNumber(t.predicted_n),
+    predicted_ms: asNumber(t.predicted_ms),
+  }
+  return Object.values(timings).some((v) => v !== undefined) ? timings : undefined
+}
+
 /** `choices[].delta` of a streaming chunk. */
 export interface OpenAIStreamDelta {
   role?: string
@@ -206,6 +234,7 @@ export interface OpenAIStreamChunk {
     finish_reason?: string | null
   }[]
   usage?: OpenAIUsage
+  timings?: LlamaTimings
   error?: unknown
 }
 
@@ -254,6 +283,7 @@ export function parseOpenAIStreamChunk(raw: unknown): OpenAIStreamChunk {
           total_tokens: asNumber(usage.total_tokens),
         }
       : undefined,
+    timings: parseLlamaTimings(raw),
     error: prop(raw, 'error'),
   }
 }
@@ -270,6 +300,7 @@ export interface OpenAIChatResponse {
   message?: OpenAIResponseMessage
   finish_reason?: string
   usage?: OpenAIUsage
+  timings?: LlamaTimings
 }
 
 /** Parse a non-streaming `/v1/chat/completions` body. */
@@ -306,6 +337,7 @@ export function parseOpenAIChatResponse(raw: unknown): OpenAIChatResponse {
           total_tokens: asNumber(usage.total_tokens),
         }
       : undefined,
+    timings: parseLlamaTimings(raw),
   }
 }
 

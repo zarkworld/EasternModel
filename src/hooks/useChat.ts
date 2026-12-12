@@ -78,6 +78,7 @@ import { laterAnswersInRound, nextRoundSpeakers, regenerateSpeakers, copiesForNe
 import { groupTurnStarted, groupRoundEnded } from "../stores/groupRoundStore"
 import { forkStart } from "../lib/chat-forks"
 import { builtinReloadNeeded, ensureBuiltinEngineAlive } from "../api/builtin-ensure"
+import { maybeRestoreKvCache } from "../api/kv-cache"
 import { ensureImagePartLoaded, explainImageRefusal } from "../api/image-part-heal"
 import { emptyAnswerExplanation } from "../lib/answer-notes"
 import { beginModelSwitchWatch, cutByModelSwitch, finishReasonAfterSwitch, MODEL_SWITCH_FINISH } from "../lib/model-switch-stop"
@@ -107,6 +108,43 @@ import { useCreateOrderStore } from '../stores/createOrderStore'
 import { pendingMediaOf, type PendingMedia } from '../lib/create/chat-attachments'
 import { watchOrderResults } from '../lib/create/chat-gallery'
 import { lastRequestUsageNotice, requestUsageTracker } from '../lib/request-usage'
+import { LiveSpeedTracker, speedFromCounts } from '../lib/generation-speed'
+import type { ChatStreamChunk } from '../api/providers/types'
+
+
+/**
+ * Live generation speed for the status strip (components/chat/
+ * GenerationSpeed.tsx): a throttled client-side estimate while deltas
+ * stream, replaced on the done chunk by the exact server-reported value
+ * (llama.cpp timings / Ollama durations) or, where the backend reports
+ * none, by the final estimate. Clears the previous turn's number at start.
+ */
+function speedFeed(convId: string) {
+  const tracker = new LiveSpeedTracker()
+  let lastPush = 0
+  useGenerationStore.getState().setSpeed(convId, undefined)
+  return {
+    feed(text: string | undefined) {
+      if (!text) return
+      tracker.feed(text)
+      const now = Date.now()
+      if (now - lastPush < 250) return
+      const rate = tracker.rate(now)
+      if (rate) {
+        lastPush = now
+        useGenerationStore.getState().setSpeed(convId, rate)
+      }
+    },
+    finish(chunk: ChatStreamChunk) {
+      const exact = speedFromCounts(
+        chunk.evalCount, chunk.evalDurationMs,
+        chunk.promptEvalCount, chunk.promptEvalDurationMs,
+      )
+      const speed = exact ?? tracker.finalEstimate()
+      if (speed) useGenerationStore.getState().setSpeed(convId, speed)
+    },
+  }
+}
 
 /** First half of RETRIEVAL_FAILED_MESSAGE, in front of a reason the phone knows. */
 const RETRIEVAL_FAILED_PREFIX = "Your documents could not be searched for this message, so the answer was written without them. "
@@ -378,9 +416,12 @@ async function writeGroupTurn(convId: string, model: string, allModels: string[]
       }
     }
     const stream = streamWithOverflowRetry()
+    const speed = speedFeed(convId)
 
     for await (const chunk of stream) {
       if (abort.signal.aborted) break
+      speed.feed(chunk.content)
+      speed.feed(chunk.thinking)
       if (chunk.thinking && keepThinking) thinkingAcc += chunk.thinking
       if (chunk.content) {
         for (const char of chunk.content) {
@@ -442,6 +483,7 @@ async function writeGroupTurn(convId: string, model: string, allModels: string[]
         }
         // One speaker, one call: the line under this bubble (lib/request-usage).
         requestUsageTracker(convId, assistantMessage.id).add(chunk)
+        speed.finish(chunk)
       }
     }
     thinkClock.end()
@@ -1060,6 +1102,23 @@ export function useChat() {
         })
         applyCreateReply(decision)
         return
+      }
+    }
+
+    // Per-conversation KV cache: lazy restore on the first send in this
+    // conversation (built-in engine only, silent otherwise). Before the
+    // agent delegation so plain and agent turns both reuse the cache; the
+    // new user message is not in the store yet, so the saved prefix is
+    // compared against exactly the history it was saved from.
+    if (store.activeConversationId && activeModel) {
+      const kvConv = store.conversations.find((c) => c.id === store.activeConversationId)
+      if (kvConv && !isGroupChat(kvConv.groupModels)) {
+        await maybeRestoreKvCache({
+          id: kvConv.id,
+          model: activeModel,
+          systemPrompt: kvConv.systemPrompt,
+          messages: kvConv.messages,
+        })
       }
     }
 
@@ -1979,6 +2038,7 @@ export function useChat() {
       // It ends by itself at the first word, on Stop, or once endFirstWait
       // below has taken the reading line back.
       watchChatFirstWait(convId, activeModel, abort.signal)
+      const speed = speedFeed(convId)
 
       for await (const chunk of stream) {
         // Abort fast-path: if the user hit Stop while a thinking-heavy model
@@ -1988,6 +2048,8 @@ export function useChat() {
         // that we'd otherwise spin on. Check the flag every chunk so Stop
         // feels instant even mid-thinking.
         if (abort.signal.aborted) break
+        speed.feed(chunk.content)
+        speed.feed(chunk.thinking)
 
         if (firstChunk) {
           firstChunk = false
@@ -2104,6 +2166,7 @@ export function useChat() {
           // The line under the answer (lib/request-usage). Plain chat makes one
           // call per answer, so the sum is this chunk.
           requestUsageTracker(run.convId, assistantMessage.id).add(chunk)
+          speed.finish(chunk)
         }
       }
       thinkClock.end()

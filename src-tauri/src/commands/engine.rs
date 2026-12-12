@@ -141,6 +141,11 @@ pub struct EngineTuning {
     /// here (`neuron::control_vector_for`).
     #[serde(skip)]
     pub control_vector: Option<String>,
+    /// Folder for the per-conversation KV cache files (`--slot-save-path`).
+    /// Empty = app data dir / `kv-cache`. Read from settings; a changed
+    /// folder is a changed argv, so the next start restarts the engine on
+    /// the new path instead of saving into the old one.
+    pub kv_cache_dir: String,
 }
 
 impl Default for EngineTuning {
@@ -160,6 +165,7 @@ impl Default for EngineTuning {
             plan_cpu_ffn: 0,
             plan_cache_ram_mib: None,
             control_vector: None,
+            kv_cache_dir: String::new(),
         }
     }
 }
@@ -1052,6 +1058,12 @@ pub(crate) fn server_args(
     if let Some(dir) = slot_save_dir {
         args.push("--slot-save-path".into());
         args.push(dir.into());
+        // Per-conversation KV persistence: after a restore the next prompt
+        // reuses the cached prefix; --cache-reuse lets llama-server shift
+        // the cache when the prompt diverges by a few tokens instead of
+        // re-processing from the divergence point's block boundary.
+        args.push("--cache-reuse".into());
+        args.push("256".into());
     }
     // 3.0.9 (P11): the Neuron tweaker's sliders, mixed into one file. Part of
     // the argv, so a changed slider is a different request and restarts the
@@ -2334,44 +2346,19 @@ pub(crate) fn pick_save_slot(slots: &serde_json::Value) -> u32 {
     best
 }
 
-/// Whether llama-server can save and restore a slot for an engine started with
-/// these arguments. Not with an image part: in b9949 every slot save, restore
-/// and erase first ran `check_no_mtmd`, which answered 501 "This feature is
-/// not supported by multimodal" as soon as a projector was loaded
-/// (tools/server/server-context.cpp). b11960 (E1, 3.0.9) no longer has that
-/// check; until a hand-off with an image part has been measured on the card
-/// it stays off here. `--no-mmproj` turns the image part off and counts as
-/// without one.
-pub(crate) fn kv_handoff_possible(args: &[String]) -> bool {
-    !args.iter().any(|a| {
-        let flag = a.split('=').next().unwrap_or(a);
-        matches!(flag, "--mmproj" | "-mm" | "--mmproj-url" | "-mmu")
-    })
-}
-
-/// The model the "no KV hand-off with an image part" line was last written
-/// for. One line per model and session, not one per render.
-static KV_SKIP_NOTED_FOR: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
-
-/// Whether the skip line is due for this model, and remember that it was.
-fn kv_skip_note_due(model: &str) -> bool {
-    let mut noted = KV_SKIP_NOTED_FOR.lock().unwrap_or_else(|e| e.into_inner());
-    if noted.as_deref() == Some(model) {
-        return false;
-    }
-    *noted = Some(model.to_string());
-    true
-}
-
-fn note_kv_handoff_skipped(model: &str) {
-    if kv_skip_note_due(model) {
-        tracing::info!(
-            target: "engine",
-            model = %model,
-            "KV hand-off skipped: llama-server cannot save a slot while the model runs with its image part; the next turn after a render re-reads the history"
-        );
-    }
-}
+/// Slot save/restore also runs with an image part loaded. History: in
+/// llama.cpp b9949 every slot save, restore and erase first ran
+/// `check_no_mtmd`, which answered 501 "This feature is not supported by
+/// multimodal" as soon as a projector was loaded, so this bridge used to
+/// skip mmproj engines entirely. The bundled engine (b11960) no longer has
+/// that check, and a hand-off with an image part was measured end to end on
+/// 2026-12-11 (external llama-server b13019, Qwen4-35B-A3B Q4_K_M + mmproj):
+/// save wrote 204,267,184 bytes for 424 tokens (~0.46 MB/token), erase and
+/// restore succeeded (restore 231 ms), and the follow-up turn after restore
+/// answered normally. So no mmproj gate remains: save/restore is always
+/// attempted, and any failure (an older engine still answering 501, a
+/// missing or incompatible file) surfaces as `ok: false`, which every caller
+/// treats as a silent cold start — never a user-facing error.
 
 /// Save or restore llama-server's KV cache across the VRAM handoff (GH #85).
 /// The webview cannot fetch the engine port directly (CSP; all engine traffic
@@ -2387,24 +2374,23 @@ fn note_kv_handoff_skipped(model: &str) {
 pub async fn kv_slot_action(
     port: u16,
     action: String,
+    filename: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<serde_json::Value, String> {
-    if action != "save" && action != "restore" {
-        return Err("action must be 'save' or 'restore'".to_string());
+    if action != "save" && action != "restore" && action != "erase" {
+        return Err("action must be 'save', 'restore' or 'erase'".to_string());
     }
-    // An engine with an image part refuses both with 501 (box runs d307-b and
-    // d307-c, H1), so neither is sent there. See `kv_handoff_possible`.
-    let multimodal = {
-        let guard = state.bundled_engine.lock().unwrap();
-        guard
-            .as_ref()
-            .filter(|e| e.port == port && !kv_handoff_possible(&e.args))
-            .map(|e| e.model_path.clone())
+    // One file per conversation for the persistence layer; the handoff keeps
+    // its fixed name. The name is a plain basename or it is refused — it
+    // lands inside --slot-save-path and must never walk out of it.
+    let filename = match filename {
+        Some(name) => valid_kv_cache_filename(&name)
+            .ok_or_else(|| "filename must be a plain .bin basename".to_string())?,
+        None => "lu-handoff.bin".to_string(),
     };
-    if let Some(model) = multimodal {
-        note_kv_handoff_skipped(&model);
-        return Ok(serde_json::json!({ "ok": false, "skipped": "multimodal", "body": {} }));
-    }
+    // No multimodal gate: slot save/restore is attempted with an image part
+    // loaded too (measured 2026-12-11, see the note above `kv_slot_action`).
+    // A refusal comes back as `ok: false` and callers cold-start silently.
     // The slots are the engine's memory of a conversation, so they sit behind
     // its key. The key goes only to a port an LU engine holds (engine_key.rs).
     let ports = super::engine_key::engine_ports(&state);
@@ -2440,13 +2426,139 @@ pub async fn kv_slot_action(
         .build()
         .map_err(|e| os_error::english(&e))?;
     let res = super::engine_key::authorize(client.post(&url), &url, &ports)
-        .json(&serde_json::json!({ "filename": "lu-handoff.bin" }))
+        .json(&serde_json::json!({ "filename": filename }))
         .send()
         .await
         .map_err(|e| format!("slot {action} failed: {}", os_error::english(&e)))?;
     let ok = res.status().is_success();
     let body: serde_json::Value = res.json().await.unwrap_or_else(|_| serde_json::json!({}));
     Ok(serde_json::json!({ "ok": ok, "body": body }))
+}
+
+/// The KV cache folder: the Settings override when set, else app data /
+/// `kv-cache`. `None` only when no app data dir resolves at all.
+pub(crate) fn kv_cache_dir_path(custom: &str) -> Option<PathBuf> {
+    let custom = custom.trim();
+    if !custom.is_empty() {
+        return Some(PathBuf::from(custom));
+    }
+    Some(crate::os_paths::data_dir().join("kv-cache"))
+}
+
+/// A slot file name the persistence layer may use: one plain `.bin`
+/// basename, no separators, no parent walk, bounded length.
+pub(crate) fn valid_kv_cache_filename(name: &str) -> Option<String> {
+    let name = name.trim();
+    if name.is_empty() || name.len() > 128 || !name.ends_with(".bin") {
+        return None;
+    }
+    if name.contains('/') || name.contains('\\') || name.contains("..") {
+        return None;
+    }
+    if !name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) {
+        return None;
+    }
+    Some(name.to_string())
+}
+
+fn kv_cache_dir_ready(custom: &str) -> Result<PathBuf, String> {
+    let dir = kv_cache_dir_path(custom).ok_or("Cannot resolve KV cache directory")?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("Create KV cache folder: {}", os_error::english(&e)))?;
+    Ok(dir)
+}
+
+/// What the Settings panel and the LRU pass need: the resolved folder, the
+/// total size, and every `.bin` in it. The handoff file is listed too; the
+/// frontend decides what counts toward the cap.
+#[tauri::command]
+pub fn kv_cache_stat(dir: Option<String>) -> Result<serde_json::Value, String> {
+    let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    let mut files = Vec::new();
+    let mut total: u64 = 0;
+    if let Ok(entries) = std::fs::read_dir(&dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.ends_with(".bin") {
+                continue;
+            }
+            if let Ok(meta) = entry.metadata() {
+                if meta.is_file() {
+                    total += meta.len();
+                    files.push(serde_json::json!({ "name": name, "bytes": meta.len() }));
+                }
+            }
+            let _ = path;
+        }
+    }
+    Ok(serde_json::json!({
+        "dir": dir.to_string_lossy(),
+        "totalBytes": total,
+        "files": files,
+    }))
+}
+
+/// Delete named cache files (LRU eviction, invalidation, conversation
+/// deletion). Names are validated basenames; missing files are fine.
+#[tauri::command]
+pub fn kv_cache_delete(dir: Option<String>, filenames: Vec<String>) -> Result<serde_json::Value, String> {
+    let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    let mut deleted = 0u32;
+    for name in &filenames {
+        if let Some(name) = valid_kv_cache_filename(name) {
+            if std::fs::remove_file(dir.join(&name)).is_ok() {
+                deleted += 1;
+            }
+        }
+    }
+    Ok(serde_json::json!({ "deleted": deleted }))
+}
+
+/// Empty the cache folder (Settings "clear" button): every `.bin` plus the
+/// index. The folder itself stays, the running engine holds it as
+/// --slot-save-path.
+#[tauri::command]
+pub fn kv_cache_clear(dir: Option<String>) -> Result<serde_json::Value, String> {
+    let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    let mut deleted = 0u32;
+    if let Ok(entries) = std::fs::read_dir(&dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.ends_with(".bin") || name == "index.json" {
+                if std::fs::remove_file(entry.path()).is_ok() {
+                    deleted += 1;
+                }
+            }
+        }
+    }
+    Ok(serde_json::json!({ "deleted": deleted }))
+}
+
+/// The persistence index (`index.json` next to the .bin files), read and
+/// written whole by the frontend. It holds conversation ids and hashes,
+/// never message text.
+#[tauri::command]
+pub fn kv_cache_index_read(dir: Option<String>) -> Result<Option<String>, String> {
+    let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    match std::fs::read_to_string(dir.join("index.json")) {
+        Ok(text) => Ok(Some(text)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(os_error::english(&e)),
+    }
+}
+
+#[tauri::command]
+pub fn kv_cache_index_write(dir: Option<String>, content: String) -> Result<(), String> {
+    if content.len() > 4 * 1024 * 1024 {
+        return Err("KV cache index too large".to_string());
+    }
+    // Refuse to persist something that is not JSON at all.
+    serde_json::from_str::<serde_json::Value>(&content)
+        .map_err(|e| format!("KV cache index is not JSON: {e}"))?;
+    let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    std::fs::write(dir.join("index.json"), content)
+        .map_err(|e| format!("Write KV cache index: {}", os_error::english(&e)))
 }
 
 // ── Port selection ───────────────────────────────────────────────────────────
@@ -3629,15 +3741,13 @@ pub(crate) fn start_bundled_engine_blocking(
     // das Text-argv.
     let mmproj = precheck_model_files(&model_path)?;
 
-    // KV-slot directory next to the built-in models (GH #85). Best effort: a
+    // KV cache directory (GH #85 handoff + per-conversation persistence):
+    // the folder from Settings, or app data / `kv-cache`. Best effort: a
     // failure here only disables slot save/restore, never the engine itself.
-    let slot_dir = builtin_models_dir()
-        .ok()
-        .and_then(|models| models.parent().map(|p| p.join("kv-slots")))
-        .and_then(|dir| {
-            std::fs::create_dir_all(&dir).ok()?;
-            slot_save_dir_arg(&dir)
-        });
+    let slot_dir = kv_cache_dir_path(&tuning.kv_cache_dir).and_then(|dir| {
+        std::fs::create_dir_all(&dir).ok()?;
+        slot_save_dir_arg(&dir)
+    });
 
     // Already serving this exact argv and healthy → no-op. The argv is the
     // idempotence key: a ctx/KV-quant/flash-attn change restarts the server,
@@ -7165,10 +7275,22 @@ mod tests {
     fn slot_save_dir_appends_the_flag_and_none_stays_legacy() {
         // GH #85: the KV-slot flag rides at the end so every earlier pin holds.
         let with = build_server_args("/m.gguf", &EngineTuning::default(), 8127, Some("/data/kv-slots"), None, None);
-        let tail: Vec<&str> = with.iter().rev().take(2).map(String::as_str).collect();
-        assert_eq!(tail, vec!["/data/kv-slots", "--slot-save-path"]);
+        let tail: Vec<&str> = with.iter().rev().take(4).map(String::as_str).collect();
+        assert_eq!(tail, vec!["256", "--cache-reuse", "/data/kv-slots", "--slot-save-path"]);
         let without = build_server_args("/m.gguf", &EngineTuning::default(), 8127, None, None, None);
         assert!(!without.iter().any(|a| a == "--slot-save-path"));
+    }
+
+    #[test]
+    fn kv_cache_filename_is_a_plain_bin_basename_or_refused() {
+        assert_eq!(super::valid_kv_cache_filename("kv-abc-123.bin").as_deref(), Some("kv-abc-123.bin"));
+        assert_eq!(super::valid_kv_cache_filename("lu-handoff.bin").as_deref(), Some("lu-handoff.bin"));
+        for bad in ["../evil.bin", "a/b.bin", "a\\b.bin", "noext", ".bin.exe", "", "sp ace.bin"] {
+            assert_eq!(super::valid_kv_cache_filename(bad), None, "{bad}");
+        }
+        // The Settings folder wins; empty means app data / kv-cache.
+        assert_eq!(super::kv_cache_dir_path("E:\\kv"), Some(std::path::PathBuf::from("E:\\kv")));
+        assert!(super::kv_cache_dir_path("  ").is_some_and(|p| p.ends_with("kv-cache")));
     }
 
     #[test]
@@ -7229,8 +7351,8 @@ mod tests {
             Some("/m.mmproj.gguf"),
             None,
         );
-        let tail: Vec<&str> = args.iter().rev().take(2).map(String::as_str).collect();
-        assert_eq!(tail, vec!["/data/kv-slots", "--slot-save-path"]);
+        let tail: Vec<&str> = args.iter().rev().take(4).map(String::as_str).collect();
+        assert_eq!(tail, vec!["256", "--cache-reuse", "/data/kv-slots", "--slot-save-path"]);
         assert!(args.iter().any(|a| a == "--mmproj"));
     }
 
@@ -12169,44 +12291,21 @@ mod orphaned_sidecar_tests {
 
 #[cfg(test)]
 mod diag_tests {
-    use super::{kv_handoff_possible, kv_skip_note_due, pick_save_slot, tail_lines};
+    use super::{pick_save_slot, tail_lines};
 
     #[test]
-    fn an_engine_with_an_image_part_gets_no_kv_handoff() {
-        let argv = |extra: &[&str]| -> Vec<String> {
-            ["-m", "/m/gemma.gguf", "--port", "8127", "--ctx-size", "8192"]
-                .iter()
-                .chain(extra.iter())
-                .map(|s| s.to_string())
-                .collect()
-        };
-        assert!(kv_handoff_possible(&argv(&[])));
-        assert!(!kv_handoff_possible(&argv(&["--mmproj", "/m/gemma.mmproj.gguf"])));
-        assert!(!kv_handoff_possible(&argv(&["-mm", "/m/gemma.mmproj.gguf"])));
-        assert!(!kv_handoff_possible(&argv(&["--mmproj=/m/gemma.mmproj.gguf"])));
-        assert!(!kv_handoff_possible(&argv(&["--mmproj-url", "https://example.invalid/p.gguf"])));
-        assert!(kv_handoff_possible(&argv(&["--no-mmproj"])));
-        assert!(kv_handoff_possible(&argv(&["--no-mmproj-offload"])));
-        // The argv LU itself builds for a model with an image part.
-        let ours = super::build_server_args(
-            "/m/gemma.gguf",
-            &super::EngineTuning::default(),
-            8127,
-            Some("/data/kv-slots"),
-            Some("/m/gemma.mmproj.gguf"),
-            None,
-        );
-        assert!(!kv_handoff_possible(&ours));
-        let text_only = super::build_server_args("/m/qwen.gguf", &super::EngineTuning::default(), 8127, Some("/data/kv-slots"), None, None);
-        assert!(kv_handoff_possible(&text_only));
-    }
-
-    #[test]
-    fn the_skip_is_said_once_per_model_not_once_per_render() {
-        assert!(kv_skip_note_due("/m/test-once-a.gguf"));
-        assert!(!kv_skip_note_due("/m/test-once-a.gguf"));
-        assert!(!kv_skip_note_due("/m/test-once-a.gguf"));
-        assert!(kv_skip_note_due("/m/test-once-b.gguf"));
+    fn kv_slot_action_has_no_multimodal_gate() {
+        // Regression pin (2026-12-11): slot save/restore with an image part
+        // was measured working (b13019, 35B + mmproj: save/erase/restore and
+        // the post-restore turn all succeeded), and the bundled b11960 has no
+        // check_no_mtmd. The old mmproj skip must not come back; a refusal is
+        // `ok: false` and callers cold-start silently.
+        let src = include_str!("engine.rs");
+        // Needles are assembled so this test does not match itself.
+        let gate = ["kv_handoff", "_possible"].concat();
+        let skip = ["\"skipped\": \"", "multimodal\""].concat();
+        assert!(!src.contains(&gate), "multimodal KV gate is back");
+        assert!(!src.contains(&skip), "multimodal skip reply is back");
     }
 
     #[test]

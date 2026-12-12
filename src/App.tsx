@@ -73,6 +73,23 @@ function App() {
       void import('./lib/watchers/runner').then(({ startWatcherRunner }) => startWatcherRunner()).catch(() => {})
       // 全局快捷唤起浮窗与系统级划词助手热键同步
       void import('./lib/quick-assist').then(({ startQuickAssistSync }) => startQuickAssistSync()).catch(() => {})
+      // Per-conversation KV cache persistence: a finished main turn schedules
+      // the debounced slot save (api/kv-cache.ts).
+      void (async () => {
+        const { startKvCachePersistence } = await import('./api/kv-cache')
+        const { useChatStore } = await import('./stores/chatStore')
+        startKvCachePersistence((conversationId) => {
+          const conv = useChatStore.getState().conversations.find((c) => c.id === conversationId)
+          if (!conv) return null
+          return {
+            id: conv.id,
+            model: conv.model,
+            systemPrompt: conv.systemPrompt,
+            messages: conv.messages,
+            group: !!conv.groupModels?.length,
+          }
+        })
+      })().catch(() => {})
       // Device tests only: a build with the Cargo feature `e2e-remote` and
       // its environment says so; every other build answers no.
       void import('./lib/remote-e2e').then(({ startRemoteForDeviceTests }) => startRemoteForDeviceTests()).catch(() => {})

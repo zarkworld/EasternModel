@@ -1311,6 +1311,10 @@ export class OpenAIProvider implements ProviderClient {
     let promptTokens = 0
     let completionTokens = 0
     let cachedTokens = 0
+    // llama.cpp timings (built-in engine / llama-server): exact generation
+    // and prompt durations, which `usage` never carries.
+    let evalDurationMs: number | undefined
+    let promptEvalDurationMs: number | undefined
     let finishReason: string | undefined
     const billing = chatBilling(res)
     const doneChunk = (fallbackReason: string): ChatStreamChunk => {
@@ -1323,6 +1327,8 @@ export class OpenAIProvider implements ProviderClient {
         promptEvalCount: promptTokens || undefined,
         evalCount: completionTokens || undefined,
         cachedPromptCount: cachedTokens || undefined,
+        evalDurationMs,
+        promptEvalDurationMs,
         billing,
       }
     }
@@ -1377,6 +1383,16 @@ export class OpenAIProvider implements ProviderClient {
           promptTokens = u.prompt_tokens || promptTokens
           completionTokens = u.completion_tokens || completionTokens
           cachedTokens = cachedPromptTokensOf(u) || cachedTokens
+        }
+        const t = chunk.timings
+        if (t) {
+          // Counts only fill gaps: `usage` stays authoritative where both
+          // exist. Durations and the cache count exist only here.
+          promptTokens = promptTokens || t.prompt_n || 0
+          completionTokens = completionTokens || t.predicted_n || 0
+          cachedTokens = cachedTokens || t.cache_n || 0
+          if (t.predicted_ms) evalDurationMs = t.predicted_ms
+          if (t.prompt_ms) promptEvalDurationMs = t.prompt_ms
         }
 
         const choice = chunk.choices?.[0]
@@ -1475,7 +1491,7 @@ export class OpenAIProvider implements ProviderClient {
     messages: ChatMessage[],
     tools: ToolDefinition[],
     options?: ChatOptions,
-  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; cachedPromptCount?: number; thinking?: string; billing?: ChatBilling }> {
+  ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; cachedPromptCount?: number; evalDurationMs?: number; promptEvalDurationMs?: number; thinking?: string; billing?: ChatBilling }> {
     messages = await resolveMessageAttachments(messages)
     const body: OpenAIChatRequest = {
       model,
@@ -1549,12 +1565,15 @@ export class OpenAIProvider implements ProviderClient {
 
     // Real consumed-context usage (non-streaming response carries it directly).
     const usage = data.usage
+    const t = data.timings
     return {
       content: message?.content || '',
       toolCalls,
-      promptEvalCount: usage?.prompt_tokens,
-      evalCount: usage?.completion_tokens,
-      cachedPromptCount: usage ? cachedPromptTokensOf(usage) || undefined : undefined,
+      promptEvalCount: usage?.prompt_tokens ?? t?.prompt_n,
+      evalCount: usage?.completion_tokens ?? t?.predicted_n,
+      cachedPromptCount: (usage ? cachedPromptTokensOf(usage) : 0) || t?.cache_n || undefined,
+      evalDurationMs: t?.predicted_ms || undefined,
+      promptEvalDurationMs: t?.prompt_ms || undefined,
       thinking: message?.reasoning_content || message?.reasoning || undefined,
       billing: chatBilling(res),
     }

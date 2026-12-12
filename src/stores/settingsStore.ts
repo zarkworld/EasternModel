@@ -107,7 +107,12 @@ import { isMacOS } from '../lib/device-kind'
 // and IDEMPOTENT like v20 to v22: the merge below fills false in for a profile
 // that never had the key, and a true the user set survives every rerun of
 // this migration after an A/B switch, because the merge keeps stored values.
-const STORE_VERSION = 23
+// v24: added settings.kvCachePersistEnabled (default true), kvCacheMaxGb
+// (default 50) and kvCacheDir (default '' = app data dir) for the
+// per-conversation KV cache persistence. STRICTLY ADDITIVE and IDEMPOTENT
+// like v20 to v23: the merge fills the defaults, a user choice survives
+// every rerun, and there is no one-shot reset.
+const STORE_VERSION = 24
 
 interface SettingsState {
   settings: Settings
@@ -226,6 +231,13 @@ export const useSettingsStore = create<SettingsState>()(
             return { ...p, sampling }
           })
         }
+        // KV cache persistence (v24): on unless switched off; the cap is a
+        // sane positive number or the default; the folder is a string.
+        state.settings.kvCachePersistEnabled = state.settings.kvCachePersistEnabled !== false
+        if (!(typeof state.settings.kvCacheMaxGb === 'number' && state.settings.kvCacheMaxGb > 0)) {
+          state.settings.kvCacheMaxGb = DEFAULT_SETTINGS.kvCacheMaxGb
+        }
+        if (typeof state.settings.kvCacheDir !== 'string') state.settings.kvCacheDir = ''
         // REA plugin (3.0.7): only a real true starts a process.
         state.settings.reaPluginEnabled = state.settings.reaPluginEnabled === true
         // Neurons plugin (3.1.0): only a real true lets sliders steer.

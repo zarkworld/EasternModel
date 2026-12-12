@@ -2,6 +2,7 @@ import type { Message, RequestUsage } from '../types/chat'
 import type { ChatBilling } from '../api/providers/types'
 import { useChatStore } from '../stores/chatStore'
 import { FLASH_MARK_LABEL } from './flash-entitlement'
+import { formatTokPerSec, speedFromCounts } from './generation-speed'
 
 /**
  * Tokens per answer, the line under it and `/usage`.
@@ -33,6 +34,8 @@ export interface CallCounts {
   promptEvalCount?: number
   evalCount?: number
   cachedPromptCount?: number
+  evalDurationMs?: number
+  promptEvalDurationMs?: number
   billing?: ChatBilling
 }
 
@@ -53,12 +56,18 @@ export function addCallUsage(prev: RequestUsage | undefined, call: CallCounts): 
     base.billing === 'credits' || call.billing === 'credits' ? 'credits' : (call.billing ?? base.billing)
   const cached = Math.min(count(call.cachedPromptCount), input)
   const cachedSum = (base.cachedTokens ?? 0) + cached
+  const generationMs = (base.generationMs ?? 0) + count(call.evalDurationMs)
+  const promptMs = (base.promptMs ?? 0) + count(call.promptEvalDurationMs)
+  const generationTokens = (base.generationTokens ?? 0) + (count(call.evalDurationMs) > 0 ? output : 0)
+  const promptTokensTimed = (base.promptTokensTimed ?? 0) + (count(call.promptEvalDurationMs) > 0 ? input : 0)
   return {
     inputTokens: base.inputTokens + input,
     outputTokens: base.outputTokens + output,
     calls: base.calls + (reported ? 1 : 0),
     ...(billing ? { billing } : {}),
     ...(cachedSum > 0 ? { cachedTokens: cachedSum } : {}),
+    ...(generationMs > 0 ? { generationMs, generationTokens } : {}),
+    ...(promptMs > 0 ? { promptMs, promptTokensTimed } : {}),
   }
 }
 
@@ -95,6 +104,17 @@ export function requestUsageLine(u: RequestUsage | undefined): { text: string; t
     // CA (14.11.2026): what the backend served from its prompt cache. On a
     // long agent run that is most of the input, and it is billed at a
     // fraction; a run that shows none is paying full price on every step.
+    // Exact server-reported speed (llama.cpp timings / Ollama durations).
+    // Summed over calls, so an agent answer shows its weighted average.
+    const speed = speedFromCounts(u.generationTokens ?? u.outputTokens, u.generationMs, u.promptTokensTimed ?? u.inputTokens, u.promptMs)
+    if (speed) {
+      parts.push(`${formatTokPerSec(speed.tokPerSec)} tok/s`)
+      notes.push(
+        `生成速度 ${formatTokPerSec(speed.tokPerSec)} tok/s（服务端 timings，生成耗时 ${(speed.generationMs! / 1000).toFixed(1)}s`
+        + (speed.promptTokPerSec ? `；prompt 处理 ${formatTokPerSec(speed.promptTokPerSec)} tok/s` : '')
+        + '）。',
+      )
+    }
     if (u.cachedTokens && u.inputTokens > 0) {
       const pct = Math.round((u.cachedTokens / u.inputTokens) * 100)
       parts.push(`${pct}% cached`)

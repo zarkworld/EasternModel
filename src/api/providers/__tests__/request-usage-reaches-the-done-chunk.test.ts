@@ -83,6 +83,47 @@ describe('OpenAI compatible stream', () => {
     expect(done.billing).toBeUndefined()
   })
 
+  it('reads llama.cpp timings off the final chunk (built-in engine path)', async () => {
+    const done = await doneOf(cloud(), sse([
+      { choices: [{ index: 0, delta: { content: 'Hello' } }] },
+      { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+      {
+        choices: [],
+        usage: { prompt_tokens: 85, completion_tokens: 64, total_tokens: 149 },
+        timings: { cache_n: 80, prompt_n: 5, prompt_ms: 9663.837, predicted_n: 64, predicted_ms: 11930.918 },
+      },
+    ]))
+    expect(done).toMatchObject({
+      promptEvalCount: 85,
+      evalCount: 64,
+      cachedPromptCount: 80,
+      evalDurationMs: 11930.918,
+      promptEvalDurationMs: 9663.837,
+    })
+  })
+
+  it('timings alone (no usage) still fill counts and durations', async () => {
+    const done = await doneOf(cloud(), sse([
+      { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] },
+      { choices: [], timings: { cache_n: 0, prompt_n: 31, prompt_ms: 500, predicted_n: 9, predicted_ms: 1500 } },
+    ]))
+    expect(done).toMatchObject({ promptEvalCount: 31, evalCount: 9, evalDurationMs: 1500, promptEvalDurationMs: 500 })
+    expect(done.cachedPromptCount).toBeUndefined()
+  })
+
+  it('a non streaming tool turn carries llama.cpp timings', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 85, completion_tokens: 64 },
+      timings: { cache_n: 80, prompt_n: 5, prompt_ms: 9663.837, predicted_n: 64, predicted_ms: 11930.918 },
+    }), { headers: { 'Content-Type': 'application/json' } })))
+    const turn = await cloud().chatWithTools('some-model', [{ role: 'user', content: 'hi' }], [])
+    expect(turn).toMatchObject({
+      promptEvalCount: 85, evalCount: 64, cachedPromptCount: 80,
+      evalDurationMs: 11930.918, promptEvalDurationMs: 9663.837,
+    })
+  })
+
   it('a non streaming tool turn carries usage and billing', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
@@ -114,6 +155,14 @@ describe('Ollama stream', () => {
     expect(done.promptEvalCount).toBe(31)
     expect(done.evalCount).toBe(9)
     expect(done.billing).toBeUndefined()
+  })
+
+  it('reads eval and prompt durations off the final line', async () => {
+    const done = await run([
+      '{"message":{"content":"x"},"done":true,"done_reason":"stop","prompt_eval_count":31,"eval_count":9,"eval_duration":1500000000,"prompt_eval_duration":500000000}',
+    ])
+    expect(done.evalDurationMs).toBe(1500)
+    expect(done.promptEvalDurationMs).toBe(500)
   })
 
   it('a final line without counts reports none', async () => {

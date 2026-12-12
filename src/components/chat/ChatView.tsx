@@ -39,6 +39,7 @@ import { GroupRoundBar } from './GroupRoundBar'
 import { MemoryDebugToggle } from './MemoryDebugPanel'
 import { ChatLookButton } from './ChatLookPanel'
 import { TokenCounter } from './TokenCounter'
+import { GenerationSpeed } from './GenerationSpeed'
 import { ContextDropdown } from './ContextDropdown'
 import { SmallModelModeToggle } from './SmallModelModeToggle'
 import { ABCompare } from './ABCompare'
@@ -702,6 +703,7 @@ export function ChatView() {
                           anderen Schreibweise zu zeigen. Die Begruendung samt der
                           beiden Ausweichfaelle steht im Kopf von ContextDropdown. */}
                       <ContextDropdown><TokenCounter /></ContextDropdown>
+                      <GenerationSpeed />
 
                       {/* Small-Model Mode, only relevant when the agent loop (tools)
                           is active; plain chat has no tool calls to lean out. */}

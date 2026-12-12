@@ -61,6 +61,9 @@ export interface BuiltinEngineTuning {
   noMmap: boolean
   /** 投机解码模式：off（默认关闭）/ auto（--spec-default）/ mtp（--spec-type draft-mtp）/ ngram（--spec-type ngram-mod）。 */
   speculative?: 'off' | 'auto' | 'mtp' | 'ngram'
+  /** KV cache folder (--slot-save-path), injected from settings.kvCacheDir
+   *  by api/engine; not edited as part of the tuning panel itself. */
+  kvCacheDir?: string
 }
 
 export interface Settings {
@@ -383,6 +386,17 @@ export interface Settings {
   // the api/engine chokepoint. Defaults reproduce the pre-2.6.0 argv exactly.
   /** Expert settings for the bundled llama-server (chat engine only). */
   builtinEngine: BuiltinEngineTuning
+  /** Long-conversation KV cache persistence (built-in engine only): save each
+   *  main conversation's slot cache to disk after a turn and restore it on
+   *  the first send after reopening, instead of re-processing the whole
+   *  history. Default on; other backends never participate. */
+  kvCachePersistEnabled: boolean
+  /** Disk cap for the per-conversation KV cache files, in GiB. Oldest
+   *  (least recently used) conversations are evicted past the cap. */
+  kvCacheMaxGb: number
+  /** Folder for the KV cache files. '' = app data dir / kv-cache. Changing
+   *  it restarts the engine on the next start (it is the --slot-save-path). */
+  kvCacheDir: string
   // Phone only (src/mobile). Optional and without a default: absent means
   // off, the desktop never reads them, and they travel with a backup like
   // every other setting. They lived in localStorage of the phone shell before

@@ -139,6 +139,13 @@ export const DEFAULT_SETTINGS: Settings = {
     noMmap: false,
     speculative: 'off',
   },
+  // Long-conversation KV cache persistence: on by default (built-in engine
+  // only), 50 GiB cap with LRU eviction (measured ~0.46 MB/token on a 35B
+  // model, so one 30K-token chat is ~13.8 GB; see lib/kv-cache-persist.ts),
+  // app data dir unless overridden.
+  kvCachePersistEnabled: true,
+  kvCacheMaxGb: 50,
+  kvCacheDir: '',
   hfMirrorEnabled: false,
   // Bug BB v2.5.0 — GPU picker. "auto" + empty indices = no env-var,
   // runtime picks default. User sets these via Settings → Hardware.

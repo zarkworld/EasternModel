@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { RunLane } from '../lib/run-lanes'
+import type { GenerationSpeed } from '../lib/generation-speed'
 
 /**
  * Ephemeral per-conversation "a turn is generating" flags. Deliberately NOT
@@ -130,6 +131,14 @@ interface GenerationState {
    * der die Unterhaltung inzwischen uebernommen hat, nicht wegraeumen.
    */
   endRun: (conversationId: string | null | undefined, runToken?: unknown) => void
+  /**
+   * conversationId → latest generation speed of its current/last turn:
+   * a live client-side estimate while streaming, replaced by the exact
+   * server-reported value on the done chunk. Ephemeral like the flags
+   * above; absent = nothing honest to show.
+   */
+  speeds: Record<string, GenerationSpeed>
+  setSpeed: (conversationId: string | null | undefined, speed: GenerationSpeed | undefined) => void
 }
 
 /**
@@ -148,6 +157,18 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
   generating: {},
   aborters: {},
   runs: {},
+  speeds: {},
+  setSpeed: (conversationId, speed) =>
+    set((state) => {
+      if (!conversationId) return state
+      if (!speed) {
+        if (!(conversationId in state.speeds)) return state
+        const next = { ...state.speeds }
+        delete next[conversationId]
+        return { speeds: next }
+      }
+      return { speeds: { ...state.speeds, [conversationId]: speed } }
+    }),
   setGenerating: (conversationId, on) =>
     set((state) => {
       if (!conversationId) return state
@@ -191,7 +212,9 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
       // zurueck, und zwar auch auf diesem Weg.
       const nextRuns = { ...state.runs }
       delete nextRuns[conversationId]
-      return { aborters: nextAborters, generating: nextGenerating, runs: nextRuns }
+      const nextSpeeds = { ...state.speeds }
+      delete nextSpeeds[conversationId]
+      return { aborters: nextAborters, generating: nextGenerating, runs: nextRuns, speeds: nextSpeeds }
     })
   },
 

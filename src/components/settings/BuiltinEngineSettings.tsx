@@ -18,6 +18,7 @@ import { FitActionButtons } from '../ui/FitActionButtons'
 import type { BuiltinEngineTuning } from '../../types/settings'
 import { isMacOS, isWindows } from '../../api/backend'
 import { engineOffloadWords, gpuLayersHint, gpuLayersLabel, gpuLayersTitle } from '../../lib/mac-pc-words'
+import { KvCacheSettings } from './KvCacheSettings'
 
 type KvType = BuiltinEngineTuning['cacheTypeK']
 type SpeculativeMode = NonNullable<BuiltinEngineTuning['speculative']>
@@ -344,6 +345,8 @@ export function BuiltinEngineSettings() {
           </Hinweis>
         )}
       </div>
+
+      <KvCacheSettings />
     </div>
   )
 }

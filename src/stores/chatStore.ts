@@ -157,6 +157,10 @@ export function dropConversationSideState(id: string): void {
     ['agent-tasks', () => useAgentTaskStore.getState().clearConv(id)],
     // 3.0.9 (B33): the recall vectors of the chat's old messages.
     ['chat-recall', () => { void deleteRecallConversation(id).catch(() => {}) }],
+    // Per-conversation KV cache file: it holds conversation state, so it
+    // goes with the conversation. Dynamic import — api/kv-cache reads the
+    // generation store and must not cycle back into this module at load.
+    ['kv-cache', () => { void import('../api/kv-cache').then((m) => m.dropKvCacheForConversation(id)).catch(() => {}) }],
   ]
   for (const [what, run] of steps) {
     try { run() } catch (err) {
