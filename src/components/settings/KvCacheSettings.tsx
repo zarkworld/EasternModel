@@ -52,14 +52,16 @@ export function KvCacheSettings() {
           className="mt-0.5"
         />
         <div>
-          <div className="text-[0.65rem] text-gray-300">按对话保�?KV cache（仅内置引擎�?/div>
+          <div className="text-[0.65rem] text-gray-300">按对话保存 KV cache（仅内置引擎）</div>
           <div className="text-[0.55rem] text-gray-500 leading-relaxed">
-            每轮结束后把主对话的 KV cache 存到磁盘，重开对话发第一条消息时恢复，长对话不用重新处理全部历史。短对话�?lt;4K token）不存；Ollama / LM Studio / 云端不参与。缓存文件较大（35B 模型�?0.46MB/token�?0K token 对话�?13.8GB），上限只是 LRU 天花板、不会预分配磁盘，磁盘紧张可调低�?          </div>
+            每轮结束后把主对话的 KV cache 存到磁盘，重开对话发第一条消息时恢复，长对话不用重新处理全部历史。短对话（&lt;4K token）不存；Ollama / LM Studio / 云端不参与。缓存文件较大（35B 模型约 0.46MB/token，30K token 对话约 13.8GB），上限只是 LRU 天花板、不会预分配磁盘，磁盘紧张可调低。
+          </div>
         </div>
       </label>
       <div className="flex items-center justify-between">
-        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="超过上限时按最近使用时间删除最旧的对话缓存，当前对话不删�?>
-          缓存上限（GB�?        </span>
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="超过上限时按最近使用时间删除最旧的对话缓存，当前对话不删。">
+          缓存上限（GB）
+        </span>
         <input
           type="number"
           value={maxGb}
@@ -81,11 +83,12 @@ export function KvCacheSettings() {
           className="w-full px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
         <div className="text-[0.55rem] text-gray-500 leading-relaxed">
-          留空使用应用数据目录。改路径后下次启动引擎生效；旧目录的缓存不会自动迁移�?        </div>
+          留空使用应用数据目录。改路径后下次启动引擎生效；旧目录的缓存不会自动迁移。
+        </div>
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="text-[0.6rem] text-gray-500">
-          {usage ? `当前占用 ${formatBytes(usage.totalBytes)} · ${usage.count} 个对话` : '占用读取中�?}
+          {usage ? `当前占用 ${formatBytes(usage.totalBytes)} · ${usage.count} 个对话` : '占用读取中…'}
         </div>
         <button
           type="button"
@@ -93,7 +96,7 @@ export function KvCacheSettings() {
           disabled={clearing}
           className="shrink-0 px-2.5 py-1 rounded-md text-[0.6rem] font-medium bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors disabled:opacity-50"
         >
-          {clearing ? '清空中�? : '清空缓存'}
+          {clearing ? '清空中…' : '清空缓存'}
         </button>
       </div>
     </div>
