@@ -108,43 +108,8 @@ import { useCreateOrderStore } from '../stores/createOrderStore'
 import { pendingMediaOf, type PendingMedia } from '../lib/create/chat-attachments'
 import { watchOrderResults } from '../lib/create/chat-gallery'
 import { lastRequestUsageNotice, requestUsageTracker } from '../lib/request-usage'
-import { LiveSpeedTracker, speedFromCounts } from '../lib/generation-speed'
-import type { ChatStreamChunk } from '../api/providers/types'
+import { speedFeed } from '../lib/speed-feed'
 
-
-/**
- * Live generation speed for the status strip (components/chat/
- * GenerationSpeed.tsx): a throttled client-side estimate while deltas
- * stream, replaced on the done chunk by the exact server-reported value
- * (llama.cpp timings / Ollama durations) or, where the backend reports
- * none, by the final estimate. Clears the previous turn's number at start.
- */
-function speedFeed(convId: string) {
-  const tracker = new LiveSpeedTracker()
-  let lastPush = 0
-  useGenerationStore.getState().setSpeed(convId, undefined)
-  return {
-    feed(text: string | undefined) {
-      if (!text) return
-      tracker.feed(text)
-      const now = Date.now()
-      if (now - lastPush < 250) return
-      const rate = tracker.rate(now)
-      if (rate) {
-        lastPush = now
-        useGenerationStore.getState().setSpeed(convId, rate)
-      }
-    },
-    finish(chunk: ChatStreamChunk) {
-      const exact = speedFromCounts(
-        chunk.evalCount, chunk.evalDurationMs,
-        chunk.promptEvalCount, chunk.promptEvalDurationMs,
-      )
-      const speed = exact ?? tracker.finalEstimate()
-      if (speed) useGenerationStore.getState().setSpeed(convId, speed)
-    },
-  }
-}
 
 /** First half of RETRIEVAL_FAILED_MESSAGE, in front of a reason the phone knows. */
 const RETRIEVAL_FAILED_PREFIX = "Your documents could not be searched for this message, so the answer was written without them. "
