@@ -152,7 +152,9 @@ pub async fn fetch_verified_resuming(
     on_progress: &mut (dyn FnMut(u64) + Send),
     on_resume: &mut (dyn FnMut(u64) + Send),
 ) -> Result<(), FetchError> {
-    let bearer = hub_token.filter(|_| crate::commands::download::is_huggingface_host(&remote.url));
+    // Hub itself only: a mirror URL (hf-mirror.com) must not receive the
+    // stored token either, same gate as the model download.
+    let bearer = hub_token.filter(|_| crate::commands::download::is_hf_token_host(&remote.url));
     let mut wait = FIRST_WAIT;
     let mut attempt = 1;
     loop {
