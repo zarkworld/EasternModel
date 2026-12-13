@@ -62,7 +62,7 @@ vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(async () => ({ version: '2.6.7', body: 'notes', install, download: vi.fn() })),
 }))
 
-import { useUpdateStore, settledOrTimedOut } from '../updateStore'
+import { useUpdateStore, settledOrTimedOut, __setUpdaterEnabledForTests } from '../updateStore'
 
 /** A promise that is never going to settle, which is what a put into a broken
  *  IndexedDB looks like from here. */
@@ -75,6 +75,9 @@ async function armPendingUpdate() {
 }
 
 function reset() {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
   calls.length = 0
   install.mockClear()
   chatFlush = async () => { calls.push('flush:chat') }
