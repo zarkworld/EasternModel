@@ -27,16 +27,17 @@ describe('Settings update section uses the in-app updater', () => {
   })
 
   it('keeps openReleasePage out of every lane that can install', () => {
-    // One use left, and it is the browser fallback outside Tauri. The second
-    // one belonged to the installs the updater refused to touch (an AUR
-    // install, an AppImage in a folder the user cannot write to, a binary no
-    // package manager claims); there LU now installs itself and the release
-    // page is not an answer anybody needs.
+    // Two uses, neither in an install lane: the manual-download branch shown
+    // while the in-app updater is disabled in EasternModel (no Eastern
+    // signing chain yet; the upstream channel must not overwrite the fork),
+    // and the browser fallback outside Tauri.
     const uses = updateSection.match(/onClick=\{openReleasePage\}/g) ?? []
-    expect(uses).toHaveLength(1)
+    expect(uses).toHaveLength(2)
+    expect(updateSection).toContain('data-testid="update-manual-only"')
+    expect(updateSection).toContain('isUpdaterEnabled()')
     const fallbackGate = updateSection.indexOf('!isTauri()')
     expect(fallbackGate).toBeGreaterThan(-1)
-    expect(updateSection.indexOf('onClick={openReleasePage}')).toBeGreaterThan(fallbackGate)
+    expect(updateSection.lastIndexOf('onClick={openReleasePage}')).toBeGreaterThan(fallbackGate)
   })
 
   it('renders download progress from the store', () => {
