@@ -2461,6 +2461,51 @@ pub(crate) fn valid_kv_cache_filename(name: &str) -> Option<String> {
     Some(name.to_string())
 }
 
+/// A cache file this app itself wrote: `kv-<conversation id>.bin`, the exact
+/// shape `kvCacheFilename` in src/lib/kv-cache-persist.ts produces (the id
+/// sanitized to `[A-Za-z0-9_-]`, at most 80 chars). The cache folder is a
+/// free-text Settings field, so a user can point it at a folder full of
+/// other things; only names matching this pattern are ever counted,
+/// deleted by name, or emptied by "clear". Everything else in the folder
+/// (a model `.bin`, the VRAM handoff `lu-handoff.bin`, …) is not ours.
+pub(crate) fn is_kv_cache_filename(name: &str) -> bool {
+    let Some(id) = name.strip_prefix("kv-").and_then(|n| n.strip_suffix(".bin")) else {
+        return false;
+    };
+    !id.is_empty()
+        && id.len() <= 80
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+}
+
+/// Is this `index.json` body the persistence index this app writes
+/// (`{version: 1, entries: {<id>: {filename: "kv-<id>.bin", …}}}`)? The
+/// folder is free text, so an `index.json` found there may belong to
+/// something else entirely; only our own shape may be deleted by "clear"
+/// or overwritten by an index write.
+pub(crate) fn is_own_kv_cache_index(content: &str) -> bool {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(content) else {
+        return false;
+    };
+    if value.get("version").and_then(|v| v.as_u64()) != Some(1) {
+        return false;
+    }
+    let Some(entries) = value.get("entries").and_then(|e| e.as_object()) else {
+        return false;
+    };
+    // Every entry must name one of our cache files; the other fields are
+    // checked only when present, so an older or partly damaged index of
+    // ours is still recognised as ours (and can be rewritten) instead of
+    // blocking persistence for good.
+    entries.values().all(|entry| {
+        entry
+            .get("filename")
+            .and_then(|f| f.as_str())
+            .is_some_and(is_kv_cache_filename)
+            && entry.get("fingerprint").is_none_or(|f| f.is_string())
+            && entry.get("prefixHash").is_none_or(|f| f.is_string())
+    })
+}
+
 fn kv_cache_dir_ready(custom: &str) -> Result<PathBuf, String> {
     let dir = kv_cache_dir_path(custom).ok_or("Cannot resolve KV cache directory")?;
     std::fs::create_dir_all(&dir)
@@ -2469,8 +2514,8 @@ fn kv_cache_dir_ready(custom: &str) -> Result<PathBuf, String> {
 }
 
 /// What the Settings panel and the LRU pass need: the resolved folder, the
-/// total size, and every `.bin` in it. The handoff file is listed too; the
-/// frontend decides what counts toward the cap.
+/// total size, and every cache file of ours (`kv-<id>.bin`) in it. Foreign
+/// `.bin` files in a user-chosen folder are neither listed nor counted.
 #[tauri::command]
 pub fn kv_cache_stat(dir: Option<String>) -> Result<serde_json::Value, String> {
     let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
@@ -2480,7 +2525,7 @@ pub fn kv_cache_stat(dir: Option<String>) -> Result<serde_json::Value, String> {
         for entry in entries.flatten() {
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
-            if !name.ends_with(".bin") {
+            if !is_kv_cache_filename(&name) {
                 continue;
             }
             if let Ok(meta) = entry.metadata() {
@@ -2500,14 +2545,16 @@ pub fn kv_cache_stat(dir: Option<String>) -> Result<serde_json::Value, String> {
 }
 
 /// Delete named cache files (LRU eviction, invalidation, conversation
-/// deletion). Names are validated basenames; missing files are fine.
+/// deletion). Only our own `kv-<id>.bin` names are accepted — a name that
+/// came out of a foreign or tampered index must not delete a foreign file.
+/// Missing files are fine.
 #[tauri::command]
 pub fn kv_cache_delete(dir: Option<String>, filenames: Vec<String>) -> Result<serde_json::Value, String> {
     let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
     let mut deleted = 0u32;
     for name in &filenames {
-        if let Some(name) = valid_kv_cache_filename(name) {
-            if std::fs::remove_file(dir.join(&name)).is_ok() {
+        if is_kv_cache_filename(name) {
+            if std::fs::remove_file(dir.join(name)).is_ok() {
                 deleted += 1;
             }
         }
@@ -2515,24 +2562,38 @@ pub fn kv_cache_delete(dir: Option<String>, filenames: Vec<String>) -> Result<se
     Ok(serde_json::json!({ "deleted": deleted }))
 }
 
-/// Empty the cache folder (Settings "clear" button): every `.bin` plus the
-/// index. The folder itself stays, the running engine holds it as
-/// --slot-save-path.
+/// Empty the cache folder (Settings "clear" button): only the cache files
+/// this app wrote (`kv-<id>.bin`) plus our own index. The folder is a
+/// free-text Settings field and may hold anything — a model `.bin`, another
+/// program's `index.json` — and none of that is ours to delete. The folder
+/// itself stays, the running engine holds it as --slot-save-path.
 #[tauri::command]
 pub fn kv_cache_clear(dir: Option<String>) -> Result<serde_json::Value, String> {
     let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    Ok(serde_json::json!({ "deleted": kv_cache_clear_in(&dir) }))
+}
+
+fn kv_cache_clear_in(dir: &std::path::Path) -> u32 {
     let mut deleted = 0u32;
-    if let Ok(entries) = std::fs::read_dir(&dir) {
+    if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            if name.ends_with(".bin") || name == "index.json" {
-                if std::fs::remove_file(entry.path()).is_ok() {
-                    deleted += 1;
-                }
+            // Regular files only: a directory or symlink that happens to
+            // carry a cache-shaped name is left alone.
+            if !entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
+                continue;
+            }
+            let ours = is_kv_cache_filename(&name)
+                || (name == "index.json"
+                    && std::fs::read_to_string(entry.path())
+                        .map(|c| is_own_kv_cache_index(&c))
+                        .unwrap_or(false));
+            if ours && std::fs::remove_file(entry.path()).is_ok() {
+                deleted += 1;
             }
         }
     }
-    Ok(serde_json::json!({ "deleted": deleted }))
+    deleted
 }
 
 /// The persistence index (`index.json` next to the .bin files), read and
@@ -2542,7 +2603,10 @@ pub fn kv_cache_clear(dir: Option<String>) -> Result<serde_json::Value, String> 
 pub fn kv_cache_index_read(dir: Option<String>) -> Result<Option<String>, String> {
     let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
     match std::fs::read_to_string(dir.join("index.json")) {
-        Ok(text) => Ok(Some(text)),
+        // A foreign index.json in a user-chosen folder is not ours to
+        // interpret (or, later, to overwrite): it reads as "no index".
+        Ok(text) if is_own_kv_cache_index(&text) => Ok(Some(text)),
+        Ok(_) => Ok(None),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(os_error::english(&e)),
     }
@@ -2553,10 +2617,22 @@ pub fn kv_cache_index_write(dir: Option<String>, content: String) -> Result<(), 
     if content.len() > 4 * 1024 * 1024 {
         return Err("KV cache index too large".to_string());
     }
-    // Refuse to persist something that is not JSON at all.
-    serde_json::from_str::<serde_json::Value>(&content)
-        .map_err(|e| format!("KV cache index is not JSON: {e}"))?;
+    // Refuse to persist anything that is not our own index shape: the
+    // folder is free text, and this command must not become a way to drop
+    // an arbitrary index.json into an arbitrary folder.
+    if !is_own_kv_cache_index(&content) {
+        return Err("KV cache index has an unexpected shape".to_string());
+    }
     let dir = kv_cache_dir_ready(dir.as_deref().unwrap_or(""))?;
+    // Never overwrite an existing index.json that is not ours.
+    if let Ok(existing) = std::fs::read_to_string(dir.join("index.json")) {
+        if !is_own_kv_cache_index(&existing) {
+            return Err(
+                "The KV cache folder already contains an index.json that does not belong to EasternModel; refusing to overwrite it. Choose an empty or dedicated cache folder."
+                    .to_string(),
+            );
+        }
+    }
     std::fs::write(dir.join("index.json"), content)
         .map_err(|e| format!("Write KV cache index: {}", os_error::english(&e)))
 }
@@ -7291,6 +7367,80 @@ mod tests {
         // The Settings folder wins; empty means app data / kv-cache.
         assert_eq!(super::kv_cache_dir_path("E:\\kv"), Some(std::path::PathBuf::from("E:\\kv")));
         assert!(super::kv_cache_dir_path("  ").is_some_and(|p| p.ends_with("kv-cache")));
+    }
+
+    #[test]
+    fn only_our_own_kv_cache_filenames_match_the_clear_pattern() {
+        // The exact shape kvCacheFilename produces.
+        for good in ["kv-chat.bin", "kv-abc-123_X.bin"] {
+            assert!(super::is_kv_cache_filename(good), "{good}");
+        }
+        assert!(super::is_kv_cache_filename(&format!("kv-{}.bin", "a".repeat(80))));
+        for bad in [
+            "model.bin",           // a foreign .bin in a user-chosen folder
+            "lu-handoff.bin",      // the VRAM handoff is not persistence cache
+            "kv-.bin",             // empty id
+            "kv-a.b.bin",          // dots never come out of the sanitizer
+            "kv-a b.bin",
+            "KV-abc.bin",
+            "kv-abc.bin.exe",
+            "xkv-abc.bin",
+        ] {
+            assert!(!super::is_kv_cache_filename(bad), "{bad}");
+        }
+        assert!(!super::is_kv_cache_filename(&format!("kv-{}.bin", "a".repeat(81))));
+    }
+
+    #[test]
+    fn clearing_the_cache_folder_deletes_only_our_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let own_index = r#"{"version":1,"entries":{"c1":{"filename":"kv-c1.bin","fingerprint":"f","prefixHash":"h"}}}"#;
+        for name in ["kv-c1.bin", "kv-c2.bin", "model.bin", "lu-handoff.bin", "notes.txt"] {
+            std::fs::write(dir.path().join(name), b"x").unwrap();
+        }
+        std::fs::write(dir.path().join("index.json"), own_index).unwrap();
+        // A directory wearing a cache-shaped name stays.
+        std::fs::create_dir(dir.path().join("kv-dir.bin")).unwrap();
+
+        assert_eq!(super::kv_cache_clear_in(dir.path()), 3);
+        for gone in ["kv-c1.bin", "kv-c2.bin", "index.json"] {
+            assert!(!dir.path().join(gone).exists(), "{gone}");
+        }
+        for kept in ["model.bin", "lu-handoff.bin", "notes.txt", "kv-dir.bin"] {
+            assert!(dir.path().join(kept).exists(), "{kept}");
+        }
+    }
+
+    #[test]
+    fn a_foreign_index_json_is_neither_cleared_nor_overwritten() {
+        let dir = tempfile::tempdir().unwrap();
+        let foreign = r#"{"name":"some-other-app","entries":{}}"#;
+        std::fs::write(dir.path().join("index.json"), foreign).unwrap();
+        std::fs::write(dir.path().join("kv-c1.bin"), b"x").unwrap();
+
+        // Clear takes our cache file and leaves the foreign index.
+        assert_eq!(super::kv_cache_clear_in(dir.path()), 1);
+        assert_eq!(std::fs::read_to_string(dir.path().join("index.json")).unwrap(), foreign);
+
+        // Index write refuses to overwrite it, and reads it as no index.
+        let dir_arg = Some(dir.path().to_string_lossy().to_string());
+        let own = r#"{"version":1,"entries":{}}"#.to_string();
+        assert!(super::kv_cache_index_write(dir_arg.clone(), own).is_err());
+        assert_eq!(std::fs::read_to_string(dir.path().join("index.json")).unwrap(), foreign);
+        assert_eq!(super::kv_cache_index_read(dir_arg).unwrap(), None);
+    }
+
+    #[test]
+    fn our_own_index_round_trips_and_foreign_shapes_are_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir_arg = Some(dir.path().to_string_lossy().to_string());
+        let own = r#"{"version":1,"entries":{"c1":{"filename":"kv-c1.bin","fingerprint":"f","prefixHash":"h"}}}"#.to_string();
+        super::kv_cache_index_write(dir_arg.clone(), own.clone()).unwrap();
+        assert_eq!(super::kv_cache_index_read(dir_arg.clone()).unwrap(), Some(own));
+        // Not our shape: never persisted, whatever the folder.
+        for bad in [r#"{"hello":1}"#, "not json", r#"{"version":1,"entries":{"c1":{"filename":"model.bin","fingerprint":"f","prefixHash":"h"}}}"#] {
+            assert!(super::kv_cache_index_write(dir_arg.clone(), bad.to_string()).is_err(), "{bad}");
+        }
     }
 
     #[test]
