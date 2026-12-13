@@ -76,7 +76,7 @@ import { PermissionSettings } from './PermissionSettings'
 import { MCPServerSettings } from './MCPServerSettings'
 import { WorkflowList } from '../agents/WorkflowList'
 import { WorkflowBuilder } from '../agents/WorkflowBuilder'
-import { useUpdateStore, isNewerVersion } from '../../stores/updateStore'
+import { useUpdateStore, isNewerVersion, isUpdaterEnabled } from '../../stores/updateStore'
 import { useReleaseNotesStore } from '../../stores/releaseNotesStore'
 import { releaseNoteFor } from '../../lib/release-notes'
 import { timeAgo } from '../../lib/time-ago'
@@ -2971,6 +2971,32 @@ export function UpdateSection() {
   const displayLatestVersion = latestIsActuallyNewer ? latestVersion : null
   const showUpdate = updateAvailable && latestIsActuallyNewer
   const reopenReleaseNotes = useReleaseNotesStore((s) => s.reopen)
+
+  // EasternModel has no signed in-app update channel yet, and the upstream
+  // channel must never overwrite this fork (see UPDATER_ENABLED in
+  // updateStore). Say so plainly and offer the manual download instead of a
+  // check button that cannot check anything.
+  if (!isUpdaterEnabled()) {
+    return (
+      <Section title="更新">
+        <div className="space-y-3 py-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[0.65rem] text-gray-500">当前版本</span>
+            <span className="text-[0.65rem] text-gray-300 font-mono">v{currentVersion}</span>
+          </div>
+          <p className="text-[0.6rem] text-gray-500 leading-relaxed" data-testid="update-manual-only">
+            自动更新已禁用。EasternModel 暂未提供应用内更新通道，请到官网手动下载最新版安装包覆盖安装；本应用不会从上游仓库自动下载或覆盖自身。
+          </p>
+          <button
+            onClick={openReleasePage}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[0.6rem] font-medium bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
+          >
+            <Download size={11} /> 打开官网下载页
+          </button>
+        </div>
+      </Section>
+    )
+  }
 
   return (
     <Section title="更新">
