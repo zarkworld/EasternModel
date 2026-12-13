@@ -74,6 +74,11 @@ describe('ob ein Update je ankommt', () => {
   it('und er zeigt auf die latest.json des Release-Kanals', () => {
     const eps: string[] = basis.plugins.updater.endpoints
     expect(eps.some((e) => e.endsWith('/latest.json'))).toBe(true)
+    // EasternModel fork: the channel is EasternModel's own site, never the
+    // upstream repository — an upstream release must not be able to
+    // overwrite this fork through the updater.
+    expect(eps.join(' ')).not.toMatch(/purpledoubled|github\.com/)
+    expect(eps).toEqual(['https://easternmodel.netlify.app/latest.json'])
     // Kein festverdrahtetes Tag: der Endpunkt folgt dem Latest-Flag, das erst
     // nach der Pruefung gesetzt wird. Ein Tag im Pfad friert den Kanal ein.
     expect(eps.join(' ')).not.toMatch(/\/v?\d+\.\d+\.\d+\//)
