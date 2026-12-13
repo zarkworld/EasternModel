@@ -42,6 +42,8 @@ let fetchSpy: ReturnType<typeof vi.fn>
 async function frischerStart(lastChecked: number | null) {
   vi.resetModules()
   const mod = await import('../updateStore')
+  // Ships disabled in EasternModel; the startup-check mechanics switch it on.
+  mod.__setUpdaterEnabledForTests(true)
   mod.useUpdateStore.setState({
     currentVersion: '3.0.0',
     latestVersion: null,
@@ -106,7 +108,8 @@ describe('die Startpruefung haengt an einem eigenen, kurzen Deckel', () => {
   // Start umgeht ihn, ein gewoehnlicher Aufruf nicht.
   it('laesst den 6-Stunden-Deckel fuer den gewoehnlichen Aufruf stehen', async () => {
     vi.resetModules()
-    const { useUpdateStore } = await import('../updateStore')
+    const { useUpdateStore, __setUpdaterEnabledForTests } = await import('../updateStore')
+    __setUpdaterEnabledForTests(true)
     useUpdateStore.setState({ lastChecked: NOW - 20 * MINUTE, isChecking: false })
 
     await useUpdateStore.getState().checkForUpdate()
@@ -118,7 +121,8 @@ describe('die Startpruefung haengt an einem eigenen, kurzen Deckel', () => {
   // Zeitpunkt ist. Sonst waere der Knopf "Check for updates" mit erschlagen.
   it('laesst den erzwungenen Aufruf weiter durch, auch nach 47 Sekunden', async () => {
     vi.resetModules()
-    const { useUpdateStore } = await import('../updateStore')
+    const { useUpdateStore, __setUpdaterEnabledForTests } = await import('../updateStore')
+    __setUpdaterEnabledForTests(true)
     useUpdateStore.setState({ lastChecked: NOW - 47 * 1000, isChecking: false })
 
     await useUpdateStore.getState().checkForUpdate(true)
