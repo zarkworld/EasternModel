@@ -104,6 +104,53 @@ import {
  */
 export const COMPACT_TIMEOUT_MS = 120_000
 
+/** Ceiling for the scaled deadline: a wedged-but-dribbling backend still ends. */
+export const COMPACT_TIMEOUT_MAX_MS = 900_000
+
+/**
+ * Deadline scaled to the work asked for (2026-12-13, RX 580 owner case).
+ * The flat 120s was mathematically impossible on a slow local model: the
+ * 35B summariser generates ~5.5 tok/s, so the 1200-token output ceiling
+ * alone needs ~218s, before reading a transcript of many thousands of
+ * tokens at ~19 tok/s prompt speed. Every auto-compaction timed out (or
+ * was still thinking when cut) and the transcript only said it "did not
+ * go through". Assume a slow local floor — 4 tok/s generation, 8 tok/s
+ * prompt — and clamp: fast models never notice, slow ones get the time
+ * the arithmetic says they need, and the provider's no-chunk guard still
+ * kills a dead connection long before this fires.
+ */
+export function compactTimeoutFor(promptChars: number, maxTokens: number): number {
+  const promptTokens = Math.max(0, promptChars) / 3
+  const seconds = promptTokens / 8 + Math.max(0, maxTokens) / 4
+  return Math.min(COMPACT_TIMEOUT_MAX_MS, Math.max(COMPACT_TIMEOUT_MS, Math.ceil(seconds) * 1000))
+}
+
+/** `detail` of an answer that spent its whole budget in the thinking channel. */
+export const THINKING_ONLY_DETAIL = 'thinking-only'
+
+/**
+ * One user-facing clause for why a summary call failed, from its reason and
+ * detail. The notices used to swallow both and print one generic sentence,
+ * which made a timeout, an HTTP refusal and an empty answer indistinguishable
+ * in every support screenshot.
+ */
+export function compactFailureText(reason: string, detail?: string): string {
+  const d = (detail ?? '').trim()
+  if (d.startsWith('timed out')) return 'the summary call timed out before the model finished'
+  if (d === THINKING_ONLY_DETAIL) return 'the model spent its whole answer budget thinking and wrote no summary'
+  if (d === CUT_OFF_DETAIL) return 'the summary was cut off at its token limit'
+  if (d === 'empty answer') return 'the model returned an empty summary'
+  if (d === STATE_TOO_LARGE_DETAIL) return 'the earlier summary record is too large to merge'
+  if (d === 'not-smaller') return 'these turns are already too short for a summary to save room'
+  if (reason === 'call-failed' && d) return `the summary call failed (${d.slice(0, 160)})`
+  if (reason === 'unusable') {
+    return d
+      ? `the model did not produce a usable summary (${d.slice(0, 160)})`
+      : 'the model did not produce a usable summary'
+  }
+  return 'the summary could not be written'
+}
+
 /** Sampling for the summariser. Low temperature: this is a record, not prose. */
 export const COMPACT_TEMPERATURE = 0.2
 
@@ -274,7 +321,10 @@ export async function runCompactSummary(input: CompactRunInput): Promise<Compact
   // still wins. AbortSignal.any is not assumed present — a manual link works
   // on every runtime this app ships to.
   const deadline = new AbortController()
-  const timer = setTimeout(() => deadline.abort(), input.timeoutMs ?? COMPACT_TIMEOUT_MS)
+  const timer = setTimeout(
+    () => deadline.abort(),
+    input.timeoutMs ?? compactTimeoutFor(prompt.length, maxTokens),
+  )
   const onOuterAbort = () => deadline.abort()
   input.signal?.addEventListener('abort', onOuterAbort)
 
@@ -283,6 +333,7 @@ export async function runCompactSummary(input: CompactRunInput): Promise<Compact
 
     const { provider, modelId } = getProviderForModel(input.activeModel)
     let raw = ''
+    let thinkingChars = 0
     let finishReason: string | undefined
     // chatStream, not chatWithTools: the no-chunk watchdog only exists here
     // (hazard 1). No `tools` field at all (hazard 6).
@@ -307,6 +358,10 @@ export async function runCompactSummary(input: CompactRunInput): Promise<Compact
     })
     for await (const chunk of stream) {
       if (chunk.content) raw += chunk.content
+      // Counted, never read (hazard 3): a template that ignores
+      // `thinking: false` can spend the whole budget in this channel, and
+      // "empty answer" alone does not say so.
+      if (chunk.thinking) thinkingChars += chunk.thinking.length
       if (chunk.done) { finishReason = chunk.finishReason; break }
     }
 
@@ -316,11 +371,15 @@ export async function runCompactSummary(input: CompactRunInput): Promise<Compact
     // Hazards 2 and 3: strip the reasoning that rides inside the content, and
     // never read the separate reasoning channel at all.
     const content = settleThinking(raw, '', false).content.trim()
-    if (!content) return fail('unusable', 'empty answer')
     // A83 (GH #275): stopped by its token limit, the summary misses its tail
     // and would still stand in for every turn it replaces. A merge that fails
     // here is retried by the caller as a summary of the new part only.
-    if (finishReason === 'length') return fail('unusable', CUT_OFF_DETAIL)
+    // Checked before the empty case: a thinking model cut off mid-thought
+    // has no content either, and "empty" hid the real cause.
+    if (finishReason === 'length') {
+      return fail('unusable', !content && thinkingChars > 0 ? THINKING_ONLY_DETAIL : CUT_OFF_DETAIL)
+    }
+    if (!content) return fail('unusable', thinkingChars > 0 ? THINKING_ONLY_DETAIL : 'empty answer')
 
     // The forgiving read first; a model that ignored the headings still said
     // something, and keeping it is the whole point of the loose fallback.
