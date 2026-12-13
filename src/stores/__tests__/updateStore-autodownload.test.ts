@@ -24,7 +24,7 @@ const updater = vi.hoisted(() => ({
 
 vi.mock('@tauri-apps/plugin-updater', () => ({ check: updater.check }))
 
-import { useUpdateStore } from '../updateStore'
+import { useUpdateStore, __setUpdaterEnabledForTests } from '../updateStore'
 
 /** An Update handle that reports a complete download when asked. */
 function fakeUpdate(version: string) {
@@ -65,6 +65,9 @@ function reset(over: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
   updater.check.mockReset()
   updater.downloads = 0
   reset()
