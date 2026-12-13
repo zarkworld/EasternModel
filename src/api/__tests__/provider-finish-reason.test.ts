@@ -103,6 +103,24 @@ describe('chatStream finishReason', () => {
   })
 })
 
+describe('anthropic stream — a cut connection flushes no half tool call', () => {
+  it("tags a stream ending mid tool_use as 'disconnect' with no toolCalls", async () => {
+    const provider = new AnthropicProvider(makeConfig({ id: 'anthropic', baseUrl: 'https://api.anthropic.com' } as never) as never)
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(sseResponse([
+      '{"type":"message_start","message":{"id":"m1","usage":{"input_tokens":85,"output_tokens":1}}}',
+      '{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"t1","name":"file_edit"}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\\"path\\":\\"auth.ts\\",\\"edits\\":[{\\"old_string\\":\\"checkToken(req)\\",\\"new_str"}}',
+      // connection cut here — no message_delta/message_stop ever arrives
+    ]))
+
+    const chunks = await collect(provider.chatStream('claude-sonnet-5', [{ role: 'user', content: 'go' }]))
+    const done = chunks.find(c => c.done)
+    expect(done?.finishReason).toBe('disconnect')
+    // The half-written input must not be repaired into an executable call.
+    expect(done?.toolCalls).toBeUndefined()
+  })
+})
+
 describe('getContextLength — server catalogue beats name heuristic', () => {
   beforeEach(() => __clearContextCatalogForTests())
 
