@@ -97,10 +97,11 @@ pub(crate) fn owned_stems(native: &[BgDownload]) -> Vec<String> {
 }
 
 /// The request header that carries the Hugging Face token, for the hub and
-/// for no other host. The same gate the desktop download has.
+/// for no other host — mirrors (hf-mirror.com) included. The same gate the
+/// desktop download has.
 pub(crate) fn hub_headers(url: &str, token: Option<String>) -> HashMap<String, String> {
     let mut headers = HashMap::new();
-    if crate::commands::download::is_huggingface_host(url) {
+    if crate::commands::download::is_hf_token_host(url) {
         if let Some(token) = token.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
             headers.insert("Authorization".to_string(), format!("Bearer {token}"));
         }
@@ -520,6 +521,9 @@ mod tests {
         let hub = hub_headers("https://huggingface.co/a/b/resolve/main/m.gguf", Some(" hf_x ".to_string()));
         assert_eq!(hub.get("Authorization").map(String::as_str), Some("Bearer hf_x"));
         assert!(hub_headers("https://example.com/m.gguf", Some("hf_x".to_string())).is_empty());
+        // A mirror serves the file but never receives the hub token.
+        assert!(hub_headers("https://hf-mirror.com/a/b/resolve/main/m.gguf", Some("hf_x".to_string())).is_empty());
+        assert!(hub_headers("https://cdn.hf-mirror.com/repos/x", Some("hf_x".to_string())).is_empty());
         assert!(hub_headers("https://huggingface.co.evil.example/m.gguf", Some("hf_x".to_string())).is_empty());
         assert!(hub_headers("https://huggingface.co/a/b/resolve/main/m.gguf", None).is_empty());
         assert!(hub_headers("https://huggingface.co/a/b/resolve/main/m.gguf", Some("   ".to_string())).is_empty());
