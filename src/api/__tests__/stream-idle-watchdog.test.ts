@@ -199,6 +199,28 @@ describe('OpenAI-compatible stream that goes silent', () => {
     expect((await stream.next()).done).toBe(true)
   })
 
+  it('flushes no tool call when the silence cut one in half', async () => {
+    // The arguments stop mid-string and the stream goes quiet: the watchdog's
+    // disconnect chunk used to carry the accumulated call, repaired into a
+    // valid-looking object, and the agent ran the half-written edit.
+    vi.useFakeTimers()
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      stalling(['data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c0","function":{"name":"file_edit","arguments":"{\\"path\\":\\"auth.ts\\",\\"edits\\":[{\\"old_string\\":\\"checkToken(req)\\",\\"new_str"}}]}}]}\n\n']))
+
+    const stream = new OpenAIProvider(openAIConfig())
+      .chatStream('gpt-4o', [{ role: 'user', content: 'go' }])
+
+    // The tool-progress chunk names the call while it is being written.
+    expect((await stream.next()).value).toMatchObject({ done: false, toolProgress: { name: 'file_edit' } })
+
+    const pending = stream.next()
+    await vi.advanceTimersByTimeAsync(STREAM_IDLE_TIMEOUT_MS + 1)
+    const terminal = (await pending).value
+    expect(terminal).toMatchObject({ done: true, finishReason: 'disconnect' })
+    expect(terminal?.toolCalls).toBeUndefined()
+    expect((await stream.next()).done).toBe(true)
+  })
+
   it('still emits exactly one when the OTHER side closes the stream', async () => {
     // What the Rust-side idle timeout in proxy.rs looks like from here: a
     // clean EOF. The watchdog's timer is cleared by the read that comes back
