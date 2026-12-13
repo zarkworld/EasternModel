@@ -515,10 +515,12 @@ export class AnthropicProvider implements ProviderClient {
 
     // Stream ended without an explicit message_delta/message_stop — the
     // connection was cut mid-generation (same semantics as the OpenAI
-    // provider's missing-[DONE] path).
-    const toolCalls = this.flushToolUseBlocks(toolUseBlocks)
+    // provider's missing-[DONE] path). The accumulated tool_use blocks go
+    // with it, exactly as on the idle-timeout path above: a block cut
+    // mid-input_json would be repaired into a valid-looking call with
+    // arguments the model never finished writing, and the agent would run it.
     yield {
-      content: '', toolCalls: toolCalls.length ? toolCalls : undefined, done: true, finishReason: 'disconnect',
+      content: '', done: true, finishReason: 'disconnect',
       promptEvalCount: inputTokens || undefined, evalCount: outputTokens || undefined,
     }
   }
