@@ -33,12 +33,15 @@ vi.mock('../../api/backend', () => ({
 vi.mock('@tauri-apps/plugin-updater', () => ({ check: () => check() }))
 vi.mock('../../../package.json', () => ({ version: '3.0.5' }))
 
-import { useUpdateStore, releaseHasNoBuildForThisPlatform } from '../updateStore'
+import { useUpdateStore, releaseHasNoBuildForThisPlatform, __setUpdaterEnabledForTests } from '../updateStore'
 
 /** What the plugin sends for a release that lacks this platform. */
 const TARGET_NOT_FOUND = 'the platform `darwin-aarch64` was not found in the response `platforms` object'
 
 beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
   platform.mac = true
   check.mockReset()
   useUpdateStore.setState({
