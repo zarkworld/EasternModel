@@ -69,6 +69,7 @@ const {
   installsItself,
   parseInstallMethod,
   resetUpdateSession,
+  __setUpdaterEnabledForTests,
 } = await import('../updateStore')
 
 /** The answer the Rust command gives, in the shape it gives it. */
@@ -77,6 +78,9 @@ function method(over: Record<string, unknown> = {}) {
 }
 
 function reset(kind: unknown) {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
   resetUpdateSession()
   handle.download.mockReset()
   handle.install.mockReset()
