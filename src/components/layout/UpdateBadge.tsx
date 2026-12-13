@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { usePopoverPlatz } from '../../hooks/usePopoverPlatz'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpCircle, Download, RefreshCw, RotateCcw, X, Loader2 } from 'lucide-react'
-import { useUpdateStore, initUpdateChecker } from '../../stores/updateStore'
+import { useUpdateStore, initUpdateChecker, isUpdaterEnabled, MANUAL_DOWNLOAD_URL } from '../../stores/updateStore'
 import { formatBytes } from '../../lib/formatters'
 import { isTauri } from '../../api/backend'
 import { ICON_LG } from '../ui/icon-size'
@@ -40,7 +40,10 @@ export function UpdateBadge() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const showBadge = updateAvailable && latestVersion && dismissed !== latestVersion
+  // No badge at all while the in-app updater is disabled: a persisted
+  // upstream offer from an older build must not surface (updateStore also
+  // clears it on rehydrate).
+  const showBadge = isUpdaterEnabled() && updateAvailable && latestVersion && dismissed !== latestVersion
   if (!showBadge) return null
 
   const isDownloading = downloadStatus === 'downloading'
@@ -285,7 +288,7 @@ export function UpdateBadge() {
                 <>
                   <button
                     onClick={() => {
-                      window.open(`https://github.com/purpledoubled/locally-uncensored/releases/latest`, '_blank')
+                      window.open(MANUAL_DOWNLOAD_URL, '_blank')
                       setOpen(false)
                     }}
                     className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[0.65rem] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 transition-colors"
