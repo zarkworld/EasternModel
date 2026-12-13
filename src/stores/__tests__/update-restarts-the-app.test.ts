@@ -55,10 +55,13 @@ vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(async () => ({ version: '2.6.6', body: 'notes', install, download: vi.fn() })),
 }))
 
-import { useUpdateStore, resetUpdateSession } from '../updateStore'
+import { useUpdateStore, resetUpdateSession, __setUpdaterEnabledForTests } from '../updateStore'
 
 describe('Restart Now brings the app back', () => {
   beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
     calls.length = 0
     install.mockClear()
     platform.linux = false
