@@ -28,7 +28,7 @@ import { useChatStore } from '../stores/chatStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { getProviderForModel, getProviderIdFromModel } from '../api/providers'
 import { resolveAgentNumCtxWithConfidence } from './agent-num-ctx'
-import { runCompactSummary, type CompactRunReason } from './compact-run'
+import { runCompactSummary, compactFailureText, type CompactRunReason } from './compact-run'
 import {
   applyStoredCompaction,
   chainToSend,
@@ -396,9 +396,9 @@ export function compactOutcomeMessage(outcome: CompactOutcome): string {
       if (outcome.detail === 'not-smaller') {
         return 'These turns are already short — a summary would take up more room than they do, so nothing changed.'
       }
-      return 'The model did not produce a usable summary, so nothing changed. Older turns still get shortened automatically when the context fills up.'
+      return `Auto-compaction did not go through — ${compactFailureText(outcome.reason, outcome.detail)} — so nothing changed. Older turns still get shortened automatically when the context fills up.`
     default:
-      return 'The summary could not be written, so nothing changed. Older turns still get shortened automatically when the context fills up.'
+      return `Auto-compaction did not go through — ${compactFailureText(outcome.reason, outcome.detail)} — so nothing changed. Older turns still get shortened automatically when the context fills up.`
   }
 }
 
@@ -755,7 +755,7 @@ function meldeAutoFehlschlag(convId: string, outcome: CompactOutcome & { ok: fal
     id: `${AUTO_FAIL_PREFIX}${Date.now()}`,
     role: 'system',
     notice: 'warn',
-    content: `Auto-compaction did not go through. ${compactOutcomeMessage(outcome)}`,
+    content: compactOutcomeMessage(outcome),
     timestamp: Date.now(),
   })
 }
