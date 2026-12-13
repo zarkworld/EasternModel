@@ -16,6 +16,49 @@ import { settledOrTimedOut } from './durability'
 import { backupStoresNow } from '../lib/store-backup'
 import type { Update } from '@tauri-apps/plugin-updater'
 
+// ── EasternModel: in-app updater disabled ─────────────────────
+//
+// EasternModel is a fork of upstream LU. The shipped config pointed the
+// updater endpoint AND pubkey at upstream (purpledoubled/locally-uncensored)
+// and autoDownload defaulted on, so an upstream release would be offered —
+// and fetched in the background — as an "update", and installing it would
+// overwrite EasternModel with upstream LU.
+//
+// EasternModel has no Tauri signing keypair or signed updater artifacts yet,
+// and the latest.json on its Netlify site is not a signed Tauri manifest, so
+// there is no safe in-app channel to point at. Until that chain exists
+// (Eastern endpoint + Eastern pubkey in tauri.conf.json, signed updater
+// artifacts produced in CI, manifest published), every check / download /
+// install entry point in this store is a no-op and the UI offers a manual
+// download instead. The endpoint in tauri.conf.json already points at
+// EasternModel's own site, so even a stray plugin call cannot fetch
+// upstream; the retained pubkey only keeps the plugin able to start (it has
+// no serde default, so removing it crashes startup) and fails closed against
+// anything not signed with the matching private key.
+export const UPDATER_ENABLED = false
+
+/** Where a manual update comes from while the in-app updater is disabled. */
+export const MANUAL_DOWNLOAD_URL = 'https://easternmodel.netlify.app/'
+
+/** EasternModel's own manifest location. Only the dev-mode fallback reads
+ *  it, and only once the updater is re-enabled; it must never point at the
+ *  upstream repository again. */
+const UPDATE_MANIFEST_URL = 'https://easternmodel.netlify.app/latest.json'
+
+let _updaterEnabledOverride: boolean | null = null
+
+export function isUpdaterEnabled(): boolean {
+  return _updaterEnabledOverride ?? UPDATER_ENABLED
+}
+
+/** Test seam: the update-mechanics tests (download, install, restart,
+ *  auto-download) exercise the pipeline that a future EasternModel signing
+ *  chain will re-enable, so they switch it on explicitly. Production code
+ *  never calls this. */
+export function __setUpdaterEnabledForTests(enabled: boolean | null) {
+  _updaterEnabledOverride = enabled
+}
+
 /** Quiet time between the last persisted write and handing the process to
  *  the installer. See installAndRestart for why it is a hedge. */
 const UPDATE_SETTLE_MS = 250
@@ -182,7 +225,6 @@ interface UpdateState {
 
 // ── Config ────────────────────────────────────────────────────
 
-const GITHUB_REPO = 'purpledoubled/locally-uncensored'
 const CHECK_INTERVAL = 6 * 60 * 60 * 1000 // 6 hours
 const INITIAL_DELAY = 5_000
 /** Eigener, kurzer Deckel fuer die Pruefung beim Programmstart. Der
@@ -273,7 +315,9 @@ export const useUpdateStore = create<UpdateState>()(
       lastCheckFailed: false,
       noBuildForPlatform: false,
       dismissed: null,
-      autoDownload: true,
+      // Off while the in-app updater is disabled (see UPDATER_ENABLED);
+      // a persisted true from an older build is forced off on rehydrate.
+      autoDownload: false,
 
       downloadStatus: 'idle',
       downloadProgress: 0,
@@ -294,6 +338,26 @@ export const useUpdateStore = create<UpdateState>()(
       },
 
       checkForUpdate: async (force = false) => {
+        if (!isUpdaterEnabled()) {
+          // No check, no error, no badge: also drop any upstream update a
+          // previous build persisted, so nothing stale is offered.
+          _pendingUpdate = null
+          _stagedSelfInstall = null
+          set({
+            isChecking: false,
+            updateAvailable: false,
+            latestVersion: null,
+            releaseNotes: null,
+            lastChecked: null,
+            lastCheckFailed: false,
+            noBuildForPlatform: false,
+            autoDownload: false,
+            downloadStatus: 'idle',
+            errorMessage: null,
+            progressNote: null,
+          })
+          return
+        }
         const state = get()
         if (state.isChecking) return
         if (!force && state.lastChecked && Date.now() - state.lastChecked < CHECK_INTERVAL) return
@@ -363,23 +427,24 @@ export const useUpdateStore = create<UpdateState>()(
               })
             }
           } else {
-            // Dev mode: check GitHub releases API (no install capability)
-            const res = await fetch(
-              `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`,
-              { headers: { 'Accept': 'application/vnd.github.v3+json' } }
-            )
+            // Dev mode: read EasternModel's own manifest (no install
+            // capability outside Tauri). Never the upstream repository.
+            const res = await fetch(UPDATE_MANIFEST_URL, {
+              headers: { 'Accept': 'application/json' },
+            })
             if (!res.ok) {
               set({ isChecking: false, lastCheckFailed: true })
               return
             }
             const data = await res.json()
-            const latestVersion = (data.tag_name as string).replace(/^v/, '')
-            const updateAvailable = isNewerVersion(latestVersion, currentVersion)
+            const latestVersion = String(data.version ?? data.tag_name ?? '').replace(/^v/, '')
+            const notes = data.notes ?? data.body
+            const updateAvailable = !!latestVersion && isNewerVersion(latestVersion, currentVersion)
 
             set({
-              latestVersion,
+              latestVersion: latestVersion || null,
               updateAvailable,
-              releaseNotes: data.body ? truncateNotes(data.body) : null,
+              releaseNotes: notes ? truncateNotes(notes) : null,
               isChecking: false,
               lastChecked: Date.now(),
               lastCheckFailed: false,
@@ -409,6 +474,7 @@ export const useUpdateStore = create<UpdateState>()(
       },
 
       downloadUpdate: async () => {
+        if (!isUpdaterEnabled()) return
         // Where the plugin cannot deliver, LU fetches its own AppImage
         // instead. Same button, same progress bar, and nothing on screen says
         // which of the two lanes ran.
@@ -465,6 +531,7 @@ export const useUpdateStore = create<UpdateState>()(
       },
 
       installAndRestart: async () => {
+        if (!isUpdaterEnabled()) return
         // The install method decides the lane, not whichever handle happens to
         // be lying around. checkForUpdate fills `_pendingUpdate` on every
         // install, this one included, so asking it instead would send an Arch
@@ -588,6 +655,10 @@ export const useUpdateStore = create<UpdateState>()(
       },
 
       setAutoDownload: (on: boolean) => {
+        if (!isUpdaterEnabled()) {
+          set({ autoDownload: false })
+          return
+        }
         set({ autoDownload: on })
         // Turning it on with an update already waiting should act immediately,
         // not at the next 6h tick.
@@ -597,7 +668,7 @@ export const useUpdateStore = create<UpdateState>()(
       },
 
       openReleasePage: () => {
-        void openExternal(`https://github.com/${GITHUB_REPO}/releases/latest`)
+        void openExternal(MANUAL_DOWNLOAD_URL)
       },
     }),
     {
@@ -626,6 +697,17 @@ export const useUpdateStore = create<UpdateState>()(
       // a 6h cooldown and a stale `latestVersion` survives in localStorage.
       onRehydrateStorage: () => (state) => {
         if (!state) return
+        if (!isUpdaterEnabled()) {
+          // A previous build may have persisted an upstream update offer
+          // (and autoDownload on). Neither may survive into this build:
+          // no badge, no "latest version" row, no background download.
+          state.autoDownload = false
+          state.updateAvailable = false
+          state.latestVersion = null
+          state.releaseNotes = null
+          state.lastChecked = null
+          return
+        }
         if (state.latestVersion && !isNewerVersion(state.latestVersion, currentVersion)) {
           state.latestVersion = null
           state.updateAvailable = false
@@ -726,6 +808,8 @@ let _initDone = false
 export function initUpdateChecker() {
   if (_initDone) return
   _initDone = true
+  // No startup check and no 6h interval while the updater is disabled.
+  if (!isUpdaterEnabled()) return
 
   setTimeout(() => {
     const { lastChecked, checkForUpdate } = useUpdateStore.getState()
