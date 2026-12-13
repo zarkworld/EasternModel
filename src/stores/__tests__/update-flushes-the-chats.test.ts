@@ -52,7 +52,7 @@ vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(async () => ({ version: '2.6.6', body: 'notes', install, download: vi.fn() })),
 }))
 
-import { useUpdateStore } from '../updateStore'
+import { useUpdateStore, __setUpdaterEnabledForTests } from '../updateStore'
 
 async function armPendingUpdate() {
   await useUpdateStore.getState().checkForUpdate(true)
@@ -60,6 +60,9 @@ async function armPendingUpdate() {
 
 describe('an update puts the chats on disk before it hands the process over', () => {
   beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
     calls.length = 0
     install.mockClear()
     flushChatPersist.mockClear()
