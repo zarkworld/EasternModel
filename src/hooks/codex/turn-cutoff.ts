@@ -25,6 +25,18 @@ import { isMobile } from '../../lib/device-kind'
  * steckt in einem `useCallback`, den kein Test von aussen erreicht.
  */
 export function codexCutoffNote(finishReason: string | undefined, gap: PlanGap | null): string | null {
+  if (finishReason === 'disconnect') {
+    // Same wordless end as 'length', different cause: the stream died (idle
+    // watchdog, proxy cut, no [DONE]) before the turn finished, and the
+    // half-written call it was carrying was dropped rather than run
+    // (dropCutOffCall below, and the providers flush nothing on disconnect).
+    // Without this sentence the run just stops on its open step.
+    const head = 'The connection dropped in the middle of this step, so the tool call it was writing was discarded instead of run half-finished.'
+    const tail = 'Check the connection, then send "continue".'
+    return gap
+      ? `${head} The plan stands at ${gap.done} of ${gap.total}, still open: "${gap.next}". ${tail}`
+      : `${head} ${tail}`
+  }
   if (finishReason !== 'length') return null
   const head = 'The model ran out of tokens in the middle of this step, so it never sent the next tool call.'
   // The phone names the setting as its own screens do (acceptance on the small iPhone, N16).
@@ -48,8 +60,15 @@ export function codexCutoffNote(finishReason: string | undefined, gap: PlanGap |
  * that was cut; the ones before it were finished before the model moved on.
  * The last one is dropped even when it happens to be whole, because nothing on
  * the wire says which, and one call written again costs less than half a file.
+ *
+ * 'disconnect' is the same cut with a different cause — idle watchdog, proxy
+ * FIN without [DONE], no finish_reason ever sent — and gets the same drop.
+ * The OpenAI/Anthropic providers already flush NO native calls on disconnect,
+ * so this gate is what covers the calls rebuilt from the turn's own text
+ * (Hermes <tool_call>, the loose recovery) and any transport that still hands
+ * its accumulation over; without it those ran with truncated arguments.
  */
 export function dropCutOffCall<T>(calls: T[], finishReason: string | undefined): { calls: T[]; dropped: T | null } {
-  if (finishReason !== 'length' || calls.length === 0) return { calls, dropped: null }
+  if ((finishReason !== 'length' && finishReason !== 'disconnect') || calls.length === 0) return { calls, dropped: null }
   return { calls: calls.slice(0, -1), dropped: calls[calls.length - 1] }
 }
