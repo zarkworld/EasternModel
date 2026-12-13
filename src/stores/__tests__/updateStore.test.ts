@@ -11,7 +11,7 @@ vi.mock('../../../package.json', () => ({
   version: '2.0.0',
 }))
 
-import { useUpdateStore, isNewerVersion } from '../updateStore'
+import { useUpdateStore, isNewerVersion, __setUpdaterEnabledForTests } from '../updateStore'
 
 // ── Helper to build a GitHub API response ─────────────────────
 
@@ -33,6 +33,9 @@ function makeGitHubRelease(tagName: string, opts: {
 
 describe('updateStore', () => {
   beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
     useUpdateStore.setState({
       currentVersion: '2.0.0',
       latestVersion: null,
