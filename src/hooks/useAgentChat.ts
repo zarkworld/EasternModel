@@ -2666,9 +2666,9 @@ export function useAgentChat() {
           }
         }
 
-        // A turn cut off by the token limit: its last call may stop halfway
-        // (dropCutOffCall). Checked after the loose fallback, which reads the
-        // same cut text.
+        // A turn cut off by the token limit or a dropped connection: its last
+        // call may stop halfway (dropCutOffCall). Checked after the loose
+        // fallback, which reads the same cut text.
         {
           const cut = dropCutOffCall(toolCalls, turnFinishReason)
           if (cut.dropped) {
