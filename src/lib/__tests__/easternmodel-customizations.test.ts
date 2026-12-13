@@ -78,6 +78,17 @@ describe('默认配置与版本一致性', () => {
     expect(pkg.version).toBe('3.3.2')
     expect(tauri.version).toBe('3.3.2')
     expect(cargoToml).toContain('version = "3.3.2"')
+
+    // 锁文件里的自有包版本必须跟上：3.3.2 发版时两把锁都停在 3.3.1
+    // （版本是手工改的、没跑 npm/cargo 更新锁），漂移无人发现。
+    // 只查自有包条目——依赖里另有同为 3.3.1 的包（import-fresh、meshline），
+    // 不能按版本号全文匹配。
+    const pkgLock = JSON.parse(readFileSync(resolve(ROOT, 'package-lock.json'), 'utf8'))
+    expect(pkgLock.version).toBe(pkg.version)
+    expect(pkgLock.packages[''].version).toBe(pkg.version)
+    const cargoLock = readFileSync(resolve(ROOT, 'src-tauri/Cargo.lock'), 'utf8')
+    const ownCrate = cargoLock.match(/\[\[package\]\]\nname = "locally-uncensored"\nversion = "([^"]+)"/)
+    expect(ownCrate?.[1]).toBe(pkg.version)
     expect(winConf.productName).toBe('EasternModel')
     expect(tauri.identifier).toBe('com.purpledoubled.locally-uncensored')
     expect(appIdentity).toContain('pub const APP_DISPLAY_DIR: &str = "Locally Uncensored";')
