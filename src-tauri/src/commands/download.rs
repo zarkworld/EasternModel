@@ -498,6 +498,24 @@ mod civitai_auth_tests {
             None,
         );
         assert_eq!(outgoing_token("https://example.test/m.gguf", Some("k"), Some("hf_x")), None);
+        // The hub's own short alias still carries it…
+        assert_eq!(
+            outgoing_token("https://hf.co/a/b/resolve/main/m.gguf", None, Some("hf_x")),
+            Some("hf_x".to_string()),
+        );
+        // …but a mirror never does: hf-mirror.com is a third party, and the
+        // stored hub token is not theirs to receive. The download itself
+        // still works, anonymous.
+        for mirror in [
+            "https://hf-mirror.com/a/b/resolve/main/m.gguf",
+            "https://cdn.hf-mirror.com/repos/x",
+            "https://HF-Mirror.com/a/b/resolve/main/m.gguf",
+        ] {
+            assert_eq!(outgoing_token(mirror, None, Some("hf_x")), None, "{mirror}");
+            assert!(!super::is_hf_token_host(mirror), "{mirror}");
+            // Still a Hugging Face-shaped address for allowlist/error rules.
+            assert!(super::is_huggingface_host(mirror), "{mirror}");
+        }
     }
 
     /// The hub answers a `resolve` address with a redirect to a storage host
@@ -1897,18 +1915,33 @@ pub(crate) fn is_civitai_host(url: &str) -> bool {
         || host.ends_with(".civitai.red")
 }
 
-/// Same rule for the Hugging Face hub, the only host the stored Hugging Face
-/// token is ever sent to. `hf.co` is the hub's own short alias.
-pub(crate) fn is_huggingface_host(url: &str) -> bool {
-    let host = match url::Url::parse(url) {
+fn url_host(url: &str) -> String {
+    match url::Url::parse(url) {
         Ok(u) => u.host_str().unwrap_or("").to_ascii_lowercase(),
-        Err(_) => return false,
-    };
+        Err(_) => String::new(),
+    }
+}
+
+/// A Hugging Face(-shaped) download address: the hub itself or a mirror of
+/// it. This decides allowlists and error wording only — never whether the
+/// stored token rides along (that is `is_hf_token_host`).
+pub(crate) fn is_huggingface_host(url: &str) -> bool {
+    let host = url_host(url);
     host == "huggingface.co"
         || host == "hf.co"
         || host.ends_with(".huggingface.co")
         || host == "hf-mirror.com"
         || host.ends_with(".hf-mirror.com")
+}
+
+/// The only hosts the stored Hugging Face token is ever sent to: the hub
+/// itself (`hf.co` is its own short alias). Mirrors such as hf-mirror.com
+/// are third parties — they serve the same files, but the user's hub
+/// credential is not theirs to receive, so a mirror download goes out
+/// anonymous by default.
+pub(crate) fn is_hf_token_host(url: &str) -> bool {
+    let host = url_host(url);
+    host == "huggingface.co" || host == "hf.co" || host.ends_with(".huggingface.co")
 }
 
 /// What the user reads when a download comes back refused.
@@ -1996,7 +2029,7 @@ fn outgoing_token(url: &str, civitai_key: Option<&str>, hf_token: Option<&str>) 
         .filter(|t| !t.is_empty() && is_civitai_host(url));
     let hub = hf_token
         .map(str::trim)
-        .filter(|t| !t.is_empty() && is_huggingface_host(url));
+        .filter(|t| !t.is_empty() && is_hf_token_host(url));
     civitai.or(hub).map(|t| t.to_string())
 }
 
