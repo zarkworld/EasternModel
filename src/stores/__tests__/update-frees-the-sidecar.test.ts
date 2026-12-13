@@ -53,7 +53,7 @@ vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(async () => ({ version: '2.6.6', body: 'notes', install, download: vi.fn() })),
 }))
 
-import { useUpdateStore } from '../updateStore'
+import { useUpdateStore, __setUpdaterEnabledForTests } from '../updateStore'
 
 async function armPendingUpdate() {
   // The Update handle only exists after a successful check.
@@ -62,6 +62,9 @@ async function armPendingUpdate() {
 
 describe('installing an update frees our own engine first', () => {
   beforeEach(() => {
+  // The in-app updater ships disabled in EasternModel (no Eastern signing
+  // chain yet); these mechanics tests switch it on explicitly.
+  __setUpdaterEnabledForTests(true)
     calls.length = 0
     install.mockClear()
     useUpdateStore.setState({
