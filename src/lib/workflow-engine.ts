@@ -27,6 +27,7 @@ import { toolRegistry } from '../api/mcp/tool-registry'
 import { isSelfControlToolName } from './settings-tool-names'
 import type { ToolArgs } from '../api/mcp/types'
 import { streamProviderTurn } from './provider-stream'
+import { dropCutOffCall } from '../hooks/codex/turn-cutoff'
 import { runInLane, type HeldLocalLane } from './run-slot'
 import { laneOf, currentLaneFacts } from './run-lane-of-model'
 import type { AgentRunContext } from '../api/agent-context'
@@ -863,7 +864,11 @@ export class WorkflowEngine {
         const rawContent = hermesTurn.content
 
         if (hasToolCallTags(rawContent)) {
-          const toolCalls = parseHermesToolCalls(rawContent)
+          // A turn cut off by the token limit or a dropped connection can
+          // carry a last call whose arguments stop halfway and were repaired
+          // into a valid-looking object; the agent/code loops drop it
+          // (dropCutOffCall) and this executor must not run it either.
+          const toolCalls = dropCutOffCall(parseHermesToolCalls(rawContent), hermesTurn.finishReason).calls
           output = stripToolCallTags(rawContent)
           for (const tc of toolCalls) {
             const gate = await this.gatedApproval(tc.name, tc.arguments, undefined)
