@@ -369,7 +369,10 @@ describe('die Tauri-Konfiguration eines Handy-Baus', () => {
 
   it('der Rechner behaelt seinen Updater', () => {
     const endpoints = JSON.stringify((base as { plugins: { updater: Json } }).plugins.updater)
-    expect(endpoints).toContain('/releases/latest/download/latest.json')
+    // EasternModel fork: the desktop updater endpoint is EasternModel's
+    // own site, never the upstream release channel.
+    expect(endpoints).toContain('https://easternmodel.netlify.app/latest.json')
+    expect(endpoints).not.toContain('purpledoubled')
   })
 
   it.each(['ios', 'android'] as const)('%s: ohne den Updater des Rechners und ohne den langen Namen', (platform) => {
