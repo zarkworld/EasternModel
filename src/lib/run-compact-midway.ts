@@ -47,6 +47,7 @@ import {
 } from './context-compaction'
 import {
   runCompactSummary,
+  compactFailureText,
   transcriptCharsFor,
   CUT_OFF_DETAIL,
   STATE_TOO_LARGE_DETAIL,
@@ -448,7 +449,7 @@ export async function compactRunMidway<T extends DecayMessage>(
     if (convId && !input.state.warned && result.reason !== 'aborted') {
       input.state.warned = true
       addNotice(convId, input.beforeMessageId, 'warn',
-        'Auto-compaction in the middle of this run did not go through, so older steps are shortened mechanically instead. The run goes on.')
+        `Auto-compaction in the middle of this run did not go through — ${compactFailureText(result.reason, result.detail)} — so older steps are shortened mechanically instead. The run goes on.`)
     }
     return unchanged('failed')
   }
