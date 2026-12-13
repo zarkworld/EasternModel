@@ -2304,7 +2304,8 @@ export function useCodex() {
           }
         }
 
-        // A turn cut off by the token limit: its last call may stop halfway.
+        // A turn cut off by the token limit or a dropped connection: its
+        // last call may stop halfway and must not run.
         {
           const cut = dropCutOffCall(toolCalls, turnFinishReason)
           if (cut.dropped) {
