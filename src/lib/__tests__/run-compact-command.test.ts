@@ -14,9 +14,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('../compact-run', () => ({
-  runCompactSummary: vi.fn(),
-}))
+vi.mock('../compact-run', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../compact-run')>()
+  return { ...actual, runCompactSummary: vi.fn() }
+})
 
 import {
   runCompactForConversation,
