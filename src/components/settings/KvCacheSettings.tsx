@@ -22,6 +22,7 @@ export function KvCacheSettings() {
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const [usage, setUsage] = useState<{ dir: string; totalBytes: number; count: number } | null>(null)
   const [clearing, setClearing] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
 
   const refresh = () => {
     void kvCacheUsage().then(setUsage).catch(() => setUsage(null))
@@ -32,6 +33,7 @@ export function KvCacheSettings() {
     setClearing(true)
     try {
       await clearKvCache()
+      setConfirmClear(false)
       refresh()
     } finally {
       setClearing(false)
@@ -92,13 +94,42 @@ export function KvCacheSettings() {
         </div>
         <button
           type="button"
-          onClick={clear}
-          disabled={clearing}
+          onClick={() => setConfirmClear(true)}
+          disabled={clearing || confirmClear}
+          data-testid="kv-cache-clear"
           className="shrink-0 px-2.5 py-1 rounded-md text-[0.6rem] font-medium bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors disabled:opacity-50"
         >
           {clearing ? '清空中…' : '清空缓存'}
         </button>
       </div>
+      {confirmClear && (
+        <div role="alertdialog" aria-label="清空 KV 缓存" data-testid="kv-cache-clear-confirm" className="rounded border border-gray-300 dark:border-white/15 px-2 py-1.5 space-y-1.5">
+          <div className="text-[0.6rem] text-gray-700 dark:text-gray-200 leading-relaxed">
+            确认清空{usage?.dir ? `「${usage.dir}」` : '缓存目录'}中
+            {usage ? ` ${usage.count} 个对话的缓存（${formatBytes(usage.totalBytes)}）` : '的全部对话缓存'}
+            ？只删除本应用写入的 kv-*.bin 缓存文件及其索引，目录里的其他文件不动。删除后不可恢复，长对话下次发送需重新处理全部历史。
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              disabled={clearing}
+              className="text-[0.6rem] px-2 py-1 text-gray-600 dark:text-gray-300 hover:underline disabled:opacity-50"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              onClick={() => void clear()}
+              disabled={clearing}
+              data-testid="kv-cache-clear-yes"
+              className="text-[0.6rem] px-2 py-1 rounded border border-red-500/60 text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+            >
+              {clearing ? '清空中…' : '确认清空'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
