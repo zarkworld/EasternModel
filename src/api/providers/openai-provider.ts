@@ -1318,12 +1318,27 @@ export class OpenAIProvider implements ProviderClient {
     let finishReason: string | undefined
     const billing = chatBilling(res)
     const doneChunk = (fallbackReason: string): ChatStreamChunk => {
-      const toolCalls = this.flushToolCalls(toolCallAccum)
+      const reason = finishReason ?? fallbackReason
+      // A 'disconnect' turn never proved ANY accumulated call finished: the
+      // stream went silent (idle watchdog) or closed without [DONE] and
+      // without a finish_reason, so the last call's arguments can stop
+      // mid-string — and flushToolCalls would repair that truncation into a
+      // valid-looking object the agent then runs (half a file_write, a shell
+      // command without its end). 'length' gets the same protection one layer
+      // up (dropCutOffCall in the agent/code loops, which drops the last
+      // call); here the whole accumulation goes, because with no completion
+      // signal at all — and interleaved parallel deltas — not even an earlier
+      // call is provably whole, and dropping only the last would make the
+      // loops' own drop eat a second call. A server-declared finish_reason
+      // ('tool_calls', 'stop', 'length') that merely lost its [DONE] is NOT a
+      // disconnect: `reason` keeps it and the calls flush as before.
+      const toolCalls = reason === 'disconnect' ? [] : this.flushToolCalls(toolCallAccum)
+      if (reason === 'disconnect') toolCallAccum.clear()
       return {
         content: '',
         toolCalls: toolCalls.length ? toolCalls : undefined,
         done: true,
-        finishReason: finishReason ?? fallbackReason,
+        finishReason: reason,
         promptEvalCount: promptTokens || undefined,
         evalCount: completionTokens || undefined,
         cachedPromptCount: cachedTokens || undefined,
