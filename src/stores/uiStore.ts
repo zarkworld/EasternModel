@@ -5,7 +5,7 @@ import type { SettingsTab } from '../lib/settings-reset'
 import { visibleView } from '../lib/features'
 import type { CloudGateOpener } from '../lib/cloud-links'
 
-export type View = 'chat' | 'models' | 'settings' | 'create' | 'benchmark' | 'voice' | 'neuron'
+export type View = 'chat' | 'translate' | 'notes' | 'models' | 'settings' | 'create' | 'benchmark' | 'voice' | 'neuron'
 
 /** Which collapsible section of the Settings page a deep link wants open.
  *  Only sections a hint elsewhere in the app sends people to. */

@@ -30,6 +30,7 @@ import { isMlxImageHost } from '../../api/mlx-image'
 import { FILE_ONLY_TEXT, MAX_CHAT_FILES, TOO_MANY_FILES_MESSAGE, binarySummaryOnlyMessage, isBinaryAttachment, prepareChatFile, type ChatFileInput } from '../../lib/chat-files'
 import { fileExtension } from '../../lib/file-magic'
 import { ChatFileChip } from './ChatFileChip'
+import { PromptTemplatePicker } from './PromptTemplatePicker'
 import { COMPOSER_MAX_W } from './composer-width'
 import { consumeComposerFocusPending } from '../../hooks/useKeyboardShortcuts'
 import { useChatNoticeStore, CHAT_NOTICE_MS } from '../../stores/chatNoticeStore'
@@ -200,6 +201,7 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
   // Slash-command autocomplete (v2.5.3). When the input is a lone "/token", show
   // the matching agent commands; ↑/↓ to move, Enter/Tab to pick, Esc to dismiss.
   const [cmdMenu, setCmdMenu] = useState<AgentCommand[]>([])
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
   const cmdMenuRef = useRef<HTMLDivElement>(null)
   const cmdMenuPlatz = usePopoverPlatz(cmdMenuRef, cmdMenu.length > 0, { bevorzugt: 'oben', abstand: 6, deckel: 256 })
   const [cmdIndex, setCmdIndex] = useState(0)
@@ -646,6 +648,11 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
   const handleSend = (field: string = input) => {
     // Enter ends the last word as a space would, so an emoticon there turns.
     const trimmed = (emojiOn ? turnOnSend(field) : field).trim()
+    if (trimmed === '/tpl' || trimmed === '/template') {
+      setTemplatePickerOpen(true)
+      setInput('')
+      return
+    }
     // CA U2: during a run, a plain message waits for the run to read it after
     // its current step. Attachments and commands still wait for the run's end.
     if (isGenerating && onSteer && trimmed && !trimmed.startsWith('/') && images.length === 0 && files.length === 0 && media.length === 0 && !disabled) {
@@ -1350,6 +1357,16 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
           {/* View-specific actions (Docs · Plugins · Tools) */}
           <div className="flex flex-nowrap items-center gap-1 shrink-0">{composerActions}</div>
 
+          <button
+            type="button"
+            onClick={() => setTemplatePickerOpen(true)}
+            title="打开 `/` 变量 Prompt 模板库（也可输入 /tpl 发送）"
+            className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md t-micro text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors shrink-0"
+          >
+            <FileText size={12} />
+            <span className="@max-[26rem]:sr-only">模板</span>
+          </button>
+
           {/* Cloud is a money state and it is said here, in words, on the row
               the user looks at while typing. The tinted box around this row
               carries the same message; a colour alone is not a statement
@@ -1430,6 +1447,19 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
         </div>
         </div>
       </div>
+
+      <PromptTemplatePicker
+        open={templatePickerOpen}
+        onClose={() => setTemplatePickerOpen(false)}
+        onInsert={(text) => {
+          setInput(text)
+          setTemplatePickerOpen(false)
+        }}
+        onSendNow={(text) => {
+          setTemplatePickerOpen(false)
+          handleSend(text)
+        }}
+      />
     </div>
   )
 }

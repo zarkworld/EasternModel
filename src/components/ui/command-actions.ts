@@ -122,6 +122,8 @@ export function buildCommands(ctx: CommandContext): Command[] {
 
     // Navigation — dieselben Ziele wie die Kopfzeile (`Header.tsx:287-304`).
     { id: 'view-chat', label:'聊天', group: GROUP_VIEW, run: () => ctx.setView('chat') },
+    { id: 'view-translate', label:'双栏翻译', group: GROUP_VIEW, run: () => ctx.setView('translate') },
+    { id: 'view-notes', label:'AI 笔记', group: GROUP_VIEW, run: () => ctx.setView('notes') },
     { id: 'view-create', label:'创作', group: GROUP_VIEW, run: () => ctx.setView('create') },
     { id: 'view-compare', label:'对比模型', group: GROUP_VIEW, run: ctx.openCompare },
   ]

@@ -15,8 +15,10 @@ import {
   BenchmarkSkeleton,
   CreateSkeleton,
   ModelManagerSkeleton,
+  NotesSkeleton,
   OnboardingSkeleton,
   SettingsSkeleton,
+  TranslateSkeleton,
   VoiceSkeleton,
 } from './ViewSkeletons'
 import { useUIStore, readViewportWidth } from '../../stores/uiStore'
@@ -133,6 +135,8 @@ const loadBenchmarkView = () => import('../models/BenchmarkView').then((m) => ({
 const loadSettingsPage = () => import('../settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 const loadCreateExperimental = () => import('../create/experimental/CreateExperimental').then((m) => ({ default: m.CreateExperimental }))
 const loadVoiceView = () => import('../voice/VoiceView').then((m) => ({ default: m.VoiceView }))
+const loadTranslateView = () => import('../translate/TranslateView').then((m) => ({ default: m.TranslateView }))
+const loadNotesView = () => import('../notes/NotesView').then((m) => ({ default: m.NotesView }))
 const loadOnboarding = () => import('../onboarding/Onboarding').then((m) => ({ default: m.Onboarding }))
 
 /**
@@ -1218,6 +1222,8 @@ export function AppShell() {
             {currentView === 'settings' && <LazyView load={loadSettingsPage} fallback={<SettingsSkeleton />} />}
             {currentView === 'create' && <LazyView load={loadCreateExperimental} fallback={<CreateSkeleton />} />}
             {currentView === 'voice' && <LazyView load={loadVoiceView} fallback={<VoiceSkeleton />} />}
+            {currentView === 'translate' && <LazyView load={loadTranslateView} fallback={<TranslateSkeleton />} />}
+            {currentView === 'notes' && <LazyView load={loadNotesView} fallback={<NotesSkeleton />} />}
           </main>
         </div>
       </div>

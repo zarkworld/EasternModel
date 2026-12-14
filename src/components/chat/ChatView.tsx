@@ -27,7 +27,7 @@ import { HowItWorks } from '../ui/HowItWorks'
 import { HANDBOOK_START, handbookUrl } from '../../lib/howto'
 import { openExternal } from '../../api/backend'
 import { useDismissOnEscape } from '../../hooks/useDismissOnEscape'
-import { ChevronDown, Download, Wrench, Radio, RefreshCw, X, MessageSquarePlus } from 'lucide-react'
+import { ChevronDown, Download, Wrench, Radio, RefreshCw, X, MessageSquarePlus, Globe } from 'lucide-react'
 import { PluginsDropdown } from './PluginsDropdown'
 import { ModelSelector } from '../models/ModelSelector'
 import { useConversationModelHint } from './ConversationModelNote'
@@ -44,6 +44,9 @@ import { ContextDropdown } from './ContextDropdown'
 import { SmallModelModeToggle } from './SmallModelModeToggle'
 import { ABCompare } from './ABCompare'
 import { SideChatDrawer } from './SideChatDrawer'
+import { DeepResearchDrawer } from './DeepResearchDrawer'
+import { ExportRichModal } from './ExportRichModal'
+import { copyMessagesAsImage, exportConversationToDocx } from '../../lib/chat-export-rich'
 import { RecentChats } from './RecentChats'
 import { RemoteEntry } from '../remote/RemoteEntry'
 import { showsRemoteEntry } from '../remote/remote-entry'
@@ -133,6 +136,8 @@ export function ChatView() {
   const conversationModelHint = useConversationModelHint()
   const [ragPanelOpen, setRagPanelOpen] = useState(false)
   const [sideChatOpen, setSideChatOpen] = useState(false)
+  const [researchOpen, setResearchOpen] = useState(false)
+  const [richExportOpen, setRichExportOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [exportToast, setExportToast] = useState<string>('')
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false)
@@ -716,7 +721,10 @@ export function ChatView() {
                       {/* 支线追问（Side Chats，v3.3.0） */}
                       <button
                         type="button"
-                        onClick={() => setSideChatOpen((v) => !v)}
+                        onClick={() => {
+                          setSideChatOpen((v) => !v)
+                          setResearchOpen(false)
+                        }}
                         data-testid="side-chat-toggle"
                         aria-pressed={sideChatOpen}
                         title="开启支线追问侧栏（不污染主对话）"
@@ -728,6 +736,26 @@ export function ChatView() {
                       >
                         <MessageSquarePlus size={10} />
                         <span>支线</span>
+                      </button>
+
+                      {/* 一键深度研究（Deep Research，v3.4.0） */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResearchOpen((v) => !v)
+                          setSideChatOpen(false)
+                        }}
+                        data-testid="deep-research-toggle"
+                        aria-pressed={researchOpen}
+                        title="开启一键深度研究侧栏（多路检索 + 结构化引用报告）"
+                        className={`${HEADER_CHIP} ${
+                          researchOpen
+                            ? 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-300'
+                            : 'border-gray-200 dark:border-white/[0.06] hover:border-gray-400 dark:hover:border-white/15 text-gray-500'
+                        }`}
+                      >
+                        <Globe size={10} />
+                        <span>深度研究</span>
                       </button>
 
                       {/* Chat look (3.1.0, C58): colours, font, width,
@@ -749,7 +777,7 @@ export function ChatView() {
                         {exportOpen && (
                           <>
                             <div className="fixed inset-0 z-40" onClick={() => setExportOpen(false)} />
-                            <div ref={exportMenuRef} style={exportMenu.style} className={`absolute right-0 z-50 w-32 rounded-lg lu-elevated py-1 overflow-y-auto scrollbar-thin ${exportMenu.nachOben ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                            <div ref={exportMenuRef} style={exportMenu.style} className={`absolute right-0 z-50 w-44 rounded-lg lu-elevated py-1 overflow-y-auto scrollbar-thin ${exportMenu.nachOben ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                               {(['markdown', 'json'] as const).map(fmt => (
                                 <button
                                   key={fmt}
@@ -773,6 +801,59 @@ export function ChatView() {
                                   .{fmt === 'markdown' ? 'md' : fmt}
                                 </button>
                               ))}
+                              <div className="my-1 border-t border-gray-200 dark:border-white/[0.06]" />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const conv = useChatStore.getState().conversations
+                                    .find(c => c.id === activeConversationId)
+                                  setExportOpen(false)
+                                  if (!conv) return
+                                  try {
+                                    await copyMessagesAsImage(conv.title, conv.messages)
+                                    setExportToast('已复制对话长图到剪贴板。')
+                                  } catch (err) {
+                                    setExportToast(err instanceof Error ? err.message : '复制长图失败。')
+                                  }
+                                }}
+                                className="w-full text-left px-3 py-1 text-[0.55rem] text-gray-400 hover:bg-white/5 hover:text-gray-200 transition-colors"
+                              >
+                                复制为长图 (PNG)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const conv = useChatStore.getState().conversations
+                                    .find(c => c.id === activeConversationId)
+                                  setExportOpen(false)
+                                  if (!conv) return
+                                  try {
+                                    const res = await exportConversationToDocx(conv)
+                                    if (res.status === 'saved' && res.path) {
+                                      setExportToast(`Word 文档已保存至 ${res.path}`)
+                                    } else if (res.status === 'downloaded') {
+                                      setExportToast('已开始下载 Word (.docx) 文档。')
+                                    } else if (res.status === 'error') {
+                                      setExportToast(res.error)
+                                    }
+                                  } catch (err) {
+                                    setExportToast(err instanceof Error ? err.message : '导出 Word 失败。')
+                                  }
+                                }}
+                                className="w-full text-left px-3 py-1 text-[0.55rem] text-gray-400 hover:bg-white/5 hover:text-gray-200 transition-colors"
+                              >
+                                导出 Word (.docx)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setExportOpen(false)
+                                  setRichExportOpen(true)
+                                }}
+                                className="w-full text-left px-3 py-1 text-[0.55rem] text-accent hover:bg-white/5 transition-colors font-medium"
+                              >
+                                长图 / PDF 选择导出…
+                              </button>
                             </div>
                           </>
                         )}
@@ -991,6 +1072,29 @@ export function ChatView() {
           </ErrorBoundary>
         )}
 
+        {/* Deep Research Drawer */}
+        {researchOpen && (
+          <ErrorBoundary fallbackClassName="w-[380px] shrink-0 h-full border-l border-gray-200 dark:border-white/5 bg-white dark:bg-lu-overlay flex flex-col items-center justify-center p-6 gap-3">
+            <DeepResearchDrawer
+              conversationId={activeConversationId}
+              onInsertReport={(markdown) => {
+                const store = useChatStore.getState()
+                const targetId =
+                  activeConversationId ??
+                  store.createConversation(useModelStore.getState().activeModel || '', '')
+                store.addMessage(targetId, {
+                  id: crypto.randomUUID(),
+                  role: 'assistant',
+                  content: markdown,
+                  timestamp: Date.now(),
+                })
+                setExportToast('已将深度研究报告插入对话。')
+              }}
+              onClose={() => setResearchOpen(false)}
+            />
+          </ErrorBoundary>
+        )}
+
         {/* Hintergrundagenten, ganz aussen rechts.
             HIER und nicht in CodexView, obwohl der Code-Modus eigene Spalten
             hat: diese eine Montage deckt BEIDE Bereiche ab, weil CodexView
@@ -1003,6 +1107,18 @@ export function ChatView() {
             (CHAT_TOOLS), festgehalten in multiagent-nicht-im-chat.test.ts. */}
         <AgentPanel />
       </div>
+
+      {/* Rich Export Modal (v3.4.0) */}
+      {richExportOpen && (
+        <ExportRichModal
+          open={richExportOpen}
+          conversation={
+            useChatStore.getState().conversations.find((c) => c.id === activeConversationId) ?? null
+          }
+          onClose={() => setRichExportOpen(false)}
+          onNotice={(msg) => setExportToast(msg)}
+        />
+      )}
 
       {/* Export toast */}
       <AnimatePresence>

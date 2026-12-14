@@ -8,6 +8,7 @@ import {
   Sparkles,
   FileText,
   FolderOpen,
+  Globe,
   Loader2,
 } from 'lucide-react'
 import { backendCall, isTauri } from '../../api/backend'
@@ -41,6 +42,7 @@ export function KnowledgeBaseSettings() {
     deleteBase,
     setRerankConfig,
     addFilesToBase,
+    importUrlToBase,
     syncFolderToBase,
     removeDocumentFromBase,
   } = useKnowledgeBaseStore()
@@ -48,6 +50,8 @@ export function KnowledgeBaseSettings() {
   const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [urlOpenKbId, setUrlOpenKbId] = useState<string | null>(null)
+  const [urlInput, setUrlInput] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [isErr, setIsErr] = useState(false)
   const [rerankKey, setRerankKey] = useState('')
@@ -247,17 +251,79 @@ export function KnowledgeBaseSettings() {
                   </button>
 
                   {isTauri() && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handlePickFolderAndSync(kb.id, kb.folderPath)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-200 dark:border-white/10 t-micro text-gray-700 dark:text-gray-300 hover:border-blue-400/40 disabled:opacity-40"
-                    >
-                      {kb.folderPath ? <FolderSync size={10} /> : <FolderOpen size={10} />}
-                      {kb.folderPath ? '增量同步目录' : '绑定并同步目录'}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handlePickFolderAndSync(kb.id, kb.folderPath)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-200 dark:border-white/10 t-micro text-gray-700 dark:text-gray-300 hover:border-blue-400/40 disabled:opacity-40"
+                      >
+                        {kb.folderPath ? <FolderSync size={10} /> : <FolderOpen size={10} />}
+                        {kb.folderPath ? '增量同步目录' : '绑定并同步目录'}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setUrlOpenKbId((cur) => (cur === kb.id ? null : kb.id))
+                          setUrlInput('')
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-200 dark:border-white/10 t-micro text-gray-700 dark:text-gray-300 hover:border-blue-400/40 disabled:opacity-40"
+                      >
+                        <Globe size={10} />
+                        导入网页 URL
+                      </button>
+                    </>
                   )}
                 </div>
+
+                {urlOpenKbId === kb.id && (
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <input
+                      type="url"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && urlInput.trim() && !busy) {
+                          setBusyId(kb.id)
+                          void importUrlToBase(kb.id, urlInput)
+                            .then((res) => {
+                              showOk(
+                                `网页已抓取入库：「${res.title}」（${res.chunks} 片段${res.withVectors ? ' · 含语义向量' : ''}）`,
+                              )
+                              setUrlInput('')
+                              setUrlOpenKbId(null)
+                            })
+                            .catch((err) => showErr(err))
+                            .finally(() => setBusyId(null))
+                        }
+                      }}
+                      placeholder="https://example.com/docs/..."
+                      className="flex-1 min-w-0 px-2 py-1 rounded bg-black/5 dark:bg-black/30 border border-gray-200 dark:border-white/10 text-xs"
+                    />
+                    <button
+                      type="button"
+                      disabled={busy || !urlInput.trim()}
+                      onClick={() => {
+                        setBusyId(kb.id)
+                        void importUrlToBase(kb.id, urlInput)
+                          .then((res) => {
+                            showOk(
+                              `网页已抓取入库：「${res.title}」（${res.chunks} 片段${res.withVectors ? ' · 含语义向量' : ''}）`,
+                            )
+                            setUrlInput('')
+                            setUrlOpenKbId(null)
+                          })
+                          .catch((err) => showErr(err))
+                          .finally(() => setBusyId(null))
+                      }}
+                      className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white t-micro shrink-0"
+                    >
+                      抓取入库
+                    </button>
+                  </div>
+                )}
 
                 {kb.documents.length > 0 && (
                   <div className="max-h-28 overflow-y-auto space-y-1 pt-1 border-t border-gray-200/70 dark:border-white/5">
@@ -265,8 +331,8 @@ export function KnowledgeBaseSettings() {
                       <div key={doc.id} className="flex items-center justify-between gap-2 t-micro text-gray-500">
                         <span className="flex items-center gap-1 min-w-0 truncate">
                           <FileText size={10} className="shrink-0" />
-                          <span className="truncate" title={doc.relativePath ?? doc.name}>
-                            {doc.relativePath ?? doc.name}
+                          <span className="truncate" title={doc.sourceUrl ?? doc.relativePath ?? doc.name}>
+                            {doc.sourceUrl ? `[网页] ${doc.name}` : (doc.relativePath ?? doc.name)}
                           </span>
                           <span className="shrink-0 text-gray-400">
                             ({doc.chunkCount}段{doc.hasVectors ? '·向量' : '·BM25'})

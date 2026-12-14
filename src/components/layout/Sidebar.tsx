@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Search, Trash2, Edit3, Check, X, MessageSquare, Code, Radio, Copy, RefreshCw, Square, Wifi, Globe, QrCode, PanelLeftOpen, PanelLeftClose, Smartphone } from 'lucide-react'
+import { Plus, Search, Trash2, Edit3, Check, X, MessageSquare, Code, Radio, Copy, RefreshCw, Square, Wifi, Globe, QrCode, PanelLeftOpen, PanelLeftClose, Smartphone, Folder, FolderPlus } from 'lucide-react'
 import { useChatStore } from '../../stores/chatStore'
 import { HowItWorks } from '../ui/HowItWorks'
 import { HOWTO } from '../../lib/howto'
@@ -20,6 +20,9 @@ import { openNewCodeSession } from '../../lib/code-session'
 import {
   conversationMatches, sameSidebarRows, toSidebarRow, type SidebarRow,
 } from './sidebar-rows'
+import { useFolderStore, type ChatFolder } from '../../stores/folderStore'
+import { useKnowledgeBaseStore } from '../../stores/knowledgeBaseStore'
+import { FolderEditorModal } from './FolderEditorModal'
 
 /**
  * Rahmen der aufgeklappten Liste. Im breiten Fenster nichts, die Spalte steht
@@ -47,7 +50,12 @@ export function Sidebar() {
   const createConversation = useChatStore((s) => s.createConversation)
   const deleteConversation = useChatStore((s) => s.deleteConversation)
   const renameConversation = useChatStore((s) => s.renameConversation)
+  const setConversationFolder = useChatStore((s) => s.setConversationFolder)
   const setActiveConversation = useChatStore((s) => s.setActiveConversation)
+  const folders = useFolderStore((s) => s.folders)
+  const activeFolderId = useFolderStore((s) => s.activeFolderId)
+  const setActiveFolder = useFolderStore((s) => s.setActiveFolder)
+  const [folderModal, setFolderModal] = useState<{ open: boolean; folder: ChatFolder | null }>({ open: false, folder: null })
   const sidebarOpen = useUIStore((s) => s.sidebarOpen)
   const setSidebarOpen = useUIStore((s) => s.setSidebarOpen)
   const storedSidebarWidth = useUIStore((s) => s.sidebarWidth)
@@ -158,10 +166,18 @@ export function Sidebar() {
     if (useChatStore.getState().duplicateConversation(id)) setView('chat')
   }
 
-  // Filter conversations by current mode
+  // Filter conversations by current mode and active project folder
   const modeConversations = useMemo(
     () => rows.filter((r) => r.mode === chatMode),
     [rows, chatMode],
+  )
+  const activeFolder = useMemo(
+    () => (!isCodingMode && !isRemoteMode ? folders.find((f) => f.id === activeFolderId) ?? null : null),
+    [isCodingMode, isRemoteMode, folders, activeFolderId],
+  )
+  const folderScoped = useMemo(
+    () => (activeFolder ? modeConversations.filter((r) => r.folderId === activeFolder.id) : modeConversations),
+    [activeFolder, modeConversations],
   )
 
   // The corpus scan used to run inside the render body against the RAW query,
@@ -185,8 +201,8 @@ export function Sidebar() {
   }, [needle, rows])
 
   const filtered = useMemo(
-    () => (matches ? modeConversations.filter((r) => matches.has(r.id)) : modeConversations),
-    [matches, modeConversations],
+    () => (matches ? folderScoped.filter((r) => matches.has(r.id)) : folderScoped),
+    [matches, folderScoped],
   )
 
   const handleNewChat = () => {
@@ -225,8 +241,30 @@ export function Sidebar() {
       setView('chat')
       return
     }
-    const persona = personasEnabled ? getActivePersona() : null
-    createConversation(activeModel, persona?.systemPrompt || '', chatMode, { persona })
+    const models = useModelStore.getState().models
+    const chosenModel =
+      activeFolder?.defaultModel && models.some((m) => m.name === activeFolder.defaultModel)
+        ? activeFolder.defaultModel
+        : activeModel
+    if (chosenModel !== activeModel) {
+      useModelStore.getState().setActiveModel(chosenModel)
+    }
+    const personas = useSettingsStore.getState().personas
+    const chosenPersona = activeFolder?.defaultPersonaId
+      ? personas.find((p) => p.id === activeFolder.defaultPersonaId) ?? null
+      : (personasEnabled ? getActivePersona() : null)
+    const newId = createConversation(chosenModel, chosenPersona?.systemPrompt || '', chatMode, {
+      persona: chosenPersona,
+      folderId: activeFolder?.id,
+    })
+    if (activeFolder?.defaultKbIds?.length) {
+      const kbStore = useKnowledgeBaseStore.getState()
+      for (const kbId of activeFolder.defaultKbIds) {
+        if (kbStore.bases.some((b) => b.id === kbId)) {
+          kbStore.toggleMountForConversation(newId, kbId)
+        }
+      }
+    }
     setView('chat')
   }
 
@@ -967,6 +1005,62 @@ export function Sidebar() {
             </div>
           </div>
 
+          {/* 项目文件夹筛选芯片栏（仅普通聊天模式，v3.4.0） */}
+          {!isCodingMode && !isRemoteMode && (
+            <div className="px-2.5 pb-1.5 flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveFolder(null)}
+                className={`px-2 py-0.5 rounded-md t-micro transition-colors ${
+                  activeFolderId === null
+                    ? 'bg-gray-200 dark:bg-white/12 text-gray-900 dark:text-white font-medium'
+                    : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5'
+                }`}
+              >
+                全部
+              </button>
+              {folders.map((f) => {
+                const selected = activeFolderId === f.id
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setActiveFolder(selected ? null : f.id)}
+                    title={f.defaultModel ? `默认模型：${f.defaultModel}` : f.name}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md t-micro max-w-[110px] transition-colors ${
+                      selected
+                        ? 'bg-blue-600/15 text-blue-600 dark:text-blue-300 border border-blue-500/30 font-medium'
+                        : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 border border-transparent'
+                    }`}
+                  >
+                    <Folder size={11} className="shrink-0" />
+                    <span className="truncate">{f.name}</span>
+                  </button>
+                )
+              })}
+              {activeFolder && (
+                <button
+                  type="button"
+                  onClick={() => setFolderModal({ open: true, folder: activeFolder })}
+                  title="编辑当前项目预设"
+                  aria-label="编辑当前项目预设"
+                  className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5"
+                >
+                  <Edit3 size={11} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setFolderModal({ open: true, folder: null })}
+                title="新建项目文件夹"
+                aria-label="新建项目文件夹"
+                className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5"
+              >
+                <FolderPlus size={12} />
+              </button>
+            </div>
+          )}
+
           {/* Nur fuer Vorlesehilfen: sagt an, dass und was geloescht wurde. */}
           <div role="status" aria-live="polite" className="sr-only">
             {zuletztGeloescht ? `Deleted chat: ${zuletztGeloescht}` : ''}
@@ -1421,6 +1515,42 @@ export function Sidebar() {
                 <span>复制聊天</span>
               </button>
             )}
+            {!isRemoteMode && !isCodingMode && folders.length > 0 && (() => {
+              const currentFolderId = rows.find((r) => r.id === rowMenu.id)?.folderId
+              return (
+                <div className="my-1 pt-1 border-t border-gray-200 dark:border-white/10">
+                  <div className="px-3.75 py-1 t-micro text-gray-400">归入项目</div>
+                  {folders.map((f) => (
+                    <button
+                      key={f.id}
+                      role="menuitem"
+                      onClick={() => {
+                        setConversationFolder(rowMenu.id, f.id)
+                        setRowMenu(null)
+                      }}
+                      className="w-full flex items-center gap-2 px-3.75 py-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                    >
+                      <Folder size={14} className="shrink-0" />
+                      <span className="truncate flex-1 text-left">{f.name}</span>
+                      {currentFolderId === f.id && <Check size={14} className="text-blue-500 shrink-0" />}
+                    </button>
+                  ))}
+                  {currentFolderId && (
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        setConversationFolder(rowMenu.id, undefined)
+                        setRowMenu(null)
+                      }}
+                      className="w-full flex items-center gap-2 px-3.75 py-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                    >
+                      <X size={14} className="shrink-0" />
+                      <span>移出项目</span>
+                    </button>
+                  )}
+                </div>
+              )
+            })()}
             <button
               role="menuitem"
               onClick={() => {
@@ -1546,6 +1676,11 @@ export function Sidebar() {
         </motion.div>
       )}
     </AnimatePresence>
+    <FolderEditorModal
+      open={folderModal.open}
+      folder={folderModal.folder}
+      onClose={() => setFolderModal({ open: false, folder: null })}
+    />
     </>
   )
 }

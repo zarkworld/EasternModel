@@ -396,3 +396,44 @@ export function VoiceSkeleton() {
     </Shell>
   )
 }
+
+/** 双栏翻译工作区骨架（v3.4.0）。 */
+export function TranslateSkeleton() {
+  return (
+    <Shell label="加载双栏翻译">
+      <div className="h-full flex flex-col p-4 gap-3 overflow-hidden">
+        <div className="flex items-center gap-2">
+          <Bar className="w-28 h-8 rounded-lg" />
+          <Bar className="w-8 h-8 rounded-lg" />
+          <Bar className="w-28 h-8 rounded-lg" />
+          <Bar className="w-20 h-8 rounded-lg ml-auto" />
+        </div>
+        <div className="flex-1 grid grid-cols-2 gap-3 min-h-0">
+          <Bar className="h-full rounded-xl" />
+          <Bar className="h-full rounded-xl" />
+        </div>
+      </div>
+    </Shell>
+  )
+}
+
+/** AI 笔记工作台骨架（v3.4.0）。 */
+export function NotesSkeleton() {
+  return (
+    <Shell label="加载 AI 笔记">
+      <div className="h-full flex overflow-hidden">
+        <div className="w-[270px] shrink-0 p-3 space-y-2 border-r border-gray-200 dark:border-white/[0.06]">
+          <Bar className="h-8 rounded-lg" />
+          <Bar className="h-14 rounded-lg" />
+          <Bar className="h-14 rounded-lg" />
+          <Bar className="h-14 rounded-lg" />
+        </div>
+        <div className="flex-1 p-5 space-y-3">
+          <Bar className="w-1/3 h-6" />
+          <Bar className="h-8 rounded-lg" />
+          <Bar className="h-48 rounded-xl" />
+        </div>
+      </div>
+    </Shell>
+  )
+}

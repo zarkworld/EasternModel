@@ -603,8 +603,8 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     tab: 'agent',
     tabLabel: '智能体',
     sectionTitle: '知识库',
-    description: '创建持久知识库、绑定本地目录增量同步、配置双语 BM25/向量 RRF 混合检索与 SiliconFlow/Cohere/Jina/TEI Reranker 精排',
-    keywords: ['knowledge base', 'kb', 'rag', 'bm25', 'rrf', 'rerank', 'reranker', 'siliconflow', 'cohere', 'jina', 'tei', '知识库', '混合检索', '精排', '本地目录同步'],
+    description: '创建持久知识库、绑定本地目录增量同步、导入网页 URL 正文入库，配置双语 BM25/向量 RRF 混合检索与 SiliconFlow/Cohere/Jina/TEI Reranker 精排',
+    keywords: ['knowledge base', 'kb', 'rag', 'bm25', 'rrf', 'rerank', 'reranker', 'siliconflow', 'cohere', 'jina', 'tei', 'url', '知识库', '混合检索', '精排', '本地目录同步', '网页入库', '网页抓取', '笔记同步'],
   },
   {
     id: 'agent-codex',

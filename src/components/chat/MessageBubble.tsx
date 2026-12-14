@@ -2,7 +2,7 @@ import { ChatAttachment } from './ChatAttachment'
 import { ChatFileChip } from './ChatFileChip'
 import { FILE_ONLY_TEXT } from '../../lib/chat-files'
 import { motion } from 'framer-motion'
-import { User, Copy, Check, Pencil, RefreshCw, Wrench, Trash2, Scissors, Unlink, Film, Music, GitBranch, ListRestart } from 'lucide-react'
+import { User, Copy, Check, Pencil, RefreshCw, Wrench, Trash2, Scissors, Unlink, Film, Music, GitBranch, ListRestart, Image as ImageIcon, BookmarkPlus } from 'lucide-react'
 import { useState, useRef, useEffect, useMemo, memo } from 'react'
 import { MarkdownRenderer } from './MarkdownRenderer'
 import { UserText } from './ChatLookScope'
@@ -38,6 +38,8 @@ import { buildMessageMenu, type MessageMenuHandlers } from '../ui/menu-actions'
 import { plainTextToCopy } from '../../lib/copy-plain'
 import { MONOGRAM, MONOGRAM_INVERT } from '../layout/brand'
 import { AVATAR_SLOT, MODEL_MARK, MODEL_MARK_SLOT } from './avatar-slot'
+import { copyMessagesAsImage } from '../../lib/chat-export-rich'
+import { useNotesStore } from '../../stores/notesStore'
 import { MOTION_S } from '../ui/motion'
 import { Hinweis } from '../ui/Hinweis'
 import { isTextToolCallOnly } from '../../lib/plain-history'
@@ -110,6 +112,8 @@ function MessageBubbleImpl({ message, onRegenerate, onRegenerateRound, onEdit, p
   // agent mode on. Detect the JSON pattern and show a one-click "Enable
   // agent" banner instead of leaving the user staring at a JSON dump.
   const activeConversationId = useChatStore((s) => s.activeConversationId)
+  const [imgCopied, setImgCopied] = useState(false)
+  const [noteSaved, setNoteSaved] = useState(false)
   const hasCreateOrder = !isUser && messageHasCreateOrder(message)
   const deleteMessage = useChatStore((s) => s.deleteMessage)
   const updateMessageContent = useChatStore((s) => s.updateMessageContent)
@@ -758,6 +762,49 @@ function MessageBubbleImpl({ message, onRegenerate, onRegenerateRound, onEdit, p
               {copied ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
             </button>
             {!isUser && <SpeakerButton text={shown.spoken} />}
+            {!isUser && !!(message.content || '').trim() && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const convTitle =
+                      useChatStore.getState().conversations.find((c) => c.id === activeConversationId)
+                        ?.title || 'EasternModel 对话卡片'
+                    void copyMessagesAsImage(convTitle, [message])
+                      .then(() => {
+                        setImgCopied(true)
+                        setTimeout(() => setImgCopied(false), 1800)
+                      })
+                      .catch(() => {})
+                  }}
+                  className="p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+                  aria-label="复制为长图"
+                  title={imgCopied ? '已复制图片到剪贴板' : '生成并复制为长图'}
+                >
+                  {imgCopied ? <Check size={12} className="text-emerald-500" /> : <ImageIcon size={12} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    useNotesStore
+                      .getState()
+                      .createNoteFromMessage(
+                        '',
+                        cleanContent || message.content,
+                        activeConversationId ?? undefined,
+                        '工作纪要',
+                      )
+                    setNoteSaved(true)
+                    setTimeout(() => setNoteSaved(false), 1800)
+                  }}
+                  className="p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+                  aria-label="存为笔记"
+                  title={noteSaved ? '已存入 AI 笔记' : '存为 AI 笔记'}
+                >
+                  {noteSaved ? <Check size={12} className="text-emerald-500" /> : <BookmarkPlus size={12} />}
+                </button>
+              </>
+            )}
             {actions.branch && (
               <button onClick={actions.branch} className="p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors" aria-label="从此分支" title="从此分支：新建截至此消息的聊天"><GitBranch size={12} /></button>
             )}

@@ -284,6 +284,8 @@ export interface Conversation {
   model: string
   systemPrompt: string
   mode?: 'lu' | 'codex' | 'openclaw' | 'remote'
+  /** 对话所属的项目文件夹 ID（v3.4.0）。 */
+  folderId?: string
   /** Shared with the paired phones ("Continue on phone", CHATS-V1.md): the
    *  phone lists it, reads it live and writes into it. */
   remoteShared?: boolean

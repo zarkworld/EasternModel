@@ -228,8 +228,9 @@ interface ChatState {
     model: string,
     systemPrompt: string,
     mode?: 'lu' | 'codex' | 'openclaw' | 'remote',
-    opts?: { persona?: Persona | null },
+    opts?: { persona?: Persona | null; folderId?: string },
   ) => string
+  setConversationFolder: (conversationId: string, folderId: string | undefined) => void
   /** Show another of the opening greetings of a character card chat. Does
    *  nothing once the user has written. */
   selectGreeting: (conversationId: string, messageId: string, index: number) => void
@@ -575,6 +576,7 @@ export const useChatStore = create<ChatState>()(
           // GH #170: the chat remembers WHICH persona it started with, so a
           // later pick in the Plugins menu of this chat can replace it.
           ...(opts?.persona ? { personaId: opts.persona.id } : {}),
+          ...(opts?.folderId ? { folderId: opts.folderId } : {}),
           // "Share new chats with paired phones" (CHATS-V1.md).
           ...(useSettingsStore.getState().settings.shareNewChatsWithPhone ? { remoteShared: true } : {}),
         }
@@ -615,6 +617,15 @@ export const useChatStore = create<ChatState>()(
         set((state) => ({
           conversations: state.conversations.map((c) =>
             c.id === id ? { ...c, title, updatedAt: Date.now() } : c
+          ),
+        })),
+
+      setConversationFolder: (conversationId, folderId) =>
+        set((state) => ({
+          conversations: state.conversations.map((c) =>
+            c.id === conversationId
+              ? { ...c, folderId: folderId || undefined, updatedAt: Date.now() }
+              : c
           ),
         })),
 

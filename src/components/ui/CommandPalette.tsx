@@ -36,8 +36,10 @@ import { SHORTCUT_ACTIONS, shortcutKeys } from '../../hooks/useKeyboardShortcuts
 import { useUIStore } from '../../stores/uiStore'
 import { useModelStore } from '../../stores/modelStore'
 import { useSettingsStore } from '../../stores/settingsStore'
+import { useChatStore } from '../../stores/chatStore'
 import { openCompare } from '../../stores/compareStore'
 import { backendCall, isTauri } from '../../api/backend'
+import { searchAllConversations, type GlobalChatSearchHit } from '../../lib/global-chat-search'
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false)
@@ -78,6 +80,10 @@ export function CommandPalette() {
   }, [setView, toggleSidebar, setActiveModel, models, activeModel, appMode])
 
   const shown = useMemo(() => matchCommands(query, commands), [query, commands])
+  const messageHits = useMemo<GlobalChatSearchHit[]>(() => {
+    if (!open || query.trim().length < 2) return []
+    return searchAllConversations(useChatStore.getState().conversations, query, 10)
+  }, [open, query])
 
   /**
    * Die tatsaechlich ausgewaehlte Zeile — ABGELEITET, nicht nachgepflegt.
@@ -113,6 +119,22 @@ export function CommandPalette() {
     setOpen(false)
     setTimeout(() => cmd.run(), 0)
   }, [])
+
+  const jumpToHit = useCallback((hit: GlobalChatSearchHit) => {
+    setOpen(false)
+    setTimeout(() => {
+      useChatStore.getState().setActiveConversation(hit.conversationId)
+      setView('chat')
+      if (!hit.messageId) return
+      setTimeout(() => {
+        const el = document.getElementById(`chat-turn-${hit.messageId}`)
+        if (!el) return
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.classList.add('ring-2', 'ring-blue-500/70', 'rounded-xl')
+        setTimeout(() => el.classList.remove('ring-2', 'ring-blue-500/70', 'rounded-xl'), 2000)
+      }, 120)
+    }, 0)
+  }, [setView])
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -205,8 +227,8 @@ export function CommandPalette() {
         aria-label="操作"
         className="max-h-[19rem] overflow-y-auto scrollbar-thin py-1"
       >
-        {shown.length === 0 && (
-          <p className="px-3 py-6 text-center text-[0.7rem] text-gray-500">没有匹配的操作</p>
+        {shown.length === 0 && messageHits.length === 0 && (
+          <p className="px-3 py-6 text-center text-[0.7rem] text-gray-500">没有匹配的操作或对话内容</p>
         )}
 
         {rows.map(({ cmd, head, index }) => {
@@ -248,6 +270,33 @@ export function CommandPalette() {
             </div>
           )
         })}
+
+        {messageHits.length > 0 && (
+          <div className="mt-1 pt-1 border-t border-gray-200 dark:border-white/10">
+            <p className="px-3 pt-1.5 pb-1 text-[0.55rem] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+              跨对话全文检索（{messageHits.length}）
+            </p>
+            {messageHits.map((hit, idx) => (
+              <button
+                key={`${hit.conversationId}-${hit.messageId ?? idx}`}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => jumpToHit(hit)}
+                className="w-full mx-1 px-2 py-1.5 rounded-md text-left hover:bg-gray-100 dark:hover:bg-white/[0.08] transition-colors flex flex-col gap-0.5 max-w-[calc(100%-0.5rem)]"
+              >
+                <div className="flex items-center justify-between gap-2 text-[0.7rem] font-medium text-gray-800 dark:text-gray-100">
+                  <span className="truncate">{hit.conversationTitle}</span>
+                  <span className="shrink-0 text-[0.55rem] text-gray-400">
+                    {hit.role === 'user' ? '提问' : hit.role === 'assistant' ? '回答' : '标题'}
+                  </span>
+                </div>
+                <p className="text-[0.62rem] text-gray-500 dark:text-gray-400 truncate">
+                  {hit.excerpt}
+                </p>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </Modal>
   )

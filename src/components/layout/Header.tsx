@@ -47,6 +47,8 @@ interface NavTarget {
 
 const NAV_TARGETS: readonly NavTarget[] = [
   { id: 'chat', label:'聊天', view: 'chat' },
+  { id: 'translate', label:'翻译', view: 'translate' },
+  { id: 'notes', label:'笔记', view: 'notes' },
   { id: 'create', label:'创作', view: 'create' },
   // Voice has no cloud service yet, so with the Cloud switch on it goes the
   // way Benchmark and Models go.

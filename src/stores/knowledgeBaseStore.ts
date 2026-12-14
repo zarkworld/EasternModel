@@ -27,6 +27,7 @@ export interface KbDocumentMeta {
   id: string
   name: string
   relativePath?: string
+  sourceUrl?: string
   size: number
   chunkCount: number
   hasVectors: boolean
@@ -97,6 +98,14 @@ interface KnowledgeBaseState {
   toggleMountForConversation: (conversationId: string, kbId: string) => void
   getMountedBases: (conversationId: string) => KnowledgeBase[]
   addFilesToBase: (kbId: string, files: File[]) => Promise<{ added: number; chunks: number; withVectors: boolean }>
+  addTextDocumentToBase: (
+    kbId: string,
+    doc: { name: string; content: string; relativePath?: string; sourceUrl?: string },
+  ) => Promise<{ docId: string; chunks: number; withVectors: boolean; replaced: boolean }>
+  importUrlToBase: (
+    kbId: string,
+    url: string,
+  ) => Promise<{ title: string; docId: string; chunks: number; withVectors: boolean }>
   syncFolderToBase: (kbId: string, folderPath?: string) => Promise<{ scanned: number; updated: number; skipped: number }>
   removeDocumentFromBase: (kbId: string, docId: string) => Promise<void>
   searchMountedBases: (conversationId: string, query: string, topK?: number) => Promise<KbSearchHit[]>
@@ -256,6 +265,112 @@ export const useKnowledgeBaseStore = create<KnowledgeBaseState>()(
           ),
         }))
         return { added, chunks: totalNewChunks, withVectors: anyVectors }
+      },
+
+      addTextDocumentToBase: async (kbId, doc) => {
+        const kb = get().bases.find((b) => b.id === kbId)
+        if (!kb) throw new Error('知识库不存在。')
+        const content = doc.content.trim()
+        if (!content) throw new Error('文档内容为空，无法建立索引。')
+
+        const pieces = chunkText(content, 600, 100)
+        if (pieces.length === 0) throw new Error('未能切分出有效文本片段。')
+
+        const existingChunks = get().chunkCache[kbId] ?? (await kbLoadChunks(kbId))
+        let nextChunks = [...existingChunks]
+        const nextDocs = [...kb.documents]
+        let replaced = false
+
+        const prevDoc = nextDocs.find((d) => {
+          if (doc.relativePath && d.relativePath === doc.relativePath) return true
+          if (doc.sourceUrl && d.sourceUrl === doc.sourceUrl) return true
+          return false
+        })
+        if (prevDoc) {
+          replaced = true
+          nextChunks = nextChunks.filter((c) => c.docId !== prevDoc.id)
+          const idx = nextDocs.findIndex((d) => d.id === prevDoc.id)
+          if (idx >= 0) nextDocs.splice(idx, 1)
+        }
+
+        const vectors = await tryEmbedTexts(pieces)
+        const docId = uuid()
+        const displayName = doc.name.trim() || '未命名文档.md'
+        const created: KbChunk[] = pieces.map((piece, idx) => ({
+          id: `${docId}:${idx}`,
+          kbId,
+          kbName: kb.name,
+          docId,
+          docName: displayName,
+          index: idx,
+          content: piece,
+          embedding: vectors?.[idx],
+        }))
+
+        nextChunks = [...nextChunks, ...created]
+        nextDocs.push({
+          id: docId,
+          name: displayName,
+          relativePath: doc.relativePath,
+          sourceUrl: doc.sourceUrl,
+          size: new TextEncoder().encode(content).length,
+          chunkCount: created.length,
+          hasVectors: !!vectors,
+          mtimeMs: Date.now(),
+          addedAt: Date.now(),
+        })
+
+        await kbSaveChunks(kbId, nextChunks)
+        set((s) => ({
+          chunkCache: { ...s.chunkCache, [kbId]: nextChunks },
+          bases: s.bases.map((b) =>
+            b.id === kbId ? { ...b, documents: nextDocs, updatedAt: Date.now() } : b,
+          ),
+        }))
+
+        return { docId, chunks: created.length, withVectors: !!vectors, replaced }
+      },
+
+      importUrlToBase: async (kbId, rawUrl) => {
+        const cleanUrl = rawUrl.trim()
+        if (!/^https?:\/\/\S+/i.test(cleanUrl)) {
+          throw new Error('请输入以 http:// 或 https:// 开头的有效网页地址。')
+        }
+        if (!isTauri()) {
+          throw new Error('网页抓取入库需要在桌面端应用中使用。')
+        }
+        const { useSettingsStore } = await import('./settingsStore')
+        const rawUa = (useSettingsStore.getState().settings.searchUserAgent || '').trim()
+        const fetched = await backendCall<{
+          url: string
+          status: number
+          title?: string
+          text?: string
+          notText?: string
+        }>('web_fetch', {
+          url: cleanUrl,
+          userAgent: rawUa || undefined,
+        })
+        if (fetched.status < 200 || fetched.status >= 300) {
+          throw new Error(`抓取失败（HTTP ${fetched.status}）：${cleanUrl}`)
+        }
+        const text = (fetched.text || '').trim()
+        if (!text) {
+          throw new Error(fetched.notText || '该网页未提取到可索引正文文本。')
+        }
+        const title = (fetched.title || '').trim() || cleanUrl
+        const fullDoc = `# ${title}\n来源：${cleanUrl}\n\n${text}`
+        const res = await get().addTextDocumentToBase(kbId, {
+          name: title,
+          content: fullDoc,
+          sourceUrl: cleanUrl,
+        })
+        return {
+          title,
+          docId: res.docId,
+          chunks: res.chunks,
+          withVectors: res.withVectors,
+        }
       },
 
       syncFolderToBase: async (kbId, overridePath) => {
