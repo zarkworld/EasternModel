@@ -1894,7 +1894,7 @@ export function useCodex() {
             turnContent = turn.content || ''
             turnFinishReason = turn.doneReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
-            requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
+            requestUsage.add({ ...turn, cachedReported: 'cachedPromptCount' in turn && turn.cachedPromptCount !== undefined })
             speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
@@ -1956,7 +1956,7 @@ export function useCodex() {
             turnContent = turn.content || ''
             turnFinishReason = turn.finishReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
-            requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
+            requestUsage.add({ ...turn, cachedReported: 'cachedPromptCount' in turn && turn.cachedPromptCount !== undefined })
             speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })

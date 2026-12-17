@@ -2536,7 +2536,7 @@ export function useAgentChat() {
               estimated: false,
             })
           }
-          requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
+          requestUsage.add({ ...turn, cachedReported: 'cachedPromptCount' in turn && turn.cachedPromptCount !== undefined })
           speed.finish(turn)
           calib.observe(stepEstimate, turn.promptEvalCount)
           costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
