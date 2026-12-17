@@ -61,7 +61,7 @@ import { useHfLinkStore } from '../../stores/hfLinkStore'
 import { HfLinkDialog } from './HfLinkDialog'
 import type { ModelCategory } from '../../types/models'
 import { log } from '../../lib/logger'
-import { groupModels, pickDefaultVariant, computeFit, modelFootprintGb } from './ModelTiles'
+import { groupModels, pickDefaultVariant, computeFit, isMoeModel, modelFootprintGb } from './ModelTiles'
 import { modelSkin } from './skin'
 import { ICON_SM } from '../ui/icon-size'
 import { CivitaiSearchPanel } from './CivitaiSearchPanel'
@@ -769,10 +769,14 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
   // entirely on the GPU when sizeGB ≤ VRAM, so the same bucketing as
   // image/video applies here. Models without a `sizeGB` (cloud / canPull:false
   // placeholders) bypass the filter and always show.
-  const matchesVramTier = (sizeGB?: number) => {
+  const matchesVramTier = (sizeGB?: number, model?: DiscoverModel) => {
     if (vramTier === 'all') return true
     if (sizeGB === undefined || sizeGB === null) return true
-    if (vramTier === 'fit') return chatFitGb ? computeFit(sizeGB, chatFitGb) !== 'big' : true
+    // A MoE model that offloads its experts into system RAM runs here too,
+    // so the fit tier keeps it (computeFit's moe-offload).
+    if (vramTier === 'fit') return chatFitGb
+      ? computeFit(sizeGB, chatFitGb, { isMoe: model ? isMoeModel(model) : false, ramGb: sharedMemory ? null : ramGb }) !== 'big'
+      : true
     if (vramTier === 'ultra') return sizeGB <= 4
     if (vramTier === 'light') return sizeGB > 4 && sizeGB <= 10
     if (vramTier === 'middle') return sizeGB > 10 && sizeGB <= 20
@@ -785,8 +789,8 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
 
   // The size filter counts the image part like the tile does: it is loaded
   // next to the model, so a model that only fits without it does not fit.
-  const filteredUncensored = uncensoredModels.filter(m => matchesSearch(m) && matchesVramTier(modelFootprintGb(m)))
-  const filteredMainstream = mainstreamModels.filter(m => matchesSearch(m) && matchesVramTier(modelFootprintGb(m)))
+  const filteredUncensored = uncensoredModels.filter(m => matchesSearch(m) && matchesVramTier(modelFootprintGb(m), m))
+  const filteredMainstream = mainstreamModels.filter(m => matchesSearch(m) && matchesVramTier(modelFootprintGb(m), m))
 
   // Turn a raw Ollama pull error into actionable guidance. Sharded/split GGUF
   // repos (model split into multiple .gguf parts) make `ollama pull` 400 —
@@ -1124,9 +1128,9 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
           let score = 0
           if (rep.hot) score += 2
           if (rep.agent) score += 1
-          const fit = computeFit(modelFootprintGb(rep), chatFitGb)
+          const fit = computeFit(modelFootprintGb(rep), chatFitGb, { isMoe: isMoeModel(rep), ramGb: sharedMemory ? null : ramGb })
           if (fit === 'fits') score += 2
-          else if (fit === 'tight') score += 1
+          else if (fit === 'tight' || fit === 'moe-offload') score += 1
           if (!chatFitGb && rep.lightweight) score += 2
           if (rep.canPull === false) score -= 2
           if (isModelFullyInstalled(rep)) score -= 3
@@ -1215,6 +1219,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
       <skin.ModelTile
         variants={group}
         vramGb={chatFitGb}
+        ramGb={ramGb}
         sharedMemory={sharedMemory}
         isInstalled={isModelFullyInstalled}
         dlState={getModelDownloadState}
@@ -1525,6 +1530,7 @@ export function DiscoverModels({ category, search = '', searchSubmitToken = 0, o
                 <skin.ModelTile
                   variants={[model]}
                   vramGb={chatFitGb}
+                  ramGb={ramGb}
                   sharedMemory={sharedMemory}
                   isInstalled={isModelFullyInstalled}
                   dlState={getModelDownloadState}

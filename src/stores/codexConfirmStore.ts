@@ -11,6 +11,8 @@
 
 import { create } from 'zustand'
 import { noteHumanApproval } from '../lib/agent-core/agent-approval'
+import { APPROVAL_TIMEOUT_REASON } from '../lib/approval-timeout'
+import type { ApprovalDecision } from '../api/agents/tool-executor'
 
 export interface CodexConfirmRequest {
   /** shell_execute / code_execute / shell_execute_background */
@@ -45,17 +47,22 @@ export interface CodexConfirmRequest {
 
 interface Waiting {
   req: CodexConfirmRequest
-  resolve: (allow: boolean) => void
+  resolve: (allow: ApprovalDecision) => void
+  /** Epoch ms the wait runs out (lib/approval-timeout.ts), when bounded. */
+  deadlineAt?: number
+  timer?: ReturnType<typeof setTimeout>
 }
 
 interface CodexConfirmState {
   /** The request on the card: the oldest one still waiting. */
   pending: CodexConfirmRequest | null
+  /** When the pending wait runs out, for the countdown on the card. */
+  pendingDeadline: number | null
   /** Resolver of that request. Null when nothing is pending. */
-  resolve: ((allow: boolean) => void) | null
+  resolve: ((allow: ApprovalDecision) => void) | null
   /** Every request waiting for an answer, oldest first. */
   queue: Waiting[]
-  ask: (req: CodexConfirmRequest, signal?: AbortSignal) => Promise<boolean>
+  ask: (req: CodexConfirmRequest, signal?: AbortSignal, timeoutMs?: number) => Promise<ApprovalDecision>
   answer: (allow: boolean) => void
   /** Answer one request wherever it waits (the phone). False when it no
    *  longer waits. */
@@ -79,15 +86,21 @@ function heard(req: CodexConfirmRequest | undefined, allow: boolean, by: 'deskto
 }
 
 /** The card shows the head of the queue. */
-const head = (queue: Waiting[]) => ({ queue, pending: queue[0]?.req ?? null, resolve: queue[0]?.resolve ?? null })
+const head = (queue: Waiting[]) => ({
+  queue,
+  pending: queue[0]?.req ?? null,
+  pendingDeadline: queue[0]?.deadlineAt ?? null,
+  resolve: queue[0]?.resolve ?? null,
+})
 
 export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
   pending: null,
+  pendingDeadline: null,
   resolve: null,
   queue: [],
 
-  ask: (req, signal) =>
-    new Promise<boolean>((resolve) => {
+  ask: (req, signal, timeoutMs) =>
+    new Promise<ApprovalDecision>((resolve) => {
       // Audit A4: Stop while the dialog was open never resolved this promise,
       // so the run's finally never ran and the chat stayed wedged. An abort
       // answers "no" and takes the card down with it.
@@ -101,10 +114,23 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
       // the run went on as if they had said no. Two runs in two conversations,
       // or a run and its sub-agent, ask at the same time routinely.
       const entry: Waiting = { req, resolve }
+      // The wait is bounded the same way the chat queue's is
+      // (lib/approval-timeout.ts): nobody at the desk answers "no" through
+      // the same resolve a No click uses, worded as a timeout.
+      if (timeoutMs && timeoutMs > 0) {
+        entry.deadlineAt = Date.now() + timeoutMs
+        entry.timer = setTimeout(() => {
+          if (!get().queue.includes(entry)) return
+          set(head(get().queue.filter((w) => w !== entry)))
+          resolve({ approved: false, reason: APPROVAL_TIMEOUT_REASON })
+          heard(req, false, 'desktop')
+        }, timeoutMs)
+      }
       set(head([...get().queue, entry]))
       signal?.addEventListener(
         'abort',
         () => {
+          if (entry.timer) clearTimeout(entry.timer)
           set(head(get().queue.filter((w) => w !== entry)))
           resolve(false)
         },
@@ -114,6 +140,7 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
 
   answer: (allow) => {
     const [first, ...rest] = get().queue
+    if (first?.timer) clearTimeout(first.timer)
     set(head(rest))
     first?.resolve(allow)
     heard(first?.req, allow, 'desktop')
@@ -122,6 +149,7 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
   answerRequest: (req, allow) => {
     const entry = get().queue.find((w) => w.req === req)
     if (!entry) return false
+    if (entry.timer) clearTimeout(entry.timer)
     set(head(get().queue.filter((w) => w !== entry)))
     entry.resolve(allow)
     heard(entry.req, allow, 'phone')

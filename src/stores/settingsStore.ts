@@ -112,6 +112,10 @@ import { isMacOS } from '../lib/device-kind'
 // per-conversation KV cache persistence. STRICTLY ADDITIVE and IDEMPOTENT
 // like v20 to v23: the merge fills the defaults, a user choice survives
 // every rerun, and there is no one-shot reset.
+// No bump for settings.approvalTimeoutSeconds: the field is optional, an
+// absent key reads as the default through normalizeApprovalTimeoutSeconds
+// (lib/approval-timeout.ts) in both the runtime and the settings field, so
+// an existing profile needs no merge to show or use the real value.
 const STORE_VERSION = 24
 
 interface SettingsState {

@@ -19,6 +19,7 @@ import type { BuiltinEngineTuning } from '../../types/settings'
 import { isMacOS, isWindows } from '../../api/backend'
 import { engineOffloadWords, gpuLayersHint, gpuLayersLabel, gpuLayersTitle } from '../../lib/mac-pc-words'
 import { KvCacheSettings } from './KvCacheSettings'
+import { applyLargeMoePreset, LARGE_MOE_LLAMA_SERVER_ARGS } from '../../lib/engine-presets'
 
 type KvType = BuiltinEngineTuning['cacheTypeK']
 type SpeculativeMode = NonNullable<BuiltinEngineTuning['speculative']>
@@ -62,6 +63,7 @@ export function BuiltinEngineSettings() {
   const tuning = useSettingsStore((s) => s.settings.builtinEngine)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
 
+  const [copiedArgs, setCopiedArgs] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
   const [applied, setApplied] = useState(false)
@@ -116,6 +118,38 @@ export function BuiltinEngineSettings() {
       <Hinweis icon={<Zap size={11} className="shrink-0 mt-[3px]" />}>
         Expert settings for the LU Engine. The defaults match what LU shipped with and are right for most machines. Every start of the engine uses these values; a running engine needs Apply &amp; Restart below.
       </Hinweis>
+
+      {/* One-click preset (item 10): the measured shape for a big MoE on a
+          small card. Writes through patch(), so the dirty/Apply flow below
+          is the same as for a hand-typed value. */}
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="engine-preset-large-moe"
+            onClick={() => patch(applyLargeMoePreset(tuning))}
+            className="px-2.5 py-1 rounded-md text-[0.6rem] font-medium bg-white dark:bg-white/10 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 transition-colors"
+          >
+            大 MoE + 小显存（8GB 显卡 / 32GB 内存）
+          </button>
+          <button
+            type="button"
+            data-testid="engine-preset-copy-args"
+            title={LARGE_MOE_LLAMA_SERVER_ARGS}
+            onClick={() => {
+              void navigator.clipboard?.writeText(LARGE_MOE_LLAMA_SERVER_ARGS)
+                .then(() => setCopiedArgs(true))
+                .catch(() => setCopiedArgs(false))
+            }}
+            className="px-2.5 py-1 rounded-md text-[0.6rem] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-200 dark:border-white/15 transition-colors"
+          >
+            {copiedArgs ? '已复制 llama-server 参数' : '复制 llama-server 参数'}
+          </button>
+        </div>
+        <div className="text-[0.6rem] text-gray-500 leading-relaxed">
+          一键写入 ctx 65536、Flash 注意力 on、KV cache q8_0/q8_0、GPU 层数全部。专家层由引擎自动卸载到 CPU/内存，显存只放注意力与共享层；35B-A3B 级模型在 8GB 显卡 + 32GB 内存上约 5 tok/s 量级，内存占用约模型文件大小加 KV cache（q8_0 约为 f16 的一半）。复制的参数供外置 llama-server 使用（--n-cpu-moe 44 为该硬件实测值）。
+        </div>
+      </div>
 
       {/* Live status */}
       <div className="text-[0.6rem] text-gray-500">

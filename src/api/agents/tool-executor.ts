@@ -94,10 +94,18 @@ export type ExecutorFn = (
 ) => Promise<string>
 
 /**
+ * What an approval gate answered. A bare boolean is the click; the object
+ * form carries WHY a "no" was given when nobody clicked — the approval
+ * wait running out (lib/approval-timeout.ts) must not be reported to the
+ * model or the transcript as the user rejecting the call.
+ */
+export type ApprovalDecision = boolean | { approved: boolean; reason?: string }
+
+/**
  * Pre-dispatch approval gate. Resolves true to let the call run, false to
  * mark it 'rejected' without ever reaching the executor.
  */
-export type ApprovalGate = (req: ExecutionRequest, tool: ExecutorToolDef) => Promise<boolean>
+export type ApprovalGate = (req: ExecutionRequest, tool: ExecutorToolDef) => Promise<ApprovalDecision>
 
 /** Audit sink (Phase 2). Called once at dispatch and once at completion. */
 export type AuditRecorder = (entry: AuditHook) => void
@@ -119,6 +127,9 @@ export const APPROVE_ALL: ApprovalGate = async () => true
 export interface ExecutorRuntime {
   /** Resolve a tool by name — returns undefined for unknown tools. */
   getTool: (name: string) => ExecutorToolDef | undefined
+  /** Optional — names offered this step, named back on an unknown-tool error
+   *  so the model picks from the real list instead of guessing again. */
+  listToolNames?: () => string[]
   /** Execute a registered tool against args; returns string result. */
   execute: ExecutorFn
   /**
@@ -215,7 +226,30 @@ export async function executeParallel(
       opts.onComplete?.(results[index]!)
       return
     }
-    const res = await runSingle(tagged[index].req, tagged[index].key, runtime, opts)
+    // Every request settles with a terminal result, even when a gate or a
+    // lookup throws instead of answering: a rejected batch promise left the
+    // call's block 'running' or 'pending_approval' forever, which from
+    // outside is indistinguishable from a hang.
+    let res: ExecutionResult
+    try {
+      res = await runSingle(tagged[index].req, tagged[index].key, runtime, opts)
+    } catch (err) {
+      const now = Date.now()
+      res = {
+        id: tagged[index].req.id,
+        toolName: tagged[index].req.toolName,
+        status: 'failed',
+        error: err instanceof Error ? err.message : String(err),
+        dispatchedArgs: tagged[index].req.args,
+        argsHash: stableArgsHash(tagged[index].req.args ?? {}),
+        sideEffectKey: tagged[index].key,
+        startedAt: now,
+        completedAt: now,
+        durationMs: 0,
+        cacheHit: false,
+        schemaValidated: false,
+      }
+    }
     results[index] = res
     opts.onComplete?.(res)
   }
@@ -291,7 +325,7 @@ async function runSingle(
       status: 'failed',
       error: isGenericCallName(req.toolName)
         ? `Unknown tool: ${req.toolName}. "${req.toolName}" is not a tool name. Send the call again with the tool's own name, for example file_list or file_read, in the name field.`
-        : `Unknown tool: ${req.toolName}`,
+        : unknownToolError(req.toolName, runtime.listToolNames?.()),
       dispatchedArgs: req.args,
       argsHash,
       sideEffectKey,
@@ -367,14 +401,17 @@ async function runSingle(
 
   // User approval. Unconditional: a runtime that does not want a prompt says
   // so with APPROVE_ALL, it does not get there by forgetting the field.
-  const approved = await runtime.awaitApproval(req, tool)
+  const decision = await runtime.awaitApproval(req, tool)
   clockFrom = Date.now()
+  const approved = typeof decision === 'boolean' ? decision : decision.approved
   if (!approved) {
     return finalize({
       id: req.id,
       toolName: req.toolName,
       status: 'rejected',
-      error: 'User rejected tool call',
+      // A gate that knows why it said no (the approval wait ran out) words
+      // it; only a plain "no" is the user's rejection.
+      error: (typeof decision === 'object' && decision.reason) || 'User rejected tool call',
       dispatchedArgs,
       argsHash,
       sideEffectKey,
@@ -561,4 +598,14 @@ export function applyResultToToolCall(call: AgentToolCall, result: ExecutionResu
   call.schemaValidated = result.schemaValidated
   call.sideEffectKey = result.sideEffectKey
   return call
+}/** Unknown-tool error that names the real list (capped), so one bad guess
+ *  does not turn into a guessing loop. */
+export function unknownToolError(name: string, available?: string[]): string {
+  const base = `Unknown tool: ${name}. Do not retry the same tool name.`
+  if (!available || available.length === 0) return base
+  const shown = available.slice(0, 60)
+  const more = available.length > shown.length ? ` …and ${available.length - shown.length} more` : ''
+  return `${base} Available tools: ${shown.join(', ')}${more}. If the tool you want is not listed, call tool_search first where available.`
 }
+
+

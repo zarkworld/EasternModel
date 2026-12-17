@@ -46,6 +46,7 @@ import { useAgentGoalStore, renderGoalSection } from '../stores/agentGoalStore'
 import { endLoopUnlessRearmed, useAgentLoopStore } from '../stores/agentLoopStore'
 import { beginRun, isRunStopped, stopRun } from '../lib/run-stop'
 import { REJECTED_CALL_FOR_MODEL } from '../lib/rejected-call'
+import { approvalTimeoutMs, approvalTimeoutTextForModel } from '../lib/approval-timeout'
 import { noteStoppedIfEmpty } from '../lib/stopped-note'
 import { renderApprovalPreview } from './codexShellGate'
 import { codexAsksBefore } from '../lib/agent-approval-policy'
@@ -1893,7 +1894,7 @@ export function useCodex() {
             turnContent = turn.content || ''
             turnFinishReason = turn.doneReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
-            requestUsage.add(turn)
+            requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
             speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
@@ -1955,7 +1956,7 @@ export function useCodex() {
             turnContent = turn.content || ''
             turnFinishReason = turn.finishReason
             reportTurnUsage(convId!, assistantMsg.id, turn)
-            requestUsage.add(turn)
+            requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
             speed.finish(turn)
             calib.observe(stepPromptEstimate + stepToolsEstimate, turn.promptEvalCount)
             costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
@@ -2098,7 +2099,7 @@ export function useCodex() {
           // abschneiden, und dann steht hier ebenfalls kein Werkzeugaufruf.
           // Gleiche Stelle wie in useAgentChat.
           turnFinishReason = hermesTurn.finishReason
-          requestUsage.add(hermesTurn)
+          requestUsage.add({ ...hermesTurn, cachedReported: hermesTurn.cachedPromptCount !== undefined })
           speed.finish(hermesTurn)
           calib.observe(stepPromptEstimate + stepToolsEstimate, hermesTurn.promptEvalCount)
           costBrake.record(hermesTurn.promptEvalCount, { output: hermesTurn.evalCount, billing: billingOf(hermesTurn) })
@@ -2640,6 +2641,7 @@ export function useCodex() {
           getTool: (name) => (compactRun && name === TOOL_SEARCH && stepOfferedNames.has(TOOL_SEARCH)
             ? TOOL_SEARCH_DEF
             : toolRegistry.resolveExecutable(name)),
+          listToolNames: () => [...stepOfferedNames],
           execute: (name: string, args: ToolArgs, callRun, signal) => {
             if (compactRun && name === TOOL_SEARCH) {
               return Promise.resolve(runToolSearch(convId, args, searchCatalog, stepOfferedNames))
@@ -2712,7 +2714,7 @@ export function useCodex() {
                   ...(convId ? { conversationId: convId } : {}),
                   ...(scope ? { ruleScope: scope } : {}),
                   toolCallId: req.id,
-                }, abort.signal)
+                }, abort.signal, approvalTimeoutMs(useSettingsStore.getState().settings))
               }
             // Unattended by choice, stated in writing: awaitApproval is a
             // required field now (audit AGT-1), so "no prompt here" is a
@@ -2728,7 +2730,7 @@ export function useCodex() {
                 ...(convId ? { conversationId: convId } : {}),
                 ...(scope && req.toolName === 'shell_execute' ? { ruleScope: scope } : {}),
                 toolCallId: req.id,
-              }, abort.signal)
+              }, abort.signal, approvalTimeoutMs(useSettingsStore.getState().settings))
             }, (req) => ({ conversationId: convId, scope: ruleScope(getActiveWorkspace(req.run), convId) })),
           recordAudit: (entry) => {
             if (!convId) return
@@ -2828,7 +2830,8 @@ export function useCodex() {
             r.status === 'completed' || r.status === 'cached'
               ? stripSourcesMarker(r.result ?? '') // P-L: the source cards' marker is for the chat, not the model
               : r.status === 'rejected'
-                ? REJECTED_CALL_FOR_MODEL
+                // A wait that ran out is not the user declining.
+                ? (approvalTimeoutTextForModel(r.error) ?? REJECTED_CALL_FOR_MODEL)
               : r.errorHint
                 ? `${r.error ?? 'Tool failed'}, ${r.errorHint}`
                 : (r.error ?? 'Tool failed')

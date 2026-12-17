@@ -26,10 +26,33 @@ export interface ApprovalEntry {
    *  entries: a background sub-agent shares the conversation's queue but
    *  outlives the turn that started it. */
   owner?: AbortSignal
+  /** How long this question may wait before it answers itself "no"
+   *  (lib/approval-timeout.ts). Absent or 0 waits as long as it takes. The
+   *  caller reads the setting, so the queue stays free of the store. */
+  timeoutMs?: number
+  /** Epoch ms the wait runs out, set by enqueueApproval when timeoutMs is
+   *  armed. The card counts down to it. */
+  deadlineAt?: number
+  /** True when the clock, not a person, gave the "no". The caller reads it
+   *  in its resolve to word the refusal as a timeout. */
+  timedOut?: boolean
 }
 
 const queues = new Map<string, ApprovalEntry[]>()
 const listeners = new Set<() => void>()
+/** The armed timeout of an entry, kept off the entry itself so nothing
+ *  serialises a timer handle into a transcript. */
+const timers = new Map<ApprovalEntry, ReturnType<typeof setTimeout>>()
+/** Entries whose promise already settled, so a late clock stays silent. */
+const answeredEntries = new WeakSet<ApprovalEntry>()
+
+function clearTimer(entry: ApprovalEntry) {
+  const t = timers.get(entry)
+  if (t !== undefined) {
+    clearTimeout(t)
+    timers.delete(entry)
+  }
+}
 
 function notify() {
   for (const fn of listeners) fn()
@@ -66,6 +89,13 @@ export function listApprovals(convId: string | null | undefined): AgentToolCall[
   return (queues.get(convId) ?? []).map((e) => e.toolCall)
 }
 
+/** When the wait for one queued approval runs out, or null when it has no
+ *  deadline or is no longer waiting. The card counts down to this. */
+export function approvalDeadlineFor(convId: string | null | undefined, toolCallId: string): number | null {
+  if (!convId) return null
+  return queues.get(convId)?.find((e) => e.toolCall.id === toolCallId)?.deadlineAt ?? null
+}
+
 /** The phone answers one approval by its tool call id, wherever it is in the
  *  queue. False when it is no longer waiting (the desktop was first). */
 export function answerApproval(convId: string, toolCallId: string, approved: boolean, by: ApprovalAnswerer = 'phone'): boolean {
@@ -74,6 +104,7 @@ export function answerApproval(convId: string, toolCallId: string, approved: boo
   if (!q || !entry) return false
   q.splice(q.indexOf(entry), 1)
   if (!q.length) queues.delete(convId)
+  clearTimer(entry)
   notify()
   const before = answering
   answering = by
@@ -88,6 +119,8 @@ export function enqueueApproval(convId: string, entry: ApprovalEntry): void {
   entry.resolve = (approved: boolean) => {
     if (answered) return
     answered = true
+    answeredEntries.add(entry)
+    clearTimer(entry)
     // 314: a person said yes to this call; LU's approval guard in Rust may
     // take that as the answer to its own ask (lib/agent-core/agent-approval).
     if (approved) noteHumanApproval(entry.toolCall.id)
@@ -99,6 +132,22 @@ export function enqueueApproval(convId: string, entry: ApprovalEntry): void {
   const q = queues.get(convId)
   if (q) q.push(entry)
   else queues.set(convId, [entry])
+  // The wait is bounded (lib/approval-timeout.ts): nobody at the desk used
+  // to park the run forever, looking exactly like a hang. The clock answers
+  // through the same resolve a Reject click uses, so every path downstream
+  // (terminal status, audit, the phone hearing the answer) is the one that
+  // already exists; `timedOut` only changes how the refusal is worded.
+  if (entry.timeoutMs && entry.timeoutMs > 0) {
+    entry.deadlineAt = Date.now() + entry.timeoutMs
+    timers.set(entry, setTimeout(() => {
+      timers.delete(entry)
+      // A click or an abort already settled it; the clock stays silent.
+      if (answeredEntries.has(entry)) return
+      removeApproval(convId, entry)
+      entry.timedOut = true
+      entry.resolve(false)
+    }, entry.timeoutMs))
+  }
   notify()
 }
 
@@ -150,6 +199,8 @@ export function drainApprovals(convId: string | null | undefined, owner?: AbortS
 
 /** Test seam only. */
 export function resetApprovals(): void {
+  for (const t of timers.values()) clearTimeout(t)
+  timers.clear()
   queues.clear()
   listeners.clear()
   answerListeners.clear()

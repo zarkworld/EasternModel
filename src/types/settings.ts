@@ -245,6 +245,14 @@ export interface Settings {
    * they stop it (2026-07-25). The stop button is the brake, not a cap.
    */
   loopMaxPasses: number
+  /**
+   * Seconds a desktop approval card may wait before the tool call is
+   * refused on its own (lib/approval-timeout.ts). 0 = wait as long as it
+   * takes. Optional: an existing profile has no key and reads as the
+   * default through normalizeApprovalTimeoutSeconds, so no store version
+   * is spent on it.
+   */
+  approvalTimeoutSeconds?: number
   /** Override for the HuggingFace GGUF download directory. Empty = auto-detect from active openai-compat provider (e.g. LM Studio models folder). */
   hfDownloadPathOverride: string
   /** 是否使用国内镜像 hf-mirror.com 加速 Hugging Face 模型检索与下载（默认关闭）。 */

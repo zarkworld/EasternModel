@@ -66,16 +66,16 @@ describe('the breakdown', () => {
     render(<ContextDropdown />)
     open()
     const panel = screen.getByTestId('context-breakdown')
-    for (const label of ['System prompt', 'Tools', 'Project files', 'Memory', 'Conversation', 'Tool results', 'Free']) {
+    for (const label of ['系统提示', '工具', '项目文件', '记忆', '对话', '工具结果', '剩余']) {
       expect(within(panel).getByText(label)).toBeTruthy()
     }
-    expect(screen.getByTestId('context-breakdown-total').textContent).toMatch(/^about .+ of 32K$/)
+    expect(screen.getByTestId('context-breakdown-total').textContent).toMatch(/^约 .+ \/ 32K · \d+%$/)
     // The agent's own parts are not made up before it ran.
-    expect(within(screen.getByTestId('context-row-tools')).getByText('not yet')).toBeTruthy()
-    expect(within(panel).getByText(/The rest shows after the first step/)).toBeTruthy()
+    expect(within(screen.getByTestId('context-row-tools')).getByText('尚无数据')).toBeTruthy()
+    expect(within(panel).getByText(/其余部分在第一步之后显示/)).toBeTruthy()
     // 32K model window: auto-compact runs, and its mark is drawn.
     expect(screen.getByTestId('context-breakdown-threshold')).toBeTruthy()
-    expect(within(panel).getByText(/Compacts by itself near/)).toBeTruthy()
+    expect(within(panel).getByText(/时自动压缩/)).toBeTruthy()
   })
 
   it('shows the last step as sent, without "about"', () => {
@@ -86,10 +86,10 @@ describe('the breakdown', () => {
     ], 2048)
     render(<ContextDropdown />)
     open()
-    expect(screen.getByTestId('context-breakdown-total').textContent).not.toMatch(/about/)
+    expect(screen.getByTestId('context-breakdown-total').textContent).not.toMatch(/约/)
     expect(within(screen.getByTestId('context-row-tools')).getByText('2K')).toBeTruthy()
     expect(within(screen.getByTestId('context-row-system')).queryByText('not yet')).toBeNull()
-    expect(screen.getByText(/From the last step that was sent\./)).toBeTruthy()
+    expect(screen.getByText(/来自已发送的最后一步。/)).toBeTruthy()
   })
 })
 

@@ -28,7 +28,14 @@ import type { CloudOfferTask } from '../../lib/cloud-offer'
 
 // ─── Hardware fit ───────────────────────────────────────────────────
 
-export type Fit = VramFit
+/**
+ * The chat tile's verdict. `moe-offload` is the one tier the media bundles
+ * (lib/vram-fit) do not have: a MoE file larger than the card whose expert
+ * layers offload to CPU/RAM while attention stays on the GPU. It is not
+ * `big` — a 21 GB 35B-A3B on an 8 GB card with 32 GB RAM runs at a usable
+ * rate, where a dense 21 GB model on the same box mostly computes on CPU.
+ */
+export type Fit = VramFit | 'moe-offload'
 
 // GGUF weights ≈ VRAM need; leave headroom for KV-cache/context. Never used
 // to BLOCK a download — purely an honest hint.
@@ -42,11 +49,33 @@ export function modelFootprintGb(model: Pick<DiscoverModel, 'sizeGB' | 'mmprojBy
   return downloadSizeGB(model.sizeGB, model.mmprojBytes, withImagePart)
 }
 
-export function computeFit(sizeGB: number | undefined, vramGb: number | null): Fit {
+export interface ComputeFitOptions {
+  /** The catalogue entry is a mixture-of-experts model (isMoeModel). */
+  isMoe?: boolean
+  /** Total system RAM in GB (lib/hardware getTotalRamGb). Null/absent:
+   *  unknown, and the moe-offload tier is never claimed on a guess. */
+  ramGb?: number | null
+}
+
+export function computeFit(sizeGB: number | undefined, vramGb: number | null, opts: ComputeFitOptions = {}): Fit {
   if (!sizeGB || !vramGb) return 'unknown'
   if (sizeGB <= vramGb * 0.85) return 'fits'
   if (sizeGB <= vramGb * 1.15) return 'tight'
+  // Past the card, a MoE model that fits in system RAM is its own tier:
+  // expert layers offload to CPU/RAM, the rest stays on the GPU.
+  if (opts.isMoe && opts.ramGb && sizeGB <= opts.ramGb) return 'moe-offload'
   return 'big'
+}
+
+/**
+ * Is this catalogue entry a MoE model? The catalogue carries no moe flag
+ * (api/model-bundles DiscoverModel), so the name, tags and filename say it:
+ * an explicit MoE word, or the active-parameter shape (35B-A3B, 26B-A4B,
+ * 8B-A1B) in the name or the GGUF filename.
+ */
+export function isMoeModel(model: Pick<DiscoverModel, 'name' | 'tags' | 'filename'>): boolean {
+  const words = [model.name, model.filename ?? '', ...model.tags].join(' ')
+  return /\bMoE\b/i.test(words) || /[-_ ]A\d+(?:\.\d+)?B\b/i.test(words)
 }
 
 // Color lives ONLY in the tiny status dot — labels stay neutral gray so the
@@ -85,6 +114,7 @@ export const FIT_META: Record<Fit, { dot: string; label: string; title: string }
   fits: { dot: 'bg-emerald-500/80', label:'在你的电脑上运行', title:'完全装入显存。速度快。' },
   tight: { dot: 'bg-sky-500/80', label:'勉强够用', title:'勉强装下。部分可能溢出到内存而变慢。' },
   big: { dot: 'bg-orange-500/80', label:'在 CPU 上运行，较慢', title:'大于显存，因此大部分在 CPU 和内存上运行。可用，只是更慢。' },
+  'moe-offload': { dot: 'bg-violet-400/80', label:'专家卸载运行（需大内存）', title:'文件大于显存，但专家层可卸载到 CPU 和内存、其余留在显卡上。需要足够大的系统内存装下整个模型。' },
   unknown: { dot: 'bg-gray-400 dark:bg-gray-600', label: '', title:'尚未检测到硬件。' },
 }
 
@@ -94,7 +124,9 @@ export const FIT_META: Record<Fit, { dot: string; label: string; title: string }
 export function FitHint({ fit, compact = false, sharedMemory = false }: { fit: Fit; compact?: boolean; sharedMemory?: boolean }) {
   if (fit === 'unknown') return null
   const meta = FIT_META[fit]
-  const words = sharedMemory ? sharedFitWords(fit) : meta
+  // moe-offload names a card/RAM split a shared-memory machine does not
+  // have; the tile never computes it there, and the words stay its own.
+  const words = sharedMemory && fit !== 'moe-offload' ? sharedFitWords(fit) : meta
   return (
     <span className="inline-flex items-center gap-1" title={words.title} data-fit={fit}>
       <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${meta.dot}`} />
@@ -386,6 +418,8 @@ export interface ModelTileProps {
   /** What a model is compared with: the graphics card on a PC, the share of
    *  the memory pool a model can take on a Mac (`chatModelBudgetGb`). */
   vramGb: number | null
+  /** Total system RAM in GB, for the moe-offload tier. Absent/null: unknown. */
+  ramGb?: number | null
   /** True on a machine with one memory pool (a Mac): the tile speaks of
    *  memory and of this Mac, never of a card, a GPU or a PC. */
   sharedMemory?: boolean
@@ -422,7 +456,7 @@ export interface ModelTileProps {
  *  open state with its two ways out. The two faces of the tile (this file for
  *  the Mac, skin/ClassicTiles.tsx for Windows and Linux) both stand on it, so
  *  the rules exist once. */
-export function useModelTile({ variants, vramGb, isInstalled, dlState, onUse, canUse, isUsing, withImagePart, getTarget }: ModelTileProps) {
+export function useModelTile({ variants, vramGb, ramGb, sharedMemory, isInstalled, dlState, onUse, canUse, isUsing, withImagePart, getTarget }: ModelTileProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [chosen, setChosen] = useState<string | null>(null)
   const pickerRef = useRef<HTMLDivElement>(null)
@@ -440,7 +474,12 @@ export function useModelTile({ variants, vramGb, isInstalled, dlState, onUse, ca
   const sizeOf = (m: DiscoverModel) => modelFootprintGb(m, withImagePart ? withImagePart(m) : true)
   const selSize = sizeOf(sel)
   const partComes = !!sel.mmprojBytes && (withImagePart ? withImagePart(sel) : true)
-  const fit = computeFit(selSize, vramGb)
+  // On a shared-memory machine there is no card/RAM split to offload across.
+  const fitOpts = (m: DiscoverModel): ComputeFitOptions => ({
+    isMoe: isMoeModel(m),
+    ramGb: sharedMemory ? null : ramGb,
+  })
+  const fit = computeFit(selSize, vramGb, fitOpts(sel))
   // One rule for what the button does, so no state can end up without one
   // (lib/model-tile-action.ts).
   const action = modelTileAction({
@@ -478,12 +517,12 @@ export function useModelTile({ variants, vramGb, isInstalled, dlState, onUse, ca
       : `Download ${selSize} GB`
   const downloadTitle = target ? `${downloadWhat} to ${target}` : downloadWhat
 
-  return { target, pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, action, sizeOf, selSize, downloadTitle }
+  return { target, pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, fitOpts, action, sizeOf, selSize, downloadTitle }
 }
 
 export function ModelTile(props: ModelTileProps) {
   const { variants, vramGb, sharedMemory = false, isInstalled, dlState, onDownload, onInfo, onOpenUrl, onUse, highlight } = props
-  const { pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, action, sizeOf, selSize, downloadTitle, target } = useModelTile(props)
+  const { pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, fitOpts, action, sizeOf, selSize, downloadTitle, target } = useModelTile(props)
 
   // A model past what this machine can give it keeps its Get, without the
   // tint that recommends it, and its name steps back one tone.
@@ -565,7 +604,7 @@ export function ModelTile(props: ModelTileProps) {
                 className={`absolute z-30 left-0 w-56 rounded-lg lu-elevated p-1 overflow-y-auto scrollbar-thin ${variantList.nachOben ? 'bottom-full mb-1' : 'top-full mt-1'}`}
               >
                 {variants.map(v => {
-                  const vFit = computeFit(sizeOf(v), vramGb)
+                  const vFit = computeFit(sizeOf(v), vramGb, fitOpts(v))
                   const vInst = isInstalled(v) || dlState(v)?.status === 'complete'
                   return (
                     <button

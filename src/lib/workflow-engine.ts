@@ -57,6 +57,7 @@ import { usePermissionStore } from '../stores/permissionStore'
 // Politik-TABELLE bleibt eine einzige Stelle, nur die Verdrahtung ist doppelt.
 import { resolveApprovalLevel } from './agent-approval-policy'
 import { enqueueApproval, removeApproval, type ApprovalEntry } from './approval-queue'
+import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs } from './approval-timeout'
 import type { AgentToolCall } from '../types/agent-mode'
 import type { ApprovalGate, ExecutionRequest, ExecutorToolDef } from '../api/agents/tool-executor'
 
@@ -116,10 +117,10 @@ export function buildWorkflowApprovalGate(run: AgentRunContext | undefined): App
         args: req.args,
         cloudReason: run.execApproval?.cloudReason === true,
         toolCallId: req.id,
-      }, abortSignal)
+      }, abortSignal, approvalTimeoutMs(useSettingsStore.getState().settings))
     }
     if (!convId) return false
-    return new Promise<boolean>((resolve) => {
+    return new Promise((resolve) => {
       const toolCall: AgentToolCall = {
         id: req.id,
         toolName: req.toolName,
@@ -127,7 +128,13 @@ export function buildWorkflowApprovalGate(run: AgentRunContext | undefined): App
         status: 'pending_approval',
         timestamp: Date.now(),
       }
-      const entry: ApprovalEntry = { toolCall, resolve }
+      const entry: ApprovalEntry = {
+        toolCall,
+        timeoutMs: approvalTimeoutMs(useSettingsStore.getState().settings),
+        resolve: (approved) => resolve(
+          entry.timedOut ? { approved: false, reason: APPROVAL_TIMEOUT_REASON } : approved,
+        ),
+      }
       enqueueApproval(convId, entry)
       abortSignal?.addEventListener(
         'abort',

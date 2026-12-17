@@ -88,7 +88,7 @@ export function SizePill({ sizeGB, bytes }: { sizeGB?: number; bytes?: number })
 
 export function ClassicModelTile(props: ModelTileProps) {
   const { variants, vramGb, sharedMemory = false, isInstalled, dlState, onDownload, onInfo, onOpenUrl, onUse, highlight } = props
-  const { pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, action, sizeOf, selSize, downloadTitle, target } = useModelTile(props)
+  const { pickerOpen, setPickerOpen, setChosen, pickerRef, variantListRef, variantList, sel, groupTitle, dl, downloading, fit, fitOpts, action, sizeOf, selSize, downloadTitle, target } = useModelTile(props)
 
   return (
     <div
@@ -149,7 +149,7 @@ export function ClassicModelTile(props: ModelTileProps) {
                 className={`absolute z-30 left-0 w-56 rounded-lg lu-elevated p-1 overflow-y-auto scrollbar-thin ${variantList.nachOben ? 'bottom-full mb-1' : 'top-full mt-1'}`}
               >
                 {variants.map(v => {
-                  const vFit = computeFit(sizeOf(v), vramGb)
+                  const vFit = computeFit(sizeOf(v), vramGb, fitOpts(v))
                   const vInst = isInstalled(v) || dlState(v)?.status === 'complete'
                   return (
                     <button

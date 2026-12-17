@@ -267,7 +267,36 @@ describe('tool-executor — cache + approval', () => {
     })
     const out = await executeParallel([req('1', 't')], runtime)
     expect(out[0].status).toBe('rejected')
+    expect(out[0].error).toBe('User rejected tool call')
     expect(exec).not.toHaveBeenCalled()
+  })
+
+  it('a gate that words its refusal keeps that wording as the error', async () => {
+    // The approval wait running out is not the user rejecting the call.
+    const runtime = makeRuntime({
+      tools: { t: { executor: async () => 'fresh' } },
+      awaitApproval: async () => ({ approved: false, reason: '审批超时已自动拒绝，可在设置调整' }),
+    })
+    const out = await executeParallel([req('1', 't')], runtime)
+    expect(out[0].status).toBe('rejected')
+    expect(out[0].error).toBe('审批超时已自动拒绝，可在设置调整')
+  })
+
+  it('a gate that throws still settles the call in a terminal state', async () => {
+    const runtime = makeRuntime({
+      tools: { t: { executor: async () => 'fresh' } },
+      awaitApproval: async () => { throw new Error('gate broke') },
+    })
+    const out = await executeParallel([req('1', 't')], runtime)
+    expect(out).toHaveLength(1)
+    expect(out[0].status).toBe('failed')
+    expect(out[0].error).toBe('gate broke')
+    const call: AgentToolCall = {
+      id: '1', toolName: 't', args: {}, status: 'pending_approval', timestamp: 0,
+    }
+    applyResultToToolCall(call, out[0])
+    expect(call.status).toBe('failed')
+    expect(call.completedAt).toBeTypeOf('number')
   })
 })
 

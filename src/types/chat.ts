@@ -361,8 +361,13 @@ export interface RequestUsage {
   calls: number
   billing?: 'flash' | 'credits'
   /** Of inputTokens, how many the backend served from its prompt cache (CA).
-   *  Absent when no call reported it. */
+   *  Absent when no call reported it; an explicit 0 means the backend
+   *  reported and nothing hit. */
   cachedTokens?: number
+  /** True when at least one call's backend reported a prompt-cache count,
+   *  including a reported 0. Absent means nobody reported one, which must
+   *  not be read as 0% cached. */
+  cachedReported?: boolean
   /** Summed server-reported generation time; tok/s = outputTokens / this. */
   generationMs?: number
   /** Summed server-reported prompt processing time. */

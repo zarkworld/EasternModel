@@ -140,12 +140,12 @@ export function toMarkdownReport(
       ? '-'
       : `${entry.avgTokens}${flags ? ` (${flags})` : ''}`
     lines.push(
-      `| ${i + 1} | ${entry.model} | ${entry.score} | ${entry.avgTps} | ${latest ?? '-'} | ${tokens} | ${pct(entry.thinkShare)} | ${pct(entry.accuracy)} | ${entry.runs} |`,
+      `| ${i + 1} | ${entry.model}${entry.engineConfig ? ` (${entry.engineConfig})` : ''} | ${entry.score} | ${entry.avgTps} | ${latest ?? '-'} | ${tokens} | ${pct(entry.thinkShare)} | ${pct(entry.accuracy)} | ${entry.runs} |`,
     )
   })
   lines.push(
     '',
-    `${board.reduce((s, e) => s + e.runs, 0)} runs across ${board.length} models.`,
+    `${board.reduce((s, e) => s + e.runs, 0)} runs across ${board.length} model/configuration rows.`,
     '',
     'Average is every recorded run. Latest is the most recent benchmark pass.',
     'Avg tokens is the whole output including reasoning; a lower count for the',
@@ -280,6 +280,10 @@ export function getRunawayCount(results: Record<string, BenchmarkResult[]>, mode
 
 export interface LeaderboardEntry {
   model: string
+  /** Engine configuration these runs share (BenchmarkResult.engineConfig).
+   *  Absent for runs recorded before the fingerprint: they group together
+   *  as the unknown-configuration row, never mixed into a known one. */
+  engineConfig?: string
   avgTps: number
   runs: number
   avgTokens: number | null
@@ -310,23 +314,35 @@ export function rankingScore(avgTps: number, accuracy: number | null): number {
 
 /** The leaderboard, ordered by useful throughput (rankingScore) with every
  *  input to it visible alongside, so the ranking can be checked by eye rather
- *  than taken on faith. */
+ *  than taken on faith. Grouped by model + engine configuration: the same
+ *  model at ctx 8192 f16 and at ctx 65536 q8_0 (or through an external
+ *  endpoint) is two measurements, and averaging them into one row would
+ *  hide exactly the difference the fingerprint records. */
 export function getLeaderboard(results: Record<string, BenchmarkResult[]>): LeaderboardEntry[] {
   return Object.entries(results)
-    .map(([model, runs]) => {
-      const avgTps = Math.round((runs.reduce((s, r) => s + r.tokensPerSec, 0) / runs.length) * 10) / 10
-      const accuracy = getAccuracy(results, model)
-      return {
-        model,
-        avgTps,
-        runs: runs.length,
-        avgTokens: getAverageTokens(results, model),
-        accuracy,
-        thinkShare: getAverageThinkShare(results, model),
-        truncated: getTruncatedCount(results, model),
-        runaway: getRunawayCount(results, model),
-        score: rankingScore(avgTps, accuracy),
+    .flatMap(([model, allRuns]) => {
+      const byConfig = new Map<string, BenchmarkResult[]>()
+      for (const run of allRuns) {
+        const key = run.engineConfig ?? ''
+        byConfig.set(key, [...(byConfig.get(key) ?? []), run])
       }
+      return [...byConfig.entries()].map(([config, runs]) => {
+        const scoped = { [model]: runs }
+        const avgTps = Math.round((runs.reduce((s, r) => s + r.tokensPerSec, 0) / runs.length) * 10) / 10
+        const accuracy = getAccuracy(scoped, model)
+        return {
+          model,
+          ...(config ? { engineConfig: config } : {}),
+          avgTps,
+          runs: runs.length,
+          avgTokens: getAverageTokens(scoped, model),
+          accuracy,
+          thinkShare: getAverageThinkShare(scoped, model),
+          truncated: getTruncatedCount(scoped, model),
+          runaway: getRunawayCount(scoped, model),
+          score: rankingScore(avgTps, accuracy),
+        }
+      })
     })
     // Raw speed breaks a tie, so two models with the same useful throughput
     // still sort deterministically.

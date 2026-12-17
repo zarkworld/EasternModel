@@ -34,6 +34,11 @@ export interface CallCounts {
   promptEvalCount?: number
   evalCount?: number
   cachedPromptCount?: number
+  /** The backend reported a prompt-cache count for this call, even when
+   *  that count is 0. A present `cachedPromptCount` (0 included) implies
+   *  it; the flag exists for transports that know a count was reported
+   *  but cannot carry the 0 itself. */
+  cachedReported?: boolean
   evalDurationMs?: number
   promptEvalDurationMs?: number
   billing?: ChatBilling
@@ -50,12 +55,19 @@ export function addCallUsage(prev: RequestUsage | undefined, call: CallCounts): 
   const input = count(call.promptEvalCount)
   const output = count(call.evalCount)
   const reported = input > 0 || output > 0
-  if (!reported && !call.billing) return prev
+  // A reported cache count of 0 is a report ("nothing hit"), not silence:
+  // it must survive as cachedReported so the line can say 0% cached
+  // instead of saying nothing. Negative/non-finite is not a report.
+  const cacheReported = call.cachedReported === true
+    || (typeof call.cachedPromptCount === 'number'
+      && Number.isFinite(call.cachedPromptCount) && call.cachedPromptCount >= 0)
+  if (!reported && !call.billing && !cacheReported) return prev
   const base: RequestUsage = prev ?? { inputTokens: 0, outputTokens: 0, calls: 0 }
   const billing: ChatBilling | undefined =
     base.billing === 'credits' || call.billing === 'credits' ? 'credits' : (call.billing ?? base.billing)
   const cached = Math.min(count(call.cachedPromptCount), input)
   const cachedSum = (base.cachedTokens ?? 0) + cached
+  const cachedKnown = cacheReported || base.cachedReported === true || cachedSum > 0
   const generationMs = (base.generationMs ?? 0) + count(call.evalDurationMs)
   const promptMs = (base.promptMs ?? 0) + count(call.promptEvalDurationMs)
   const generationTokens = (base.generationTokens ?? 0) + (count(call.evalDurationMs) > 0 ? output : 0)
@@ -65,7 +77,7 @@ export function addCallUsage(prev: RequestUsage | undefined, call: CallCounts): 
     outputTokens: base.outputTokens + output,
     calls: base.calls + (reported ? 1 : 0),
     ...(billing ? { billing } : {}),
-    ...(cachedSum > 0 ? { cachedTokens: cachedSum } : {}),
+    ...(cachedKnown ? { cachedTokens: cachedSum, cachedReported: true } : {}),
     ...(generationMs > 0 ? { generationMs, generationTokens } : {}),
     ...(promptMs > 0 ? { promptMs, promptTokensTimed } : {}),
   }
@@ -115,10 +127,13 @@ export function requestUsageLine(u: RequestUsage | undefined): { text: string; t
         + '）。',
       )
     }
-    if (u.cachedTokens && u.inputTokens > 0) {
-      const pct = Math.round((u.cachedTokens / u.inputTokens) * 100)
+    const cached = u.cachedTokens ?? 0
+    if ((u.cachedReported || cached > 0) && u.inputTokens > 0) {
+      const pct = Math.round((cached / u.inputTokens) * 100)
       parts.push(`${pct}% cached`)
-      notes.push(`${fmt(u.cachedTokens)} of the input tokens came from the model's prompt cache.`)
+      notes.push(cached > 0
+        ? `${fmt(cached)} of the input tokens came from the model's prompt cache.`
+        : `The backend reported 0 prompt-cache hits: none of the ${fmt(u.inputTokens)} input tokens came from the model's prompt cache.`)
     }
   }
   if (u.billing === 'flash') {
@@ -132,27 +147,106 @@ export function requestUsageLine(u: RequestUsage | undefined): { text: string; t
   return { text: parts.join(' · '), title: notes.join(' ') }
 }
 
+/** Whether a message is a model's answer, the unit usage is summed over.
+ *  `modelId` marks one; a /goal confirmation is an assistant line the app
+ *  wrote and carries none. App notices and hidden tool turns are not. */
+const isAnswer = (m: Message): boolean =>
+  m.role === 'assistant' && !m.hidden && Boolean(m.modelId || m.requestUsage)
+
 /**
- * What `/usage` says: the newest answer in this chat, in a sentence. App
- * notices (`role: 'system'`) and hidden tool turns are not answers.
+ * Everything this conversation has processed so far, summed over the
+ * per-answer `requestUsage` sums. Only what backends reported: an answer
+ * without numbers contributes nothing and is counted in `totalAnswers`
+ * but not `reportedAnswers`, so a reader can label the coverage instead
+ * of presenting a partial sum as the whole conversation.
+ */
+export interface ConversationUsageTotals {
+  inputTokens: number
+  outputTokens: number
+  /** Prompt-cache hits, summed over the answers that reported them. */
+  cachedTokens: number
+  /** Input tokens of only the answers that reported a cache count: the
+   *  honest denominator for a conversation cache share. */
+  cachedInputTokens: number
+  calls: number
+  /** Answers whose backend reported token numbers. */
+  reportedAnswers: number
+  /** Answers that reported a prompt-cache count, 0 hits included. */
+  cachedReportedAnswers: number
+  /** All model answers in the conversation, reported or not. */
+  totalAnswers: number
+}
+
+export function conversationUsageTotals(messages: Message[]): ConversationUsageTotals {
+  const totals: ConversationUsageTotals = {
+    inputTokens: 0, outputTokens: 0, cachedTokens: 0, cachedInputTokens: 0,
+    calls: 0, reportedAnswers: 0, cachedReportedAnswers: 0, totalAnswers: 0,
+  }
+  for (const m of messages) {
+    if (!isAnswer(m)) continue
+    totals.totalAnswers += 1
+    const u = m.requestUsage
+    if (!u || u.calls <= 0) continue
+    totals.reportedAnswers += 1
+    const input = count(u.inputTokens)
+    totals.inputTokens += input
+    totals.outputTokens += count(u.outputTokens)
+    totals.calls += count(u.calls)
+    const cached = Math.min(count(u.cachedTokens), input)
+    if (u.cachedReported || cached > 0) {
+      totals.cachedReportedAnswers += 1
+      totals.cachedTokens += cached
+      totals.cachedInputTokens += input
+    }
+  }
+  return totals
+}
+
+/** The conversation-total sentence shared by `/usage`; empty when no
+ *  answer in the chat reported numbers. */
+function conversationTotalsSentence(t: ConversationUsageTotals): string {
+  if (t.reportedAnswers === 0) return ''
+  const coverage = t.reportedAnswers < t.totalAnswers
+    ? ` (reported for ${t.reportedAnswers} of ${t.totalAnswers} answers)`
+    : ''
+  let s = `This conversation so far: ${fmt(t.inputTokens)} tokens in, ${fmt(t.outputTokens)} tokens out`
+    + ` over ${t.calls} model call${t.calls === 1 ? '' : 's'}${coverage}.`
+  if (t.cachedReportedAnswers > 0 && t.cachedInputTokens > 0) {
+    const pct = Math.round((t.cachedTokens / t.cachedInputTokens) * 100)
+    s += ` Prompt cache: ${fmt(t.cachedTokens)} of ${fmt(t.cachedInputTokens)} reported input tokens (${pct}%).`
+  }
+  return s
+}
+
+/**
+ * What `/usage` says: the newest answer in this chat, its prompt-cache
+ * share, and the conversation total, in sentences.
  */
 export function lastRequestUsageNotice(messages: Message[]): string {
-  // `modelId` marks a model's answer; a /goal confirmation is an assistant
-  // line the app wrote and carries none.
-  const last = [...messages].reverse().find((m) => m.role === 'assistant' && !m.hidden && (m.modelId || m.requestUsage))
+  const last = [...messages].reverse().find(isAnswer)
   if (!last) return 'No answer in this chat yet, so there is no token count to show.'
+  const totals = conversationTotalsSentence(conversationUsageTotals(messages))
   const u = last.requestUsage
   if (!u || (u.calls === 0 && !u.billing)) {
-    return 'The last answer has no token count. Its backend did not report one, or the answer is from before 3.0.8.'
+    const head = 'The last answer has no token count. Its backend did not report one, or the answer predates per-answer token counts.'
+    return totals ? `${head} ${totals}` : head
   }
   const bits: string[] = []
   if (u.calls > 0) {
     bits.push(`Last answer: ${fmt(u.inputTokens)} tokens in, ${fmt(u.outputTokens)} tokens out`
       + (u.calls > 1 ? `, summed over ${u.calls} model calls.` : '.'))
+    const cached = u.cachedTokens ?? 0
+    if ((u.cachedReported || cached > 0) && u.inputTokens > 0) {
+      const pct = Math.round((cached / u.inputTokens) * 100)
+      bits.push(`Prompt cache: ${fmt(cached)} of ${fmt(u.inputTokens)} input tokens (${pct}%).`)
+    } else {
+      bits.push('Prompt cache: the backend did not report cache hits.')
+    }
   } else {
     bits.push('Last answer: the backend reported no token count.')
   }
   if (u.billing === 'flash') bits.push(`${FLASH_MARK_LABEL}: a Flash model on your plan.`)
   else if (u.billing === 'credits') bits.push('It used credits.')
+  if (totals) bits.push(totals)
   return bits.join(' ')
 }

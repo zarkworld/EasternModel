@@ -24,6 +24,7 @@ import { useSettingsStore } from '../../stores/settingsStore'
 import { toolRegistry } from '../../api/mcp/tool-registry'
 import { useCommandRulesStore } from '../../stores/commandRulesStore'
 import { suggestRuleFor } from '../../lib/agent-core/command-rules'
+import { ApprovalCountdown } from './ApprovalDialog'
 
 /** Fields that only tune how a command runs, not what it does. */
 const QUIET_FIELDS = new Set(['timeout', 'shell', 'background'])
@@ -37,6 +38,7 @@ export function plainCommandOf(args: Record<string, unknown> | undefined): strin
 
 export function CodexConfirmDialog() {
   const pending = useCodexConfirmStore((s) => s.pending)
+  const pendingDeadline = useCodexConfirmStore((s) => s.pendingDeadline)
   const answer = useCodexConfirmStore((s) => s.answer)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const allowRule = useCommandRulesStore((s) => s.allow)
@@ -82,6 +84,9 @@ export function CodexConfirmDialog() {
           {pending.cloudReason && (
             <span className="ml-auto t-micro text-gray-500 dark:text-gray-400">因云端模型驱动而询问</span>
           )}
+          <span className={pending.cloudReason ? '' : 'ml-auto'}>
+            <ApprovalCountdown deadlineAt={pendingDeadline} />
+          </span>
         </div>
 
         <div className="px-3">

@@ -28,6 +28,7 @@ import { THINK_BUDGET_STEP, normalizeThinkBudget } from '../../lib/think-budget'
 import { InlineToggle } from './InlineToggle'
 import { AgentSandboxSetting } from './AgentSandboxSetting'
 import { AgentApprovalSetting } from './AgentApprovalSetting'
+import { ApprovalTimeoutSetting } from './ApprovalTimeoutSetting'
 import { ChatRecallToggle } from './ChatRecallToggle'
 import { composerHint, enterKeyMode } from '../../lib/enter-key'
 import { SpeechSettings } from './SpeechSettings'
@@ -2694,6 +2695,9 @@ export function SettingsPage() {
               <AgentSandboxSetting />
               {/* 314: approvals for the agent's commands, held in Rust. */}
               {isTauri() && <AgentApprovalSetting />}
+              {/* How long an approval card may wait before it refuses
+                  itself, so an unattended run never parks forever. */}
+              <ApprovalTimeoutSetting />
               {/* C59 A2: the compact profile for local models, on by default. */}
               <InlineToggle
                 label="本地模型的精简工具列表"

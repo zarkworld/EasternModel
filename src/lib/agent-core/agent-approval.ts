@@ -34,7 +34,7 @@ import { create } from 'zustand'
 import { backendCall } from '../../api/backend'
 import { isTauri } from '../../api/in-tauri'
 import type { PermissionLevel } from '../../api/mcp/types'
-import type { ApprovalGate, ExecutionRequest } from '../../api/agents/tool-executor'
+import type { ApprovalDecision, ApprovalGate, ExecutionRequest } from '../../api/agents/tool-executor'
 import { commandAllowedByRules } from './command-rules'
 import { turnCaps } from '../remote-turn-caps'
 
@@ -273,7 +273,7 @@ export function guardLevel(
  */
 export function withApprovalGuard(
   inner: ApprovalGate,
-  ask: (req: ExecutionRequest) => Promise<boolean>,
+  ask: (req: ExecutionRequest) => Promise<ApprovalDecision>,
   ctxOf: (req: ExecutionRequest) => ApprovalContext,
 ): ApprovalGate {
   return async (req, tool) => {

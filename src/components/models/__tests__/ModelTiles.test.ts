@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { computeFit, groupModels, pickDefaultVariant } from '../ModelTiles'
+import { computeFit, groupModels, isMoeModel, pickDefaultVariant } from '../ModelTiles'
 import { contrast, over } from '../../__tests__/wcag-contrast'
 import type { DiscoverModel, DownloadProgress } from '../../../api/discover'
 
@@ -41,6 +41,29 @@ describe('computeFit — per-user hardware hint', () => {
     expect(computeFit(42, 50)).toBe('fits')    // 42 ≤ 50×0.85
     expect(computeFit(45, 50)).toBe('tight')   // Mistral Medium 3.5
     expect(computeFit(144, 50)).toBe('big')    // DeepSeek V4 Flash multi-part
+  })
+
+  it('a MoE file past the card but inside system RAM is moe-offload, not big', () => {
+    // 35B-A3B Q4 on an 8 GB card with 32 GB RAM: experts offload, it runs.
+    expect(computeFit(21, 8, { isMoe: true, ramGb: 32 })).toBe('moe-offload')
+    expect(computeFit(32, 8, { isMoe: true, ramGb: 32 })).toBe('moe-offload')
+    // Past RAM as well, or dense, or RAM unknown: still big, never a guess.
+    expect(computeFit(38, 8, { isMoe: true, ramGb: 32 })).toBe('big')
+    expect(computeFit(21, 8, { isMoe: false, ramGb: 32 })).toBe('big')
+    expect(computeFit(21, 8, { isMoe: true, ramGb: null })).toBe('big')
+    expect(computeFit(21, 8)).toBe('big')
+    // Inside the card the ordinary tiers win; offload is not claimed.
+    expect(computeFit(5, 8, { isMoe: true, ramGb: 32 })).toBe('fits')
+    expect(computeFit(8, 8, { isMoe: true, ramGb: 32 })).toBe('tight')
+  })
+
+  it('isMoeModel reads the MoE word and the active-parameter shape', () => {
+    const m = (name: string, tags: string[] = [], filename?: string) => ({ name, tags, filename })
+    expect(isMoeModel(m('Qwen 3.6 35B MoE'))).toBe(true)
+    expect(isMoeModel(m('Qwen3-Coder 30B', ['30B MoE']))).toBe(true)
+    expect(isMoeModel(m('Gemma 4 26B', [], 'gemma-4-26B-A4B-it-Q4_K_M.gguf'))).toBe(true)
+    expect(isMoeModel(m('LFM 2.5 8B', [], 'LFM2.5-8B-A1B-Q4_K_M.gguf'))).toBe(true)
+    expect(isMoeModel(m('Qwen 3.6 27B', ['27B'], 'Qwen3.6-27B-Q4_K_M.gguf'))).toBe(false)
   })
 
   it('never hides or blocks — big is a hint, not a gate (see FIT_META copy)', () => {
@@ -160,8 +183,9 @@ describe('Ton-Pass: „laeuft langsam" ist kein Fehler, „passt knapp" keine Wa
     // Bernstein ist; die Leiter nennt damit den Ort statt einer Temperatur:
     // Grafikspeicher, knapp daneben, CPU.
     const punkte = [...SRC.matchAll(/dot: '([^']+)'/g)].map((m) => m[1])
-    expect(punkte).toHaveLength(4)
-    expect(new Set(punkte).size).toBe(4)
+    // Five since the moe-offload tier joined the ladder (item 10).
+    expect(punkte).toHaveLength(5)
+    expect(new Set(punkte).size).toBe(5)
     expect(punkte[0]).toContain('emerald')
     expect(punkte[1]).toContain('sky')
     expect(punkte[2]).toContain('orange')
@@ -180,13 +204,13 @@ describe('Ton-Pass: „laeuft langsam" ist kein Fehler, „passt knapp" keine Wa
     // to BLOCK a download — purely an honest hint." „Too big" las sich als
     // Sperre, die es nie gab.
     expect(SRC).not.toContain('Too big')
-    expect(zeile).toMatch(/label: 'Runs on CPU, slower'/)
-    expect(zeile.toLowerCase()).toContain('slower')
+    expect(zeile).toMatch(/label:'在 CPU 上运行，较慢'/)
+    expect(zeile).toContain('较慢')
   })
 
   it('der Tooltip sagt, dass es trotzdem geht', () => {
-    expect(zeile).toMatch(/title: '[^']*works[^']*'/)
-    expect(zeile).not.toMatch(/title: '[^']*slow\.[^']*'/)
+    expect(zeile).toMatch(/title:'[^']*可用[^']*'/)
+    expect(zeile).not.toMatch(/title:'[^']*。较慢。'/)
   })
 
   it('beide Farbtausche kosten keinen Kontrast (gerechnet, nicht geschaetzt)', () => {

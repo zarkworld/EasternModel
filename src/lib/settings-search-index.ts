@@ -516,6 +516,17 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingSearchEntry[] = [
     requires: 'agentMode',
   },
   {
+    id: 'agent-approval-timeout',
+    label: '审批超时（自动拒绝）',
+    tab: 'agent',
+    tabLabel: '智能体',
+    sectionTitle: '代理权限',
+    description: '工具等待批准超过设定秒数后自动拒绝，0 表示不超时一直等',
+    highlightText: '审批超时',
+    keywords: ['approval timeout', 'approvaltimeoutseconds', '审批超时', '批准超时', '自动拒绝'],
+    requires: 'agentMode',
+  },
+  {
     id: 'agent-changelog',
     label: '代理的改动记录与撤销',
     tab: 'agent',

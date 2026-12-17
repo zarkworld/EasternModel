@@ -57,6 +57,7 @@ import { resolveApprovalLevel } from '../../lib/agent-approval-policy'
 import { allowedInReadOnlyTurn } from '../../lib/mutating-tools'
 import { isSelfControlToolName } from '../../lib/settings-tool-names'
 import { clampSubAgentLimit } from '../../lib/number-limits'
+import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs } from '../../lib/approval-timeout'
 
 // NOTE: the toolRegistry import is done LAZILY inside defaultSubAgentRunner
 // to avoid a circular dependency with src/api/mcp/builtin-tools.ts, which
@@ -346,9 +347,10 @@ export async function buildSubAgentGates(run?: AgentRunContext): Promise<SubAgen
   const abortSignal = run?.abortSignal
   const refusals = new Map<string, string>()
 
-  const [{ usePermissionStore }, approvals] = await Promise.all([
+  const [{ usePermissionStore }, approvals, { useSettingsStore }] = await Promise.all([
     import('../../stores/permissionStore'),
     import('../../lib/approval-queue'),
+    import('../../stores/settingsStore'),
   ])
 
   const awaitApproval: ApprovalGate = async (req) => {
@@ -404,7 +406,7 @@ export async function buildSubAgentGates(run?: AgentRunContext): Promise<SubAgen
         args: req.args,
         cloudReason: run.execApproval?.cloudReason === true,
         toolCallId: req.id,
-      }, abortSignal)
+      }, abortSignal, approvalTimeoutMs(useSettingsStore.getState().settings))
     }
     if (!convId) {
       refusals.set(
@@ -421,7 +423,17 @@ export async function buildSubAgentGates(run?: AgentRunContext): Promise<SubAgen
         status: 'pending_approval',
         timestamp: Date.now(),
       }
-      const entry: ApprovalEntry = { toolCall, resolve, owner: abortSignal }
+      const entry: ApprovalEntry = {
+        toolCall,
+        owner: abortSignal,
+        timeoutMs: approvalTimeoutMs(useSettingsStore.getState().settings),
+        resolve: (approved) => {
+          // The clock's "no" explains itself in the refusals map, so the
+          // sub-agent's model does not read that the user rejected it.
+          if (entry.timedOut) refusals.set(req.id, APPROVAL_TIMEOUT_REASON)
+          resolve(approved)
+        },
+      }
       approvals.enqueueApproval(convId, entry)
       // Stop has to answer a question nobody clicked, or the delegation (and
       // with it the parent turn) waits forever, same lesson as audit A4.

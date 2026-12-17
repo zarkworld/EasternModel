@@ -44,7 +44,7 @@ describe('what the last request sent as system prompt', () => {
     const text = screen.getByTestId('context-system-text')
     expect(text.textContent).toContain('You are a pirate.')
     expect(text.textContent).toContain('Current date: 2026-11-19')
-    expect(text.textContent).toContain('exactly as the model got it')
+    expect(text.textContent).toContain('与模型收到的完全一致')
     fireEvent.click(toggle)
     expect(screen.queryByTestId('context-system-text')).toBeNull()
   })
@@ -53,12 +53,12 @@ describe('what the last request sent as system prompt', () => {
     noteSentSystemPrompt(convId, [{ role: 'user', content: 'hi' }])
     render(<ContextBreakdownPanel window={8192} modelWindow={8192} agent={false} />)
     fireEvent.click(screen.getByTestId('context-system-toggle'))
-    expect(screen.getByTestId('context-system-text').textContent).toContain('had no system prompt')
+    expect(screen.getByTestId('context-system-text').textContent).toContain('上次请求没有系统提示词')
   })
 
   it('before any request the row is plain text, nothing to open', () => {
     render(<ContextBreakdownPanel window={8192} modelWindow={8192} agent={false} />)
     expect(screen.queryByTestId('context-system-toggle')).toBeNull()
-    expect(screen.getByTestId('context-row-system').textContent).toContain('System prompt')
+    expect(screen.getByTestId('context-row-system').textContent).toContain('系统提示')
   })
 })

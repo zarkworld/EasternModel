@@ -99,7 +99,26 @@ describe('markdown export', () => {
     // These runs predate the economy fields, so those columns read as a dash
     // rather than a wrong number.
     expect(md).toMatch(/\| 1 \| fast:3b \| \d+ \| 41 \| 41 \| - \| - \| - \| 2 \|/)
-    expect(md).toContain('3 runs across 2 models.')
+    expect(md).toContain('3 runs across 2 model/configuration rows.')
+  })
+
+  it('the same model under two engine configurations is two rows', () => {
+    const cfg = (engineConfig: string): BenchmarkResult =>
+      ({ modelName: 'm', tokensPerSec: 10, timestamp: 1, engineConfig } as BenchmarkResult)
+    const results = {
+      m: [
+        cfg('LU Engine · ctx 8192 · KV f16/f16 · FA auto · ngl -1'),
+        cfg('LU Engine · ctx 65536 · KV q8_0/q8_0 · FA on · ngl -1'),
+        cfg('LU Engine · ctx 65536 · KV q8_0/q8_0 · FA on · ngl -1'),
+        run('m', 10, 1), // pre-fingerprint: its own unknown row
+      ],
+    }
+    const board = getLeaderboard(results)
+    expect(board).toHaveLength(3)
+    expect(board.map((e) => e.runs).sort()).toEqual([1, 1, 2])
+    expect(board.find((e) => e.runs === 2)?.engineConfig).toContain('ctx 65536')
+    expect(board.some((e) => e.engineConfig === undefined)).toBe(true)
+    expect(toMarkdownReport(results, 'now')).toContain('m (LU Engine · ctx 65536')
   })
 
   it('says so plainly when there is nothing to export', () => {

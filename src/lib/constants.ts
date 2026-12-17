@@ -1,5 +1,6 @@
 import type { Persona, Settings } from '../types/settings'
 import { DEFAULT_SEND_WINDOW_TOKENS } from './send-window'
+import { APPROVAL_TIMEOUT_DEFAULT_S } from './approval-timeout'
 import { sharedMemoryWording } from './shared-memory-wording'
 import { IMAGE_PART } from '../api/image-parts'
 
@@ -74,6 +75,9 @@ export const DEFAULT_SETTINGS: Settings = {
   subAgentMaxIterations: 5,
   // Unlimited by design — see the note on the type.
   loopMaxPasses: 0,
+  // An approval nobody answers refuses itself after this long; 0 waits
+  // forever (lib/approval-timeout.ts).
+  approvalTimeoutSeconds: APPROVAL_TIMEOUT_DEFAULT_S,
   hfDownloadPathOverride: '',
   downloadLimitMBps: 0,
   engineIdleUnloadMinutes: 0,

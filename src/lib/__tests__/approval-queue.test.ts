@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   subscribeApprovals,
   headApproval,
+  approvalDeadlineFor,
   enqueueApproval,
   dequeueApproval,
   removeApproval,
@@ -103,6 +104,56 @@ describe('G29b: an approval outlives the view that asked for it', () => {
     drainApprovals('conv-1')
     drainApprovals(null)
     expect(headApproval('conv-1')).toBeNull()
+  })
+
+  it('answers itself "no" when the approval wait runs out', () => {
+    vi.useFakeTimers()
+    try {
+      const e = entry('tc-1')
+      e.timeoutMs = 60_000
+      enqueueApproval('conv-1', e)
+      expect(approvalDeadlineFor('conv-1', 'tc-1')).toBe(Date.now() + 60_000)
+      vi.advanceTimersByTime(59_999)
+      expect(e.answered).toEqual([])
+      expect(headApproval('conv-1')?.id).toBe('tc-1')
+      vi.advanceTimersByTime(1)
+      // The same "no" a Reject click gives, marked as the clock's.
+      expect(e.answered).toEqual([false])
+      expect(e.timedOut).toBe(true)
+      expect(headApproval('conv-1')).toBeNull()
+      expect(approvalDeadlineFor('conv-1', 'tc-1')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a click before the deadline disarms the clock', () => {
+    vi.useFakeTimers()
+    try {
+      const e = entry('tc-1')
+      e.timeoutMs = 60_000
+      enqueueApproval('conv-1', e)
+      dequeueApproval('conv-1')?.resolve(true)
+      vi.advanceTimersByTime(120_000)
+      expect(e.answered).toEqual([true])
+      expect(e.timedOut).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('no timeout armed means the wait is unbounded', () => {
+    vi.useFakeTimers()
+    try {
+      const e = entry('tc-1')
+      enqueueApproval('conv-1', e)
+      expect(approvalDeadlineFor('conv-1', 'tc-1')).toBeNull()
+      vi.advanceTimersByTime(3_600_000)
+      expect(e.answered).toEqual([])
+      expect(headApproval('conv-1')?.id).toBe('tc-1')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('leaves no empty queue behind once a conversation is answered', () => {

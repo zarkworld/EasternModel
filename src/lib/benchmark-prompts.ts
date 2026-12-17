@@ -96,5 +96,11 @@ export interface BenchmarkResult {
   finishReason?: string
   /** Did the answer match the prompt's expected result. Undefined pre-2.6.3. */
   correct?: boolean
+  /** Engine configuration the run used (lib/engine-presets
+   *  benchmarkEngineConfig): the LU Engine tuning summary, or the external
+   *  endpoint's name. The same model under two configurations is two
+   *  measurements, and the leaderboard groups by model + this. Undefined on
+   *  runs recorded before the fingerprint existed. */
+  engineConfig?: string
   timestamp: number
 }

@@ -34,7 +34,7 @@ export const SETTINGS_TAB_RESET_KEYS: Record<SettingsTab, (keyof Settings)[]> = 
   agent: [
     'personasEnabled', 'defaultWorkspace',
     'agentMaxToolCalls', 'agentMaxIterations', 'agentLoopGuard', 'agentCompactAuto', 'agentShellOutsideFolder', 'shareClockWithModel',
-    'subAgentMaxToolCalls', 'subAgentMaxIterations', 'loopMaxPasses',
+    'subAgentMaxToolCalls', 'subAgentMaxIterations', 'loopMaxPasses', 'approvalTimeoutSeconds',
     'searchProvider', 'braveApiKey', 'tavilyApiKey', 'exaApiKey', 'bochaApiKey', 'searchUserAgent', 'webStrictUrls',
     'codexArchitectMode', 'codexArchitectModel', 'codexArchitectAllowCloud',
     'codexRepoMapEnabled', 'codexRepoMapLimit', 'codexAutoApply', 'codexReviewMode',

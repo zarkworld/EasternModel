@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { addCallUsage, lastRequestUsageNotice, requestUsageLine, requestUsageTracker } from '../request-usage'
+import { addCallUsage, conversationUsageTotals, lastRequestUsageNotice, requestUsageLine, requestUsageTracker } from '../request-usage'
 import { migratePersistedChat, useChatStore } from '../../stores/chatStore'
 import type { Message } from '../../types/chat'
 
@@ -137,7 +137,10 @@ describe('lastRequestUsageNotice (/usage)', () => {
       answer({ id: 'goal', modelId: undefined, content: 'Goal set.' }),
     ]
     expect(lastRequestUsageNotice(msgs)).toBe(
-      'Last answer: 2,048 tokens in, 512 tokens out, summed over 2 model calls. No credits: a Flash model on your plan.',
+      'Last answer: 2,048 tokens in, 512 tokens out, summed over 2 model calls. '
+      + 'Prompt cache: the backend did not report cache hits. '
+      + 'No credits: a Flash model on your plan. '
+      + 'This conversation so far: 2,049 tokens in, 513 tokens out over 3 model calls.',
     )
   })
 
@@ -147,7 +150,8 @@ describe('lastRequestUsageNotice (/usage)', () => {
 
   it('a credit answer', () => {
     expect(lastRequestUsageNotice([answer({ requestUsage: { inputTokens: 10, outputTokens: 2, calls: 1, billing: 'credits' } })]))
-      .toBe('Last answer: 10 tokens in, 2 tokens out. It used credits.')
+      .toBe('Last answer: 10 tokens in, 2 tokens out. Prompt cache: the backend did not report cache hits. '
+        + 'It used credits. This conversation so far: 10 tokens in, 2 tokens out over 1 model call.')
   })
 })
 
@@ -173,10 +177,99 @@ describe('every chat surface feeds the sum', () => {
   it('plain chat and group chat, agent (native and prompt transport), coding agent', () => {
     expect(src('useChat.ts').match(/requestUsageTracker\(/g)?.length).toBe(2)
     const agent = src('useAgentChat.ts')
-    expect(agent).toContain('requestUsage.add(turn)')
-    expect(agent).toContain('requestUsage.add(hermesTurn)')
+    expect(agent).toContain('requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })')
+    expect(agent).toContain('requestUsage.add({ ...hermesTurn, cachedReported: hermesTurn.cachedPromptCount !== undefined })')
     const codex = src('useCodex.ts')
-    expect(codex.match(/requestUsage\.add\(turn\)/g)?.length).toBe(2)
-    expect(codex).toContain('requestUsage.add(hermesTurn)')
+    expect(codex.match(/requestUsage\.add\(\{ \.\.\.turn, cachedReported:/g)?.length).toBe(2)
+    expect(codex).toContain('requestUsage.add({ ...hermesTurn, cachedReported: hermesTurn.cachedPromptCount !== undefined })')
+  })
+})
+
+describe('a reported cache count of 0 is not silence', () => {
+  it('addCallUsage keeps cachedReported and an explicit 0', () => {
+    expect(addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: 0 }))
+      .toEqual({ inputTokens: 1000, outputTokens: 10, calls: 1, cachedTokens: 0, cachedReported: true })
+    expect(addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedReported: true })?.cachedReported).toBe(true)
+    // Negative or non-finite is not a report.
+    expect(addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: -1 })?.cachedReported).toBeUndefined()
+    expect(addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: Number.NaN })?.cachedReported).toBeUndefined()
+  })
+
+  it('the flag sticks across calls, and a later hit sums onto the 0', () => {
+    let u = addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: 0 })
+    u = addCallUsage(u, { promptEvalCount: 1000, evalCount: 10 })
+    expect(u).toMatchObject({ cachedTokens: 0, cachedReported: true })
+    u = addCallUsage(u, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: 500 })
+    expect(u).toMatchObject({ cachedTokens: 500, cachedReported: true })
+  })
+
+  it('the line under the answer shows 0% cached, and only when reported', () => {
+    const zero = addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10, cachedPromptCount: 0 })
+    expect(requestUsageLine(zero)?.text).toBe('1,000 in · 10 out · 0% cached')
+    expect(requestUsageLine(zero)?.title).toContain('reported 0 prompt-cache hits')
+    const silent = addCallUsage(undefined, { promptEvalCount: 1000, evalCount: 10 })
+    expect(requestUsageLine(silent)?.text).toBe('1,000 in · 10 out')
+  })
+})
+
+describe('conversationUsageTotals', () => {
+  it('empty and answer-free chats sum to zero', () => {
+    const zero = {
+      inputTokens: 0, outputTokens: 0, cachedTokens: 0, cachedInputTokens: 0,
+      calls: 0, reportedAnswers: 0, cachedReportedAnswers: 0, totalAnswers: 0,
+    }
+    expect(conversationUsageTotals([])).toEqual(zero)
+    expect(conversationUsageTotals([{ id: 'u', role: 'user', content: 'hi', timestamp: 1 }])).toEqual(zero)
+  })
+
+  it('sums reported answers and counts coverage against all answers', () => {
+    const msgs: Message[] = [
+      answer({ id: 'a1', requestUsage: { inputTokens: 1000, outputTokens: 100, calls: 2, cachedTokens: 800, cachedReported: true } }),
+      { id: 'u', role: 'user', content: 'again', timestamp: 2 },
+      answer({ id: 'a2', requestUsage: { inputTokens: 2000, outputTokens: 200, calls: 1, cachedTokens: 0, cachedReported: true } }),
+      answer({ id: 'a3' }), // backend reported nothing
+      answer({ id: 'a4', requestUsage: { inputTokens: 500, outputTokens: 50, calls: 1 } }), // no cache report
+      answer({ id: 'goal', modelId: undefined, content: 'Goal set.' }), // app line, not an answer
+      { id: 'n', role: 'system', notice: 'info', content: '/usage', timestamp: 3 },
+    ]
+    expect(conversationUsageTotals(msgs)).toEqual({
+      inputTokens: 3500, outputTokens: 350, cachedTokens: 800,
+      // Only a1+a2 reported cache, so only their input is the denominator.
+      cachedInputTokens: 3000, calls: 4,
+      reportedAnswers: 3, cachedReportedAnswers: 2, totalAnswers: 4,
+    })
+  })
+
+  it('a legacy answer with cachedTokens but no flag still counts as reported', () => {
+    const msgs = [answer({ requestUsage: { inputTokens: 100, outputTokens: 5, calls: 1, cachedTokens: 40 } })]
+    expect(conversationUsageTotals(msgs)).toMatchObject({
+      cachedTokens: 40, cachedInputTokens: 100, cachedReportedAnswers: 1,
+    })
+  })
+})
+
+describe('/usage cache and conversation total', () => {
+  it('names a reported 0% and the conversation cache share', () => {
+    const msgs: Message[] = [
+      answer({ id: 'a1', requestUsage: { inputTokens: 1000, outputTokens: 100, calls: 1, cachedTokens: 500, cachedReported: true } }),
+      answer({ id: 'a3' }),
+      answer({ id: 'a2', requestUsage: { inputTokens: 1000, outputTokens: 100, calls: 1, cachedTokens: 0, cachedReported: true } }),
+    ]
+    const notice = lastRequestUsageNotice(msgs)
+    expect(notice).toContain('Prompt cache: 0 of 1,000 input tokens (0%).')
+    expect(notice).toContain(
+      'This conversation so far: 2,000 tokens in, 200 tokens out over 2 model calls '
+      + '(reported for 2 of 3 answers). Prompt cache: 500 of 2,000 reported input tokens (25%).',
+    )
+  })
+
+  it('still gives the conversation total when the last answer reported nothing', () => {
+    const msgs: Message[] = [
+      answer({ id: 'a1', requestUsage: { inputTokens: 100, outputTokens: 5, calls: 1 } }),
+      answer({ id: 'a2' }),
+    ]
+    const notice = lastRequestUsageNotice(msgs)
+    expect(notice).toContain('The last answer has no token count.')
+    expect(notice).toContain('This conversation so far: 100 tokens in, 5 tokens out over 1 model call (reported for 1 of 2 answers).')
   })
 })

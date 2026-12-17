@@ -19,6 +19,9 @@ import type { SettingsTab } from './settings-reset'
 import { EFFORT_STEPS } from './effort'
 import { normalizeThinkBudget } from './think-budget'
 import { normalizeChatFirstReplySeconds } from './chat-reply-timeout'
+import {
+  APPROVAL_TIMEOUT_MAX_S, approvalTimeoutStricterOrSame, normalizeApprovalTimeoutSeconds,
+} from './approval-timeout'
 import { TEMPERATURE_MAX } from './sampling'
 import { CONTEXT_WINDOW_MAX, MAX_TOKENS_MAX, SUB_AGENT_LIMIT_MAX } from './number-limits'
 
@@ -291,6 +294,20 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('subAgentMaxToolCalls', 'Sub-agent tool call limit', 'agent', 'Most tool calls of one sub-agent.', int(0, SUB_AGENT_LIMIT_MAX, '', 'default')),
   e('subAgentMaxIterations', 'Sub-agent step limit', 'agent', 'Most steps of one sub-agent.', int(0, SUB_AGENT_LIMIT_MAX, '', 'default')),
   e('loopMaxPasses', '/loop passes', 'agent', 'How many passes a /loop may run.', int(0, 10_000, '', 'unlimited')),
+  // An approval wait is a permission bound, so from the chat it only ever
+  // gets shorter; lengthening it or switching it off is Settings by hand.
+  e('approvalTimeoutSeconds', 'Approval timeout', 'agent', 'Seconds a tool approval may wait before it is refused on its own. 0 waits as long as it takes. From the chat only a shorter wait is allowed.', {
+    ...int(0, APPROVAL_TIMEOUT_MAX_S, 's', 'never'),
+    show: (s) => {
+      const n = normalizeApprovalTimeoutSeconds(s)
+      return n === 0 ? '0 (never)' : `${n}s`
+    },
+  }, {
+    area: 'timeouts',
+    safe: (next, current) => approvalTimeoutStricterOrSame(next, current),
+    safeWhy: 'A longer approval wait is the user\'s choice in Settings',
+    synonyms: ['approval timeout', 'approval wait', '审批超时', '批准超时'],
+  }),
   // Look and feel
   e('theme', 'Theme', 'general', 'Light or dark app theme.', oneOf(['light', 'dark'])),
   e('emojiAutoReplace', 'Emoji replacement', 'general', 'Turn :) into an emoji while typing.', bool()),

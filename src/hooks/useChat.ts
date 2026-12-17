@@ -447,7 +447,7 @@ async function writeGroupTurn(convId: string, model: string, allModels: string[]
           })
         }
         // One speaker, one call: the line under this bubble (lib/request-usage).
-        requestUsageTracker(convId, assistantMessage.id).add(chunk)
+        requestUsageTracker(convId, assistantMessage.id).add({ ...chunk, cachedReported: chunk.cachedPromptCount !== undefined })
         speed.finish(chunk)
       }
     }
@@ -2130,7 +2130,7 @@ export function useChat() {
           }
           // The line under the answer (lib/request-usage). Plain chat makes one
           // call per answer, so the sum is this chunk.
-          requestUsageTracker(run.convId, assistantMessage.id).add(chunk)
+          requestUsageTracker(run.convId, assistantMessage.id).add({ ...chunk, cachedReported: chunk.cachedPromptCount !== undefined })
           speed.finish(chunk)
         }
       }

@@ -40,6 +40,10 @@ import { fileUrlToPath, readLocalFileAsBlobUrl, displayableMedia, type MediaRead
 import { hiddenFromTranscript } from '../../lib/transcript-visibility'
 import { MOTION_S } from '../ui/motion'
 import { HINWEIS_TEXT } from '../../lib/hinweis'
+import {
+  TOOL_WAIT_LABEL, formatToolElapsed, toolElapsedSeconds, toolLongWaitText, toolWaitKind,
+} from '../../lib/tool-wait-state'
+import { ApprovalCountdown } from './ApprovalDialog'
 
 // F1 (konata3602 commitment 2026-05-23) + render fix (konata3602 bug 2026-06-07)
 // — when image_generate / video_generate / screenshot produce a ComfyUI output,
@@ -344,6 +348,16 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
   const inBackground = isRunning && toolCall.background?.state === 'running'
   const [cancelling, setCancelling] = useState(false)
   const genPrompt = isGenTool && typeof toolCall.args?.prompt === 'string' ? toolCall.args.prompt.trim() : ''
+  // What this call is waiting on, in words (lib/tool-wait-state.ts): a
+  // spinner alone made a screen task, a network call and an approval card
+  // all read as stuck. Any card this block is showing outranks the tool's
+  // own kind, because that wait is the one the reader can end.
+  const waitsOnApproval = isPending || waitsOnCard || waitsOnSystem
+    || !!chatAsk || !!settingAsk || !!urlAsk || !!workflowAsk
+  const waitKind = toolWaitKind(toolCall.toolName, toolCall.status, { waitsOnApproval })
+  const waitSince = toolCall.startedAt ?? toolCall.timestamp
+  const elapsedS = useElapsedSeconds(waitSince, isRunning || isPending)
+  const longWait = (isRunning || isPending) ? toolLongWaitText(elapsedS) : null
 
   // Inline media preview URL (image_generate / video_generate / screenshot).
   // Computed once; rendered ALWAYS-visible below the header (even while the
@@ -456,8 +470,13 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
             isPending ? HINWEIS_TEXT.ruhig :
             'text-gray-500'
           } ${isRunning ? 'animate-spin' : ''}`} />
-          {isRunning && !waitsOnCard && toolCall.duration == null && (
-            <RunningFor since={toolCall.startedAt ?? toolCall.timestamp} />
+          {(isRunning || isPending) && toolCall.duration == null && (
+            <span
+              className={`t-micro tabular-nums shrink-0 ${HINWEIS_TEXT.ruhig}`}
+              data-testid="tool-wait-state"
+            >
+              {TOOL_WAIT_LABEL[waitKind]} · {formatToolElapsed(elapsedS)}
+            </span>
           )}
           {toolCall.duration != null && (
             <span className="t-micro text-gray-500 dark:text-gray-500">
@@ -505,6 +524,11 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
         )}
       </div>
 
+      {longWait && (
+        <div className="pl-5 pt-0.5" data-testid="tool-long-wait">
+          <span className={`t-micro ${HINWEIS_TEXT.fehler}`}>{longWait}</span>
+        </div>
+      )}
       {inBackground && (
         <div className="pl-5 pt-0.5" data-testid="tool-background-note">
           <span className="t-micro text-gray-500 dark:text-gray-400">
@@ -735,6 +759,7 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
                     <X size={10} /> Reject
                   </button>
                   <span className="ml-1 t-micro text-gray-400 dark:text-gray-600 font-mono">⏎ / Esc</span>
+                  <ApprovalCountdown toolCallId={toolCall.id} />
                 </div>
               )}
             </div>
@@ -746,20 +771,16 @@ A user 2026-06-07 fix this lived inside the collapsed details, so a
 }
 
 /**
- * CA U1: seconds on a call that is still going, so a long `npm install` reads
- * as working, not stuck. Quiet for the first 3 s: most reads end before that.
+ * CA U1: seconds on a call that is still going, so a long `npm install`
+ * reads as working, not stuck. Ticks once a second only while the call is
+ * unfinished; a settled call shows its recorded duration instead.
  */
-function RunningFor({ since }: { since: number }) {
+function useElapsedSeconds(since: number, active: boolean): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
+    if (!active) return
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
-  }, [])
-  const s = Math.floor((now - since) / 1000)
-  if (!Number.isFinite(s) || s < 3) return null
-  return (
-    <span className="t-micro tabular-nums text-gray-500 dark:text-gray-500" data-testid="tool-running-for">
-      {s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`}
-    </span>
-  )
+  }, [active])
+  return toolElapsedSeconds(since, active ? now : since)
 }

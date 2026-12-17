@@ -1,10 +1,14 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { AgentToolCall } from '../../types/agent-mode'
 import { MOTION_S } from '../ui/motion'
 import { askingWord } from '../status/run-status'
 import { toolRegistry } from '../../api/mcp/tool-registry'
+import { approvalDeadlineFor, subscribeApprovals } from '../../lib/approval-queue'
+import { APPROVAL_TIMEOUT_URGENT_S, approvalSecondsLeft } from '../../lib/approval-timeout'
+import { HINWEIS_TEXT } from '../../lib/hinweis'
+import { useChatStore } from '../../stores/chatStore'
 
 interface Props {
   toolCall: AgentToolCall
@@ -40,6 +44,53 @@ interface Props {
  * ("APPROVE file_write"); it is the tooltip of the words, and the tool block
  * in the transcript still carries it.
  */
+/**
+ * The seconds left before this approval refuses itself
+ * (lib/approval-timeout.ts), counting down on the card so the deadline is
+ * never a surprise. Quiet grey until the last seconds, then red — the two
+ * tones lib/hinweis.ts allows. With no deadline (the setting is 0, or a
+ * surface that does not bound its wait) it renders nothing.
+ *
+ * The deadline comes from the queue entry for `toolCallId`, unless the
+ * caller hands one in (the Code tab's card, whose queue is its own store).
+ */
+export function ApprovalCountdown({ toolCallId, deadlineAt: given }: {
+  toolCallId?: string
+  deadlineAt?: number | null
+}) {
+  const activeConversationId = useChatStore((s) => s.activeConversationId)
+  const [queued, setQueued] = useState<number | null>(() =>
+    toolCallId ? approvalDeadlineFor(activeConversationId, toolCallId) : null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!toolCallId || given !== undefined) return
+    const sync = () => setQueued(approvalDeadlineFor(activeConversationId, toolCallId))
+    sync()
+    return subscribeApprovals(sync)
+  }, [toolCallId, given, activeConversationId])
+
+  const deadlineAt = given !== undefined ? given : queued
+  useEffect(() => {
+    if (!deadlineAt) return
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [deadlineAt])
+
+  if (!deadlineAt) return null
+  const left = approvalSecondsLeft(deadlineAt, now)
+  if (left <= 0 && now - deadlineAt > 2000) return null
+  const urgent = left <= APPROVAL_TIMEOUT_URGENT_S
+  return (
+    <span
+      data-testid="approval-countdown"
+      className={`shrink-0 t-micro tabular-nums ${urgent ? `${HINWEIS_TEXT.fehler} font-medium` : HINWEIS_TEXT.ruhig}`}
+    >
+      {left}s 后自动拒绝
+    </span>
+  )
+}
+
 export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Props) {
   const [argsOpen, setArgsOpen] = useState(false)
   // A tool of an external MCP server says whose it is: "use Notes: search"
@@ -82,6 +133,7 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Prop
               className={'transition-transform ' + (argsOpen ? 'rotate-180' : '')}
             />
           </button>
+          <ApprovalCountdown toolCallId={toolCall.id} />
           <div className="shrink-0 flex items-center gap-1 ml-1">
             <button
               onClick={onReject}

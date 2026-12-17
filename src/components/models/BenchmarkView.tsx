@@ -160,7 +160,7 @@ export function BenchmarkView() {
                 const barWidth = topScore > 0 ? (entry.score / topScore) * 100 : 0
 
                 return (
-                  <div key={entry.model} className="flex items-center gap-3">
+                  <div key={`${entry.model}|${entry.engineConfig ?? ''}`} className="flex items-center gap-3">
                     {/* Rang durch Gewicht, nicht durch Medaillenfarbe.
                         Hier stand die Medaillenreihe aus Bernstein, Grau und
                         Bronze, und der goldene Platz eins war die einzige
@@ -205,6 +205,9 @@ export function BenchmarkView() {
                       {/* The economy row: speed is only half the story. Two models
                           can tie on t/s and differ by half again in tokens spent. */}
                       <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[0.55rem] font-mono text-gray-500">
+                        {entry.engineConfig && (
+                          <span title="这组运行使用的引擎配置">{entry.engineConfig}</span>
+                        )}
                         {entry.avgTokens !== null && (
                           <span title="每条提示词平均消耗的令牌数（含推理）。相同答案下越少越便宜。">
                             {entry.avgTokens} tok
@@ -246,7 +249,7 @@ export function BenchmarkView() {
               })}
             </div>
             <p className="text-[0.55rem] text-gray-500 mt-3">
-              {leaderboard.reduce((s, e) => s + e.runs, 0)} total runs across {leaderboard.length} models.
+              {leaderboard.reduce((s, e) => s + e.runs, 0)} total runs across {leaderboard.length} model/configuration rows.
               {' '}Ordered by average tokens per second multiplied by how often the answer was right,
               so a fast model that answers wrong does not outrank a slower one that answers correctly.
             </p>

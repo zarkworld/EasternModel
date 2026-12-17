@@ -525,12 +525,20 @@ async function builtinEngineRunning(): Promise<boolean | null> {
  * two spellings OpenAI-compatible servers use. 0 when the server says nothing.
  */
 export function cachedPromptTokensOf(usage: unknown): number {
-  if (!usage || typeof usage !== 'object') return 0
+  return cachedPromptReportOf(usage) ?? 0
+}
+
+/** Like cachedPromptTokensOf, but undefined when the server reported no
+ *  cache field at all — a reported 0 (nothing served from cache) stays 0,
+ *  so the usage line can show 0% instead of pretending it does not know. */
+export function cachedPromptReportOf(usage: unknown): number | undefined {
+  if (!usage || typeof usage !== 'object') return undefined
   const u = usage as { prompt_tokens_details?: { cached_tokens?: unknown }; prompt_cache_hit_tokens?: unknown }
   const a = u.prompt_tokens_details?.cached_tokens
   const b = u.prompt_cache_hit_tokens
-  const n = typeof a === 'number' ? a : typeof b === 'number' ? b : 0
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0
+  const n = typeof a === 'number' ? a : typeof b === 'number' ? b : undefined
+  if (n === undefined || !Number.isFinite(n) || n < 0) return undefined
+  return Math.round(n)
 }
 
 export class OpenAIProvider implements ProviderClient {
@@ -1363,6 +1371,7 @@ export class OpenAIProvider implements ProviderClient {
     let promptTokens = 0
     let completionTokens = 0
     let cachedTokens = 0
+    let cachedReported = false
     // llama.cpp timings (built-in engine / llama-server): exact generation
     // and prompt durations, which `usage` never carries.
     let evalDurationMs: number | undefined
@@ -1393,7 +1402,7 @@ export class OpenAIProvider implements ProviderClient {
         finishReason: reason,
         promptEvalCount: promptTokens || undefined,
         evalCount: completionTokens || undefined,
-        cachedPromptCount: cachedTokens || undefined,
+        cachedPromptCount: cachedReported ? cachedTokens : undefined,
         evalDurationMs,
         promptEvalDurationMs,
         billing,
@@ -1449,7 +1458,8 @@ export class OpenAIProvider implements ProviderClient {
         if (u) {
           promptTokens = u.prompt_tokens || promptTokens
           completionTokens = u.completion_tokens || completionTokens
-          cachedTokens = cachedPromptTokensOf(u) || cachedTokens
+          const reportedCache = cachedPromptReportOf(u)
+          if (reportedCache !== undefined) { cachedReported = true; cachedTokens = reportedCache || cachedTokens }
         }
         const t = chunk.timings
         if (t) {
@@ -1457,6 +1467,7 @@ export class OpenAIProvider implements ProviderClient {
           // exist. Durations and the cache count exist only here.
           promptTokens = promptTokens || t.prompt_n || 0
           completionTokens = completionTokens || t.predicted_n || 0
+          if (typeof t.cache_n === 'number') cachedReported = true
           cachedTokens = cachedTokens || t.cache_n || 0
           if (t.predicted_ms) evalDurationMs = t.predicted_ms
           if (t.prompt_ms) promptEvalDurationMs = t.prompt_ms
@@ -1653,7 +1664,7 @@ export class OpenAIProvider implements ProviderClient {
       toolCalls,
       promptEvalCount: usage?.prompt_tokens ?? t?.prompt_n,
       evalCount: usage?.completion_tokens ?? t?.predicted_n,
-      cachedPromptCount: (usage ? cachedPromptTokensOf(usage) : 0) || t?.cache_n || undefined,
+      cachedPromptCount: (() => { const r = usage ? cachedPromptReportOf(usage) : undefined; const v = (r ?? 0) || t?.cache_n || 0; return r !== undefined || typeof t?.cache_n === 'number' ? v : undefined })(),
       evalDurationMs: t?.predicted_ms || undefined,
       promptEvalDurationMs: t?.prompt_ms || undefined,
       thinking: message?.reasoning_content || message?.reasoning || undefined,

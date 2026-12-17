@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useCodexConfirmStore } from '../codexConfirmStore'
 
 // The gate used to be window.confirm, which blocks the whole webview and cannot
@@ -12,7 +12,7 @@ const req = (command: string, cloudReason = false) => ({
 })
 
 beforeEach(() => {
-  useCodexConfirmStore.setState({ pending: null, resolve: null, queue: [] })
+  useCodexConfirmStore.setState({ pending: null, pendingDeadline: null, resolve: null, queue: [] })
 })
 
 describe('codexConfirmStore', () => {
@@ -41,7 +41,7 @@ describe('codexConfirmStore', () => {
   // name. Two runs in two conversations, or a run and its sub-agent, ask at
   // the same time. The second waits behind the first; nobody is stranded.
   it('a second request waits behind the first instead of refusing it', async () => {
-    let firstAnswer: boolean | null = null
+    let firstAnswer: unknown = null
     const first = useCodexConfirmStore.getState().ask(req('first')).then((a) => { firstAnswer = a; return a })
     const second = useCodexConfirmStore.getState().ask(req('second'))
     await Promise.resolve()
@@ -75,6 +75,35 @@ describe('codexConfirmStore', () => {
   it('carries the cloud reason through, since it picks which setting to clear', () => {
     void useCodexConfirmStore.getState().ask(req('whoami', true))
     expect(useCodexConfirmStore.getState().pending?.cloudReason).toBe(true)
+  })
+
+  it('answers itself "no" when the approval wait runs out', async () => {
+    vi.useFakeTimers()
+    try {
+      const p = useCodexConfirmStore.getState().ask(req('ls'), undefined, 60_000)
+      expect(useCodexConfirmStore.getState().pendingDeadline).toBe(Date.now() + 60_000)
+      vi.advanceTimersByTime(60_000)
+      await expect(p).resolves.toEqual({
+        approved: false,
+        reason: expect.stringContaining('审批超时已自动拒绝，可在设置调整'),
+      })
+      expect(useCodexConfirmStore.getState().pending).toBeNull()
+      expect(useCodexConfirmStore.getState().pendingDeadline).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a click before the deadline disarms the clock', async () => {
+    vi.useFakeTimers()
+    try {
+      const p = useCodexConfirmStore.getState().ask(req('ls'), undefined, 60_000)
+      useCodexConfirmStore.getState().answer(true)
+      vi.advanceTimersByTime(120_000)
+      await expect(p).resolves.toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('answering with nothing pending does not throw', () => {

@@ -78,7 +78,7 @@ export function BenchmarkLeaderboard() {
           const barWidth = maxTps > 0 ? (entry.avgTps / maxTps) * 100 : 0
 
           return (
-            <div key={entry.model} className="flex items-center gap-2">
+            <div key={`${entry.model}|${entry.engineConfig ?? ''}`} className="flex items-center gap-2">
               <span className="t-micro text-gray-500 w-4 text-right font-mono">{i + 1}.</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-0.5">
@@ -92,6 +92,7 @@ export function BenchmarkLeaderboard() {
                   />
                 </div>
                 <div className="flex items-center flex-wrap gap-x-2 mt-0.5 text-[0.5rem] lu-hud-num text-gray-600">
+                  {entry.engineConfig && <span>{entry.engineConfig}</span>}
                   {entry.avgTokens !== null && <span>{entry.avgTokens} tok</span>}
                   {/* Wie im grossen Brett: gruen nur fuer die volle
                       Trefferquote, alles darunter ist eine Messung und kein
@@ -110,7 +111,7 @@ export function BenchmarkLeaderboard() {
         })}
       </div>
       <p className="text-[0.5rem] text-gray-600 mt-2">
-        {leaderboard.reduce((s, e) => s + e.runs, 0)} total runs across {leaderboard.length} models
+        {leaderboard.reduce((s, e) => s + e.runs, 0)} total runs across {leaderboard.length} model/configuration rows
       </p>
     </div>
   )

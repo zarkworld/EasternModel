@@ -11,6 +11,10 @@ import type { ChatMessage } from '../api/providers/types'
 import { runInLane } from '../lib/run-slot'
 import { laneOf, currentLaneFacts } from '../lib/run-lane-of-model'
 import { useGenerationStore } from '../stores/generationStore'
+import { useSettingsStore } from '../stores/settingsStore'
+import { useProviderStore } from '../stores/providerStore'
+import { openaiEntryOfModel } from '../api/providers/registry'
+import { benchmarkEngineConfig } from '../lib/engine-presets'
 
 /**
  * Booking identity for the local lane, standing in for a `conversationId`.
@@ -48,6 +52,21 @@ export function useBenchmark() {
 
     store.setRunning(true, modelName, BENCHMARK_PROMPTS.length)
     store.setError(null)
+
+    // The configuration fingerprint every result of this pass carries
+    // (item 10): the LU Engine tuning when the managed engine serves the
+    // model, the endpoint's name otherwise. Read once, at the start — a
+    // settings change mid-pass belongs to the next pass.
+    const providerState = useProviderStore.getState()
+    const entryId = openaiEntryOfModel(modelName)
+    const engineConfig = benchmarkEngineConfig({
+      modelName,
+      managedBuiltin: !entryId && providerState.providers.openai?.managed === true,
+      endpointName: entryId
+        ? providerState.openaiEntries.find((e) => e.entryId === entryId)?.name
+        : providerState.providers[modelName.split('::')[0] as keyof typeof providerState.providers]?.name,
+      tuning: useSettingsStore.getState().settings.builtinEngine,
+    })
 
     try {
       // A local model under test books the same lane a chat turn would; a
@@ -98,6 +117,7 @@ export function useBenchmark() {
                   thinkTokens: m.thinkTokens,
                   finishReason: m.finishReason,
                   correct: m.correct,
+                  engineConfig,
                   timestamp: Date.now(),
                 })
               } catch (e) {

@@ -141,10 +141,12 @@ import { finishWithoutTools, finishSection } from '../lib/agent-core/finish'
 import { useSteerStore } from '../stores/steerStore'
 import { useAgentTaskStore } from '../stores/agentTaskStore'
 import { useAgentGoalStore, renderGoalSection } from '../stores/agentGoalStore'
+import { bulkPrecheckNote } from '../lib/batch-precheck'
 import { endLoopUnlessRearmed, useAgentLoopStore } from '../stores/agentLoopStore'
 import { beginRun, isRunStopped, stopRun } from '../lib/run-stop'
 import { noteStoppedIfEmpty } from '../lib/stopped-note'
 import { REJECTED_CALL_FOR_MODEL } from '../lib/rejected-call'
+import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs, approvalTimeoutTextForModel } from '../lib/approval-timeout'
 import { buildLoopRecheck, loopPassSaysDone } from '../lib/agent-commands'
 import { applyStoredCompaction } from '../lib/compact-summary'
 import { maybeAutoCompact } from '../lib/run-compact-command'
@@ -163,7 +165,7 @@ import { budgetFromSettings } from '../api/agents/budget'
 import type { ChatMessage, ToolCall, ToolCallProgress, ToolDefinition } from '../api/providers/types'
 import type { WorkflowEngineCallbacks } from '../types/agent-workflows'
 import { renderWorkflowStepList, workflowProgressHeader, type WorkflowStepView } from '../lib/workflow-progress-view'
-import { executeParallel, applyResultToToolCall, resultFailed, type ExecutionRequest } from '../api/agents/tool-executor'
+import { executeParallel, applyResultToToolCall, resultFailed, type ApprovalDecision, type ExecutionRequest } from '../api/agents/tool-executor'
 import { useToolAuditStore } from '../stores/toolAuditStore'
 import { makeInTurnCacheLookup } from '../api/agents/in-turn-cache'
 import { explainError as explainToolError } from '../api/agents/error-hints'
@@ -344,7 +346,7 @@ export function useAgentChat() {
 
   // ── Wait for user approval (enqueues; UI shows head of queue) ──
 
-  function waitForApproval(convId: string, toolCall: AgentToolCall, signal?: AbortSignal): Promise<boolean> {
+  function waitForApproval(convId: string, toolCall: AgentToolCall, signal?: AbortSignal): Promise<ApprovalDecision> {
     return new Promise((resolve) => {
       // Audit A4: this promise used to resolve ONLY on a click. Stop while a
       // tool sat awaiting approval meant the resolver was never called, the
@@ -354,7 +356,17 @@ export function useAgentChat() {
         resolve(false)
         return
       }
-      const entry: ApprovalEntry = { toolCall, resolve, owner: signal }
+      // Nobody at the desk answers "no" too, after the setting's wait
+      // (lib/approval-timeout.ts), worded as a timeout rather than a
+      // rejection nobody clicked.
+      const entry: ApprovalEntry = {
+        toolCall,
+        owner: signal,
+        timeoutMs: approvalTimeoutMs(useSettingsStore.getState().settings),
+        resolve: (approved) => resolve(
+          entry.timedOut ? { approved: false, reason: APPROVAL_TIMEOUT_REASON } : approved,
+        ),
+      }
       enqueueApproval(convId, entry)
       signal?.addEventListener(
         'abort',
@@ -1393,6 +1405,11 @@ export function useAgentChat() {
     // Standing goal (/goal) — same section Code injects, so the objective
     // survives a switch between the two surfaces.
     agentSystemPrompt += renderGoalSection(useAgentGoalStore.getState().getGoal(convId))
+    // Bulk-task precheck (item 9): a scope-over-collection instruction gets
+    // one note — inventory read-only, report magnitude, confirm scope —
+    // instead of starting per-item work blind (33 min, zero output, measured).
+    const bulkNote = bulkPrecheckNote(opts?.displayContent ?? userContent)
+    if (bulkNote) agentSystemPrompt += `\n\n${bulkNote}`
 
     // Multi-Repo (Sprint C #8): when the agent workspace has extra paths,
     // append a "Workspaces" section so the model can reference them by
@@ -2519,7 +2536,7 @@ export function useAgentChat() {
               estimated: false,
             })
           }
-          requestUsage.add(turn)
+          requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })
           speed.finish(turn)
           calib.observe(stepEstimate, turn.promptEvalCount)
           costBrake.record(turn.promptEvalCount, { output: turn.evalCount, billing: billingOf(turn) })
@@ -2617,7 +2634,7 @@ export function useAgentChat() {
           // Prompt-Transport kann den Zug genauso mitten im `<tool_call>`
           // abschneiden, und dann steht hier ebenfalls kein Werkzeugaufruf.
           turnFinishReason = hermesTurn.finishReason
-          requestUsage.add(hermesTurn)
+          requestUsage.add({ ...hermesTurn, cachedReported: hermesTurn.cachedPromptCount !== undefined })
           speed.finish(hermesTurn)
           calib.observe(stepEstimate, hermesTurn.promptEvalCount)
           costBrake.record(hermesTurn.promptEvalCount, { output: hermesTurn.evalCount, billing: billingOf(hermesTurn) })
@@ -3370,6 +3387,7 @@ export function useAgentChat() {
           getTool: (name) => (compactRun && name === TOOL_SEARCH && stepOfferedNames.has(TOOL_SEARCH)
             ? TOOL_SEARCH_DEF
             : toolMatchesCurated(name) ? toolRegistry.resolveExecutable(name) : undefined),
+          listToolNames: () => [...stepOfferedNames],
           // Timeout backstop shared with Codex (audit B9): before this the
           // Agent loop had NO ceiling around a tool call, so one hung tool
           // wedged the whole run with no way out but a restart.
@@ -3424,7 +3442,8 @@ export function useAgentChat() {
             // creation (permission level 'auto') bypass the approval
             // gate entirely. Only 'pending_approval' tools enqueue.
             if (entry.ac.status !== 'pending_approval') return true
-            const approved = await waitForApproval(convId!, entry.ac, abort.signal)
+            const decision = await waitForApproval(convId!, entry.ac, abort.signal)
+            const approved = typeof decision === 'boolean' ? decision : decision.approved
             if (approved) {
               entry.ac.status = 'running'
               updateBlockById(runState, convId!, assistantMessage.id, entry.blockId, {
@@ -3433,7 +3452,7 @@ export function useAgentChat() {
                 content: `Running: ${entry.ac.toolName}`,
               })
             }
-            return approved
+            return decision
           },
           recordAudit: (entry) => {
             if (!convId) return
@@ -3556,7 +3575,9 @@ export function useAgentChat() {
         const resultTextFor = (r: typeof results[number]): string => {
           const text =
             r.status === 'rejected'
-              ? REJECTED_CALL_FOR_MODEL
+              // A wait that ran out is not the user declining; the model
+              // reads the timeout wording instead of the declined sentence.
+              ? (approvalTimeoutTextForModel(r.error) ?? REJECTED_CALL_FOR_MODEL)
               : r.status === 'completed' || r.status === 'cached'
                 ? stripSourcesMarker(r.result ?? '') // P-L: the source cards' marker is for the chat, not the model
                 : r.errorHint
