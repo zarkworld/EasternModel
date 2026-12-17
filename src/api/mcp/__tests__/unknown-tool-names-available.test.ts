@@ -5,7 +5,7 @@ import type { MCPToolDefinition } from '../types'
 const def = (name: string): MCPToolDefinition => ({
   name,
   description: '',
-  inputSchema: { type: 'object', properties: {} },
+  inputSchema: { type: 'object', properties: {}, required: [] },
   category: 'system',
   source: 'builtin',
 })
