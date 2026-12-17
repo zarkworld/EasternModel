@@ -50,9 +50,15 @@ describe('the output budget sent to LU Cloud', () => {
     expect((await sentBody('lu-cloud', 4000)).max_tokens).toBe(4000)
   })
 
-  it('another OpenAI-compatible server with a known window still gets the bounded budget', async () => {
-    const max = (await sentBody('openai')).max_tokens as number
-    expect(max).toBeGreaterThan(0)
-    expect(max).toBeLessThanOrEqual(32768)
+  it('another OpenAI-compatible server with a known window gets the bounded unset default', async () => {
+    // Unset no longer means "the whole remaining window" (the catalogue
+    // here says 131072): on slow local hardware that budget is a single
+    // turn generating for tens of minutes. The default is 8192.
+    expect((await sentBody('openai')).max_tokens).toBe(8192)
+  })
+
+  it('an explicit large budget on another server still passes through within the headroom', async () => {
+    // The unset default must not become a cap on the user's own number.
+    expect((await sentBody('openai', 20000)).max_tokens).toBe(20000)
   })
 })

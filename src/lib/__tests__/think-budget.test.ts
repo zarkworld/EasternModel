@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
   normalizeThinkBudget, thinkBudgetSupport, thinkBudgetForRequest, thinkBudgetHint,
-  THINK_BUDGET_MAX,
+  localThinkBudgetForRequest, LOCAL_THINK_HARD_CAP, THINK_BUDGET_MAX,
 } from '../think-budget'
 import { DEFAULT_SETTINGS } from '../constants'
 
@@ -27,11 +27,58 @@ describe('thinkBudgetSupport', () => {
     expect(thinkBudgetSupport('openai', true)).toBe('engine')
     expect(thinkBudgetSupport('anthropic', false)).toBe('anthropic')
   })
+  it('a self-hosted llama.cpp takes one once the caller placed the server', () => {
+    expect(thinkBudgetSupport('openai', false, 'llamacpp')).toBe('llamacpp')
+    expect(thinkBudgetSupport('openai', false, 'lmstudio')).toBe('none')
+    expect(thinkBudgetSupport('openai', false, 'kobold')).toBe('none')
+    expect(thinkBudgetSupport('openai', false, 'unknown')).toBe('none')
+  })
   it('nobody else does', () => {
     expect(thinkBudgetSupport('openai', false)).toBe('none')
     expect(thinkBudgetSupport('ollama', false)).toBe('none')
     expect(thinkBudgetSupport('ollama', true)).toBe('none')
     expect(thinkBudgetSupport('lu-cloud', false)).toBe('none')
+    expect(thinkBudgetSupport('lu-cloud', false, 'llamacpp')).toBe('none')
+  })
+})
+
+describe('localThinkBudgetForRequest', () => {
+  it('the hard cap is the documented default', () => {
+    expect(LOCAL_THINK_HARD_CAP).toBe(4096)
+  })
+  it('engine and self-hosted llama.cpp share the rung budgets', () => {
+    for (const server of ['engine', 'llamacpp']) {
+      expect(localThinkBudgetForRequest(server, true, 0, 'low')).toBe(1024)
+      expect(localThinkBudgetForRequest(server, true, 0, 'medium')).toBe(4096)
+    }
+  })
+  it('High, Max, a higher rung and no rung all get the hard cap, not no limit', () => {
+    for (const server of ['engine', 'llamacpp']) {
+      for (const rung of ['high', 'max', 'xhigh', undefined]) {
+        expect(localThinkBudgetForRequest(server, true, 0, rung)).toBe(LOCAL_THINK_HARD_CAP)
+      }
+    }
+  })
+  it('an explicit budget wins over rung and cap, larger or smaller', () => {
+    expect(localThinkBudgetForRequest('llamacpp', true, 8192, 'high')).toBe(8192)
+    expect(localThinkBudgetForRequest('llamacpp', true, 512, 'low')).toBe(512)
+    expect(localThinkBudgetForRequest('engine', true, 2048, undefined)).toBe(2048)
+  })
+  it('garbage reads as auto and still gets the cap', () => {
+    expect(localThinkBudgetForRequest('llamacpp', true, -5, 'high')).toBe(LOCAL_THINK_HARD_CAP)
+    expect(localThinkBudgetForRequest('llamacpp', true, 'abc', undefined)).toBe(LOCAL_THINK_HARD_CAP)
+  })
+  it('no other local server sees the field', () => {
+    for (const server of ['lmstudio', 'kobold', 'unknown']) {
+      expect(localThinkBudgetForRequest(server, true, 3333, 'low')).toBeUndefined()
+      expect(localThinkBudgetForRequest(server, true, 0, 'high')).toBeUndefined()
+    }
+  })
+  it('only while thinking is on, and never for the off rungs', () => {
+    expect(localThinkBudgetForRequest('llamacpp', false, 3333, 'high')).toBeUndefined()
+    expect(localThinkBudgetForRequest('llamacpp', undefined, 0, 'high')).toBeUndefined()
+    expect(localThinkBudgetForRequest('engine', true, 0, 'none')).toBeUndefined()
+    expect(localThinkBudgetForRequest('engine', true, 0, 'minimal')).toBeUndefined()
   })
 })
 
@@ -52,15 +99,21 @@ describe('thinkBudgetHint', () => {
   it('names the Anthropic floor instead of hiding it', () => {
     expect(thinkBudgetHint('anthropic', 500)).toContain('1024')
   })
+  it('names the hard cap on auto instead of promising no limit', () => {
+    for (const s of ['engine', 'llamacpp'] as const) {
+      expect(thinkBudgetHint(s, 0)).toContain(`High capped at ${LOCAL_THINK_HARD_CAP}`)
+      expect(thinkBudgetHint(s, 0)).not.toContain('no limit')
+    }
+  })
   it('never uses a dash as punctuation in UI text', () => {
-    for (const s of ['engine', 'anthropic', 'none'] as const) {
+    for (const s of ['engine', 'llamacpp', 'anthropic', 'none'] as const) {
       for (const b of [0, 500, 4096]) expect(thinkBudgetHint(s, b)).not.toMatch(/[\u2013\u2014]| - /)
     }
   })
 })
 
 describe('defaults and wiring', () => {
-  it('ships on auto, which is the request every backend got before', () => {
+  it('ships on auto, which the local hard cap now bounds', () => {
     expect(DEFAULT_SETTINGS.thinkingBudget).toBe(0)
   })
 

@@ -92,14 +92,14 @@ describe('the catalog on a phone', () => {
     for (const name of RETIRED_TOOL_NAMES) {
       if (name === 'get_current_time') continue
       expect(registry.resolveExecutable(name), name).toBeUndefined()
-      expect(await registry.execute(name, { command: 'id' }), name).toBe(`Error: Unknown tool "${name}"`)
+      expect(await registry.execute(name, { command: 'id' }), name).toContain(`Error: Unknown tool "${name}"`)
     }
     expect(registry.resolveExecutable('get_current_time')).toEqual({ name: 'get_current_time' })
     expect(await registry.execute('get_current_time', {})).not.toMatch(/Unknown tool/)
     // And the removed catalog names themselves.
     for (const name of GONE) {
       expect(registry.resolveExecutable(name)).toBeUndefined()
-      expect(await registry.execute(name, {})).toBe(`Error: Unknown tool "${name}"`)
+      expect(await registry.execute(name, {})).toContain(`Error: Unknown tool "${name}"`)
     }
   })
 

@@ -453,11 +453,12 @@ describe('OpenAIProvider', () => {
         }), { status: 200 })
       )
       // No options → previously omitted max_tokens, so the upstream over-defaulted the
-      // completion and 400'd. Now it must send a positive, in-window budget.
+      // completion and 400'd. Now it must send the bounded unset default:
+      // 8192, not the whole remaining window (on slow local hardware that
+      // was a single turn generating for tens of minutes).
       await provider.chatWithTools('gpt-4o', [{ role: 'user', content: 'hi' }], [])
       const sent = sentJson<OpenAIChatRequest>(fetchSpy.mock.calls)
-      expect(sent.max_tokens).toBeGreaterThan(0)
-      expect(sent.max_tokens).toBeLessThanOrEqual(128000)
+      expect(sent.max_tokens).toBe(8192)
       vi.restoreAllMocks()
     })
 
@@ -493,11 +494,13 @@ describe('OpenAIProvider', () => {
 
     it('does not starve max_tokens to the 256 floor because of an image (CS-1)', async () => {
       // mixtral-8x7b-32768 → 32768 ctx, the exact class of model that broke.
+      // Explicit budget: with none set the 8192 unset default would mask
+      // the headroom this test measures.
       const maxTokens = await maxTokensFor('mixtral-8x7b-32768', [{
         role: 'user',
         content: 'what is in this screenshot?',
         images: [{ data: base64Payload(100), mimeType: 'image/png' }],
-      }])
+      }], { maxTokens: 32768 })
       // Before the fix this was exactly 256.
       expect(maxTokens).toBeGreaterThan(25000)
       expect(maxTokens).toBeLessThanOrEqual(32768)
@@ -508,7 +511,7 @@ describe('OpenAIProvider', () => {
         role: 'user',
         content: 'compare these',
         images: [{ data: base64Payload(80), mimeType: 'image/png' }],
-      }])
+      }], { maxTokens: 32768 })
       const three = await maxTokensFor('mixtral-8x7b-32768', [{
         role: 'user',
         content: 'compare these',
@@ -517,7 +520,7 @@ describe('OpenAIProvider', () => {
           { data: base64Payload(120), mimeType: 'image/jpeg' },
           { data: base64Payload(40), mimeType: 'image/webp' },
         ],
-      }])
+      }], { maxTokens: 32768 })
       // Two extra images = two extra flat allowances (1500 each), plus a few
       // tokens for the placeholder parts themselves — NOT a size-driven blowup.
       const delta = one - three
@@ -532,7 +535,7 @@ describe('OpenAIProvider', () => {
         { role: 'user', content: 'turn 2', images: [{ data: base64Payload(150), mimeType: 'image/png' }] },
         { role: 'assistant', content: 'another one' },
         { role: 'user', content: 'and now?' },
-      ])
+      ], { maxTokens: 32768 })
       expect(maxTokens).toBeGreaterThan(25000)
       expect(maxTokens).toBeLessThanOrEqual(32768)
     })

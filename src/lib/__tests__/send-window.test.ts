@@ -69,10 +69,47 @@ describe('A2: the paid-provider send cap', () => {
     })).toBe(120000)
   })
 
-  it('keeps Small-Model Mode tighter than the cap', () => {
+  it('Small-Model Mode no longer squeezes a large window to the 6k ceiling', () => {
+    // Measured incident: a 35B model served with a 65k context and
+    // Small-Model Mode left on got a 6000 send window, so auto-compaction
+    // fired at roughly 5.1k tokens into every conversation. The ceiling
+    // is for small windows; a large one keeps the normal 0.8 share (the
+    // paid-provider cap below still applies on top of it).
+    expect(effectiveSendWindow({
+      providerId: 'openai',
+      modelWindow: 65536,
+      localBackend: true,
+      smallModelMode: true,
+    })).toBe(52428)
     expect(effectiveSendWindow({
       providerId: 'lu-cloud',
       modelWindow: 262144,
+      smallModelMode: true,
+    })).toBe(DEFAULT_SEND_WINDOW_TOKENS)
+    // The boundary itself already counts as a large window.
+    expect(effectiveSendWindow({
+      providerId: 'ollama',
+      modelWindow: 32768,
+      smallModelMode: true,
+    })).toBe(Math.floor(32768 * 0.8))
+  })
+
+  it('keeps the Small-Model profile on a genuinely small window', () => {
+    // Half the window under the ceiling, the ceiling itself above that,
+    // right up to the large-window boundary.
+    expect(effectiveSendWindow({
+      providerId: 'ollama',
+      modelWindow: 8192,
+      smallModelMode: true,
+    })).toBe(4096)
+    expect(effectiveSendWindow({
+      providerId: 'ollama',
+      modelWindow: 16384,
+      smallModelMode: true,
+    })).toBe(6000)
+    expect(effectiveSendWindow({
+      providerId: 'ollama',
+      modelWindow: 32767,
       smallModelMode: true,
     })).toBe(6000)
   })

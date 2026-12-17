@@ -10,7 +10,14 @@
  * 3.0.7 follow-up: the rungs a local server gave us wait for the user's own
  * pick (settings.localEffortChosen). The global rung defaults to 'high', and
  * sending that as a real rung changed every local model nobody had touched.
- * Without a pick each server gets exactly what origin/master (3.0.6) sent.
+ * Without a pick each server gets exactly what it sent before local ladders,
+ * with one deliberate exception since: the Think budget. A local llama.cpp
+ * server, the bundled engine or a self-hosted one placed by its /props
+ * chat template, now always carries thinking_budget_tokens while Think is
+ * on: the user's own number, else the rung budget for Low and Medium,
+ * else the default hard cap. That is the bound one oscillating thought
+ * of more than ten thousand characters did not have. LM Studio, KoboldCpp
+ * and a server we cannot place still get no budget field.
  *
  * Run: npx vitest run src/api/providers/__tests__/local-effort-payload.test.ts
  */
@@ -121,12 +128,12 @@ describe('LU Engine (llama-server b9949, b11960): template variable plus budget'
     expect(chatBody().chat_template_kwargs?.reasoning_effort).toBe('medium')
   })
 
-  it('High sets no budget, as every request did before', async () => {
+  it('High sets the default hard cap instead of no limit', async () => {
     const p = await makeOpenAI(ENGINE)
     await drain(p.chatStream('qwen3-8b', [{ role: 'user', content: 'hi' }], {
       thinking: true, reasoningEffort: 'high', localEffortChosen: true, effortLevels: levels,
     }))
-    expect('thinking_budget_tokens' in chatBody()).toBe(false)
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
     expect(chatBody().chat_template_kwargs?.reasoning_effort).toBe('high')
   })
 
@@ -152,6 +159,7 @@ describe('LU Engine (llama-server b9949, b11960): template variable plus budget'
     const max = sent.filter((s) => s.url.endsWith('/chat/completions')).map((s) => s.body)[1]
     expect('reasoning_effort' in max).toBe(false)
     expect(max.chat_template_kwargs?.reasoning_effort).toBe('high')
+    expect(max.thinking_budget_tokens).toBe(4096)
     // Think off: enable_thinking false, no 'none' beside it.
     await drain(p.chatStream('gpt-oss-20b', [{ role: 'user', content: 'hi' }], { thinking: false, effortLevels: levels }))
     const off = sent.filter((s) => s.url.endsWith('/chat/completions')).map((s) => s.body)[2]
@@ -200,6 +208,7 @@ describe('KoboldCpp (koboldcpp.py 1.123): top-level reasoning_effort', () => {
     }))
     expect('reasoning_effort' in chatBody()).toBe(false)
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true })
+    expect('thinking_budget_tokens' in chatBody()).toBe(false)
   })
 })
 
@@ -227,7 +236,7 @@ describe('LM Studio (0.4.8 and later): rungs per model from /api/v1/models', () 
 })
 
 describe('self-hosted llama.cpp: only when the template reads reasoning_effort', () => {
-  it('a gpt-oss template gets the rungs and the template variable, no budget', async () => {
+  it('a gpt-oss template gets the rungs, the template variable and the rung budget', async () => {
     const p = await makeOpenAI(LLAMACPP, {
       '/props': { chat_template: GPT_OSS_TEMPLATE },
       '/v1/models': { data: [{ id: 'gpt-oss-20b' }] },
@@ -238,7 +247,7 @@ describe('self-hosted llama.cpp: only when the template reads reasoning_effort',
       thinking: true, reasoningEffort: 'low', localEffortChosen: true, effortLevels: m.effortLevels, thinkingBudget: 0,
     }))
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true, reasoning_effort: 'low' })
-    expect('thinking_budget_tokens' in chatBody()).toBe(false)
+    expect(chatBody().thinking_budget_tokens).toBe(1024)
   })
 
   it('a template without it is greyed with the reason', async () => {
@@ -250,6 +259,45 @@ describe('self-hosted llama.cpp: only when the template reads reasoning_effort',
     expect(m.effortLevels).toBeUndefined()
     expect(m.effortNote).toBe('The chat template of this model has no effort setting.')
   })
+
+  it('a template without it still gets the hard cap: /props places the server', async () => {
+    // The oscillating-thought shape: no ladder, no rung picked, Think on,
+    // budget on auto. The template form stays exactly as before and the
+    // only new field is the cap.
+    const p = await makeOpenAI(LLAMACPP, {
+      '/props': { chat_template: '{{ messages }}{% if enable_thinking %}<think>{% endif %}' },
+    })
+    await drain(p.chatStream('qwen3-8b', [{ role: 'user', content: 'hi' }], {
+      thinking: true, reasoningEffort: 'low', thinkingBudget: 0,
+    }))
+    expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true })
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
+  })
+
+  it('an explicit Think budget reaches a self-hosted server, stream and tool turn', async () => {
+    const p = await makeOpenAI(LLAMACPP, {
+      '/props': { chat_template: '{{ messages }}{% if enable_thinking %}<think>{% endif %}' },
+    })
+    await drain(p.chatStream('qwen3-8b', [{ role: 'user', content: 'hi' }], {
+      thinking: true, thinkingBudget: 7777,
+    }))
+    expect(chatBody().thinking_budget_tokens).toBe(7777)
+    await p.chatWithTools('qwen3-8b', [{ role: 'user', content: 'hi' }], [], {
+      thinking: true, thinkingBudget: 8192,
+    })
+    const bodies = sent.filter((x) => x.url.endsWith('/chat/completions')).map((x) => x.body)
+    expect(bodies[1].thinking_budget_tokens).toBe(8192)
+  })
+
+  it('Think off on a self-hosted server sends no budget', async () => {
+    const p = await makeOpenAI(LLAMACPP, {
+      '/props': { chat_template: '{{ messages }}{% if enable_thinking %}<think>{% endif %}' },
+    })
+    await drain(p.chatStream('qwen3-8b', [{ role: 'user', content: 'hi' }], {
+      thinking: false, thinkingBudget: 7777,
+    }))
+    expect('thinking_budget_tokens' in chatBody()).toBe(false)
+  })
 })
 
 describe('a backend we cannot place', () => {
@@ -258,8 +306,11 @@ describe('a backend we cannot place', () => {
     const [m] = await p.listModels()
     expect(m.effortLevels).toBeUndefined()
     expect(m.effortNote).toBe('This backend does not take effort levels.')
-    await drain(p.chatStream('Qwen/Qwen3-8B', [{ role: 'user', content: 'hi' }], { thinking: true, reasoningEffort: 'low' }))
+    await drain(p.chatStream('Qwen/Qwen3-8B', [{ role: 'user', content: 'hi' }], {
+      thinking: true, reasoningEffort: 'low', thinkingBudget: 3333,
+    }))
     expect(chatBody().reasoning_effort).toBe('high')
+    expect('thinking_budget_tokens' in chatBody()).toBe(false)
   })
 })
 
@@ -277,6 +328,10 @@ describe('a backend we cannot place', () => {
  * it into the template, so for the engine the same result means the field
  * stays off the wire (keepEffortOffEngineTopLevel). The effect is pinned, not
  * the bytes: nothing reaches the template.
+ *
+ * The Think budget is the one deliberate change to these shapes: engine
+ * and self-hosted llama.cpp carry the hard cap even without a pick, while
+ * LM Studio and KoboldCpp still carry no budget field.
  */
 describe('no rung picked for a local model yet: the request from before 3.0.7', () => {
   const PRE_307 = { reasoning_effort: 'high', chat_template_kwargs: { enable_thinking: true } }
@@ -287,14 +342,15 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     budget: 'thinking_budget_tokens' in b,
   })
 
-  it('LU Engine: nothing in the template and no budget, though the global rung says high', async () => {
+  it('LU Engine: nothing in the template, and the hard cap though the global rung says high', async () => {
     const p = await makeOpenAI(ENGINE)
     await drain(p.chatStream('gpt-oss-20b', [{ role: 'user', content: 'hi' }], {
       thinking: true, reasoningEffort: 'high', effortLevels: ['low', 'medium', 'high'], thinkingBudget: 0,
       localEffortChosen: false,
     }))
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true })
-    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: false })
+    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
   })
 
   it('LU Engine: a caller that does not say counts as not picked, Low included', async () => {
@@ -302,7 +358,9 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     await drain(p.chatStream('gpt-oss-20b', [{ role: 'user', content: 'hi' }], {
       thinking: true, reasoningEffort: 'low', effortLevels: ['low', 'medium', 'high'], thinkingBudget: 0,
     }))
-    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: false })
+    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
+    // The stored Low the ladder waits on does not shrink the cap.
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
   })
 
   it('LU Engine, the non-streaming path too', async () => {
@@ -310,7 +368,8 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     await p.chatWithTools('gpt-oss-20b', [{ role: 'user', content: 'hi' }], [], {
       thinking: true, reasoningEffort: 'medium', effortLevels: ['low', 'medium', 'high'],
     })
-    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: false })
+    expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
   })
 
   it('LU Engine: a Think budget of your own still goes out, it is a pick of its own', async () => {
@@ -348,12 +407,13 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     expect(shape(chatBody())).toEqual({ ...PRE_307, budget: false })
   })
 
-  it('self-hosted llama.cpp with a gpt-oss template: nothing in the template', async () => {
+  it('self-hosted llama.cpp with a gpt-oss template: nothing in the template, hard cap beside it', async () => {
     const p = await makeOpenAI(LLAMACPP, { '/props': { chat_template: GPT_OSS_TEMPLATE } })
     await drain(p.chatStream('gpt-oss-20b', [{ role: 'user', content: 'hi' }], {
       thinking: true, reasoningEffort: 'high', effortLevels: ['low', 'medium', 'high'],
     }))
-    expect(shape(chatBody())).toEqual({ ...PRE_307, budget: false })
+    expect(shape(chatBody())).toEqual({ ...PRE_307, budget: true })
+    expect(chatBody().thinking_budget_tokens).toBe(4096)
   })
 
   it('the listing marks such rungs as local, and only those', async () => {

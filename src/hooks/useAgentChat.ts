@@ -124,6 +124,7 @@ import { selectRelevantToolsAsync, toolSelectionOpts, ALWAYS_INCLUDE, SMALL_MODE
 import { explicitSearchQuery, searchFallbackQuery, withOrderedQuery } from '../lib/explicit-search'
 import { reaRoutingText } from '../lib/plugins/rea-tools'
 import { renderToolRoster, renderToolNames } from '../lib/tool-roster'
+import { validateToolManifest, manifestWarningLine } from '../lib/tool-manifest'
 import { MUTATING_TOOLS, allowedInReadOnlyTurn } from '../lib/mutating-tools'
 import { resolveApprovalLevel } from '../lib/agent-approval-policy'
 import {
@@ -1453,6 +1454,24 @@ export function useAgentChat() {
     const contextNote = buildTurnContext({ memory: memoryContext, rag: ragSuffix, clock: agentClockLine() })
     if (phoneSystemNote && contextNote) agentSystemPrompt += `\n\n${contextNote}`
     const turnContext = phoneSystemNote ? '' : contextNote
+
+    // Manifest check: the assembled prompt (persona, roster, mode prose) can
+    // name a tool this run does not offer — a blocked category, a curated
+    // allowlist — and the model then plans around a tool that is not in its
+    // function list. One correction line at the end names the gap. Hermes
+    // offers exactly hermesToolDefs; the native path draws its per-step
+    // subset from offeredTools, which is the roster the prompt shows.
+    {
+      const offeredNames = strategy === 'hermes_xml'
+        ? hermesToolDefs.map((t) => t.name)
+        : offeredTools.map((t) => t.name)
+      const warning = manifestWarningLine(validateToolManifest(
+        agentSystemPrompt,
+        offeredNames,
+        toolRegistry.getAll().map((t) => t.name),
+      ))
+      if (warning) agentSystemPrompt += `\n\n${warning}`
+    }
 
     // 2.6.8 auto-compact, once per user turn — deliberately outside the
     // iteration loop below. Inside it, every step would re-ask and a long run

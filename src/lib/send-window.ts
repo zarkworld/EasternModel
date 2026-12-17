@@ -62,6 +62,20 @@ export const SMALL_MODEL_SHARE = 0.5
 export const SMALL_MODEL_CEILING = 6000
 
 /**
+ * The small-model ceiling above only guards a genuinely small window.
+ *
+ * It used to apply whatever the window was, so a 35B model served with a
+ * 65k context and Small-Model Mode left on was squeezed to a 6k send
+ * window, and auto-compaction (85% of that) fired at roughly 5.1k tokens
+ * into every conversation. The mode's other behaviour (lean prompt, fewer
+ * tools) is a statement about the model; this ceiling is a statement about
+ * the window, and a window this large does not need it. At or above this
+ * size the plain WINDOW_SHARE base applies again, paid-provider cap and
+ * all; below it nothing changes.
+ */
+export const SMALL_MODEL_CEILING_MAX_WINDOW = 32768
+
+/**
  * The send window setting for one model: the user's per-model pick from the
  * context dropdown, else the global default. Every caller of
  * effectiveSendWindow reads it through here, so the counter, the request
@@ -112,7 +126,11 @@ export function isPaidProvider(providerId: string, localBackend?: boolean): bool
  */
 export function effectiveSendWindow(input: SendWindowInput): number {
   const window = Number.isFinite(input.modelWindow) && input.modelWindow > 0 ? input.modelWindow : 0
-  const base = input.smallModelMode
+  // See SMALL_MODEL_CEILING_MAX_WINDOW: the 6k ceiling is for small
+  // windows only, a large window keeps the normal share even in
+  // Small-Model Mode.
+  const smallWindowProfile = input.smallModelMode && window < SMALL_MODEL_CEILING_MAX_WINDOW
+  const base = smallWindowProfile
     ? Math.floor(Math.min(window * SMALL_MODEL_SHARE, SMALL_MODEL_CEILING))
     : Math.floor(window * WINDOW_SHARE)
   if (!isPaidProvider(input.providerId, input.localBackend)) return base

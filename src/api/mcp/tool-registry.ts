@@ -304,7 +304,16 @@ export class ToolRegistry {
       // (siehe `retiredRunner`) statt über einen Rück-Import auf builtin-tools.
       const redirected = this.retiredRunner ? await this.retiredRunner(name, args, run, abort) : null
       if (redirected !== null) return redirected
-      return `Error: Unknown tool "${name}"`
+      // Name what CAN be called: a bare "Unknown tool" left the model
+      // guessing — and retrying the same invented name. The list is capped
+      // so a large MCP catalog cannot flood the result.
+      const available = this.getAll().map((t) => t.name)
+      const shown = available.slice(0, 60)
+      const rest = available.length - shown.length
+      const list = shown.length > 0
+        ? ` Available tools: ${shown.join(', ')}${rest > 0 ? `, …and ${rest} more` : ''}.`
+        : ''
+      return `Error: Unknown tool "${name}". Do not retry the same tool name; it is not available in this run.${list}`
     }
     // A turn from the paired phone never uses more than the device may
     // (lib/remote-turn-caps), whatever the permissions or the Code preset say.

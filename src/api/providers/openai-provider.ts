@@ -42,9 +42,11 @@ import { clampEffort, hasEffortLadder, DEFAULT_EFFORT } from '../../lib/effort'
 import { thinkBudgetForRequest } from '../../lib/think-budget'
 import { chatFirstReplyMs, FIRST_REPLY_TIMEOUT } from '../../lib/chat-reply-timeout'
 import {
-  applyLocalEffort, isKoboldVersion, isLmStudioV1Models, lmStudioEffortLevels, localEffortNote,
-  templateReadsEffort, templateEffortLevels, fitRungToTemplate, KOBOLD_EFFORT_LEVELS, LLAMACPP_EFFORT_LEVELS, type LocalEffortServer,
+  applyLocalEffort, applyLocalThinkBudget, isKoboldVersion, isLlamaCppProps, isLmStudioV1Models,
+  lmStudioEffortLevels, localEffortNote, templateReadsEffort, templateEffortLevels, fitRungToTemplate,
+  KOBOLD_EFFORT_LEVELS, LLAMACPP_EFFORT_LEVELS, type LocalEffortServer,
 } from '../../lib/local-effort'
+import { ThinkingRepetitionDetector } from '../../lib/thinking-repetition'
 
 /** The server-wide facts cached per endpoint, see `serverFact`. */
 type ServerFactKind = 'props' | 'models' | 'kobold' | 'koboldVersion' | 'lmsV1Models'
@@ -445,6 +447,20 @@ const CONTEXT_PROBE_TIMEOUT_MS = 2500
 const IMAGE_TOKEN_ESTIMATE = 1500
 
 /**
+ * The completion budget sent when the user set none (settings.maxTokens = 0).
+ *
+ * This used to be 32768, i.e. effectively "however much room is left". On
+ * slow local hardware that is not a budget, it is an open-ended turn: a
+ * measured local run was handed an n_predict of roughly 26k and, at a few
+ * tokens per second, one reply could generate for tens of minutes before
+ * anything stopped it. 8192 is still a long single answer; a user who
+ * wants more sets maxTokens explicitly and that number is untouched by
+ * this default. LU Cloud never sees it either way: that branch returns
+ * before this is read and leaves sizing to the server.
+ */
+const DEFAULT_UNSET_MAX_TOKENS = 8192
+
+/**
  * Serialized size of a request payload with every inline image replaced by a
  * placeholder, plus how many images were found.
  *
@@ -767,13 +783,15 @@ export class OpenAIProvider implements ProviderClient {
   }
 
   /**
-   * Think budget (D12), for the app's own engine only.
+   * Think budget (D12), the user's own number for the app's own engine.
    *
-   * The bundled llama-server (b9949, and b11960 since 3.0.9) reads `thinking_budget_tokens` on every
-   * chat request and ends the thought by force once that many tokens are
-   * spent (tools/server/server-common.cpp, reasoning budget sampler). Any
-   * other server in this slot is a version we do not know, and the cloud
-   * endpoints refuse unknown fields, so nobody else gets it.
+   * The bundled llama-server reads `thinking_budget_tokens` on every chat
+   * request and ends the thought by force once that many tokens are spent
+   * (tools/server/server-common.cpp, reasoning budget sampler). The rest
+   * of the local budget, a self-hosted llama.cpp included and the default
+   * hard cap when the user set nothing, is applyLocalEffortForm below,
+   * which knows which server sits in the slot. Cloud endpoints refuse
+   * unknown fields, so nobody outside the local slot gets the field.
    */
   /**
    * GH #198: the custom sampling rows of the persona and the chat, as top
@@ -825,14 +843,9 @@ export class OpenAIProvider implements ProviderClient {
     // A server whose /props shows a template without the variable is llama.cpp
     // all the same; the note then names the template, not the backend.
     const props = await this.serverFact('props', `${serverRoot(this.baseUrl)}/props`)
-    return { note: localEffortNote(typeof props === 'object' && props !== null && 'chat_template' in props ? 'llamacpp' : 'unknown') }
+    return { note: localEffortNote(isLlamaCppProps(props) ? 'llamacpp' : 'unknown') }
   }
 
-  /**
-   * Reshape the rung into the form this local server reads (issue 176). Only
-   * when the composer offered rungs for this model, so a model without them
-   * keeps exactly the request it had before.
-   */
   /**
    * GH #235: the idle time from Settings, as LM Studio's own TTL, so a model
    * LM Studio loaded for this request (JIT) is unloaded after it too. Asked
@@ -845,12 +858,39 @@ export class OpenAIProvider implements ProviderClient {
     if (await this.localEffortServer().catch(() => 'unknown') === 'lmstudio') body.ttl = ttl
   }
 
+  /**
+   * Reshape the rung into the form this local server reads (issue 176),
+   * and put the Think budget on the wire beside it.
+   *
+   * The rung form still waits for the user's own pick on a local ladder,
+   * exactly as before. The budget does not wait: it also runs with no
+   * ladder, with no rung picked, and on a self-hosted llama.cpp whose
+   * template never reads the rung, because those were the requests that
+   * carried no limit at all while one thought oscillated for seventeen
+   * minutes. Placing that server takes the /props chat template, the
+   * same tell the greyed effort note uses; a server we cannot place, LM
+   * Studio and KoboldCpp included, still gets no budget field. The
+   * probes behind this are the cached server facts, and only a local
+   * slot with Think on is ever asked.
+   */
   private async applyLocalEffortForm(body: OpenAIChatRequest, model: string, options?: ChatOptions): Promise<void> {
-    if (options?.thinking !== true || !hasEffortLadder(options?.effortLevels)) return
-    if (body.reasoning_effort === undefined) return
-    if (!this.isLocalEffortSlot) return
-    if (this.localEffortWaits(model, options)) return
-    applyLocalEffort(body, await this.localEffortServer(), options?.thinkingBudget)
+    if (options?.thinking !== true || !this.isLocalEffortSlot) return
+    const effortServer = await this.localEffortServer()
+    const budgetServer: LocalEffortServer = effortServer === 'unknown' && this.isLanBackend
+      ? (isLlamaCppProps(await this.serverFact('props', `${serverRoot(this.baseUrl)}/props`)) ? 'llamacpp' : 'unknown')
+      : effortServer
+    const rungChosen = hasEffortLadder(options?.effortLevels)
+      && body.reasoning_effort !== undefined
+      && !this.localEffortWaits(model, options)
+    if (rungChosen) applyLocalEffort(body, effortServer, options?.thinkingBudget)
+    // The budget half on its own: a no-op where applyLocalEffort already
+    // set it, and the hard cap where no rung really goes out. A stored
+    // rung the ladder still waits on is not passed, so it cannot shrink
+    // or grow the cap behind the user's back.
+    applyLocalThinkBudget(
+      body, budgetServer, options?.thinking, options?.thinkingBudget,
+      rungChosen ? body.reasoning_effort : undefined,
+    )
   }
 
   /**
@@ -1130,7 +1170,8 @@ export class OpenAIProvider implements ProviderClient {
    * real prompt (agent system prompt + tool definitions) tips it over,    * surfaced as "[network] inference upstream error" on tool turns (Bug 5,
    * 2026-07-11). Under-estimating the context is safe (a shorter cap); we never
    * over-request. Runs for every request, so an UNSET budget (settings.maxTokens
-   * = 0) sends the full safe remainder instead of letting the server over-default.
+   * = 0) sends a bounded default (DEFAULT_UNSET_MAX_TOKENS, never more
+   * than the safe remainder) instead of letting the server over-default.
    *
    * Ab GH #129 gilt das nur noch fuer ein GEMESSENES Fenster. Was die Rechnung
    * schuetzen soll, ist ein Server, der sein eigenes Fenster kennt; ist die
@@ -1144,10 +1185,10 @@ export class OpenAIProvider implements ProviderClient {
   ): Promise<void> {
     const requested = options?.maxTokens && options.maxTokens > 0 ? options.maxTokens : 0
     // LU Cloud sizes an absent budget itself: it clamps to the room the model
-    // has, and a free Flash request gets its 8192 default. Our own fallback of
-    // up to 32768 read there as an explicit wish, so Flash reserved four times
-    // what the web reserves for the same message and fell over to credits
-    // while the day's free allowance still had room (bug hunt 01.10.2026, H5).
+    // has, and a free Flash request gets its 8192 default. Our own fallback
+    // read there as an explicit wish, so Flash reserved far more than the
+    // web reserves for the same message and fell over to credits while the
+    // day's free allowance still had room (bug hunt 01.10.2026, H5).
     // Only the user's own number goes up.
     if (this.config.id === 'lu-cloud' && (requested === 0 || options?.maxTokensIsDefault)) {
       delete body.max_tokens
@@ -1203,10 +1244,14 @@ export class OpenAIProvider implements ProviderClient {
     const headroom = Math.max(256, ctxLen - promptTokens - RESERVE)
     // Audit E6: an UNSET budget used to send the whole remaining window as
     // max_tokens, six figures on a 128k model. Servers that validate
-    // max_tokens against the model's real OUTPUT limit reject that outright.
-    // 32k is beyond any single reply this app produces; an explicit user
-    // request still passes through un-capped (their server, their call).
-    body.max_tokens = requested > 0 ? Math.min(requested, headroom) : Math.min(headroom, 32768)
+    // max_tokens against the model's real OUTPUT limit reject that outright,
+    // and on slow local hardware the model will happily spend it. The
+    // unset default is DEFAULT_UNSET_MAX_TOKENS; an explicit user request
+    // still passes through bounded only by the headroom (their server,
+    // their call).
+    body.max_tokens = requested > 0
+      ? Math.min(requested, headroom)
+      : Math.min(headroom, DEFAULT_UNSET_MAX_TOKENS)
   }
 
   async *chatStream(
@@ -1295,6 +1340,13 @@ export class OpenAIProvider implements ProviderClient {
     const watchLoops = this.config.managed === true && singleModelSlot()
     const loopStop = watchLoops ? new LoopStop() : undefined
     const reasoningLoopStop = watchLoops ? new LoopStop() : undefined
+    // One thought oscillating between the same plans, on any local server
+    // and not only the managed engine (lib/thinking-repetition.ts). The
+    // Think budget bounds the thought first where the server reads it;
+    // this is the backstop where it does not. Cloud reasoning is not
+    // watched: the failure and the bill are both local.
+    const thinkingRepetition = this.isLocalEffortSlot ? new ThinkingRepetitionDetector() : undefined
+    let thinkingSteerLogged = false
     let res: Response
     try {
       res = await this.sendChat(model, body, guard.signal, fetcher)
@@ -1433,6 +1485,21 @@ export class OpenAIProvider implements ProviderClient {
         if (loopStop?.push(content) || reasoningLoopStop?.push(reasoning)) {
           guard.abort()
           throw new Error(MOBILE_TEXT.repeatedOutput)
+        }
+        if (reasoning && thinkingRepetition) {
+          const verdict = thinkingRepetition.push(reasoning)
+          if (verdict.action === 'halt') {
+            guard.abort()
+            throw new Error(verdict.reason ?? 'Generation stopped because the thinking kept repeating itself.')
+          }
+          // Steer cannot reach into a running generation, so it is a log
+          // line once, not a stop. The halt above is the visible end.
+          if (verdict.action === 'steer' && !thinkingSteerLogged) {
+            thinkingSteerLogged = true
+            log.warn('provider.thinking_repetition_steer', {
+              chars: verdict.chars, repeatedRatio: verdict.repeatedRatio, maxRepeat: verdict.maxRepeat,
+            })
+          }
         }
         if (reasoning) {
           yield { content: '', thinking: reasoning, done: false }

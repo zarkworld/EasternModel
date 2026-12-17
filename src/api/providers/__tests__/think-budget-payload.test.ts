@@ -1,14 +1,18 @@
 /**
  * Think budget (D12): which request carries a token budget, per backend.
  *
- * Only two backends take a count:
- *  - the bundled engine, llama-server b9949 (commit 049326a0), reads
- *    `thinking_budget_tokens` per request in tools/server/server-common.cpp;
+ * These backends take a count:
+ *  - the bundled engine reads `thinking_budget_tokens` per request in
+ *    tools/server/server-common.cpp;
+ *  - a self-hosted llama.cpp placed by its /props chat template reads the
+ *    same field (pinned in local-effort-payload.test.ts, whose harness can
+ *    answer the probes);
  *  - Anthropic reads `thinking.budget_tokens` (at least 1024).
- * Everything else must not see a budget field at all: LM Studio, a user's own
- * OpenAI-compatible server, api.openai.com, the hosted endpoint and Ollama.
- * And with the setting on auto (0) every request stays byte for byte what it
- * was before the setting existed.
+ * Everything else must not see a budget field at all: LM Studio, a server
+ * we cannot place, api.openai.com, the hosted endpoint and Ollama. With
+ * the setting on auto (0) a local llama.cpp server now gets the default
+ * hard cap instead of no limit, which is the bound an oscillating local
+ * thought did not have; an explicit number always replaces it.
  *
  * Run: npx vitest run src/api/providers/__tests__/think-budget-payload.test.ts
  */
@@ -105,10 +109,10 @@ describe('LU Engine (bundled llama-server b9949)', () => {
     expect(chatBodies()[0].thinking_budget_tokens).toBe(512)
   })
 
-  it('auto (0) leaves the field out, exactly as before', async () => {
+  it('auto (0) sends the default hard cap, not no limit', async () => {
     const p = await makeOpenAI(ENGINE)
     await drain(p.chatStream('tb-auto', [{ role: 'user', content: 'hi' }], { thinking: true, thinkingBudget: 0 }))
-    expect('thinking_budget_tokens' in chatBodies()[0]).toBe(false)
+    expect(chatBodies()[0].thinking_budget_tokens).toBe(4096)
   })
 
   it('Think OFF never sends a budget, a budget must not switch thinking on', async () => {
@@ -128,7 +132,8 @@ describe('LU Engine (bundled llama-server b9949)', () => {
     await drain(p.chatStream('tb-frac', [{ role: 'user', content: 'hi' }], { thinking: true, thinkingBudget: 300.7 }))
     await drain(p.chatStream('tb-neg', [{ role: 'user', content: 'hi' }], { thinking: true, thinkingBudget: -5 }))
     expect(chatBodies()[0].thinking_budget_tokens).toBe(300)
-    expect('thinking_budget_tokens' in chatBodies()[1]).toBe(false)
+    // A negative reads as auto, and auto is the hard cap now.
+    expect(chatBodies()[1].thinking_budget_tokens).toBe(4096)
   })
 })
 

@@ -1,5 +1,5 @@
 import { asRecordArray, asString, asStringArray, prop } from '../types/json-guards'
-import { normalizeThinkBudget } from './think-budget'
+import { LOCAL_THINK_EFFORT_BUDGET, localThinkBudgetForRequest } from './think-budget'
 
 /**
  * Reasoning effort for local backends (issue 176).
@@ -25,12 +25,18 @@ import { normalizeThinkBudget } from './think-budget'
  *    other thinking model the server's real control is the token budget
  *    `thinking_budget_tokens`, so Low and Medium also set a budget there,
  *    unless the user set a Think budget of their own, which always wins.
- *    High sets none, which is what every request did before.
- *  - Self-hosted llama.cpp: same template variable, but its version is ours
- *    to guess, so the budget is not claimed (see think-budget.ts). Rungs
- *    only when the template /props reports actually reads
- *    `reasoning_effort`, the same check llama.cpp's own web UI makes
- *    (tools/ui/src/lib/utils/chat-template-thinking-detector.ts).
+ *    High, Max and no rung picked set the default hard cap instead of no
+ *    limit (lib/think-budget.ts, LOCAL_THINK_HARD_CAP).
+ *  - Self-hosted llama.cpp: same template variable and the same budget
+ *    field, with the same rung budgets and hard cap. Rungs only when the
+ *    template /props reports actually reads `reasoning_effort`, the same
+ *    check llama.cpp's own web UI makes
+ *    (tools/ui/src/lib/utils/chat-template-thinking-detector.ts), but the
+ *    budget does not wait for that: a template that never reads the rung
+ *    still belongs to a llama.cpp server when /props carries it, and that
+ *    is exactly the server whose thought ran unbounded. Placing the
+ *    server for the budget is isLlamaCppProps below, kept apart from the
+ *    rung check so a model without rungs keeps its greyed control.
  *  - LM Studio 0.4.8 and later: top-level `reasoning_effort` on
  *    /v1/chat/completions (LM Studio 0.4.8 release notes, 26.03.2026). The
  *    rungs per model come from GET /api/v1/models,
@@ -51,9 +57,11 @@ export const ENGINE_EFFORT_LEVELS: readonly string[] = ['low', 'medium', 'high']
 export const LLAMACPP_EFFORT_LEVELS: readonly string[] = ['low', 'medium', 'high']
 export const KOBOLD_EFFORT_LEVELS: readonly string[] = ['low', 'medium', 'high', 'max']
 
-/** The Think budget the LU Engine gets for a rung when the user set none.
- *  High and Max are absent on purpose: no limit, as before this existed. */
-export const ENGINE_EFFORT_BUDGET: Readonly<Record<string, number>> = { low: 1024, medium: 4096 }
+/** The Think budget a local llama.cpp server gets for a rung when the user
+ *  set none, the bundled engine and a self-hosted one alike. High and Max
+ *  are absent on purpose: they fall through to the hard cap. */
+export const ENGINE_EFFORT_BUDGET: Readonly<Record<string, number>> = LOCAL_THINK_EFFORT_BUDGET
+export const LLAMACPP_EFFORT_BUDGET: Readonly<Record<string, number>> = LOCAL_THINK_EFFORT_BUDGET
 
 /** KoboldCpp's /api/extra/version body. */
 export function isKoboldVersion(body: unknown): boolean {
@@ -81,6 +89,16 @@ export function lmStudioEffortLevels(body: unknown, modelId: string): string[] |
     return levels.length > 0 ? levels : undefined
   }
   return undefined
+}
+
+/**
+ * Is this /props answer a llama.cpp server at all? A chat template in the
+ * answer is the tell the provider already used to name the backend in the
+ * greyed effort note. It places the server for the Think budget only; it
+ * says nothing about effort rungs, which templateReadsEffort decides.
+ */
+export function isLlamaCppProps(props: unknown): boolean {
+  return !!asString(prop(props, 'chat_template'))
 }
 
 /** Does the chat template llama.cpp reports in /props read `reasoning_effort`? */
@@ -116,16 +134,12 @@ export function applyLocalEffort(body: EffortBody, server: LocalEffortServer, ow
   if (!rung || rung === 'none' || rung === 'minimal') return
   const templateRung = rung === 'max' ? 'high' : rung
   switch (server) {
-    case 'engine': {
-      body.chat_template_kwargs = { ...(body.chat_template_kwargs ?? {}), reasoning_effort: templateRung }
-      const budget = ENGINE_EFFORT_BUDGET[rung]
-      if (normalizeThinkBudget(ownBudget) === 0 && body.thinking_budget_tokens === undefined && budget) {
-        body.thinking_budget_tokens = budget
-      }
-      return
-    }
+    case 'engine':
     case 'llamacpp':
       body.chat_template_kwargs = { ...(body.chat_template_kwargs ?? {}), reasoning_effort: templateRung }
+      // A rung is on the body, so thinking is on for this request; the
+      // budget form below carries the explicit-budget and hard-cap rules.
+      applyLocalThinkBudget(body, server, true, ownBudget, rung)
       return
     case 'kobold':
       if (rung === 'max') delete body.reasoning_effort
@@ -133,6 +147,28 @@ export function applyLocalEffort(body: EffortBody, server: LocalEffortServer, ow
     default:
       return
   }
+}
+
+/**
+ * Put the Think budget on the wire for a local server, without touching
+ * the effort form. This is the half that must also run when no rung was
+ * picked, when the model has no ladder, or when the template never reads
+ * the rung: those requests used to carry no budget at all, which is how
+ * one thought could oscillate for seventeen minutes. `rung` is the rung
+ * that really goes out, undefined when none was picked, and the rules
+ * themselves live in lib/think-budget.ts. A budget already on the body,
+ * the user's own from applyThinkBudget or a custom row, is left alone.
+ */
+export function applyLocalThinkBudget(
+  body: EffortBody,
+  server: LocalEffortServer,
+  thinking: boolean | undefined,
+  ownBudget: unknown,
+  rung?: string,
+): void {
+  if (body.thinking_budget_tokens !== undefined) return
+  const budget = localThinkBudgetForRequest(server, thinking, ownBudget, rung)
+  if (budget !== undefined) body.thinking_budget_tokens = budget
 }
 
 /**

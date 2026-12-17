@@ -241,11 +241,11 @@ describe('web_fetch', () => {
     expect(toolResultIsFailure(out)).toBe(false)
   })
 
-  it('liest bis 40 000 Zeichen', async () => {
+  it('liest standardmaessig bis 12 000 Zeichen', async () => {
     const tool = registry.getAll().find((t) => t.name === 'web_fetch')!
-    expect(tool.description).toContain('~40 000 chars')
+    expect(tool.description).toContain('~12 000 chars')
     backendCall.mockResolvedValue({ url: 'https://x.example/', status: 200, contentType: 'text/html', title: 'T', text: 'a', truncated: true })
     const out = (await registry.execute('web_fetch', { url: 'https://x.example/' })) as string
-    expect(out).toContain('…(truncated to 40 000 chars)')
+    expect(out).toContain('…(truncated to 12000 chars')
   })
 })
