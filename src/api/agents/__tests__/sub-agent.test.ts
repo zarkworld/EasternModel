@@ -38,7 +38,7 @@ const SHELL_DEF = {
 }
 
 vi.mock('../../../stores/modelStore', () => ({
-  useModelStore: { getState: () => ({ activeModel: 'ollama::qwen' }) },
+  useModelStore: { getState: () => ({ activeModel: 'ollama::qwen', models: [{ name: 'ollama::qwen' }] }) },
 }))
 
 vi.mock('../../providers', () => ({
@@ -63,6 +63,16 @@ vi.mock('../../mcp/tool-registry', () => ({
   },
 }))
 
+// The lane verdict is stubbed: this file's subject is the executor, and
+// the real verdict reads provider/backend state that other dynamic imports
+// in the executor mutate mid-test (activeModel went null after the first
+// call, flipping later siblings to cloud). ollama::qwen on this machine is
+// local, everything else cloud.
+vi.mock('../../../lib/run-lane-of-model', () => ({
+  laneOf: (model: string) => (model.includes('ollama') ? 'local' : 'cloud'),
+  currentLaneFacts: () => ({ openaiSlotIsLocal: true, ollamaBaseIsLocal: true }),
+}))
+
 vi.mock('../../../stores/permissionStore', () => ({
   usePermissionStore: {
     getState: () => ({ getEffectivePermissions: () => ({}), perToolOverrides: {} }),
@@ -83,6 +93,7 @@ import {
   _setDepth,
   type SubAgentRunner,
 } from '../sub-agent'
+import { runInLane } from '../../../lib/run-slot'
 import type { ChatMessage } from '../../providers/types'
 import { AgentBudget } from '../budget'
 import type { AgentRunContext } from '../../agent-context'
@@ -219,6 +230,60 @@ describe('sub-agent — buildDelegateExecutor', () => {
     const refused = settled.filter((s) => /Maximum sub-agent concurrency/.test(s))
     expect(refused).toHaveLength(1)
     expect(runner).toHaveBeenCalledTimes(4)
+  })
+
+  it('local foreground siblings queue beyond two instead of hitting one slot at once', async () => {
+    // The mocked active model is ollama::qwen on this machine, so the lane
+    // is local: four siblings, at most LOCAL_SUB_AGENT_MAX_PARALLEL runners
+    // at a time, none refused (machine-env audit 2026-12-19, item 10).
+    let running = 0
+    let observedMax = 0
+    const runner = async (goal: string) => {
+      running++
+      observedMax = Math.max(observedMax, running)
+      await new Promise((r) => setTimeout(r, 15))
+      running--
+      return `done:${goal}`
+    }
+    const exec = buildDelegateExecutor(runner)
+    // Production shape: the parent turn holds the local lane and the
+    // siblings ride it, which is exactly where nothing serialised them.
+    let out: string[] = []
+    await runInLane({ conversationId: 'parent-conv', lane: 'local' }, async (held) => {
+      const run = {
+        token: 'parent', chatId: null, conversationId: 'parent-conv', workspace: null,
+        artifactMode: false, readOnlyShellTurn: false, mode: null, artifacts: [],
+        heldLocalLane: held,
+      } as unknown as AgentRunContext
+      out = await Promise.all([
+        exec({ goal: 'a' }, run), exec({ goal: 'b' }, run),
+        exec({ goal: 'c' }, run), exec({ goal: 'd' }, run),
+      ])
+    })
+    expect(out).toEqual(['done:a', 'done:b', 'done:c', 'done:d'])
+    expect(observedMax).toBe(2)
+  })
+
+  it('a nested delegation from inside a local sub-agent rides its slot, no self-queue', async () => {
+    let innerOut = ''
+    const exec = buildDelegateExecutor(async (goal, _context, { run: childRun }) => {
+      if (goal === 'outer') {
+        innerOut = await exec({ goal: 'inner' }, childRun)
+        return 'outer done'
+      }
+      return 'inner done'
+    })
+    let out = ''
+    await runInLane({ conversationId: 'parent-conv-2', lane: 'local' }, async (held) => {
+      const run = {
+        token: 'parent', chatId: null, conversationId: 'parent-conv-2', workspace: null,
+        artifactMode: false, readOnlyShellTurn: false, mode: null, artifacts: [],
+        heldLocalLane: held,
+      } as unknown as AgentRunContext
+      out = await exec({ goal: 'outer' }, run)
+    })
+    expect(out).toBe('outer done')
+    expect(innerOut).toBe('inner done')
   })
 
   it('after a refusal, the next call succeeds once a slot frees', async () => {

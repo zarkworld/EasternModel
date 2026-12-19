@@ -19,7 +19,7 @@ const CONV = 'conv-speed'
 
 beforeEach(() => {
   useChatStore.setState({ activeConversationId: CONV })
-  useGenerationStore.setState({ speeds: {} })
+  useGenerationStore.setState({ speeds: {}, promptProcessing: {}, generating: {} })
 })
 afterEach(cleanup)
 
@@ -54,5 +54,39 @@ describe('GenerationSpeed output token count', () => {
   it('renders nothing without a speed', () => {
     render(<GenerationSpeed />)
     expect(screen.queryByTestId('generation-speed')).toBeNull()
+  })
+
+  it('names the prompt-processing phase with elapsed time, no tok/s figure', () => {
+    useGenerationStore.setState({
+      promptProcessing: { [CONV]: Date.now() - 204_000 },
+      generating: { [CONV]: true },
+    })
+    render(<GenerationSpeed />)
+    const el = screen.getByTestId('generation-prompt-processing')
+    expect(el.textContent).toContain('prompt 处理中')
+    expect(el.textContent).toContain('3:24')
+    expect(el.textContent).not.toContain('tok/s')
+    expect(screen.queryByTestId('generation-speed')).toBeNull()
+  })
+
+  it('hides the placeholder once the run is no longer generating', () => {
+    // A call that ended without finish() must not leave the phase standing.
+    useGenerationStore.setState({
+      promptProcessing: { [CONV]: Date.now() - 204_000 },
+      generating: {},
+    })
+    render(<GenerationSpeed />)
+    expect(screen.queryByTestId('generation-prompt-processing')).toBeNull()
+  })
+
+  it('the speed readout replaces the placeholder once tokens flow', () => {
+    useGenerationStore.setState({
+      speeds: { [CONV]: { tokPerSec: 5.3, estimated: true } },
+      promptProcessing: { [CONV]: Date.now() - 204_000 },
+      generating: { [CONV]: true },
+    })
+    render(<GenerationSpeed />)
+    expect(screen.queryByTestId('generation-prompt-processing')).toBeNull()
+    expect(screen.getByTestId('generation-speed').textContent).toContain('~5.3 tok/s')
   })
 })

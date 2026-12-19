@@ -13,7 +13,7 @@ const CONV = 'speed-feed-test-conv'
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(1_000_000)
-  useGenerationStore.setState({ speeds: {} })
+  useGenerationStore.setState({ speeds: {}, promptProcessing: {} })
 })
 
 afterEach(() => {
@@ -25,6 +25,28 @@ describe('speedFeed', () => {
     useGenerationStore.getState().setSpeed(CONV, { tokPerSec: 9.9, estimated: false })
     speedFeed(CONV)
     expect(useGenerationStore.getState().speeds[CONV]).toBeUndefined()
+  })
+
+  it('marks prompt processing from creation until the first delta', () => {
+    // 2026-12-19: a 27,847-token uncached prompt took ~21 min with the
+    // strip empty the whole time. The phase is marked, with its start, so
+    // the strip can name it instead of showing nothing.
+    const speed = speedFeed(CONV)
+    expect(useGenerationStore.getState().promptProcessing[CONV]).toBe(1_000_000)
+    expect(useGenerationStore.getState().speeds[CONV]).toBeUndefined()
+    vi.advanceTimersByTime(60_000)
+    speed.feed('')
+    expect(useGenerationStore.getState().promptProcessing[CONV]).toBe(1_000_000)
+    speed.feed('first token')
+    expect(useGenerationStore.getState().promptProcessing[CONV]).toBeUndefined()
+  })
+
+  it('clears prompt processing at finish even with no delta ever fed', () => {
+    const speed = speedFeed(CONV)
+    speed.finish({ evalCount: 64, evalDurationMs: 11930.918 })
+    expect(useGenerationStore.getState().promptProcessing[CONV]).toBeUndefined()
+    // Server timings still settle the exact value.
+    expect(useGenerationStore.getState().speeds[CONV]?.estimated).toBe(false)
   })
 
   it('publishes a live estimate from cumulative agent callbacks', () => {

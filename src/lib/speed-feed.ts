@@ -16,14 +16,27 @@ import { useGenerationStore } from '../stores/generationStore'
  * One feed per model call: an agent run makes many calls, and each new
  * feed clears the last call's number and starts its own estimate, so the
  * strip always shows the call that is generating right now.
+ *
+ * Until the first delta lands the call is in prompt processing, which on a
+ * slow local model with an uncached long prompt runs for minutes with no
+ * number to show (27,847 tokens ≈ 21 min, 2026-12-19). The feed marks that
+ * phase in the store so the strip can say so instead of sitting empty;
+ * the first real delta (or finish) clears the mark. It is a phase label,
+ * never a speed value.
  */
 export function speedFeed(convId: string) {
   const tracker = new LiveSpeedTracker()
   const cumulativeSeen = new Map<string, number>()
   let lastPush = 0
+  let promptDone = false
   useGenerationStore.getState().setSpeed(convId, undefined)
+  useGenerationStore.getState().setPromptProcessing(convId, Date.now())
   const feed = (text: string | undefined) => {
     if (!text) return
+    if (!promptDone) {
+      promptDone = true
+      useGenerationStore.getState().setPromptProcessing(convId, undefined)
+    }
     tracker.feed(text)
     const now = Date.now()
     if (now - lastPush < 250) return
@@ -57,6 +70,10 @@ export function speedFeed(convId: string) {
       promptEvalCount?: number
       promptEvalDurationMs?: number
     }) {
+      if (!promptDone) {
+        promptDone = true
+        useGenerationStore.getState().setPromptProcessing(convId, undefined)
+      }
       const exact = speedFromCounts(
         counts.evalCount, counts.evalDurationMs,
         counts.promptEvalCount, counts.promptEvalDurationMs,

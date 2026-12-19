@@ -164,7 +164,13 @@ export interface ParsedToolCall {
  * the template puts on each side.
  */
 const FUNCTION_XML = /<function=([A-Za-z0-9_.:-]+)>\s*([\s\S]*?)\s*<\/function>/g
-const PARAMETER_XML = /<parameter=([A-Za-z0-9_.-]+)>\n?([\s\S]*?)\n?<\/parameter>/g
+// The close is optional: models in the wild drop `</parameter>` (Strata
+// v0.2.35 fixed the same shape for Hy4-Flash, 2026-12-19), and requiring it
+// silently emptied that argument. An unclosed value ends where the next
+// parameter opens or the function body ends; the `</function>` around it is
+// still required, so a call cut off mid-write stays unparsed here and the
+// loops' dropCutOffCall keeps owning truncation.
+const PARAMETER_XML = /<parameter=([A-Za-z0-9_.-]+)>\n?([\s\S]*?)(?:\n?<\/parameter>|(?=\n?<parameter=)|$)/g
 
 export function parseFunctionXmlCalls(text: string): ParsedToolCall[] {
   const calls: ParsedToolCall[] = []
@@ -219,6 +225,35 @@ export function parseHermesToolCalls(output: string): ParsedToolCall[] {
       }
     }
   }
+  // A trailing block whose </tool_call> never came (the model stopped right
+  // after the call, a shape Strata v0.2.35 also had to heal). Only a
+  // COMPLETE inner payload counts — strict JSON, or XML with its
+  // </function> — so a turn cut off mid-arguments still parses to nothing
+  // here instead of running half a call; repairJson is deliberately not
+  // used on this path, it would happily close a truncation.
+  const lastOpen = output.lastIndexOf('<tool_call>')
+  const tail = lastOpen >= 0 ? output.slice(lastOpen + '<tool_call>'.length) : ''
+  if (tail && !tail.includes('</tool_call>')) {
+    const inner = tail.trim()
+    if (/^<function=/.test(inner)) {
+      calls.push(...parseFunctionXmlCalls(inner))
+    } else {
+      try {
+        const parsed: unknown = JSON.parse(inner)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const rec = parsed as Record<string, unknown>
+          if (typeof rec.name === 'string' && rec.name) {
+            const args = rec.arguments ?? rec.parameters
+            calls.push({
+              name: rec.name,
+              arguments: (args && typeof args === 'object' && !Array.isArray(args) ? args : {}) as ToolArgs,
+            })
+          }
+        }
+      } catch { /* truncated or prose: not a call */ }
+    }
+  }
+
   // The same XML form without the <tool_call> wrapper.
   if (!calls.length && output.includes('<function=')) calls.push(...parseFunctionXmlCalls(output))
 
@@ -231,6 +266,9 @@ export function parseHermesToolCalls(output: string): ParsedToolCall[] {
 export function stripToolCallTags(output: string): string {
   return output
     .replace(/<tool_call>[\s\S]*?<\/tool_call>/g, '')
+    // The unclosed trailing block parseHermesToolCalls now accepts must not
+    // leak back into the prose (and from there into history) either.
+    .replace(/<tool_call>[\s\S]*$/, '')
     .replace(/<function=[A-Za-z0-9_.:-]+>[\s\S]*?<\/function>/g, '')
     .replace(/<tool_response>[\s\S]*?<\/tool_response>/g, '')
     .trim()

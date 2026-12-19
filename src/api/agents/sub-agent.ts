@@ -82,6 +82,21 @@ import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs } from '../../lib/approval-t
 export const SUB_AGENT_MAX_PARALLEL = 4
 
 /**
+ * Foreground sub-agents computing on THIS machine at once. The global cap
+ * above is right for cloud fan-out, but foreground siblings ride the
+ * parent's held local lane, so nothing serialised them against each other:
+ * four parallel delegate_task calls meant four concurrent requests at a
+ * single-slot llama-server (-np 1), each evicting the other's prompt cache
+ * (machine-env audit 2026-12-19, item 10). Local foreground siblings now
+ * queue in-process beyond this many — queued, not refused, so the work
+ * still happens and the cache stays with one prompt at a time. Two, not
+ * one, because a sub-agent also waits on tools (web, shell) and that wait
+ * should overlap the sibling's generation. Background tasks already book
+ * their own lane and serialise there; cloud siblings are untouched.
+ */
+export const LOCAL_SUB_AGENT_MAX_PARALLEL = 2
+
+/**
  * Tight caps so a sub-agent cannot runaway inside the parent's budget.
  *
  * Ab 2.6.8 die VORGABE, nicht mehr das Gesetz: `resolveSubAgentBudget()` liest
@@ -247,6 +262,53 @@ export const DELEGATE_TASK_TOOL_DEF: MCPToolDefinition = {
  * registry filter enforces it.
  */
 let _inFlight = 0
+
+/**
+ * The local foreground slots (LOCAL_SUB_AGENT_MAX_PARALLEL): a FIFO queue,
+ * abort-aware so Stop while queued does not leave a waiter holding a place
+ * in line. Module state like _inFlight; every holder releases in a finally.
+ */
+let _localSlotsUsed = 0
+const _localSlotWaiters: Array<{ grant: () => void }> = []
+
+async function acquireLocalSubAgentSlot(signal?: AbortSignal): Promise<() => void> {
+  if (_localSlotsUsed < LOCAL_SUB_AGENT_MAX_PARALLEL && _localSlotWaiters.length === 0) {
+    _localSlotsUsed++
+  } else {
+    await new Promise<void>((resolve, reject) => {
+      const waiter = {
+        grant: () => {
+          signal?.removeEventListener('abort', onAbort)
+          resolve()
+        },
+      }
+      const onAbort = () => {
+        const at = _localSlotWaiters.indexOf(waiter)
+        if (at >= 0) _localSlotWaiters.splice(at, 1)
+        reject(new Error('cancelled while waiting for a local sub-agent slot'))
+      }
+      if (signal?.aborted) {
+        reject(new Error('cancelled while waiting for a local sub-agent slot'))
+        return
+      }
+      signal?.addEventListener('abort', onAbort, { once: true })
+      _localSlotWaiters.push(waiter)
+    })
+    // The releaser counted this waiter in before granting (see release),
+    // so a granted-but-not-yet-resumed waiter already holds its slot and a
+    // second release cannot over-admit.
+  }
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    _localSlotsUsed--
+    while (_localSlotsUsed < LOCAL_SUB_AGENT_MAX_PARALLEL && _localSlotWaiters.length > 0) {
+      _localSlotsUsed++
+      _localSlotWaiters.shift()?.grant()
+    }
+  }
+}
 
 /** Exposed for tests. */
 export function _getDepth(): number {
@@ -890,6 +952,20 @@ export function buildDelegateExecutor(
         // instead reaches the parent's own abort handle (run-slot.ts wires
         // that up when the proof checks out).
         const lane = await resolveSubAgentLane(model)
+        // Local foreground siblings queue beyond LOCAL_SUB_AGENT_MAX_PARALLEL
+        // instead of hitting a single-slot server all at once (see the
+        // constant). A run that already holds a slot — a nested delegation
+        // from inside a local sub-agent — rides it; queueing there would
+        // wait on itself. The proof travels in the run context below.
+        // A parent holding the local lane with no explicit model argument
+        // delegates onto its own (local) model by construction, whatever
+        // the lane lookup made of a transiently empty model store.
+        const localForeground = lane === 'local' || (!model && !!run?.heldLocalLane)
+        const slotProof = run?.localSubAgentSlot ?? (localForeground ? {} : undefined)
+        const releaseSlot = localForeground && !run?.localSubAgentSlot
+          ? await acquireLocalSubAgentSlot(abort ?? run?.abortSignal)
+          : undefined
+        try {
         let output = ''
         // NIE `run?.conversationId` fuer die eigene Buchung (Blocker 2,
         // Nachpruefung von review-w2lane.md, gemessen): wenn der Beweis oben
@@ -924,12 +1000,15 @@ export function buildDelegateExecutor(
             // only covers a caller that predates the fourth argument (a
             // test stubbing this executor directly).
             const kindLauf: AgentRunContext | undefined = run
-              ? { ...run, abortSignal: abort ?? run.abortSignal, heldLocalLane: held }
+              ? { ...run, abortSignal: abort ?? run.abortSignal, heldLocalLane: held, localSubAgentSlot: slotProof }
               : undefined
             output = await runner(goal, context, { budget, run: kindLauf, model })
           },
         )
         return output
+        } finally {
+          releaseSlot?.()
+        }
       } catch (err) {
         return `Error: ${err instanceof Error ? err.message : String(err)}`
       } finally {

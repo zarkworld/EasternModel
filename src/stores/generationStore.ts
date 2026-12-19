@@ -139,6 +139,17 @@ interface GenerationState {
    */
   speeds: Record<string, GenerationSpeed>
   setSpeed: (conversationId: string | null | undefined, speed: GenerationSpeed | undefined) => void
+  /**
+   * conversationId → epoch ms when the current model call started and has
+   * not produced its first token yet: the prompt-processing phase. A long
+   * uncached prompt on a slow local model runs for minutes (27,847 tokens,
+   * ~21 min, 2026-12-19) and the speed strip used to sit empty the whole
+   * time, indistinguishable from a dead run. Set and cleared only by
+   * lib/speed-feed.ts; the strip shows it only while `generating` holds,
+   * so a call that ends without finish() cannot leave it standing.
+   */
+  promptProcessing: Record<string, number>
+  setPromptProcessing: (conversationId: string | null | undefined, startedAt: number | undefined) => void
 }
 
 /**
@@ -158,6 +169,19 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
   aborters: {},
   runs: {},
   speeds: {},
+  promptProcessing: {},
+  setPromptProcessing: (conversationId, startedAt) =>
+    set((state) => {
+      if (!conversationId) return state
+      if (startedAt === undefined) {
+        if (!(conversationId in state.promptProcessing)) return state
+        const next = { ...state.promptProcessing }
+        delete next[conversationId]
+        return { promptProcessing: next }
+      }
+      if (state.promptProcessing[conversationId] === startedAt) return state
+      return { promptProcessing: { ...state.promptProcessing, [conversationId]: startedAt } }
+    }),
   setSpeed: (conversationId, speed) =>
     set((state) => {
       if (!conversationId) return state
@@ -214,7 +238,9 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
       delete nextRuns[conversationId]
       const nextSpeeds = { ...state.speeds }
       delete nextSpeeds[conversationId]
-      return { aborters: nextAborters, generating: nextGenerating, runs: nextRuns, speeds: nextSpeeds }
+      const nextPromptProcessing = { ...state.promptProcessing }
+      delete nextPromptProcessing[conversationId]
+      return { aborters: nextAborters, generating: nextGenerating, runs: nextRuns, speeds: nextSpeeds, promptProcessing: nextPromptProcessing }
     })
   },
 

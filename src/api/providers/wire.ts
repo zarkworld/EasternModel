@@ -238,6 +238,19 @@ export interface OpenAIStreamChunk {
   error?: unknown
 }
 
+/**
+ * Tool-call arguments as JSON text. The OpenAI spec sends a string, but
+ * Ollama-shaped compat servers send the parsed object itself; reading that
+ * with asString dropped it and the call ran with `{}` (Strata v0.2.35
+ * checklist audit, 2026-12-20). A record is re-serialised so the
+ * accumulator downstream sees the one shape it already merges.
+ */
+function argumentsText(v: unknown): string | undefined {
+  if (typeof v === 'string') return v
+  if (isRecord(v)) return JSON.stringify(v)
+  return undefined
+}
+
 function parseToolCallDeltas(v: unknown): OpenAIToolCallDelta[] | undefined {
   if (!Array.isArray(v)) return undefined
   return v.filter(isRecord).map((tc): OpenAIToolCallDelta => {
@@ -247,7 +260,7 @@ function parseToolCallDeltas(v: unknown): OpenAIToolCallDelta[] | undefined {
       id: asString(tc.id),
       type: asString(tc.type),
       function: isRecord(fn)
-        ? { name: asString(fn.name), arguments: asString(fn.arguments) }
+        ? { name: asString(fn.name), arguments: argumentsText(fn.arguments) }
         : undefined,
     }
   })
@@ -322,7 +335,7 @@ export function parseOpenAIChatResponse(raw: unknown): OpenAIChatResponse {
                   id: asString(tc.id),
                   type: asString(tc.type),
                   function: isRecord(fn)
-                    ? { name: asString(fn.name), arguments: asString(fn.arguments) }
+                    ? { name: asString(fn.name), arguments: argumentsText(fn.arguments) }
                     : undefined,
                 }
               })

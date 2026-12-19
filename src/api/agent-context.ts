@@ -133,6 +133,14 @@ export interface AgentRunContext {
    */
   heldLocalLane?: HeldLocalLane | null
   /**
+   * Proof this run already holds one of the foreground local sub-agent
+   * slots (api/agents/sub-agent.ts, LOCAL_SUB_AGENT_MAX_PARALLEL). A nested
+   * delegate_task inside that sub-agent rides the same slot instead of
+   * queueing behind itself; siblings without the proof queue. Opaque,
+   * identity only.
+   */
+  localSubAgentSlot?: object
+  /**
    * This surface draws the confirmation card of set_setting in its tool calls
    * (A11): the chat, Agent and Code. Unset for a voice session, a workflow and
    * every caller outside a loop, so a change of an app setting there is

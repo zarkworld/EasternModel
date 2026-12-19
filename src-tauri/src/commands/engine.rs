@@ -1112,8 +1112,11 @@ pub(crate) fn command_line(binary: &Path, args: &[String]) -> String {
 /// Build the `llama-server` argv for the EMBEDDINGS server (P5). `--embeddings`
 /// switches llama-server into pooled-embedding mode so `/v1/embeddings`
 /// returns vectors instead of chat completions. `--pooling mean` matches how
-/// nomic/bge embedding GGUFs are meant to be pooled. `-ngl 999` offloads all
-/// layers (Metal on mac); embedding models are tiny so this is cheap.
+/// nomic/bge embedding GGUFs are meant to be pooled. `-ngl 0` keeps it on
+/// CPU: the model is tiny, embedding a chunk is milliseconds either way,
+/// and the resident GPU copy cost 200-300 MiB of VRAM next to a chat model
+/// that needs every byte on an 8 GB card (machine-env audit 2026-12-19,
+/// item 14). It also removes one more Vulkan device that can be lost.
 pub(crate) fn build_embed_args(model_path: &str, port: u16) -> Vec<String> {
     vec![
         "-m".into(),
@@ -1126,7 +1129,7 @@ pub(crate) fn build_embed_args(model_path: &str, port: u16) -> Vec<String> {
         "--pooling".into(),
         "mean".into(),
         "-ngl".into(),
-        "999".into(),
+        "0".into(),
         // One chunk is embedded in a single batch, and llama-server's default
         // physical batch is 512 tokens. A document whose text has few sentence
         // breaks produced longer chunks and Document Chat died on
@@ -6415,10 +6418,9 @@ fn start_bundled_embed_blocking(
     let mut cmd = crate::process_util::hidden_command(&binary);
     super::engine_key::apply(&mut cmd);
     cmd.args(&embed_args);
-    // 3.0.8 (A2): the embeddings sit next to the chat model, on its card.
-    if let Some(device) = chat_engine_device(state, &binary, resolve_engine_backend_dir(app).as_deref()) {
-        cmd.args(["--device", device.as_str()]);
-    }
+    // No --device pin: the embed server runs on CPU (-ngl 0, see
+    // build_embed_args), so there is no card to sit next to. The 3.0.8 (A2)
+    // pin that put it on the chat model's card went with the GPU offload.
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
@@ -6455,9 +6457,8 @@ fn start_bundled_embed_blocking(
         // idempotence check stays model_path-based, embeds have no tuning).
         ctx: None,
         args: embed_args,
-        // The embeddings server sends a fixed `-ngl 999` and nothing measures
-        // anything for it: these models are a few hundred MiB and fit on
-        // whatever is there, so there is also no GPU start for it to lose.
+        // The embeddings server sends a fixed `-ngl 0` (CPU) and nothing
+        // measures anything for it, so there is no GPU start for it to lose.
         auto_layers: false,
         cpu_fallback: false,
         sanity_note: None,
@@ -9014,7 +9015,9 @@ program_source:1571:27: note: subexpression not valid in a constant expression
                 "--port", "8128",
                 "--embeddings",
                 "--pooling", "mean",
-                "-ngl", "999",
+                // CPU on purpose: VRAM belongs to the chat model (audit
+                // 2026-12-19 item 14); the embed model is tiny.
+                "-ngl", "0",
                 "-b", "2048",
                 "-ub", "2048",
             ]
