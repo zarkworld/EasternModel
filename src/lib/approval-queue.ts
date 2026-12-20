@@ -17,6 +17,7 @@
 // would be overwritten by the second asker, deadlocking the first.
 
 import type { AgentToolCall } from '../types/agent-mode'
+import { flushAllForGlobalTrust, registerTrustFlusher } from './trust-flush'
 import { noteHumanApproval } from './agent-core/agent-approval'
 import {
   isGloballyTrusted,
@@ -219,21 +220,19 @@ export function approveAllQueuedForGlobalTrust(): number {
   return answered
 }
 
+// The Codex queue flushes through the same registry when trust flips on
+// at its card, and this queue when it flips on here (lib/trust-flush.ts).
+registerTrustFlusher(approveAllQueuedForGlobalTrust)
+
 /**
  * 批准并信任 (3.5.4): flip the global switch, then answer everything
  * already queued behind cards — this conversation's, other conversations',
  * and the Codex card's queue — so nothing pops up one by one after the
- * click that said "stop asking". The Codex flush is a dynamic import:
- * stores/codexConfirmStore reaches back here the same way, and neither
- * module may cycle into the other at load.
+ * click that said "stop asking".
  */
 export function trustGloballyAndApproveQueued(): number {
   useApprovalTrustStore.getState().trustGlobally()
-  const answered = approveAllQueuedForGlobalTrust()
-  void import('../stores/codexConfirmStore')
-    .then(({ approveAllCodexQueuedForGlobalTrust }) => approveAllCodexQueuedForGlobalTrust())
-    .catch(() => { /* the switch stands; a queued Codex card still asks */ })
-  return answered
+  return flushAllForGlobalTrust()
 }
 
 /** Take the head off and hand it back, so the caller can answer it. */

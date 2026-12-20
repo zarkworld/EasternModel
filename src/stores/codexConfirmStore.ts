@@ -18,6 +18,7 @@ import {
   useApprovalTrustStore,
 } from './approvalTrustStore'
 import type { ApprovalDecision } from '../api/agents/tool-executor'
+import { flushAllForGlobalTrust, registerTrustFlusher } from '../lib/trust-flush'
 
 export interface CodexConfirmRequest {
   /** shell_execute / code_execute / shell_execute_background */
@@ -188,7 +189,7 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
     if (!first) return
     // 3.5.4: trust is global now — every queued request answers yes,
     // whichever conversation asked, and the main approval queue flushes
-    // too (dynamic import; lib/approval-queue reaches back the same way).
+    // too (lib/trust-flush.ts registry; no import cycle either way).
     useApprovalTrustStore.getState().trustGlobally()
     for (const w of [first, ...rest]) if (w.timer) clearTimeout(w.timer)
     set(head([]))
@@ -199,9 +200,7 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
       w.resolve(true)
       heard(w.req, true, 'desktop')
     }
-    void import('../lib/approval-queue')
-      .then(({ approveAllQueuedForGlobalTrust }) => approveAllQueuedForGlobalTrust())
-      .catch(() => { /* the switch stands; a queued chat card still asks */ })
+    flushAllForGlobalTrust(approveAllCodexQueuedForGlobalTrust)
   },
 
   answerRequest: (req, allow) => {
@@ -232,3 +231,7 @@ export function approveAllCodexQueuedForGlobalTrust(): number {
   }
   return queue.length
 }
+
+// The main approval queue flushes through the same registry when trust
+// flips on at its card, and this queue when it flips on here.
+registerTrustFlusher(approveAllCodexQueuedForGlobalTrust)
