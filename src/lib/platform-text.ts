@@ -88,7 +88,7 @@ const TEXTS = {
     mobile: 'The model on this device is not answering. It is either still loading or the system stopped it to free memory. Wait a moment and send again, or open Models and load it again.',
   },
   engineSwitchedOff: {
-    desktop: 'The LU Engine is switched off in Settings, AI Backends. Turn it back on there, or pick a model from another provider.',
+    desktop: 'The LU Engine is switched off in Settings, AI Backends, and no healthy external llama.cpp serving this model was found. Turn the LU Engine back on there, start your external llama.cpp, or pick a model from another provider.',
     mobile: 'The engine on this device is switched off. Turn it back on in Settings, or pick an LU Cloud model.',
   },
   engineModelFileMissing: {

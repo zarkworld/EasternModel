@@ -62,6 +62,8 @@ export interface ActiveContext {
    * LU-Motor laden bei einer Wahl neu, ein fremder Server nicht.
    */
   clampedFrom?: number
+  /** Saved pick below the running window; the server's number is used. */
+  raisedFrom?: number
   /**
    * Ollama only: no source named the model's maximum (GH #166). `modelMax` is
    * then 0, and the picker says that it cannot check the values it offers.
@@ -347,6 +349,7 @@ export async function resolveModelContext(model: string, use: WindowUse, k: Cont
         source: win.source,
         windowKey: provider.contextWindowKey?.(modelId) ?? '',
         clampedFrom: win.clampedFrom,
+        raisedFrom: win.raisedFrom,
       }
     }
   }

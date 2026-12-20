@@ -103,7 +103,11 @@ export async function resolveAgentNumCtxWithConfidence(
         if (providerId === 'openai' || isCompatProviderId(providerId)) {
           const { provider, modelId: rawId } = getProviderForModel(fullModelName ?? modelId)
           const loaded = await provider.loadedContextLength?.(rawId)
-          if (typeof loaded === 'number' && loaded > 0 && loaded < ctx) {
+          // 3.5.5: the loaded window wins in BOTH directions. Below the
+          // estimate it is the hard truncation line (R19); above it, a
+          // stale 32K entry/guess must not shrink the compaction
+          // threshold under a server actually running 65536.
+          if (typeof loaded === 'number' && loaded > 0) {
             ctx = loaded
             gemessen = true
           }

@@ -63,6 +63,12 @@ export interface ResolvedContextWindow {
    * wird das Fenster, und die Oberflaeche sagt in einer Zeile, warum.
    */
   clampedFrom?: number
+  /**
+   * 3.5.5, the mirror case: the saved pick BELOW the running window
+   * (a stale 32K entry against a server actually started with 65536).
+   * The server's number is displayed and budgeted; the pick stays saved.
+   */
+  raisedFrom?: number
 }
 
 /**
@@ -147,6 +153,8 @@ export interface ActiveWindow {
   adjustable: boolean
   /** Siehe `ResolvedContextWindow.clampedFrom`. 0 = nichts geklemmt. */
   clampedFrom: number
+  /** Siehe `ResolvedContextWindow.raisedFrom`. 0 = nichts angehoben. */
+  raisedFrom: number
 }
 
 /**
@@ -186,6 +194,7 @@ export function resolveActiveWindow(input: ActiveWindowInput): ActiveWindow {
     isTrue: source === 'probe',
     adjustable: windowIsAdjustable({ localBackend: input.localBackend }),
     clampedFrom: input.resolved.clampedFrom ?? 0,
+    raisedFrom: input.resolved.raisedFrom ?? 0,
   }
 }
 

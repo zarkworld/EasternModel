@@ -35,7 +35,8 @@ import { chatBackendsBack } from '../../lib/chat-backends-gate'
 import { openAiSamplerFields } from './sampler-fields'
 import { openAiCustomFields } from '../../lib/custom-params'
 import { topPForTemperature } from '../../lib/sampling'
-import { ensureBuiltinEngineAlive, explainDeadEngine, explainEngineTransportMessage, isManagedBuiltinSlot } from '../builtin-ensure'
+import { ensureBuiltinEngineAlive, explainDeadEngine, explainEngineTransportMessage, isManagedBuiltinSlot, builtinSlotSwitchedOff } from '../builtin-ensure'
+import { findExternalLlamaFallback } from '../external-llama-fallback'
 import { isLocalTransportFailure, localBackendUnreachableMessage, remoteBackendUnreachableMessage } from '../../lib/local-backend-transport'
 import { applyTemplateContract } from './normalize-system'
 import { clampEffort, hasEffortLadder, DEFAULT_EFFORT } from '../../lib/effort'
@@ -551,6 +552,19 @@ export class OpenAIProvider implements ProviderClient {
   constructor(config: ProviderConfig) {
     this.config = config
     if (config.entryId) this.entryId = config.entryId
+  }
+
+  /**
+   * 3.5.5: this slot is the LU Engine and it is switched off. When a healthy
+   * external llama.cpp holding the same model is configured elsewhere, the
+   * send (and every context/tool probe beside it, compaction summary
+   * included, since it rides chatStream) goes there instead of dying on
+   * BUILTIN_SLOT_OFF_MESSAGE. Null keeps the old honest error.
+   */
+  private async luFallback(model: string): Promise<OpenAIProvider | null> {
+    if (this.config.managed !== true || !builtinSlotSwitchedOff()) return null
+    const fb = await findExternalLlamaFallback(model)
+    return fb ? new OpenAIProvider(fb.config) : null
   }
 
   private catalogKey(model: string): string {
@@ -1267,6 +1281,11 @@ export class OpenAIProvider implements ProviderClient {
     messages: ChatMessage[],
     options?: ChatOptions,
   ): AsyncGenerator<ChatStreamChunk> {
+    const fallback = await this.luFallback(model)
+    if (fallback) {
+      yield* fallback.chatStream(model, messages, options)
+      return
+    }
     messages = await resolveMessageAttachments(messages)
     const body: OpenAIChatRequest = {
       model,
@@ -1585,6 +1604,8 @@ export class OpenAIProvider implements ProviderClient {
     tools: ToolDefinition[],
     options?: ChatOptions,
   ): Promise<{ content: string; toolCalls: ToolCall[]; promptEvalCount?: number; evalCount?: number; cachedPromptCount?: number; evalDurationMs?: number; promptEvalDurationMs?: number; thinking?: string; billing?: ChatBilling }> {
+    const fallback = await this.luFallback(model)
+    if (fallback) return fallback.chatWithTools(model, messages, tools, options)
     messages = await resolveMessageAttachments(messages)
     const body: OpenAIChatRequest = {
       model,
@@ -2104,6 +2125,8 @@ export class OpenAIProvider implements ProviderClient {
    * (vLLM and friends stay optimistic). Cloud endpoints never pay a request.
    */
   async serverToolSupport(model: string): Promise<boolean | undefined> {
+    const fallback = await this.luFallback(model)
+    if (fallback) return fallback.serverToolSupport(model)
     if (!this.isLanBackend) return undefined
     const { lanCaps, serverTools } = await this.liveToolCaps()
     if (lanCaps.has(model)) return lanCaps.get(model)!.includes('tool_use')
@@ -2120,6 +2143,8 @@ export class OpenAIProvider implements ProviderClient {
    * (Bug K), because that is what the model could do.
    */
   async loadedContextLength(model: string): Promise<number | null> {
+    const fallback = await this.luFallback(model)
+    if (fallback) return fallback.loadedContextLength(model)
     if (!this.isLanBackend) return null
     // Managed built-in engine (Z36 finding 2): llama-server has no LM Studio
     // enhanced API, so this probe used to return null and the run budget fell
@@ -2193,12 +2218,23 @@ export class OpenAIProvider implements ProviderClient {
    * gelesen wurde.
    */
   async getContextWindow(model: string, signal?: AbortSignal): Promise<ResolvedContextWindow> {
+    const fallback = await this.luFallback(model)
+    if (fallback) return fallback.getContextWindow(model, signal)
     const { window, trained } = await this.serverWindow(model, signal)
     const chosen = this.userWindow(model)
     if (chosen > 0) {
-      return window > 0 && chosen > window
-        ? { tokens: window, source: 'user', modelMax: window, clampedFrom: chosen }
-        : { tokens: chosen, source: 'user', modelMax: window || trained }
+      // 3.5.5: a saved pick never overrides the window the server says it
+      // is RUNNING, in either direction. Above it, the pick is clamped
+      // (the server cannot grow by clicking); below it, a stale entry
+      // (32K saved, server started 65536) no longer shrinks the counter
+      // and the compaction threshold to a number nobody runs.
+      if (window > 0 && chosen > window) {
+        return { tokens: window, source: 'user', modelMax: window, clampedFrom: chosen }
+      }
+      if (window > 0 && chosen < window) {
+        return { tokens: window, source: 'probe', modelMax: window, raisedFrom: chosen }
+      }
+      return { tokens: chosen, source: 'user', modelMax: window || trained }
     }
     if (window > 0) return { tokens: window, source: 'probe', modelMax: window }
     if (KNOWN_CONTEXT[model]) {

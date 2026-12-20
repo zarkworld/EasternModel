@@ -173,7 +173,7 @@ describe('GH #129: woher das Fenster kommt', () => {
     expect(localFetch).not.toHaveBeenCalled()
   })
 
-  it('die Wahl des Nutzers unter dem Fenster gilt und heisst so', async () => {
+  it('3.5.5: eine Wahl unter dem laufenden Fenster wird auf dieses angehoben', async () => {
     const provider = new OpenAIProvider(reporterConfig(8086))
     serveLlamaCpp()
     useSettingsStore.getState().updateSettings({
@@ -181,9 +181,11 @@ describe('GH #129: woher das Fenster kommt', () => {
     })
 
     const got = await provider.getContextWindow('my-model')
-    // 32768 liegt unter den 262144, mit denen dieser Server laeuft, also gilt
-    // die Wahl unveraendert. Die Decke der Auswahlliste ist das Fenster.
-    expect(got).toEqual({ tokens: 32768, source: 'user', modelMax: 262144 })
+    // 3.5.5: 32768 liegt unter den 262144, mit denen dieser Server laeuft.
+    // Eine veraltete Wahl darf Zaehler und Kompaktierungsschwelle nicht unter
+    // das laufende Fenster druecken; sie bleibt gespeichert und wird als
+    // raisedFrom benannt.
+    expect(got).toEqual({ tokens: 262144, source: 'probe', modelMax: 262144, raisedFrom: 32768 })
     // Gefragt wird trotzdem: ohne das laufende Fenster kann niemand wissen, ob
     // die Wahl darueber liegt. Bis zum 11.09.2026 stieg die Kaskade hier vor
     // der Abfrage aus, und eine zu grosse Wahl ging ungeprueft auf die Leitung.

@@ -475,6 +475,8 @@ export function ContextDropdown({ children }: { children?: ReactNode }) {
                 ? '更改后会重新加载模型。'
                 : (ctx.clampedFrom ?? 0) > 0
                   ? `Your saved ${formatContextWindow(ctx.clampedFrom ?? 0)} is more than this server runs, so ${formatContextWindow(ctx.contextWindow)} is used. Start the server larger to use it.`
+                  : (ctx.raisedFrom ?? 0) > 0
+                  ? `Your saved ${formatContextWindow(ctx.raisedFrom ?? 0)} is less than this server runs, so the server's ${formatContextWindow(ctx.contextWindow)} is used.`
                   : `Current value ${SOURCE_LABEL[ctx.source]}. Your pick is saved for this model on this server.`}
             </div>}
           </div>

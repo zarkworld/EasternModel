@@ -43,7 +43,7 @@ const DESKTOP_PINNED: Record<PlatformTextKey, string> = {
   attachedFileInWorkspace: "Path in your working folder: {path}\nUse your file and shell tools on that path for anything this summary does not answer.",
   repeatedQuestionMarks: "Generation stopped because the local model repeated question marks continuously. Try setting GPU Layers to 0 in LU Engine settings, or verify and download the model again.",
   engineNotAnswering: "The LU Engine is not answering on {host}. It is either still loading a model, failed to start, or was shut down. Wait for the model to finish loading and send again, or open Settings, AI Backends, LU Engine and start it there.",
-  engineSwitchedOff: "The LU Engine is switched off in Settings, AI Backends. Turn it back on there, or pick a model from another provider.",
+  engineSwitchedOff: "The LU Engine is switched off in Settings, AI Backends, and no healthy external llama.cpp serving this model was found. Turn the LU Engine back on there, start your external llama.cpp, or pick a model from another provider.",
   engineModelFileMissing: "The LU Engine has no model file named \"{name}\". It may have been deleted, moved, or the download did not finish. Open Models, Get new and download it again, then pick it in the chat.",
   engineModelFileMissingShort: "The LU Engine has no model file named \"{name}\". It may have been deleted, moved, or the download did not finish. Open Models, Get new and download it again.",
   engineNoChatModel: "The LU Engine is installed but has no chat model to load yet. Open Models, Get new and install one, then test again.",
