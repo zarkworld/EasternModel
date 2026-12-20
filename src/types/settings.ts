@@ -405,6 +405,16 @@ export interface Settings {
   /** Folder for the KV cache files. '' = app data dir / kv-cache. Changing
    *  it restarts the engine on the next start (it is the --slot-save-path). */
   kvCacheDir: string
+  /** Folder of an external llama-server's --slot-save-path, declared by the
+   *  user (3.5.2). Empty/absent = external KV persistence off. The server
+   *  must actually run with --slot-save-path pointing here; the app cannot
+   *  probe that from the API, so the declaration is the switch. */
+  kvCacheExternalDir?: string
+  /** How a continued conversation's history is sent (3.5.2,
+   *  lib/resume-context.ts). 'auto' (absent) applies stored compaction
+   *  summaries; 'full' sends the whole history verbatim and pauses
+   *  auto-compact. Optional, no store version spent. */
+  resumeContextMode?: 'auto' | 'full'
   // Phone only (src/mobile). Optional and without a default: absent means
   // off, the desktop never reads them, and they travel with a backup like
   // every other setting. They lived in localStorage of the phone shell before

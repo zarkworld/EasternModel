@@ -177,7 +177,7 @@ describe('every chat surface feeds the sum', () => {
   it('plain chat and group chat, agent (native and prompt transport), coding agent', () => {
     expect(src('useChat.ts').match(/requestUsageTracker\(/g)?.length).toBe(2)
     const agent = src('useAgentChat.ts')
-    expect(agent).toContain('requestUsage.add({ ...turn, cachedReported: turn.cachedPromptCount !== undefined })')
+    expect(agent).toContain("requestUsage.add({ ...turn, cachedReported: 'cachedPromptCount' in turn && turn.cachedPromptCount !== undefined })")
     expect(agent).toContain('requestUsage.add({ ...hermesTurn, cachedReported: hermesTurn.cachedPromptCount !== undefined })')
     const codex = src('useCodex.ts')
     expect(codex.match(/requestUsage\.add\(\{ \.\.\.turn, cachedReported:/g)?.length).toBe(2)

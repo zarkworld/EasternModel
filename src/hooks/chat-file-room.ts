@@ -23,6 +23,7 @@ import { useChatNoticeStore } from '../stores/chatNoticeStore'
 import { MEMORY_CONTEXT_TOKEN_CAP, memoryContextCeiling, useMemoryStore } from '../stores/memoryStore'
 import { log } from '../lib/logger'
 import { applyStoredCompaction } from '../lib/compact-summary'
+import { storedCompactionsForSend } from '../lib/resume-context'
 import { currentContextKnobs, resolveModelContext } from './useActiveContextWindow'
 
 /**
@@ -52,7 +53,7 @@ export function requestTextOf(conv: Pick<Conversation, 'systemPrompt' | 'message
   if (!conv) return typed
   const history = applyStoredCompaction(
     conv.messages.filter((m) => m.role !== 'system' && m.content.trim() !== ''),
-    conv.compactions,
+    storedCompactionsForSend(useSettingsStore.getState().settings, conv.compactions),
   )
   return [conv.systemPrompt ?? '', history.rendered, ...history.messages.map((m) => m.content), typed].join('\n')
 }

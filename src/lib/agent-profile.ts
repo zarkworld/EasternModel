@@ -60,6 +60,44 @@ export function paramsBillions(name: string, parameterSize?: string | null): num
   return sizes.length ? Math.max(...sizes) : null
 }
 
+/** At or below this many billion parameters a known local model runs the
+ *  lean Small-Model profile whether or not the manual switch is on; above
+ *  it the profile is off even when the switch was left on for a small model
+ *  (3.5.2: a 35B left in lean mode paid with a cut tool list and harder
+ *  compaction, and continuing an old task got slower, not faster). */
+export const SMALL_MODEL_MAX_PARAMS_B = 8
+
+export interface SmallModelModeInput {
+  /** settings.smallModelMode, the manual switch. */
+  manual?: boolean
+  /** The model runs on this machine (agents/model-locality). */
+  local: boolean
+  modelName: string
+  parameterSize?: string | null
+}
+
+/**
+ * The Small-Model Mode a run actually gets, derived per model, read-only:
+ * the stored switch is never rewritten. A local model whose size is known
+ * decides by size (<= 8B on, > 8B off — a MoE counts by its total, so a
+ * 35B-A3B is off). Cloud models and local models of unknown size follow the
+ * manual switch, exactly as before.
+ */
+export function effectiveSmallModelMode(input: SmallModelModeInput): boolean {
+  const pinned = smallModelModePinned(input)
+  return pinned ?? input.manual === true
+}
+
+/** The derived value when the model's size decides, or null when the manual
+ *  switch decides. The toggles show the derived state and disable while
+ *  this is not null. */
+export function smallModelModePinned(input: Omit<SmallModelModeInput, 'manual'>): boolean | null {
+  if (!input.local) return null
+  const b = paramsBillions(input.modelName, input.parameterSize)
+  if (b === null) return null
+  return b <= SMALL_MODEL_MAX_PARAMS_B
+}
+
 export interface ProfileInput {
   /** settings.smallModelMode */
   smallModelMode?: boolean

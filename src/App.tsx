@@ -87,6 +87,7 @@ function App() {
             systemPrompt: conv.systemPrompt,
             messages: conv.messages,
             group: !!conv.groupModels?.length,
+            hasImages: conv.messages.some((m) => m.images?.length),
           }
         })
       })().catch(() => {})

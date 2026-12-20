@@ -1,5 +1,8 @@
 import { Feather } from 'lucide-react'
 import { useSettingsStore } from '../../stores/settingsStore'
+import { useModelStore } from '../../stores/modelStore'
+import { isLocalModelByName } from '../../api/agents/model-locality'
+import { effectiveSmallModelMode, smallModelModePinned } from '../../lib/agent-profile'
 
 /**
  * Small-Model Mode toggle (v2.5.0). A compact toolbar pill that flips
@@ -13,14 +16,29 @@ import { useSettingsStore } from '../../stores/settingsStore'
  * (agent-active) Chat toolbars.
  */
 export function SmallModelModeToggle() {
-  const on = useSettingsStore((s) => s.settings.smallModelMode)
+  const manual = useSettingsStore((s) => s.settings.smallModelMode)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
+  const activeModel = useModelStore((s) => s.activeModel)
+  const models = useModelStore((s) => s.models)
+  // 3.5.2: a local model of known size decides by size (<=8B on, >8B off);
+  // the pill shows that derived state and cannot be flipped against it.
+  // Cloud and unknown sizes follow the manual switch as before.
+  const derivation = {
+    local: activeModel ? isLocalModelByName(activeModel) : false,
+    modelName: activeModel ?? '',
+    parameterSize: (models.find((m) => m.name === activeModel) as { details?: { parameter_size?: string } } | undefined)?.details?.parameter_size,
+  }
+  const pinned = smallModelModePinned(derivation)
+  const on = effectiveSmallModelMode({ manual, ...derivation })
 
   return (
     <button
-      onClick={() => updateSettings({ smallModelMode: !on })}
+      disabled={pinned !== null}
+      onClick={() => updateSettings({ smallModelMode: !manual })}
       title={
-        on
+        pinned !== null
+          ? `Small-Model Mode: ${on ? 'ON' : 'OFF'} for this model by its size (local models of 8B and under run lean, over 8B do not). The manual switch covers cloud models and local models whose size is unknown.`
+          : on
           ? 'Small-Model Mode: ON, lean profile for small local models (3B-8B):\n• fewer tools (embedding-ranked + capped)\n• lean system prompt\n• truncated tool outputs\n• tighter history compaction\n(num_ctx is left untouched on purpose.)\nClick to turn off.'
           : 'Small-Model Mode: a lean profile that helps small local models (3B-8B) emit valid tool calls and remember earlier steps. Click to turn on.'
       }

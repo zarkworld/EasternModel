@@ -17,6 +17,7 @@
 // variables of `start()` and in the one request to the voice loop.
 
 import { LogLevel, PipecatClient, RTVIEvent } from '@pipecat-ai/client-js'
+import { effectiveSmallModelMode } from '../lib/agent-profile'
 import { SELF_GATED_TOOLS } from '../lib/agent-approval-policy'
 import { withComputerUsePrompt } from '../lib/computer/prompt'
 import { WebSocketTransport } from '@pipecat-ai/websocket-transport'
@@ -356,7 +357,7 @@ function selectTools(brain: VoiceBrain, conversationId: string, run: AgentRunCon
   // route by yet. A local model gets the short set (lib/voice/tool-set.ts).
   defs = voiceToolSet(defs, brain.local)
   // Small-Model Mode keeps its cap.
-  defs = applyMaxTools(defs, toolSelectionOpts(!!settings.smallModelMode).maxTools ?? MAX_VOICE_TOOLS)
+  defs = applyMaxTools(defs, toolSelectionOpts(effectiveSmallModelMode({ manual: settings.smallModelMode, local: brain.local, modelName: brain.modelLabel })).maxTools ?? MAX_VOICE_TOOLS)
   defs = defs.slice(0, MAX_VOICE_TOOLS)
   const names = new Set(defs.map((tool) => tool.name))
   const mayAsk = (name: string) => {

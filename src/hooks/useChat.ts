@@ -46,6 +46,7 @@ import { parseAgentCommand, parseLoopSpec } from '../lib/agent-commands'
 import { runCompactForConversation, compactOutcomeMessage, maybeAutoCompact } from '../lib/run-compact-command'
 import { autoCompactOn } from '../lib/compact-trigger'
 import { applyStoredCompaction } from '../lib/compact-summary'
+import { autoCompactAllowedInMode, storedCompactionsForSend } from '../lib/resume-context'
 import { planResend } from '../lib/resend-plan'
 import { isOrphanRun } from '../lib/orphan-run'
 import { applyGoalCommand } from '../lib/goal-command'
@@ -1083,6 +1084,7 @@ export function useChat() {
           model: activeModel,
           systemPrompt: kvConv.systemPrompt,
           messages: kvConv.messages,
+          hasImages: kvConv.messages.some((m) => m.images?.length),
         })
       }
     }
@@ -1601,7 +1603,7 @@ export function useChat() {
     //
     // Costs nothing when auto-compact is switched off: maybeAutoCompact reads
     // the switch first and returns on the cheap path.
-    if (autoCompactOn(settings)) {
+    if (autoCompactOn(settings) && autoCompactAllowedInMode(settings)) {
       // 3.0.7: would the send budget below trim this payload? Then the
       // summary goes first. The trim measures with the token estimate and the
       // auto compact ratio with the server's own count; on text the tokenizer
@@ -1615,7 +1617,7 @@ export function useChat() {
           ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
           ...applyStoredCompaction(
             plainHistoryTurns(convBefore.messages),
-            convBefore.compactions,
+            storedCompactionsForSend(settings, convBefore.compactions),
           ).messages.map((m) => ({ role: m.role, content: m.content, ...(m.tool_calls?.length ? { tool_calls: m.tool_calls } : {}) })),
         ],
         {
@@ -1647,7 +1649,7 @@ export function useChat() {
     // payload, recalled by meaning and sent word for word in the turn note.
     // After the auto-compact above, so a summary written this turn already
     // counts. Off unless switched on, local embedder only (lib/chat-recall-run).
-    const recallNote = settings.chatRecall === true && !phoneSystemNote
+    const recallNote = settings.chatRecall === true && autoCompactAllowedInMode(settings) && !phoneSystemNote
       ? await recallForTurn({
           conversationId: convId,
           messages: convNow.messages,
@@ -1701,7 +1703,7 @@ export function useChat() {
         ...applyStoredCompaction(
           // Phone: a round that was stopped before any answer is not sent along as an open question (lib/unanswered-turns.ts).
           plainHistoryTurns(isMobile() ? withoutUnansweredTurns(convNow.messages) : convNow.messages),
-          convNow.compactions,
+          storedCompactionsForSend(settings, convNow.compactions),
         ).messages
           .map((m) => ({ m, tag: soloTagOf(m) }))
           .map(({ m, tag }) => ({

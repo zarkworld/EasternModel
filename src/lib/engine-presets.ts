@@ -37,10 +37,11 @@ export function applyLargeMoePreset(tuning: BuiltinEngineTuning): BuiltinEngineT
  * service the app does not manage. `--n-cpu-moe 44` is the expert-offload
  * count measured on the 8 GB / 32 GB box (36/30 OOM there, 44 is canonical);
  * the built-in engine derives its own equivalent, so the preset above does
- * not carry the number.
+ * not carry the number. `--cache-ram 2048` caps llama-server's 8 GiB prompt
+ * cache in RAM, which on that box is what filled the rest of the 32 GB.
  */
 export const LARGE_MOE_LLAMA_SERVER_ARGS =
-  '-c 65536 -ngl 99 --n-cpu-moe 44 -fa on -ctk q8_0 -ctv q8_0 --cache-reuse 256'
+  '-c 65536 -ngl 99 --n-cpu-moe 44 -fa on -ctk q8_0 -ctv q8_0 --cache-reuse 256 --cache-ram 2048'
 
 /** Short fingerprint of the tuning a benchmark run actually used. */
 export function engineConfigSummary(tuning: BuiltinEngineTuning): string {

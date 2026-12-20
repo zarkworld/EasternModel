@@ -278,16 +278,51 @@ export const MIN_AUTO_COMPACT_WINDOW = 16384
  * share of; `contextWindow` is the model's own window for the 32K rule,
  * `window` when omitted.
  */
+export interface CompactSpeedInput {
+  /** The model runs on this machine. Cloud thresholds never move. */
+  local?: boolean
+  /**
+   * Measured prompt-processing speed in tokens per second, uncached tokens
+   * over the server's prompt time (lib/request-usage.ts
+   * lastPromptTokPerSec). Undefined = not measured yet.
+   */
+  promptTokPerSec?: number
+}
+
+/**
+ * The adaptive threshold's ceiling on a slow local model (3.5.2).
+ *
+ * The window-fitted threshold (up to 0.85) prices the summary and the
+ * answer in tokens; on a slow local model the real price of a long
+ * history is time — continuing a task at 85 % of 64K means re-processing
+ * tens of thousands of prompt tokens at, measured, under 50 tok/s before
+ * the first new token. Compacting earlier keeps the carried history
+ * shorter, so the adaptive threshold caps at 0.75 under 50 tok/s and
+ * 0.70 under 25 tok/s. A threshold the user fixed is theirs and is not
+ * capped here (only the window ceiling above applies, as before).
+ */
+export function slowLocalCompactCap(speed: CompactSpeedInput | undefined): number | null {
+  if (!speed?.local) return null
+  const rate = speed.promptTokPerSec
+  if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) return null
+  if (rate < 25) return 0.7
+  if (rate < 50) return 0.75
+  return null
+}
+
 export function resolveCompactThreshold(
   settings: { autoCompact?: boolean; autoCompactThreshold?: number },
   window: number,
   contextWindow: number = window,
+  speed?: CompactSpeedInput,
 ): number | null {
   if (settings.autoCompact === false) return null
   const fixed = usableThreshold(settings.autoCompactThreshold)
   if (fixed === null) {
     if (!(contextWindow >= MIN_AUTO_COMPACT_WINDOW)) return null
-    return adaptiveCompactThreshold(window)
+    const adaptive = adaptiveCompactThreshold(window)
+    const cap = slowLocalCompactCap(speed)
+    return cap === null ? adaptive : Math.min(adaptive, cap)
   }
   return Math.min(fixed, compactThresholdCeiling(window))
 }

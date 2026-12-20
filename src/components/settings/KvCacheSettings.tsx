@@ -19,6 +19,8 @@ export function KvCacheSettings() {
   const enabled = useSettingsStore((s) => s.settings.kvCachePersistEnabled)
   const maxGb = useSettingsStore((s) => s.settings.kvCacheMaxGb)
   const dir = useSettingsStore((s) => s.settings.kvCacheDir)
+  const externalDir = useSettingsStore((s) => s.settings.kvCacheExternalDir)
+  const resumeMode = useSettingsStore((s) => s.settings.resumeContextMode)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const [usage, setUsage] = useState<{ dir: string; totalBytes: number; count: number } | null>(null)
   const [clearing, setClearing] = useState(false)
@@ -27,7 +29,7 @@ export function KvCacheSettings() {
   const refresh = () => {
     void kvCacheUsage().then(setUsage).catch(() => setUsage(null))
   }
-  useEffect(refresh, [dir])
+  useEffect(refresh, [dir, externalDir])
 
   const clear = async () => {
     setClearing(true)
@@ -54,7 +56,7 @@ export function KvCacheSettings() {
           className="mt-0.5"
         />
         <div>
-          <div className="text-[0.65rem] text-gray-300">按对话保存 KV cache（仅内置引擎）</div>
+          <div className="text-[0.65rem] text-gray-300">按对话保存 KV cache（内置引擎 / 外置 llama.cpp）</div>
           <div className="text-[0.55rem] text-gray-500 leading-relaxed">
             每轮结束后把主对话的 KV cache 存到磁盘，重开对话发第一条消息时恢复，长对话不用重新处理全部历史。短对话（&lt;4K token）不存；Ollama / LM Studio / 云端不参与。缓存文件较大（35B 模型约 0.46MB/token，30K token 对话约 13.8GB），上限只是 LRU 天花板、不会预分配磁盘，磁盘紧张可调低。
           </div>
@@ -87,6 +89,32 @@ export function KvCacheSettings() {
         <div className="text-[0.55rem] text-gray-500 leading-relaxed">
           留空使用应用数据目录。改路径后下次启动引擎生效；旧目录的缓存不会自动迁移。
         </div>
+      </div>
+      <div className="space-y-1">
+        <div className="text-[0.7rem] text-gray-700 dark:text-gray-400">外置 llama.cpp 的 slot 目录</div>
+        <input
+          type="text"
+          value={externalDir ?? ''}
+          placeholder="留空 = 外置 llama.cpp 不参与"
+          onChange={(e) => updateSettings({ kvCacheExternalDir: e.target.value })}
+          className="w-full px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 font-mono focus:outline-none focus:border-white/20"
+        />
+        <div className="text-[0.55rem] text-gray-500 leading-relaxed">
+          自己启动的 llama-server 需带 --slot-save-path &lt;此目录&gt;（建议另加 --cache-ram 2048 限制内存缓存），这里填同一个目录，外置模型（127.0.0.1 本机）才会按对话保存/恢复 KV cache；带 mmproj 的纯文本对话可用，含图片的历史不存。限制：仅本机 loopback；服务端忙（别人在生成）时跳过本次保存/恢复；改了 KV 量化（-ctk/-ctv）等服务端参数后旧缓存可能被服务端拒绝，此时自动冷启动并删除该条目，不会假装恢复成功。目录填错或服务端没开 --slot-save-path 时静默不生效。清空此项后外置缓存文件保留在原目录、不再计入占用，重新填回同一目录即可继续用或清空。
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[0.7rem] text-gray-700 dark:text-gray-400" title="auto：继续长对话时发送压缩摘要+最近尾部，并允许自动压缩。full：整段历史原样发送，不应用已有摘要、暂停自动压缩；历史超过窗口时仍会做防溢出的机械裁剪。">
+          继续任务的上下文
+        </span>
+        <select
+          value={resumeMode === 'full' ? 'full' : 'auto'}
+          onChange={(e) => updateSettings({ resumeContextMode: e.target.value === 'full' ? 'full' : 'auto' })}
+          className="px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 focus:outline-none focus:border-white/20"
+        >
+          <option value="auto">auto（摘要+尾部）</option>
+          <option value="full">full（全量发送）</option>
+        </select>
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="text-[0.6rem] text-gray-500">

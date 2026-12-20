@@ -1194,6 +1194,12 @@ const TIGHT_RAM_SHARE_MAC: f64 = 0.7;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Host {
     pub total_ram: u64,
+    /// RAM the system can hand out right now, when measured (3.5.2). The
+    /// prompt-cache cap respects it next to the total: a PC can have 32 GiB
+    /// installed and 6 GiB actually free because other programs hold the
+    /// rest, and the cache sized against the total is what pushes it into
+    /// swap. `None` = not measured, the total alone decides, as before.
+    pub available_ram: Option<u64>,
     pub mac: bool,
 }
 
@@ -1236,7 +1242,9 @@ pub(crate) fn decide(shape: &ModelShape, req: &Request, card: Card, host: Host, 
                 cpu_moe: 0,
                 cpu_ffn: 0,
                 with_image_part: true,
-                cache_ram_mib: None,
+                // No card measured says nothing about RAM: the prompt
+                // cache cap is a RAM decision and still applies (3.5.2).
+                cache_ram_mib: cache_ram_cap(&plan, host),
                 why: "no probe measured graphics memory on this machine, so every layer is requested exactly as before".into(),
                 plan: Some(plan),
                 advice: None,
@@ -1525,13 +1533,27 @@ fn ram_advice(plan: &Split, host: Host, all_on_cpu: bool, short: Option<()>) -> 
 /// holds most of the model that cache is what fills the rest. Capped there
 /// to what is left after the model and 4 GiB for the system and the app,
 /// never below 512 MiB (one long chat), never above the default.
+///
+/// Two constraints, the smaller wins (3.5.2): the installed total, and —
+/// when measured — the RAM actually available right now. The available
+/// side reserves 2 GiB instead of 4: the system and the other programs are
+/// already out of that number, so only headroom for growth is held back.
+/// The cap steps in 512 MiB so the same machine does not get a new number
+/// on every start.
 fn cache_ram_cap(plan: &Split, host: Host) -> Option<u64> {
     if host.mac || host.total_ram == 0 {
         return None;
     }
     let default = 8192 * MIB;
-    let left = host.total_ram.saturating_sub(plan.host.total() + 4 * GIB);
-    (left < default).then(|| (left.max(512 * MIB)) / MIB)
+    let mut left = host.total_ram.saturating_sub(plan.host.total() + 4 * GIB);
+    if let Some(available) = host.available_ram {
+        left = left.min(available.saturating_sub(plan.host.total() + 2 * GIB));
+    }
+    if left >= default {
+        return None;
+    }
+    let stepped = (left / (512 * MIB)) * 512;
+    Some(stepped.max(512))
 }
 
 #[cfg(test)]

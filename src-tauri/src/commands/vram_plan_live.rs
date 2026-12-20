@@ -76,7 +76,7 @@ fn live_plan_against_the_real_engine() {
             let ctx: u32 = ctx.parse().expect("ctx");
             let tuning = EngineTuning { ctx, ctx_chosen: true, cache_type_k: kv.into(), cache_type_v: kv.into(), ..Default::default() };
             let reading = crate::commands::gpu::engine_vram_reading();
-            let host = Host { total_ram: crate::commands::system::total_memory_bytes(), mac };
+            let host = Host { total_ram: crate::commands::system::total_memory_bytes(), available_ram: None, mac };
             let card = if mac {
                 Card::Unified { budget: crate::commands::vram_plan::mac_gpu_budget(host.total_ram, 0) }
             } else {

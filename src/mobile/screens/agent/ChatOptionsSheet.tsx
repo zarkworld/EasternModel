@@ -49,6 +49,7 @@ import { useDevice } from '../models/parts/device'
 import { storePolicy } from '../../policy/storePolicy'
 import { formatContextWindow } from '../../../lib/formatters'
 import { isGroupChat } from '../../../lib/group-chat'
+import { effectiveSmallModelMode, smallModelModePinned } from '../../../lib/agent-profile'
 import { useActiveContextWindow } from '../../../hooks/useActiveContextWindow'
 import { useAgentGoalStore } from '../../../stores/agentGoalStore'
 import { useConversationLoop } from '../../../stores/agentLoopStore'
@@ -151,6 +152,14 @@ function FirstPage({ chatKey: key }: { chatKey: string }) {
   const fileLevel = useChatCategoryLevel(key, 'filesystem')
   const activeModel = useModelStore((s) => s.activeModel)
   const models = useModelStore((s) => s.models)
+  // 3.5.2: a local model of known size decides Small-Model Mode by size.
+  const smallModelDerivation = {
+    local,
+    modelName: activeModel ?? '',
+    parameterSize: (models.find((m) => m.name === activeModel) as { details?: { parameter_size?: string } } | undefined)?.details?.parameter_size,
+  }
+  const smallModelPinned = smallModelModePinned(smallModelDerivation)
+  const smallModelEffective = effectiveSmallModelMode({ manual: smallModel, ...smallModelDerivation })
   const docCount = useRAGStore((s) => s.documents[key]?.length ?? 0)
   const inCloud = useSettingsStore((s) => s.settings.appMode === 'cloud')
   const modelWhere = !activeModel ? undefined : isDeviceModel(activeModel) ? S.modelPhone : isCloudModel(activeModel) ? S.modelCloud : S.modelOther
@@ -286,7 +295,9 @@ function FirstPage({ chatKey: key }: { chatKey: string }) {
               title={S.smallModel}
               subtitle={S.smallModelSub}
               icon={Zap}
-              switch={{ checked: smallModel, onChange: (on) => useSettingsStore.getState().updateSettings({ smallModelMode: on }) }}
+              switch={{ checked: smallModelEffective, onChange: (on) => useSettingsStore.getState().updateSettings({ smallModelMode: on }) }}
+              disabled={smallModelPinned !== null}
+              disabledReason={smallModelPinned !== null ? S.smallModelPinned : undefined}
               testid="m-options-small"
               el="C5.6"
             />

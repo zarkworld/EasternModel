@@ -16,6 +16,7 @@ import { ContextFullError, budgetBelowTheFit, fitToWindow } from '../lib/fit-to-
 import { TokenCalibration } from '../lib/token-calibration'
 import { compactRunMidway, newRunCompactState } from '../lib/run-compact-midway'
 import { applyStoredCompaction } from '../lib/compact-summary'
+import { autoCompactAllowedInMode, storedCompactionsForSend } from '../lib/resume-context'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useChatStore, flushChatPersist } from '../stores/chatStore'
 import { buildSamplingRequest } from '../lib/sampling'
@@ -109,7 +110,7 @@ import { CREDITS_EXHAUSTED_MESSAGE } from '../lib/credits-exhausted'
 import { streamOllamaChatWithTools } from '../lib/ollama-stream-tools'
 import { repairToolCall } from '../lib/loose-tool-parse'
 import { selectRelevantTools, selectRelevantToolsAsync, SMALL_MODEL_MAX_TOOLS, gateCreateTools, wantsMediaTools, isGatedTool, applyMaxTools } from '../lib/tool-selection'
-import { agentProfileFor, resultCharsFor, COMPACT_MAX_TOOLS, COMPACT_PREFER } from '../lib/agent-profile'
+import { agentProfileFor, effectiveSmallModelMode, resultCharsFor, COMPACT_MAX_TOOLS, COMPACT_PREFER } from '../lib/agent-profile'
 import { secretNotice } from '../lib/secret-paths'
 import { takeRunNotices } from '../lib/run-notices'
 import { MEMORY_SKILL_PROMPT_LINE, renderSkillsSection, withSkillTools } from '../lib/skill-tools'
@@ -765,8 +766,15 @@ export function useCodex() {
     // C59 A2: a local model up to ~35B gets the compact profile (short tool
     // list, one-line descriptions, tool_search). Native transport only: the
     // Hermes prompt is built once and cannot grow mid-run.
+    // 3.5.2: derived per model once per run (see useAgentChat).
+    const smallModelMode = effectiveSmallModelMode({
+      manual: settings.smallModelMode,
+      local: isLocalModelByName(activeModel),
+      modelName: activeModel,
+      parameterSize: (useModelStore.getState().models.find((m) => m.name === activeModel) as { details?: { parameter_size?: string } } | undefined)?.details?.parameter_size,
+    })
     const codexProfile = agentProfileFor({
-      smallModelMode: settings.smallModelMode,
+      smallModelMode,
       compactAuto: settings.agentCompactAuto,
       local: isLocalModelByName(activeModel),
       modelName: activeModel,
@@ -840,7 +848,7 @@ export function useCodex() {
       ? CODEX_REVIEW_SYSTEM_PROMPT
       : knobs.planPrompt
         ? CODEX_PLAN_SYSTEM_PROMPT
-        : settings.smallModelMode
+        : smallModelMode
           ? CODEX_SYSTEM_PROMPT_LEAN
           : CODEX_SYSTEM_PROMPT
     // The prompt promises asset generation only while the tool list carries it.
@@ -849,7 +857,7 @@ export function useCodex() {
     // A read-only slash command generates nothing either, and its own
     // MUTATING_TOOLS filter has already stripped the generators, so promising
     // them there is the same broken promise reviewMode was fixed for.
-    const assetsPossible = !effectiveReadOnly && !settings.smallModelMode
+    const assetsPossible = !effectiveReadOnly && !smallModelMode
     const assetLine = !assetsPossible
       ? ''
       : wantsMediaTools(instruction)
@@ -896,7 +904,7 @@ export function useCodex() {
       // user+feedback only) so stale project/reference lore can't leak into a
       // small model's limited context and dilute tool-calling (LongFuncEval,
       // arXiv 2505.10570). Same lever as agent mode, for parity.
-      const memTier = settings.smallModelMode ? Math.min(memContextTokens, 4096) : memContextTokens
+      const memTier = smallModelMode ? Math.min(memContextTokens, 4096) : memContextTokens
       // Embedding-first retrieval; falls back to keyword scoring offline.
       const selectedMemory = await useMemoryStore.getState().getMemoryContextAsync(instruction, memTier, { scope: memoryScope, conversationId: convId, chatOff: memoryChatOff })
       const memoryContext = selectedMemory.text
@@ -935,7 +943,7 @@ export function useCodex() {
 
     // C59 A6/A7: approved skills by name (read with skill_view), and when to
     // keep memory. Not in Small-Model Mode: its lean prompt stays lean.
-    if (!settings.smallModelMode) {
+    if (!smallModelMode) {
       systemPrompt += renderSkillsSection(useSkillStore.getState().activeSkills())
       systemPrompt += `\n\n${MEMORY_SKILL_PROMPT_LINE}`
     }
@@ -1002,7 +1010,7 @@ export function useCodex() {
     // budget and never moves the prefix.
     // 2.6.8 auto-compact, once per user turn — outside the iteration loop for
     // the same reason as in useAgentChat.
-    if (autoCompactOn(settings)) {
+    if (autoCompactOn(settings) && autoCompactAllowedInMode(settings)) {
       // A83: with the run's own question about the stored payload.
       await maybeAutoCompact({ conversationId: convId, activeModel, agentRun: { systemPrompt } })
     }
@@ -1019,7 +1027,7 @@ export function useCodex() {
       // this call sits inside each builder rather than in a shared wrapper.
       ...applyStoredCompaction(
         convForPayload.messages.filter(m => m.role !== 'system' && (m.content.trim() || m.hidden)),
-        convForPayload.compactions,
+        storedCompactionsForSend(settings, convForPayload.compactions),
       ).messages
         .map(m => {
           const msg: ChatMessage = {
@@ -1510,7 +1518,7 @@ export function useCodex() {
           modelWindow: numCtx,
           sendWindowTokens: sendWindowFor(settings, activeModel),
           capEnabled: decayOn,
-          smallModelMode: settings.smallModelMode,
+          smallModelMode: smallModelMode,
           localBackend: sendsToALanBackend(providerId, activeModel),
         }), modelToUse, numCtx))
         // What this step sends, estimated: the history, and the catalogue that
@@ -1742,7 +1750,7 @@ export function useCodex() {
           const reaText = reaRoutingText(lastUserMsg, (useChatStore.getState().conversations
             .find((c) => c.id === convId)?.messages ?? [])
             .filter((m) => m.role === 'user').map((m) => m.content))
-          const routedDefs = settings.smallModelMode
+          const routedDefs = smallModelMode
             ? await selectRelevantToolsAsync(lastUserMsg, codexTools, permissions, {
                 embed: (texts) => generateEmbeddings(texts),
                 topN: 5,

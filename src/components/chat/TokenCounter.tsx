@@ -17,6 +17,8 @@ import { HINWEIS_TEXT, PUNKT_FARBE } from '../../lib/hinweis'
 import { useGenerationStore } from '../../stores/generationStore'
 import { groupCounterSpeaker } from '../../lib/group-counter'
 import { groupSpeakers } from '../../lib/group-chat'
+import { lastPromptTokPerSec } from '../../lib/request-usage'
+import { isLocalModelByName } from '../../api/agents/model-locality'
 
 export function TokenCounter() {
   const activeConversationId = useChatStore((s) => s.activeConversationId)
@@ -154,6 +156,10 @@ export function TokenCounter() {
     maxTokens,
     // Die 32K-Regel gilt fuer das Modellfenster, nicht fuer das Sendefenster.
     ctx.contextWindow > 0 ? ctx.contextWindow : maxTokens,
+    {
+      local: isLocalModelByName(speaker?.model ?? conversation?.model ?? ''),
+      promptTokPerSec: lastPromptTokPerSec(messages),
+    },
   )
   const autoUrteil = autoSchwelle !== null
     ? shouldAutoCompact({

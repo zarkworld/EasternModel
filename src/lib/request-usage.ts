@@ -71,7 +71,13 @@ export function addCallUsage(prev: RequestUsage | undefined, call: CallCounts): 
   const generationMs = (base.generationMs ?? 0) + count(call.evalDurationMs)
   const promptMs = (base.promptMs ?? 0) + count(call.promptEvalDurationMs)
   const generationTokens = (base.generationTokens ?? 0) + (count(call.evalDurationMs) > 0 ? output : 0)
-  const promptTokensTimed = (base.promptTokensTimed ?? 0) + (count(call.promptEvalDurationMs) > 0 ? input : 0)
+  // The prompt time a server reports covers only the tokens it actually
+  // processed; cache hits were not processed and must not inflate the
+  // rate (3.5.2: a 21K cache hit over a short prompt time read as
+  // thousands of tok/s, and the slow-model compact cap never saw the
+  // real speed). Without a reported cache count the whole input stands.
+  const uncached = cacheReported ? Math.max(0, input - cached) : input
+  const promptTokensTimed = (base.promptTokensTimed ?? 0) + (count(call.promptEvalDurationMs) > 0 ? uncached : 0)
   return {
     inputTokens: base.inputTokens + input,
     outputTokens: base.outputTokens + output,
@@ -249,4 +255,21 @@ export function lastRequestUsageNotice(messages: Message[]): string {
   else if (u.billing === 'credits') bits.push('It used credits.')
   if (totals) bits.push(totals)
   return bits.join(' ')
+}
+
+/**
+ * The prompt-processing speed of the newest answer that reported one, in
+ * uncached tokens per second, or undefined when none did. This is the
+ * number the slow-local compact cap reads (lib/compact-trigger.ts): a
+ * cache hit must not make a slow model look fast.
+ */
+export function lastPromptTokPerSec(messages: readonly Message[]): number | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const u = messages[i].requestUsage
+    if (!u) continue
+    const ms = count(u.promptMs)
+    const tokens = count(u.promptTokensTimed)
+    if (ms > 0 && tokens > 0) return tokens / (ms / 1000)
+  }
+  return undefined
 }

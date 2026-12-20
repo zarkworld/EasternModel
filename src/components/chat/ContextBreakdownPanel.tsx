@@ -6,7 +6,8 @@ import { useContextBreakdownStore } from '../../stores/contextBreakdownStore'
 import { estimateNextStep, layoutBreakdown, withNewerMessages, type BreakdownKey } from '../../lib/context-breakdown'
 import { resolveCompactThreshold } from '../../lib/compact-trigger'
 import { formatContextWindow } from '../../lib/formatters'
-import { conversationUsageTotals } from '../../lib/request-usage'
+import { conversationUsageTotals, lastPromptTokPerSec } from '../../lib/request-usage'
+import { isLocalModelByName } from '../../api/agents/model-locality'
 
 /** A token count in the window's own notation, where 0 is a count, not Auto. */
 function tokensText(n: number): string {
@@ -80,6 +81,10 @@ export function ContextBreakdownPanel({
     { autoCompact, autoCompactThreshold },
     window,
     modelWindow > 0 ? modelWindow : window,
+    {
+      local: isLocalModelByName(conv?.model ?? ''),
+      promptTokPerSec: lastPromptTokPerSec(conv?.messages ?? []),
+    },
   )
   const lay = layoutBreakdown(breakdown, window, threshold)
   const about = breakdown.kind === 'estimate'

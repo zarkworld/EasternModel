@@ -242,6 +242,12 @@ export const useSettingsStore = create<SettingsState>()(
           state.settings.kvCacheMaxGb = DEFAULT_SETTINGS.kvCacheMaxGb
         }
         if (typeof state.settings.kvCacheDir !== 'string') state.settings.kvCacheDir = ''
+        // 3.5.2 optional fields: a hand-edited profile must not smuggle a
+        // non-string folder or an unknown mode into the send path.
+        if (typeof state.settings.kvCacheExternalDir !== 'string') delete state.settings.kvCacheExternalDir
+        if (state.settings.resumeContextMode !== 'auto' && state.settings.resumeContextMode !== 'full') {
+          delete state.settings.resumeContextMode
+        }
         // REA plugin (3.0.7): only a real true starts a process.
         state.settings.reaPluginEnabled = state.settings.reaPluginEnabled === true
         // Neurons plugin (3.1.0): only a real true lets sliders steer.

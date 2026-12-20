@@ -215,6 +215,7 @@ export const AGENT_STRINGS = {
     writeFilesBlocked: 'Off for this chat. The model cannot read or write files here.',
     smallModel: 'Small model mode',
     smallModelSub: 'A lean set of tools and shorter prompts for small models on this phone',
+    smallModelPinned: 'Set by this model’s size: 8B and under run lean, over 8B do not',
     persona: '人设',
     personaOff: '关',
     personaOwn: 'On',

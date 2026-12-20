@@ -56,6 +56,10 @@ import { useSendSizeStore } from '../stores/sendSizeStore'
 import { COMPACTING_ACTIVITY, useRunActivityStore } from '../stores/runActivityStore'
 import type { CompactionRecord, Message } from '../types/chat'
 import { formatCount } from './formatters'
+import { effectiveSmallModelMode } from './agent-profile'
+import { lastPromptTokPerSec } from './request-usage'
+import { storedCompactionsForSend } from './resume-context'
+import { isLocalModelByName } from '../api/agents/model-locality'
 
 /**
  * How many of the newest messages stay verbatim behind a summary when the
@@ -455,7 +459,7 @@ export async function resolveSendWindow(
     modelWindow: window,
     sendWindowTokens: sendWindowFor(st, activeModel),
     capEnabled: st.contextDecay !== false,
-    smallModelMode: st.smallModelMode,
+    smallModelMode: effectiveSmallModelMode({ manual: st.smallModelMode, local: isLocalModelByName(activeModel), modelName: activeModel }),
     localBackend: sendsToALanBackend(anbieter, activeModel),
   })
   if (gekappt > 0) window = gekappt
@@ -494,7 +498,7 @@ export function agentRunWouldCompact(
   // The same filter as the two loops: hidden turns are the tool chain.
   const stored = applyStoredCompaction(
     conv.messages.filter((m) => m.role !== 'system' && (m.content.trim() !== '' || m.hidden)),
-    conv.compactions,
+    storedCompactionsForSend(useSettingsStore.getState().settings, conv.compactions),
   ).messages
   const probe = [
     ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
@@ -526,7 +530,7 @@ export function agentRunBudget(convId: string, activeModel: string, modelWindow:
     modelWindow,
     sendWindowTokens: sendWindowFor(settings, activeModel),
     capEnabled: decayOn,
-    smallModelMode: settings.smallModelMode,
+    smallModelMode: effectiveSmallModelMode({ manual: settings.smallModelMode, local: isLocalModelByName(activeModel), modelName: activeModel }),
     localBackend: sendsToALanBackend(providerId, activeModel),
   })
   // The catalogue and the token count of the run before: the router picks
@@ -644,7 +648,10 @@ export async function maybeAutoCompact(opts: {
 
   // The threshold follows the window unless the user fixed one, so it is
   // resolved only now that the window is known.
-  const threshold = resolveCompactThreshold(settings, window, modelWindow) ?? undefined
+  const threshold = resolveCompactThreshold(settings, window, modelWindow, {
+    local: isLocalModelByName(opts.activeModel),
+    promptTokPerSec: lastPromptTokPerSec(conv.messages),
+  }) ?? undefined
 
   const runWouldCompact = opts.agentRun
     ? agentRunWouldCompact(conv, opts.agentRun.systemPrompt, opts.activeModel, modelWindow || window)

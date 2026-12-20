@@ -259,6 +259,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('autoCompact', 'Auto-compact', 'general', 'Summarise older turns automatically when the chat nears the context window.', bool()),
   e('chatRecall', 'Recall older messages', 'general', 'After a compaction, send the older messages that relate to the new one along, found by a local embedding model.', bool()),
   e('autoCompactThreshold', 'Auto-compact at', 'general', 'How full the context window gets before auto-compact runs.', compactThreshold),
+  e('resumeContextMode', 'Continued chat context', 'general', 'auto sends the compaction summary plus the recent tail when continuing a long chat; full sends the whole history verbatim and pauses auto-compact.', oneOf(['auto', 'full'])),
   e('contextWindowOverride', 'Context window (Ollama)', 'general', 'num_ctx sent to Ollama, in tokens. Other backends ignore it; an API model whose server reports no window gets its own from the context button in the chat.', int(0, CONTEXT_WINDOW_MAX, 'tokens', 'auto')),
   e('engineIdleUnloadMinutes', 'Unload the chat model when unused', 'backends', 'Minutes without use before LU Engine, Ollama or LM Studio frees the model.', int(0, 1_440, 'min', 'never')),
   e('builtinEngine.ctx', 'Context window (LU Engine)', 'backends', 'Context size of LU Engine, in tokens. Applies on the next engine start.', int(0, 1_048_576, 'tokens', 'default 8192')),
@@ -315,7 +316,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('backgroundMediaTools', 'Keep chatting while it renders', 'general', 'A long picture or video from the chat goes on in the background.', bool()),
   e('cloudTeasersEnabled', 'Cloud features in Local mode', 'general', 'Show LU Cloud hints in Local mode.', bool()),
   e('cavemanMode', 'Caveman mode', 'general', 'Shorter, terser answers.', oneOf(['off', 'lite', 'full', 'ultra'])),
-  e('smallModelMode', 'Small model mode', 'general', 'Lean prompts and fewer tools for 3B–8B models.', bool()),
+  e('smallModelMode', 'Small model mode', 'general', 'Lean prompts and fewer tools for 3B–8B models. A local model of known size decides by itself (8B and under on, over 8B off); this switch covers cloud models and local models whose size is unknown.', bool()),
   e('personasEnabled', '人设', 'agent', 'Use the persona system prompt in new chats. Persona texts stay locked.', bool()),
   // Search
   // C60: the providers without a key (duckduckgo, wikipedia) and the local
@@ -570,7 +571,7 @@ export const SETTINGS_AREAS: Record<SettingsArea, { label: string; words: readon
 
 /** Area of the entries written before C60, by key; the rest by tab. */
 const AREA_BY_KEY: Record<string, SettingsArea> = {
-  autoCompact: 'context', chatRecall: 'context', autoCompactThreshold: 'context', contextWindowOverride: 'context',
+  autoCompact: 'context', chatRecall: 'context', autoCompactThreshold: 'context', resumeContextMode: 'context', contextWindowOverride: 'context',
   'builtinEngine.ctx': 'context', attachmentTokenLimit: 'context', contextDecay: 'context', codexSendWindowTokens: 'context',
   temperature: 'sampling', topP: 'sampling', topK: 'sampling', maxTokens: 'sampling',
   thinkingEnabled: 'thinking', reasoningEffort: 'thinking', thinkingBudget: 'thinking',

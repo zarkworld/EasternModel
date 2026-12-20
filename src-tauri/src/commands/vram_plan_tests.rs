@@ -173,7 +173,7 @@ fn req(ctx: u32, kv: &str, chosen: bool) -> Request {
 }
 
 fn pc(ram_gib: u64) -> Host {
-    Host { total_ram: ram_gib * GIB, mac: false }
+    Host { total_ram: ram_gib * GIB, available_ram: None, mac: false }
 }
 
 fn free(mib: u64) -> Card {
@@ -294,7 +294,7 @@ fn a_mac_keeps_every_layer_raises_only_the_default_context_and_warns_with_number
     // qwen3-8B at 64K on a 16 GB Mac: 4.4 GB of weights and 9 GB of cache
     // against the 10.7 GB Metal gives one program.
     let s = shape_of("qwen3-8B-Q4_K_M");
-    let mac = Host { total_ram: 16 * GIB, mac: true };
+    let mac = Host { total_ram: 16 * GIB, available_ram: None, mac: true };
     let d = decide(&s, &req(65536, "f16", true), Card::Unified { budget: mac_gpu_budget(16 * GIB, 0) }, mac, ImagePart::default(), Calibration::default());
     assert_eq!((d.ngl, d.ctx), (None, 65536));
     let a = d.advice.expect("advice");
@@ -302,7 +302,7 @@ fn a_mac_keeps_every_layer_raises_only_the_default_context_and_warns_with_number
     assert!(a.actions.iter().any(|x| x.ctx == Some(32768)), "{:?}", a.actions);
     assert!(a.actions.iter().any(|x| x.kv == Some("q8_0")), "{:?}", a.actions);
     // 48 GB: the default 8K grows, nothing to say.
-    let big = Host { total_ram: 48 * GIB, mac: true };
+    let big = Host { total_ram: 48 * GIB, available_ram: None, mac: true };
     let d = decide(&s, &req(8192, "f16", false), Card::Unified { budget: mac_gpu_budget(48 * GIB, 0) }, big, ImagePart::default(), Calibration::default());
     assert_eq!(d.ctx, 32768);
     assert!(d.advice.is_none());
@@ -315,6 +315,34 @@ fn a_tight_ram_pc_caps_the_prompt_cache_and_says_so() {
     let cap = d.cache_ram_mib.expect("capped");
     assert!((512..8192).contains(&cap), "{cap}");
     assert!(d.advice.unwrap().text.contains("RAM busy"));
+}
+
+#[test]
+fn available_ram_caps_the_prompt_cache_below_the_total_based_cap() {
+    // 3.5.2: plenty installed, little actually free (other programs hold
+    // it). The available side decides, in 512 MiB steps.
+    let s = shape_of("gemma-4-31B-it-Q4_K_M");
+    let host = Host { total_ram: 64 * GIB, available_ram: Some(20 * GIB), mac: false };
+    let d = decide(&s, &req(65536, "f16", true), free(6_000), host, ImagePart::default(), Calibration::default());
+    let cap = d.cache_ram_mib.expect("capped by available RAM");
+    assert!(cap < 8192 && cap % 512 == 0 && cap >= 512, "{cap}");
+    // The same machine with everything free: no cap at all.
+    let host = Host { total_ram: 64 * GIB, available_ram: Some(60 * GIB), mac: false };
+    let d = decide(&s, &req(65536, "f16", true), free(6_000), host, ImagePart::default(), Calibration::default());
+    assert_eq!(d.cache_ram_mib, None);
+    // Almost nothing available: the 512 MiB floor, never zero.
+    let host = Host { total_ram: 64 * GIB, available_ram: Some(2 * GIB), mac: false };
+    let d = decide(&s, &req(65536, "f16", true), free(6_000), host, ImagePart::default(), Calibration::default());
+    assert_eq!(d.cache_ram_mib, Some(512));
+}
+
+#[test]
+fn no_measured_card_still_caps_the_prompt_cache_on_a_tight_pc() {
+    // 3.5.2: Card::None used to skip the cap entirely.
+    let s = shape_of("gemma-4-31B-it-Q4_K_M");
+    let d = decide(&s, &req(65536, "f16", true), Card::None, pc(32), ImagePart::default(), Calibration::default());
+    let cap = d.cache_ram_mib.expect("capped without a card reading");
+    assert!((512..8192).contains(&cap) && cap % 512 == 0, "{cap}");
 }
 
 #[test]

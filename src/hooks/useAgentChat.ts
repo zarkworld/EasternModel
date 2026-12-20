@@ -149,6 +149,7 @@ import { REJECTED_CALL_FOR_MODEL } from '../lib/rejected-call'
 import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs, approvalTimeoutTextForModel } from '../lib/approval-timeout'
 import { buildLoopRecheck, loopPassSaysDone } from '../lib/agent-commands'
 import { applyStoredCompaction } from '../lib/compact-summary'
+import { autoCompactAllowedInMode, storedCompactionsForSend } from '../lib/resume-context'
 import { maybeAutoCompact } from '../lib/run-compact-command'
 import { autoCompactOn } from '../lib/compact-trigger'
 import { ContextFullError, budgetBelowTheFit, fitToWindow } from '../lib/fit-to-window'
@@ -197,7 +198,7 @@ import { asString, errorText, prop } from '../types/json-guards'
 import type { ToolArgs } from '../api/mcp/types'
 import { CREDITS_EXHAUSTED_MESSAGE } from '../lib/credits-exhausted'
 import { buildChatSystemPrompt } from '../lib/system-prompt'
-import { agentProfileFor, resultCharsFor, COMPACT_MAX_TOOLS, COMPACT_PREFER } from '../lib/agent-profile'
+import { agentProfileFor, effectiveSmallModelMode, resultCharsFor, COMPACT_MAX_TOOLS, COMPACT_PREFER } from '../lib/agent-profile'
 import { loadProjectFile, renderProjectFileSection } from '../lib/project-instructions'
 import { loadLurules, renderRulesSection } from '../lib/lurules'
 import { makeLurulesReader } from './codex/workspace-fs'
@@ -1199,6 +1200,16 @@ export function useAgentChat() {
       }
     }
 
+    // 3.5.2: Small-Model Mode derived per model, once per run. A known
+    // local model decides by size (<=8B on, >8B off); cloud and unknown
+    // sizes follow the manual switch. Every read below uses this value.
+    const smallModelMode = effectiveSmallModelMode({
+      manual: settings.smallModelMode,
+      local: isLocalModelByName(activeModel),
+      modelName: activeModel,
+      parameterSize: (useModelStore.getState().models.find((m) => m.name === activeModel) as { details?: { parameter_size?: string } } | undefined)?.details?.parameter_size,
+    })
+
     // Memory context injection (context-aware, sanitized)
     let memoryContext = ''
     try {
@@ -1209,7 +1220,7 @@ export function useAgentChat() {
       // generation note) from leaking into an unrelated tool turn and diluting a
       // small model's limited attention — extra context measurably hurts
       // small-model tool-calling (LongFuncEval, arXiv 2505.10570).
-      const memTier = settings.smallModelMode ? Math.min(memContextTokens, 4096) : memContextTokens
+      const memTier = smallModelMode ? Math.min(memContextTokens, 4096) : memContextTokens
       // Embedding-first retrieval; falls back to keyword scoring offline.
       const selectedMemory = await useMemoryStore.getState().getMemoryContextAsync(userContent, memTier, { scope: memoryScope, conversationId: convId, chatOff: memoryChatOff })
       // Behind the newest message, not in the system prompt: the pick
@@ -1305,7 +1316,7 @@ export function useAgentChat() {
     // C59 A2: a local model up to ~35B gets the compact profile (short tool
     // list, one-line descriptions, tool_search), decided once per run.
     const agentProfile = agentProfileFor({
-      smallModelMode: settings.smallModelMode,
+      smallModelMode: smallModelMode,
       compactAuto: settings.agentCompactAuto,
       local: isLocalModelByName(activeModel),
       modelName: activeModel,
@@ -1340,7 +1351,7 @@ export function useAgentChat() {
           permissions,
           {
             ...withPhoneToolCap(
-              toolSelectionOpts(!!settings.smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
+              toolSelectionOpts(smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
               phoneToolCtx, SMALL_MODEL_MAX_TOOLS,
             ),
             reaText,
@@ -1377,7 +1388,7 @@ export function useAgentChat() {
         ? buildChatToolsSystemPrompt(systemPrompt, opts.createTools
             ? { media: false, tools: !curated || curated.some((n) => !isCreateToolName(n) && !isSettingsToolName(n)) }
             : curated && curated.every(isSettingsToolName) ? { tools: false } : {})
-        : settings.smallModelMode
+        : smallModelMode
           // Lean names only what survives the 6-tool cap, which is exactly the
           // always-included set; the rest is in the request's tool list.
           ? buildAgentSystemPromptLean(
@@ -1431,7 +1442,7 @@ export function useAgentChat() {
       }
     }
     // C59 A6/A7: approved skills by name, and when to keep memory.
-    if (!opts?.chatToolsMode && !settings.smallModelMode) {
+    if (!opts?.chatToolsMode && !smallModelMode) {
       agentSystemPrompt += renderSkillsSection(activeSkills)
       agentSystemPrompt += `\n\n${MEMORY_SKILL_PROMPT_LINE}`
     }
@@ -1499,7 +1510,7 @@ export function useAgentChat() {
     // its own cooldown (compactRunMidway, before trimWorkingHistory).
     // Not for a run that was stopped while it waited for the slot: a summary
     // is a request of its own and would wait for the document again.
-    if (!abort.signal.aborted && autoCompactOn(useSettingsStore.getState().settings)) {
+    if (!abort.signal.aborted && autoCompactOn(useSettingsStore.getState().settings) && autoCompactAllowedInMode(useSettingsStore.getState().settings)) {
       // A83: with the run's own question about the stored payload.
       await maybeAutoCompact({ conversationId: convId, activeModel, agentRun: { systemPrompt: agentSystemPrompt } })
     }
@@ -1546,7 +1557,7 @@ export function useAgentChat() {
         // Waisenschnitt beim Ablegen schon vermeidet. useCodex filtert seit je so.
         // Phone: a round that was stopped before any answer is not sent along as an open question (lib/unanswered-turns.ts).
         (isMobile() ? withoutUnansweredTurns(convForPayload.messages) : convForPayload.messages).filter((m) => m.role !== 'system' && (m.content.trim() !== '' || m.hidden)),
-        convForPayload.compactions,
+        storedCompactionsForSend(settings, convForPayload.compactions),
       ).messages
         .map((m) => ({
           role: m.role as 'user' | 'assistant' | 'tool',
@@ -1974,7 +1985,7 @@ export function useAgentChat() {
         const agentTemp = agentTemperature(
           effectiveSampling(settings, convSampling, personaPreset).temperature,
           sampling.temperature,
-          settings.smallModelMode === true,
+          smallModelMode,
         )
         if (agentTemp === undefined) delete sampling.temperature
         else sampling.temperature = agentTemp
@@ -2012,7 +2023,7 @@ export function useAgentChat() {
           modelWindow: agentCtx,
           sendWindowTokens: sendWindowFor(settings, activeModel),
           capEnabled: decayOn,
-          smallModelMode: settings.smallModelMode,
+          smallModelMode: smallModelMode,
           localBackend: sendsToALanBackend(providerId, activeModel),
         })
         // The tool catalogue rides on the wire next to the messages and is
@@ -2215,7 +2226,7 @@ export function useAgentChat() {
             permissions,
             {
               ...withPhoneToolCap(
-                toolSelectionOpts(!!settings.smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
+                toolSelectionOpts(smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
                 phoneToolCtx, SMALL_MODEL_MAX_TOOLS,
               ),
               ...(compactRun ? { maxTools: COMPACT_MAX_TOOLS, prefer: COMPACT_PREFER } : {}),

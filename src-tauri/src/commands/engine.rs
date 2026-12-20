@@ -2378,6 +2378,7 @@ pub async fn kv_slot_action(
     port: u16,
     action: String,
     filename: Option<String>,
+    api_key: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<serde_json::Value, String> {
     if action != "save" && action != "restore" && action != "erase" {
@@ -2396,16 +2397,28 @@ pub async fn kv_slot_action(
     // A refusal comes back as `ok: false` and callers cold-start silently.
     // The slots are the engine's memory of a conversation, so they sit behind
     // its key. The key goes only to a port an LU engine holds (engine_key.rs).
+    // An external llama-server (3.5.2) may carry the user's own --api-key:
+    // it is sent only to a port no LU engine holds, so the webview can
+    // neither push a foreign key at the built-in engine nor pull the
+    // engine's key out to an external server. The host stays hardcoded
+    // 127.0.0.1 either way.
     let ports = super::engine_key::engine_ports(&state);
+    let external_key = api_key.filter(|k| !k.is_empty() && !ports.contains(&port));
+    let authorize = |request: reqwest::RequestBuilder, url: &str| {
+        let request = super::engine_key::authorize(request, url, &ports);
+        match &external_key {
+            Some(key) => request.header(reqwest::header::AUTHORIZATION, format!("Bearer {key}")),
+            None => request,
+        }
+    };
     let slot_id = if action == "save" {
         match reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
             .build()
         {
-            Ok(probe) => match super::engine_key::authorize(
+            Ok(probe) => match authorize(
                 probe.get(format!("http://127.0.0.1:{port}/slots")),
                 &format!("http://127.0.0.1:{port}/slots"),
-                &ports,
             )
                 .send()
                 .await
@@ -2428,14 +2441,18 @@ pub async fn kv_slot_action(
         .timeout(Duration::from_secs(120))
         .build()
         .map_err(|e| os_error::english(&e))?;
-    let res = super::engine_key::authorize(client.post(&url), &url, &ports)
+    let res = authorize(client.post(&url), &url)
         .json(&serde_json::json!({ "filename": filename }))
         .send()
         .await
         .map_err(|e| format!("slot {action} failed: {}", os_error::english(&e)))?;
+    let status = res.status().as_u16();
     let ok = res.status().is_success();
     let body: serde_json::Value = res.json().await.unwrap_or_else(|_| serde_json::json!({}));
-    Ok(serde_json::json!({ "ok": ok, "body": body }))
+    // `status` lets the caller tell a refusal apart (501 an old server
+    // refusing, 400 no --slot-save-path, 401 a wrong external key); every
+    // one of them is still a silent cold start there.
+    Ok(serde_json::json!({ "ok": ok, "status": status, "body": body }))
 }
 
 /// The KV cache folder: the Settings override when set, else app data /
@@ -4179,7 +4196,7 @@ fn start_after_stop(
     let learned = load_calibration(&calibration_key);
     let request = crate::commands::vram_plan::Request { image_first: want_image, ..plan_request(tuning) };
     remember_requested_ctx(model_path, effective_ctx(tuning));
-    let host = crate::commands::vram_plan::Host { total_ram: crate::commands::system::total_memory_bytes(), mac };
+    let host = crate::commands::vram_plan::Host { total_ram: crate::commands::system::total_memory_bytes(), available_ram: crate::commands::system::available_memory_bytes(), mac };
     let part_head = image_part.and_then(crate::commands::gguf::read_model_head);
     let part_bytes = image_part.map(|p| crate::commands::gguf::model_file_bytes_of(p, part_head.as_ref())).unwrap_or(0);
     let plan_with = |reading: Option<&crate::commands::gpu::VramReading>| {
@@ -7231,7 +7248,7 @@ mod tests {
         } else {
             vram_gb.map(|g| Card::Measured(Budget { bytes: g * GB, free: true, learned_overhead: 0, held_by_others: 0 })).unwrap_or(Card::None)
         };
-        decide(&shape, &plan_request(&tuning), card, Host { total_ram: ram_gb * GB, mac }, ImagePart::default(), Calibration::default())
+        decide(&shape, &plan_request(&tuning), card, Host { total_ram: ram_gb * GB, available_ram: None, mac }, ImagePart::default(), Calibration::default())
             .advice
             .map(|a| a.text)
     }
@@ -8014,7 +8031,7 @@ mod tests {
         let shape = ModelShape::rough(model, blocks);
         let tuning = EngineTuning { ctx, ctx_chosen: true, ..Default::default() };
         let card = vram.map(|b| Card::Measured(Budget { bytes: b, free, learned_overhead: 0, held_by_others: 0 })).unwrap_or(Card::None);
-        decide(&shape, &plan_request(&tuning), card, Host { total_ram: 64 * GB, mac: false }, ImagePart::of(part), Calibration::default())
+        decide(&shape, &plan_request(&tuning), card, Host { total_ram: 64 * GB, available_ram: None, mac: false }, ImagePart::of(part), Calibration::default())
     }
 
     fn plan_with_part(model: u64, part: u64, blocks: Option<u32>, vram: Option<u64>, ctx: u32) -> crate::commands::vram_plan::StartDecision {
@@ -8092,7 +8109,7 @@ mod tests {
         let shape = ModelShape::rough(NINE_B, Some(32));
         let tuning = EngineTuning { ctx: 8192, ctx_chosen: true, ..Default::default() };
         let card = Card::Measured(Budget { bytes: vram_free, free: true, learned_overhead: 0, held_by_others: others });
-        decide(&shape, &plan_request(&tuning), card, Host { total_ram: 64 * GB, mac: false }, ImagePart::default(), Calibration::default())
+        decide(&shape, &plan_request(&tuning), card, Host { total_ram: 64 * GB, available_ram: None, mac: false }, ImagePart::default(), Calibration::default())
     }
 
     #[test]
@@ -8124,7 +8141,7 @@ mod tests {
         let part = ImagePart::of(931 * MIB);
         let tuning = EngineTuning { ctx: 8192, ctx_chosen: true, ..Default::default() };
         let card = Card::Measured(Budget { bytes: 2148 * MIB, free: true, learned_overhead: 0, held_by_others: 14155 * MIB });
-        let host = Host { total_ram: 64 * GB, mac: false };
+        let host = Host { total_ram: 64 * GB, available_ram: None, mac: false };
         let picture = decide(&shape, &Request { image_first: true, ..plan_request(&tuning) }, card, host, part, Calibration::default());
         assert!(picture.with_image_part, "{}", picture.why);
         // A card that cannot hold the part at all still loads without it.
@@ -8193,7 +8210,7 @@ mod tests {
         let tuning = EngineTuning { ctx, ctx_chosen: true, ..Default::default() };
         let request = Request { image_first: true, ..plan_request(&tuning) };
         let card = Card::Measured(Budget { bytes: vram, free: true, learned_overhead: 0, held_by_others: 0 });
-        decide(&shape, &request, card, Host { total_ram: 64 * GB, mac: false }, ImagePart::of(part), Calibration::default())
+        decide(&shape, &request, card, Host { total_ram: 64 * GB, available_ram: None, mac: false }, ImagePart::of(part), Calibration::default())
     }
 
     #[test]

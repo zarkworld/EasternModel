@@ -31,6 +31,7 @@ describe('large-MoE small-VRAM preset', () => {
     expect(LARGE_MOE_LLAMA_SERVER_ARGS).toContain('--n-cpu-moe 44')
     expect(LARGE_MOE_LLAMA_SERVER_ARGS).toContain('-ctk q8_0')
     expect(LARGE_MOE_LLAMA_SERVER_ARGS).toContain('-ctv q8_0')
+    expect(LARGE_MOE_LLAMA_SERVER_ARGS).toContain('--cache-ram 2048')
   })
 })
 
