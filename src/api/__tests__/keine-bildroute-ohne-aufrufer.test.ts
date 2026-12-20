@@ -86,8 +86,8 @@ describe('der Remote-Server liefert keine Raster-Marke mehr aus', () => {
 
 describe('die Gegenprobe: das Zeichen selbst ist nicht verschwunden', () => {
   it('der Vektor, aus dem beide Seiten ihre Marke nehmen, liegt weiter in public/', () => {
-    const svg = resolve(ROOT, 'public', 'LU-monogram.svg')
+    const svg = resolve(ROOT, 'public', 'eastern-star.svg')
     expect(existsSync(svg)).toBe(true)
-    expect(readFileSync(svg, 'utf8')).toContain('<path')
+    expect(readFileSync(svg, 'utf8')).toContain('<polygon')
   })
 })

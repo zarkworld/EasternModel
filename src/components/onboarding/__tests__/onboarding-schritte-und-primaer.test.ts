@@ -155,11 +155,11 @@ describe('D-S36: der Hover macht den Primaerknopf heller, nicht dunkler', () => 
     const accent = CSS.match(/--color-lu-accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? ''
     const hover = CSS.match(/--color-lu-accent-hover:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? ''
     const onAccent = CSS.match(/--color-lu-on-accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? ''
-    expect([accent, hover, onAccent]).toEqual(['#a094f8', '#b1a6ff', '#111827'])
+    expect([accent, hover, onAccent]).toEqual(['#e88a90', '#f0a3a8', '#111113'])
     expect(luminance(hover)).toBeGreaterThan(luminance(accent))
     // Und beide Zustaende bleiben lesbar: 6.83:1 bzw. 8.25:1.
-    expect(contrast(accent, onAccent)).toBeCloseTo(6.83, 2)
-    expect(contrast(hover, onAccent)).toBeCloseTo(8.25, 2)
+    expect(contrast(accent, onAccent)).toBeCloseTo(7.61, 2)
+    expect(contrast(hover, onAccent)).toBeCloseTo(9.44, 2)
   })
 
   it('die Sekundaerknoepfe bleiben sekundaer — sonst waere nur alles laut', () => {

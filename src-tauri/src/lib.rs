@@ -32,6 +32,7 @@ mod commands;
 // Approval of the agent's commands, held in Rust (314, 27.11.2026).
 mod agent_approval;
 mod crash_report;
+mod data_separation;
 mod disk;
 mod finder_path;
 #[cfg(desktop)]
@@ -1461,6 +1462,9 @@ pub fn run() {
             // Audit #01 — the app log file: the frontend mirrors its warn /
             // error lines into it, Settings shows and opens it.
             commands::logging::log_write,
+            // Venice 3.5.7: data/program separation + startup self-check
+            data_separation::run_data_migration,
+            data_separation::startup_self_check,
             commands::logging::log_file_path,
             commands::logging::log_reveal,
             // "Share log" on a phone: the end of the log as text (a phone

@@ -130,3 +130,43 @@ export function LogFileSettings() {
     </div>
   )
 }
+
+/**
+ * Venice 3.5.7 startup self-check, shown where a bug report starts:
+ * version, OS/arch, data/log dirs, portable mode, and the Windows
+ * dependency facts (WebView2 / VC++ / Vulkan). One copyable line.
+ */
+export function SelfCheckSettings() {
+  const [summary, setSummary] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!isTauri()) return
+    let alive = true
+    backendCall<{ summary: string }>('startup_self_check')
+      .then((r) => { if (alive) setSummary(r.summary) })
+      .catch(() => { if (alive) setSummary(null) })
+    return () => { alive = false }
+  }, [])
+  if (!summary) return null
+  return (
+    <div className="rounded-lg border border-white/[0.06] p-2.5 space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[0.55rem] uppercase tracking-widest text-gray-500">启动自检</span>
+        <button
+          type="button"
+          className="text-[0.6rem] text-gray-400 hover:text-gray-200 inline-flex items-center gap-1"
+          onClick={() => {
+            void navigator.clipboard?.writeText(summary).then(() => {
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1500)
+            })
+          }}
+        >
+          {copied ? <Check size={11} /> : <Copy size={11} />}
+          {copied ? '已复制' : '复制'}
+        </button>
+      </div>
+      <p className="font-mono t-micro text-gray-400 break-all leading-relaxed">{summary}</p>
+    </div>
+  )
+}

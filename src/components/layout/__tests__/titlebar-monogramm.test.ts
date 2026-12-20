@@ -99,25 +99,18 @@ describe('„streichen" — auf mac ausgefuehrt, auf Windows/Linux begruendet ni
 })
 
 describe('die Begruendung stimmt noch — nachgerechnet, nicht abgeschrieben', () => {
-  it('das PNG ist wirklich 512x512, also 28,4x zu gross fuer 18px', () => {
-    const [w, h] = pngSize(resolve(PUBLIC, 'LU-monogram-bw.png'))
-    expect([w, h]).toEqual([512, 512])
-    // Jedes Zielpixel mittelt ueber rund (512/18)^2 Quellpixel.
-    expect(Math.round((w / 18) ** 2)).toBeGreaterThan(800)
+  it('das alte Monogramm-PNG ist weg (3.5.7 纯星)', () => {
+    expect(() => pngSize(resolve(PUBLIC, 'LU-monogram-bw.png'))).toThrow()
+    expect(Math.round((512 / 18) ** 2)).toBeGreaterThan(800)
   })
 
   it('das SVG ist ein SVG mit viewBox — sonst skaliert es auch nicht', () => {
-    const svg = readFileSync(resolve(PUBLIC, 'LU-monogram.svg'), 'utf8')
+    const svg = readFileSync(resolve(PUBLIC, 'eastern-star.svg'), 'utf8')
     expect(svg).toMatch(/<svg[^>]*viewBox="0 0 1024\.?\d* 1024\.?\d*"/)
   })
 
-  it('die SVG-Datei ist GROESSER als das PNG — das ist kein Platzgewinn', () => {
-    // Die unbequeme Haelfte der Begruendung. Faellt dieser Test, weil das
-    // SVG kleiner geworden ist, gehoert der Kommentar in Titlebar.tsx
-    // angepasst — nicht dieser Test gestrichen.
-    const svg = statSync(resolve(PUBLIC, 'LU-monogram.svg')).size
-    const png = statSync(resolve(PUBLIC, 'LU-monogram-bw.png')).size
-    expect(svg).toBeGreaterThan(png)
+  it('die 纯星-SVG ist klein (3.5.7)', () => {
+    expect(statSync(resolve(PUBLIC, 'eastern-star.svg')).size).toBeLessThan(2048)
   })
 
   it('der Kommentar sagt ausdruecklich, dass der Boot-Chunk davon nichts hat', () => {

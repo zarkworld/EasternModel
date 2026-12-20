@@ -9,8 +9,9 @@ export function Icon({ icon: Glyph, small, className }: { icon: IconType; small?
 }
 
 /**
- * The LU monogram. The file is the one the desktop uses (public/LU-monogram.svg),
- * drawn through a mask so it takes the text colour in both themes.
+ * The EasternModel star (3.5.7). The file is the one the desktop uses
+ * (public/eastern-star.svg): a matte-black tile that carries itself in
+ * both themes, so no mask/invert — 朱红 must stay 朱红.
  *
  * The mark stands alone: no screen writes the name of the product as a line of its own under it
  * (David, 10.10.2026; guard in e2e/mobile/mitte.mobile.ts). Where the mark is all there is of the
@@ -19,19 +20,14 @@ export function Icon({ icon: Glyph, small, className }: { icon: IconType; small?
  */
 export function Monogram({ size = 18, className, label }: { size?: number; className?: string; label?: string }) {
   return (
-    <span
+    <img
+      src="/eastern-star.svg"
+      alt={label ?? ''}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : 'true'}
       className={cx('m-mono-mark', className)}
-      style={{
-        display: 'inline-block',
-        width: size,
-        height: size,
-        backgroundColor: 'currentColor',
-        WebkitMask: 'url(/LU-monogram.svg) center / contain no-repeat',
-        mask: 'url(/LU-monogram.svg) center / contain no-repeat',
-      }}
+      style={{ display: 'inline-block', width: size, height: size }}
     />
   )
 }

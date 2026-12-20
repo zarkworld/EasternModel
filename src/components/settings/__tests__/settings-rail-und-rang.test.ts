@@ -51,8 +51,8 @@ const PAL = {
   gray900: '#111827',
   red400: '#f87171',
   red600: '#dc2626',
-  accent: '#a094f8',
-  accentEdge: '#8b7cf0',
+  accent: '#e88a90',
+  accentEdge: '#be3b47',
 }
 
 /**
@@ -438,8 +438,8 @@ describe('D-S30: Zustand und Aktion tragen nicht mehr dieselbe Flaeche', () => {
     // Die Flaeche selbst ist absichtlich blass (rgba(160,148,248,.14) ueber
     // Weiss = 1.12:1) — die Kante traegt die Unterscheidbarkeit.
     expect(contrast(over(PAL.accent, PAL.white, 0.14), PAL.white)).toBeLessThan(1.5)
-    expect(contrast(PAL.accentEdge, PAL.white)).toBeCloseTo(3.37, 2)
-    expect(contrast(PAL.accent, PAL.appDark)).toBeCloseTo(6.27, 2)
+    expect(contrast(PAL.accentEdge, PAL.white)).toBeCloseTo(5.38, 2)
+    expect(contrast(PAL.accent, PAL.appDark)).toBeCloseTo(6.57, 2)
     expect(contrast(PAL.accentEdge, PAL.white)).toBeGreaterThanOrEqual(3)
     expect(contrast(PAL.accent, PAL.appDark)).toBeGreaterThanOrEqual(3)
   })

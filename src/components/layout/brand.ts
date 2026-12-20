@@ -76,13 +76,15 @@
  * (`__tests__/kein-raster-als-hauszeichen.test.ts`) sucht das Muster.
  */
 
-/** Die Vektorfassung des Monogramms. Liegt in `public/`, wird nie gebuendelt. */
-export const MONOGRAM = '/LU-monogram.svg'
+/** EasternModel 纯星 (3.5.7): 高级黑哑光底 + 朱红/暖白切面, 无印章无字.
+ *  Liegt in `public/`, wird nie gebuendelt. Die schwarze Kachel traegt
+ *  sich in beiden Themes selbst — kein Invertieren mehr (das wuerde
+ *  朱红 #BE3B47 in ein Cyan drehen). */
+export const MONOGRAM = '/eastern-star.svg'
 
 /**
- * Das Zeichen ist weiss gezeichnet (`fill="#ffffff"` im SVG). Im Dunkelmodus
- * bleibt es weiss, im Hellmodus wird es invertiert, also schwarz. Groesse und
- * Deckkraft bleiben bei der Call-Site — das ist das, was sich pro Ort
- * tatsaechlich unterscheidet.
+ * 3.5.7: leer. Das alte weisse Monogramm brauchte `dark:invert-0 invert`;
+ * die schwarze Stern-Kachel funktioniert hell wie dunkel unveraendert.
+ * Die Konstante bleibt, damit jede Call-Site unveraendert bleibt.
  */
-export const MONOGRAM_INVERT = 'dark:invert-0 invert'
+export const MONOGRAM_INVERT = ''

@@ -81,15 +81,15 @@ describe('keine Komponente laedt das 512px-PNG mehr', () => {
     const literale = DATEIEN
       .filter((f) => !f.endsWith('brand.ts') && !f.endsWith('Titlebar.tsx'))
       .map((f) => [f, readFileSync(f, 'utf-8')] as const)
-      .filter(([, src]) => src.includes("'/LU-monogram"))
+      .filter(([, src]) => src.includes("'/eastern-star"))
       .map(([f]) => f.slice(ROOT.length + 1))
     expect(literale, `Pfad als Literal: ${literale.join(', ')}`).toEqual([])
-    expect(BRAND).toMatch(/export const MONOGRAM = '\/LU-monogram\.svg'/)
+    expect(BRAND).toMatch(/export const MONOGRAM = '\/eastern-star\.svg'/)
   })
 
   it('und das Invertierungsrezept ebenfalls', () => {
     // `dark:invert-0 invert` stand an jeder Einbindung von Hand daneben.
-    expect(BRAND).toMatch(/export const MONOGRAM_INVERT = 'dark:invert-0 invert'/)
+    expect(BRAND).toMatch(/export const MONOGRAM_INVERT = ''/)
     const handgeschrieben = DATEIEN
       .filter((f) => !f.endsWith('brand.ts') && !f.endsWith('Titlebar.tsx'))
       .map((f) => [f, readFileSync(f, 'utf-8')] as const)
@@ -107,8 +107,8 @@ describe('die Begruendung stimmt — nachgerechnet, nicht abgeschrieben', () => 
     return [b.readUInt32BE(16), b.readUInt32BE(20)]
   }
 
-  it('das PNG ist wirklich 512x512', () => {
-    expect(pngSize(resolve(PUBLIC, 'LU-monogram-bw.png'))).toEqual([512, 512])
+  it('das alte Monogramm-PNG ist weg (3.5.7 纯星)', () => {
+    expect(() => pngSize(resolve(PUBLIC, 'LU-monogram-bw.png'))).toThrow()
   })
 
   it('die drei Rasterzahlen im Kopf von brand.ts stimmen', () => {
@@ -123,17 +123,15 @@ describe('die Begruendung stimmt — nachgerechnet, nicht abgeschrieben', () => 
   })
 
   it('das SVG hat eine viewBox — ohne die skaliert es auch nicht', () => {
-    const svg = readFileSync(resolve(PUBLIC, 'LU-monogram.svg'), 'utf-8')
+    const svg = readFileSync(resolve(PUBLIC, 'eastern-star.svg'), 'utf-8')
     expect(svg).toMatch(/<svg[^>]*viewBox="0 0 1024\.?\d* 1024\.?\d*"/)
   })
 
-  it('die SVG-Datei ist GROESSER als das PNG — das ist KEIN Platzgewinn', () => {
-    const svg = statSync(resolve(PUBLIC, 'LU-monogram.svg')).size
-    const png = statSync(resolve(PUBLIC, 'LU-monogram-bw.png')).size
-    expect(svg).toBeGreaterThan(png)
-    // Und die Datei sagt das auch, mit den echten Zahlen.
-    expect(BRAND).toContain(`${svg.toLocaleString('de-DE')} Byte`)
-    expect(BRAND).toContain(`${png.toLocaleString('de-DE')} Byte`)
+  it('die 纯星-SVG ist klein und traegt die Markenfarben (3.5.7)', () => {
+    const svg = readFileSync(resolve(PUBLIC, 'eastern-star.svg'), 'utf-8')
+    expect(statSync(resolve(PUBLIC, 'eastern-star.svg')).size).toBeLessThan(2048)
+    expect(svg).toContain('#BE3B47')
+    expect(svg).toContain('#F5EFE6')
   })
 
   it('und der Kommentar sagt ausdruecklich, dass der Boot-Chunk davon nichts hat', () => {

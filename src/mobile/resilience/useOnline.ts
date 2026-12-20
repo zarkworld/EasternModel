@@ -249,7 +249,7 @@ export function createOnlineMonitor(deps: OnlineMonitorDeps): OnlineMonitor {
 /** The address the probe asks. Exported for the test. */
 export function probeUrl(native: boolean, origin: string): string {
   // The front page of the cloud always exists. In the browser a file of the app itself, so no 404 lands in the console.
-  return native ? `${CLOUD_BASE.replace(/\/+$/, '')}/` : `${origin}/LU-monogram.svg`
+  return native ? `${CLOUD_BASE.replace(/\/+$/, '')}/` : `${origin}/eastern-star.svg`
 }
 
 /** One tiny request. True when anything answered, false on a network failure or after the time limit. */

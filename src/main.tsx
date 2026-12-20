@@ -7,6 +7,7 @@ import { mountFatalError } from './lib/fatal-error'
 import { installMcpShutdown } from './api/mcp/shutdown'
 import { installBackgroundShutdown } from './lib/background-shutdown'
 import { isMobileHost } from './lib/mobile-host'
+import { installGlobalErrorLogging, runStartupSelfCheck } from './lib/startup-self-check'
 
 const rootEl = document.getElementById('root')!
 
@@ -32,6 +33,12 @@ if (!mobileHost) installMcpShutdown()
 // Not on a phone, for the same reason as above: `beforeunload` and the tray
 // event this listens to do not come there.
 if (!mobileHost) installBackgroundShutdown()
+
+// Venice 3.5.7: uncaught frontend errors land in the app log file, and the
+// data-separation migration + startup self-check run once at boot (the
+// summary line goes to the log; Settings → Troubleshoot shows it too).
+installGlobalErrorLogging()
+if (!mobileHost) void runStartupSelfCheck()
 
 // Bug D (surfingbird1010): a throw while a persisted store hydrates from corrupt
 // data (D1 corrupt chat-settings / D2 migrate throw / D5 locked IndexedDB) fires

@@ -91,13 +91,13 @@ describe('the colours of the mark are calculated, not guessed', () => {
   const DARK = lum(30, 30, 30) // chat surface, dark (#1e1e1e)
 
   it('the letters carry the accent edge on light, because the accent itself is too weak there', () => {
-    expect(ratio(lum(160, 148, 248), WHITE)).toBeLessThan(3) // --color-lu-accent #a094f8
-    expect(ratio(lum(139, 124, 240), WHITE)).toBeGreaterThanOrEqual(3) // --color-lu-accent-edge #8b7cf0
+    expect(ratio(lum(232, 138, 144), WHITE)).toBeLessThan(3) // --color-lu-accent #e88a90
+    expect(ratio(lum(190, 59, 71), WHITE)).toBeGreaterThanOrEqual(3) // --color-lu-accent-edge #be3b47
     expect(GLYPH).toContain('text-lu-accent-edge dark:text-lu-accent')
   })
 
   it('on dark the accent itself is enough by a wide margin', () => {
-    expect(ratio(lum(160, 148, 248), DARK)).toBeGreaterThan(6)
+    expect(ratio(lum(232, 138, 144), DARK)).toBeGreaterThan(6)
   })
 
   it('the frame is the quiet grey of the clock and reads on both surfaces', () => {

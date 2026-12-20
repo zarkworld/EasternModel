@@ -1356,7 +1356,7 @@ test.describe('resilience', () => {
     let reachable = false
     let probes = 0
     // The probe of the developer server asks the app's own origin (resilience/useOnline.ts).
-    await page.route('**/LU-monogram.svg?t=*', (route) => {
+    await page.route('**/eastern-star.svg?t=*', (route) => {
       probes += 1
       return reachable ? route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }) : route.abort('internetdisconnected')
     })

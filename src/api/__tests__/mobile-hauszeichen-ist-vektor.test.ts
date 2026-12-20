@@ -52,13 +52,13 @@ const read = (...teile: string[]) => readFileSync(resolve(ROOT, ...teile), 'utf8
 const HTML = read('mobile-client', 'index.html')
 const JS = read('mobile-client', 'client.js')
 const CSS = read('mobile-client', 'styles.css')
-const VEKTOR = read('public', 'LU-monogram.svg')
+const VEKTOR = read('public', 'eastern-star.svg')
 
-/** Die eine Zeichengruppe einer dieser Dateien — der eigentliche Inhalt. */
+/** Die Stern-Polygone einer dieser Dateien — der eigentliche Inhalt (3.5.7). */
 function zeichengruppe(quelle: string): string {
-  const treffer = quelle.match(/<g [\s\S]*<\/g>/)
-  expect(treffer, 'keine <g>-Gruppe gefunden').not.toBeNull()
-  return treffer![0]
+  const treffer = quelle.match(/<polygon [\s\S]*?(?=<\/symbol>|<\/svg>)/)
+  expect(treffer, 'keine <polygon>-Gruppe gefunden').not.toBeNull()
+  return treffer![0].trim()
 }
 
 describe('das Hauszeichen auf dem Telefon ist der Vektor aus public/', () => {
@@ -71,7 +71,7 @@ describe('das Hauszeichen auf dem Telefon ist der Vektor aus public/', () => {
     // Das waere derselbe Befund in neuer Verpackung.
     expect(HTML).not.toMatch(/<image\b/)
     expect(HTML).not.toContain('data:image/')
-    expect([...zeichengruppe(HTML).matchAll(/<path d="/g)]).toHaveLength(3)
+    expect([...zeichengruppe(HTML).matchAll(/<polygon /g)]).toHaveLength(10)
   })
 
   it('das viewBox kommt mit — sonst zeichnet <use> ins Leere', () => {
@@ -83,8 +83,8 @@ describe('das Hauszeichen auf dem Telefon ist der Vektor aus public/', () => {
   })
 
   it('eine Farbe, an einer Stelle — dieselbe Zusicherung wie auf dem Desktop', () => {
-    const fuellungen = [...zeichengruppe(HTML).matchAll(/fill="([^"]+)"/g)].map((m) => m[1])
-    expect(fuellungen).toEqual(['#ffffff'])
+    const fuellungen = [...new Set([...zeichengruppe(HTML).matchAll(/fill="([^"]+)"/g)].map((m) => m[1]))]
+    expect(fuellungen.sort()).toEqual(['#BE3B47', '#F5EFE6'])
   })
 })
 

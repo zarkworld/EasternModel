@@ -68,16 +68,16 @@ describe('默认配置与版本一致性', () => {
     expect(SETTINGS_TAB_RESET_KEYS.backends).toContain('builtinEngine')
   })
 
-  it('package.json / tauri.conf.json / Cargo.toml 版本号同步为 3.5.6 且保留原数据目录标识', () => {
+  it('package.json / tauri.conf.json / Cargo.toml 版本号同步为 3.5.7 且保留原数据目录标识', () => {
     const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'))
     const tauri = JSON.parse(readFileSync(resolve(ROOT, 'src-tauri/tauri.conf.json'), 'utf8'))
     const winConf = JSON.parse(readFileSync(resolve(ROOT, 'src-tauri/tauri.windows.conf.json'), 'utf8'))
     const cargoToml = readFileSync(resolve(ROOT, 'src-tauri/Cargo.toml'), 'utf8')
     const appIdentity = readFileSync(resolve(ROOT, 'src-tauri/src/app_identity.rs'), 'utf8')
 
-    expect(pkg.version).toBe('3.5.6')
-    expect(tauri.version).toBe('3.5.6')
-    expect(cargoToml).toContain('version = "3.5.6"')
+    expect(pkg.version).toBe('3.5.7')
+    expect(tauri.version).toBe('3.5.7')
+    expect(cargoToml).toContain('version = "3.5.7"')
 
     // 锁文件里的自有包版本必须跟上：3.3.2 发版时两把锁都停在 3.3.1
     // （版本是手工改的、没跑 npm/cargo 更新锁），漂移无人发现。

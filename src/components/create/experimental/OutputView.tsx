@@ -125,12 +125,12 @@ export function GeneratingView() {
               key={i}
               aria-hidden
               className="absolute inset-0 rounded-full border border-lu-accent/45"
-              style={{ boxShadow: '0 0 16px rgba(160, 148, 248, 0.45)' }}
+              style={{ boxShadow: '0 0 16px rgba(232, 138, 144, 0.45)' }}
               animate={{ scale: [1, 1.95], opacity: [0.6, 0] }}
               transition={{ duration: beat, repeat: Infinity, ease: 'easeOut', delay: (beat / 3) * i }}
             />
           ))}
-          <div className="absolute inset-0 rounded-full border border-lu-accent/30 bg-lu-accent/[0.07] flex items-center justify-center" style={{ boxShadow: '0 0 24px rgba(160, 148, 248, 0.3) inset' }}>
+          <div className="absolute inset-0 rounded-full border border-lu-accent/30 bg-lu-accent/[0.07] flex items-center justify-center" style={{ boxShadow: '0 0 24px rgba(232, 138, 144, 0.3) inset' }}>
             {isLoading ? (
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}>{phaseIcon(progressPhase)}</motion.div>
             ) : phaseIcon(progressPhase)}

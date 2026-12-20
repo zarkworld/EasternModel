@@ -111,7 +111,7 @@ const NAMES = ['LU', 'Locally Uncensored']
 async function wordmarks(page: Page): Promise<string[]> {
   return page.evaluate((names) => {
     const out: string[] = []
-    document.querySelectorAll('.m-mono-mark, img[src*="LU-monogram"]').forEach((mark) => {
+    document.querySelectorAll('.m-mono-mark, img[src*="eastern-star"]').forEach((mark) => {
       if (mark.closest('[data-m-hidden], [hidden]')) return
       for (const near of [mark.nextElementSibling, mark.parentElement?.nextElementSibling]) {
         const text = (near?.textContent ?? '').trim()

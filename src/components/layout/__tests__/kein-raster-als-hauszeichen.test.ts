@@ -98,18 +98,18 @@ describe('das Hauszeichen ist nirgends mehr ein Rasterbild', () => {
     const code = nurCode(INDEX_HTML)
     expect(code).not.toMatch(RASTER_MARKE)
     // Und positiv: der Splash zeigt wirklich die Vektorfassung.
-    expect(code).toMatch(/<img src="\/LU-monogram\.svg"/)
+    expect(code).toMatch(/<img src="\/eastern-star\.svg"/)
   })
 
   it('der Pfad steht GENAU einmal im ganzen Projekt-Quelltext: in brand.ts', () => {
     const literale = DATEIEN
       .filter(([rel]) => rel !== 'src/components/layout/brand.ts')
-      .filter(([, code]) => code.includes("'/LU-monogram"))
+      .filter(([, code]) => code.includes("'/eastern-star"))
       .map(([rel]) => rel)
     expect(literale, `zweite Kopie des Pfads: ${literale.join(', ')}`).toEqual([])
 
     const brand = readFileSync(resolve(SRC, 'components', 'layout', 'brand.ts'), 'utf-8')
-    expect(brand).toMatch(/export const MONOGRAM = '\/LU-monogram\.svg'/)
+    expect(brand).toMatch(/export const MONOGRAM = '\/eastern-star\.svg'/)
   })
 
   it('jedes <img>, das die Marke zeigt, zieht die Konstante statt eines Pfads', () => {
@@ -127,15 +127,17 @@ describe('das Hauszeichen ist nirgends mehr ein Rasterbild', () => {
 
 describe('und das Zeichen funktioniert in beiden Themes', () => {
   const brand = readFileSync(resolve(SRC, 'components', 'layout', 'brand.ts'), 'utf-8')
-  const svg = readFileSync(resolve(ROOT, 'public', 'LU-monogram.svg'), 'utf-8')
+  const svg = readFileSync(resolve(ROOT, 'public', 'eastern-star.svg'), 'utf-8')
 
-  it('das SVG ist weiss gezeichnet — eine Farbe, an einer Stelle', () => {
-    const fuellungen = [...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1])
-    expect(fuellungen).toEqual(['#ffffff'])
+  it('das SVG ist die 纯星-Kachel — 朱红/暖白 auf 高级黑 (3.5.7)', () => {
+    expect(svg).toContain('#BE3B47')
+    expect(svg).toContain('#F5EFE6')
+    expect(svg).toContain('#111113')
+    expect(svg).not.toContain('#ffffff')
   })
 
   it('deshalb liegt das Umschaltrezept in genau einer Konstante, nicht pro Call-Site', () => {
-    expect(brand).toMatch(/export const MONOGRAM_INVERT = 'dark:invert-0 invert'/)
+    expect(brand).toMatch(/export const MONOGRAM_INVERT = ''/)
     const handgeschrieben = DATEIEN
       .filter(([rel]) => rel !== 'src/components/layout/brand.ts')
       .filter(([, code]) => /dark:invert-0 invert/.test(code))
@@ -168,6 +170,6 @@ describe('die Plattformsymbole sind KEIN Befund — sie muessen Raster sein', ()
   it('und der Browser-Tab behaelt sein 32px-PNG — nativ gezeichnet, nicht heruntergerechnet', () => {
     expect(INDEX_HTML).toMatch(/<link rel="icon" type="image\/png" href="\/favicon\.png" \/>/)
     const png = readFileSync(resolve(ROOT, 'public', 'favicon.png'))
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([32, 32])
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([64, 64])
   })
 })

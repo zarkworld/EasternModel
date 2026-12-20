@@ -264,10 +264,10 @@
      (the web app). The desktop Create port referenced
      `bg-lu-accent` / `text-lu-accent` but never defined the colour, so the
      progress fill and accents resolved to nothing. ── */
-  --color-lu-accent: #a094f8;
-  --color-lu-accent-hover: #b1a6ff;
-  --color-lu-accent-soft: rgba(160, 148, 248, 0.14);
-  --color-lu-accent-ring: rgba(160, 148, 248, 0.55);
+  --color-lu-accent: #e88a90;
+  --color-lu-accent-hover: #f0a3a8;
+  --color-lu-accent-soft: rgba(232, 138, 144, 0.14);
+  --color-lu-accent-ring: rgba(232, 138, 144, 0.55);
 
   /* ── Primaeraktion: Text auf der Akzentflaeche ──
      Gemessen (WCAG 2.1 relative Luminanz):
@@ -278,8 +278,8 @@
      --color-lu-accent-edge ist die Kante fuer den Hellmodus: die Flaeche
      selbst steht nur 2.60:1 gegen Weiss, die Kante schafft 3.37:1 und
      erfuellt damit 1.4.11 (Nicht-Text-Kontrast) fuer die Buttongrenze. */
-  --color-lu-on-accent: #111827;
-  --color-lu-accent-edge: #8b7cf0;
+  --color-lu-on-accent: #111113;
+  --color-lu-accent-edge: #be3b47;
 
   /* ── Accent as TEXT on a light surface (Model Manager, 08.10.2026) ──
      In the dark the accent carries a word by itself: #a094f8 stands 6.42:1
@@ -295,7 +295,7 @@
      Callers pair the two, as the edge is paired above:
      `text-lu-accent-ink dark:text-lu-accent`. The numbers are computed, not
      copied, in models/__tests__/the-accent-leads-to-the-action.test.ts. */
-  --color-lu-accent-ink: #5746d9;
+  --color-lu-accent-ink: #a62e3a;
 
   /* ── Die ruhige Fokus-Haarlinie an Texteingaben (21.09.2026) ────────
      Der Inhaber, am Windows-Bau, zuerst fuer das Nachrichtenfeld und dann fuer
@@ -359,8 +359,8 @@
        hell   #7c3aed auf #ffffff  5,70:1   (und als Flaeche, beide Modi)
        dunkel #a78bfa auf #1e1e1e  6,13:1
      ── */
-  --color-lu-cloud: #7c3aed;
-  --color-lu-cloud-lift: #a78bfa;
+  --color-lu-cloud: #a62e3a;
+  --color-lu-cloud-lift: #e88a90;
 
   /* ── Motion — eine benannte Leiter statt verstreuter Zahlen ──
      Dauer und Kurve standen bisher als Literale in den Komponenten. Erhoben
@@ -2830,7 +2830,7 @@ html[data-computer-surface]:not([data-computer-surface='window']) #root {
 .lu-develop {
   background-color: #1b1b1b;
   background-image:
-    radial-gradient(120% 90% at 20% 110%, rgba(160, 148, 248, 0.16), transparent 60%),
+    radial-gradient(120% 90% at 20% 110%, rgba(232, 138, 144, 0.16), transparent 60%),
     linear-gradient(110deg, rgba(255, 255, 255, 0.015) 30%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.015) 70%);
   background-size: 100% 100%, 200% 100%;
   animation: lu-develop 2.4s linear infinite;
@@ -2840,7 +2840,7 @@ html[data-computer-surface]:not([data-computer-surface='window']) #root {
 .light .lu-develop {
   background-color: #ececec;
   background-image:
-    radial-gradient(120% 90% at 20% 110%, rgba(160, 148, 248, 0.24), transparent 60%),
+    radial-gradient(120% 90% at 20% 110%, rgba(232, 138, 144, 0.24), transparent 60%),
     linear-gradient(110deg, rgba(0, 0, 0, 0.01) 30%, rgba(0, 0, 0, 0.06) 50%, rgba(0, 0, 0, 0.01) 70%);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3181,7 +3181,7 @@ input[type="range"].neuron-range:disabled { cursor: not-allowed; opacity: 0.5; }
   --hub-muted: #9ca3af;
   --hub-dim: #6b7280;
   --hub-acc: #a094f8;
-  --hub-soft: rgba(160, 148, 248, 0.14);
+  --hub-soft: rgba(232, 138, 144, 0.14);
 }
 .light .lu-hub {
   --hub-sep: #eceef1;

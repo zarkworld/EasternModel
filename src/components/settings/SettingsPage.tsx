@@ -32,7 +32,7 @@ import { ApprovalTimeoutSetting } from './ApprovalTimeoutSetting'
 import { ChatRecallToggle } from './ChatRecallToggle'
 import { composerHint, enterKeyMode } from '../../lib/enter-key'
 import { SpeechSettings } from './SpeechSettings'
-import { LogFileSettings } from './LogFileSettings'
+import { LogFileSettings, SelfCheckSettings } from './LogFileSettings'
 import { PersonaPanel } from '../personas/PersonaPanel'
 import { AccountPanel } from '../auth/AccountPanel'
 import { downloadSuffix } from '../../lib/formatters'
@@ -3356,6 +3356,7 @@ function TroubleshootSection() {
       {/* Audit #01, where the log file is. Above the probe result because
           "send us the log" is the most common outcome of opening this panel. */}
       <LogFileSettings />
+      <SelfCheckSettings />
 
       {report && (
         <div className="space-y-2">

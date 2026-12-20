@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="EasternModel 纯星 logo（高级黑底）">
+  <title>EasternModel 纯星 logo（高级黑底）</title>
+  <defs><radialGradient id="bg" cx="50%" cy="42%" r="78%"><stop offset="0%" stop-color="#1B1B1F"/><stop offset="58%" stop-color="#111113"/><stop offset="100%" stop-color="#0A0A0C"/></radialGradient></defs>
+  <rect width="1024" height="1024" rx="225" fill="url(#bg)"/>
+  <polygon points="512.0,512.0 512.0,112.0 606.0,382.6" fill="#F5EFE6"/>
+  <polygon points="512.0,512.0 606.0,382.6 892.4,388.4" fill="#BE3B47"/>
+  <polygon points="512.0,512.0 892.4,388.4 664.2,561.4" fill="#F5EFE6"/>
+  <polygon points="512.0,512.0 664.2,561.4 747.1,835.6" fill="#BE3B47"/>
+  <polygon points="512.0,512.0 747.1,835.6 512.0,672.0" fill="#F5EFE6"/>
+  <polygon points="512.0,512.0 512.0,672.0 276.9,835.6" fill="#BE3B47"/>
+  <polygon points="512.0,512.0 276.9,835.6 359.8,561.4" fill="#F5EFE6"/>
+  <polygon points="512.0,512.0 359.8,561.4 131.6,388.4" fill="#BE3B47"/>
+  <polygon points="512.0,512.0 131.6,388.4 418.0,382.6" fill="#F5EFE6"/>
+  <polygon points="512.0,512.0 418.0,382.6 512.0,112.0" fill="#BE3B47"/>
+</svg>

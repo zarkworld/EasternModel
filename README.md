@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logos/LU-monogram-bw.png" alt="Locally Uncensored" width="80">
+<img src="public/eastern-star.svg" alt="EasternModel" width="80">
 
 # Locally Uncensored
 

@@ -231,7 +231,7 @@ describe('the online state behind the offline line', () => {
   })
 
   it('asks the cloud front page in the app and a file of the app in a browser', () => {
-    expect(probeUrl(false, 'http://localhost:5173')).toBe('http://localhost:5173/LU-monogram.svg')
+    expect(probeUrl(false, 'http://localhost:5173')).toBe('http://localhost:5173/eastern-star.svg')
     expect(probeUrl(true, 'tauri://localhost')).toMatch(/^https:\/\/[^/]+\/$/)
   })
 })
