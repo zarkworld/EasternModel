@@ -8154,7 +8154,7 @@ mod tests {
         use crate::commands::vram_plan::{decide, mac_gpu_budget, Calibration, Card, Host, ImagePart, ModelShape};
         let shape = ModelShape::rough(model_gb * GB, Some(40));
         let tuning = EngineTuning { ctx: 8192, ctx_chosen: true, ..Default::default() };
-        decide(&shape, &plan_request(&tuning), Card::Unified { budget: mac_gpu_budget(ram_gb * GB, 0) }, Host { total_ram: ram_gb * GB, mac: true }, ImagePart::default(), Calibration::default())
+        decide(&shape, &plan_request(&tuning), Card::Unified { budget: mac_gpu_budget(ram_gb * GB, 0) }, Host { total_ram: ram_gb * GB, available_ram: None, mac: true }, ImagePart::default(), Calibration::default())
     }
 
     fn mac_free(gb: u64, total_gb: u64) -> crate::commands::gpu::VramReading {
