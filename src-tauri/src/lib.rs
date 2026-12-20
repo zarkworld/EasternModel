@@ -1117,6 +1117,7 @@ pub fn run() {
             commands::engine::bundled_engine_status,
             commands::engine::kv_slot_action,
             commands::engine::kv_cache_stat,
+            commands::engine::kv_dir_exists,
             commands::engine::kv_cache_delete,
             commands::engine::kv_cache_clear,
             commands::engine::kv_cache_index_read,

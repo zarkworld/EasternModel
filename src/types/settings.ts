@@ -410,6 +410,10 @@ export interface Settings {
    *  must actually run with --slot-save-path pointing here; the app cannot
    *  probe that from the API, so the declaration is the switch. */
   kvCacheExternalDir?: string
+  /** Auto-detect the external slot folder beside the served model file
+   *  (kv-slots / kv-cache) when kvCacheExternalDir is empty (3.5.6).
+   *  Absent = on; false = only a folder declared by hand counts. */
+  kvCacheExternalAuto?: boolean
   /** How a continued conversation's history is sent (3.5.2,
    *  lib/resume-context.ts). 'auto' (absent) applies stored compaction
    *  summaries; 'full' sends the whole history verbatim and pauses

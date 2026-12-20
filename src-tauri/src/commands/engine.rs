@@ -2455,14 +2455,46 @@ pub async fn kv_slot_action(
     Ok(serde_json::json!({ "ok": ok, "status": status, "body": body }))
 }
 
-/// The KV cache folder: the Settings override when set, else app data /
-/// `kv-cache`. `None` only when no app data dir resolves at all.
+/// The KV cache folder: the Settings override when set, else the default
+/// below. `None` only when no app data dir resolves at all.
 pub(crate) fn kv_cache_dir_path(custom: &str) -> Option<PathBuf> {
     let custom = custom.trim();
     if !custom.is_empty() {
         return Some(PathBuf::from(custom));
     }
-    Some(crate::os_paths::data_dir().join("kv-cache"))
+    let exe = std::env::current_exe().ok();
+    Some(default_kv_cache_dir(&crate::os_paths::data_dir(), exe.as_deref()))
+}
+
+/// The default KV folder (3.5.6): beside the executable when the app is
+/// installed off the system drive, so multi-GB slot files do not land on
+/// C: just because app data lives there. Installed on C: (or anywhere
+/// the drive cannot be told apart), the app data folder as before. The
+/// Settings panel shows the resolved folder; a hand-set folder always
+/// wins, and caches written under the old default are not migrated.
+pub(crate) fn default_kv_cache_dir(data_dir: &Path, exe: Option<&Path>) -> PathBuf {
+    if let Some(exe_dir) = exe.and_then(|e| e.parent()) {
+        let data_drive = drive_letter(&data_dir.to_string_lossy());
+        let exe_drive = drive_letter(&exe_dir.to_string_lossy());
+        if let (Some(d), Some(e)) = (data_drive, exe_drive) {
+            if d == 'c' && e != 'c' {
+                return exe_dir.join("kv-cache");
+            }
+        }
+    }
+    data_dir.join("kv-cache")
+}
+
+/// The drive letter of a Windows path (`E:\\EasternModel` -> 'e'), lower
+/// case; None for UNC/relative/POSIX paths.
+fn drive_letter(path: &str) -> Option<char> {
+    let mut chars = path.chars();
+    let first = chars.next()?;
+    if first.is_ascii_alphabetic() && chars.next() == Some(':') {
+        Some(first.to_ascii_lowercase())
+    } else {
+        None
+    }
 }
 
 /// A slot file name the persistence layer may use: one plain `.bin`
@@ -2531,6 +2563,15 @@ fn kv_cache_dir_ready(custom: &str) -> Result<PathBuf, String> {
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("Create KV cache folder: {}", os_error::english(&e)))?;
     Ok(dir)
+}
+
+/// Does this folder already exist? For external slot-folder auto-detection
+/// (3.5.6): `kv_cache_stat` CREATES the folder it is asked about, so it
+/// cannot answer whether a candidate beside the model file was really
+/// there — asking it would manufacture the evidence.
+#[tauri::command]
+pub fn kv_dir_exists(path: String) -> bool {
+    Path::new(path.trim()).is_dir()
 }
 
 /// What the Settings panel and the LRU pass need: the resolved folder, the
@@ -4168,7 +4209,12 @@ fn start_after_stop(
     // 3.0.8 (A2): with the chat pinned to one card, that card's free memory
     // is the budget, not the biggest card's. The device list is read once here
     // and its pick kept for the attempts below (chat_engine_device).
-    let pinned = pinned_chat_device(state, &binary, backend_dir.as_deref());
+    // 3.5.6: no role pick but exactly one engine device — that device's
+    // free reading pins the plan (see sole_engine_device), so a big MoE
+    // on a small card gets a computed --n-cpu-moe instead of --fit's
+    // silent -ngl 0 when the card is busy.
+    let pinned = pinned_chat_device(state, &binary, backend_dir.as_deref())
+        .or_else(|| if auto_layers && !mac { sole_engine_device(&binary, backend_dir.as_deref()) } else { None });
     // 3.1.4: `room.after` is the card once ComfyUI and Ollama have really let
     // go (`vram_room::make_room` waits for it), for every start and no longer
     // only for one with a picture (W60). A Mac keeps the reading it always
@@ -6599,6 +6645,37 @@ fn list_engine_devices(binary: &Path, backend_dir: Option<&Path>) -> Vec<crate::
         .unwrap_or_default()
 }
 
+/// The one engine device there is, when there is exactly one (3.5.6).
+///
+/// Without a chat-card role pick, an AMD/Intel card on Windows only ever
+/// reported its TOTAL, so the start handed layer placement to llama.cpp's
+/// own --fit (`engine_fits_layers`): with another server already holding
+/// the card, fit quietly landed on `-ngl 0` — the whole model on the
+/// processor, no plan, no cpu_moe count, nothing in the log that named a
+/// decision. `--list-devices` reports free memory per device; with a
+/// single device there is no ambiguity about which card the plan is for,
+/// so its free reading pins the plan (ngl + --n-cpu-moe computed against
+/// that card) exactly as a role pick does. Two or more devices stay
+/// unpinned: guessing which one llama.cpp would choose is how a plan
+/// gets computed against the wrong card.
+fn sole_engine_device(binary: &Path, backend_dir: Option<&Path>) -> Option<crate::commands::gpu_roles::LlamaDevice> {
+    if cfg!(target_os = "macos") {
+        return None;
+    }
+    let devices = list_engine_devices(binary, backend_dir);
+    sole_device_of(&devices)
+}
+
+/// The pure half of `sole_engine_device`, for tests.
+pub(crate) fn sole_device_of(
+    devices: &[crate::commands::gpu_roles::LlamaDevice],
+) -> Option<crate::commands::gpu_roles::LlamaDevice> {
+    match devices {
+        [only] if only.total_mib > 0 => Some(only.clone()),
+        _ => None,
+    }
+}
+
 /// The chat card's engine device, read fresh (its free memory is wanted) and
 /// remembered for the attempts of this start. `None` without a chat role, on
 /// a Mac (one GPU, Metal), or when the engine lists no device of that name,
@@ -7385,6 +7462,39 @@ mod tests {
         // The Settings folder wins; empty means app data / kv-cache.
         assert_eq!(super::kv_cache_dir_path("E:\\kv"), Some(std::path::PathBuf::from("E:\\kv")));
         assert!(super::kv_cache_dir_path("  ").is_some_and(|p| p.ends_with("kv-cache")));
+    }
+
+    #[test]
+    fn the_default_kv_folder_leaves_the_system_drive_when_the_app_did() {
+        // 3.5.6: installed on E:, app data on C: — slot files beside the exe.
+        let data = Path::new("C:\\Users\\x\\AppData\\Local\\EasternModel");
+        let exe = Path::new("E:\\EasternModel\\EasternModel.exe");
+        assert_eq!(
+            super::default_kv_cache_dir(data, Some(exe)),
+            PathBuf::from("E:\\EasternModel\\kv-cache"),
+        );
+        // Installed on C: too: app data, as before.
+        let exe_c = Path::new("C:\\Program Files\\EasternModel\\EasternModel.exe");
+        assert_eq!(super::default_kv_cache_dir(data, Some(exe_c)), data.join("kv-cache"));
+        // No exe / POSIX paths: app data.
+        assert_eq!(super::default_kv_cache_dir(data, None), data.join("kv-cache"));
+        let posix = Path::new("/home/x/.local/share/easternmodel");
+        assert_eq!(
+            super::default_kv_cache_dir(posix, Some(Path::new("/opt/easternmodel/app"))),
+            posix.join("kv-cache"),
+        );
+    }
+
+    #[test]
+    fn a_single_engine_device_pins_the_plan_and_two_do_not() {
+        use crate::commands::gpu_roles::LlamaDevice;
+        let dev = |id: &str, total: u64| LlamaDevice {
+            id: id.into(), description: String::new(), total_mib: total, free_mib: total / 2,
+        };
+        assert_eq!(super::sole_device_of(&[dev("Vulkan0", 8192)]).map(|d| d.id), Some("Vulkan0".into()));
+        assert!(super::sole_device_of(&[dev("Vulkan0", 8192), dev("Vulkan1", 8192)]).is_none());
+        assert!(super::sole_device_of(&[]).is_none());
+        assert!(super::sole_device_of(&[dev("Vulkan0", 0)]).is_none());
     }
 
     #[test]

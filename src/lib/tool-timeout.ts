@@ -17,6 +17,7 @@
  * app (npm install, cargo/gradle) routinely runs minutes; the old 30 s
  * default + 60 s JS cap killed every real build (2026-06-04). */
 import { hasMlx } from './capabilities'
+import { lastToolActivity } from './tool-activity'
 
 export const SHELL_EXECUTE_DEFAULT_TIMEOUT_MS = 600_000
 
@@ -56,6 +57,17 @@ export const NO_PRACTICAL_CAP_MS = 2_147_483_000
 const AGENT_LOOP_TOOLS = new Set(['delegate_task', 'run_workflow'])
 
 /**
+ * No-progress watchdog for the uncapped agent-loop tools (3.5.6). A wall
+ * clock would kill legitimate work — a long uncached prompt on a small
+ * card produces no tool progress for many minutes — so the race below
+ * only ends a delegate/workflow call when its kind has shown no progress
+ * heartbeat at all (lib/tool-activity.ts) for this long. Human-paced
+ * tools are excluded on purpose: waiting for a person is not a hang.
+ */
+export const NO_PROGRESS_STALL_MS = 30 * 60_000
+const WATCHDOG_TICK_MS = 60_000
+
+/**
  * `computer_use` and `computer_task` wait for a person: every call can stop
  * at a question (allow this app, confirm this action) that the user answers
  * whenever they look at the screen, and a screen task runs up to its own
@@ -65,7 +77,10 @@ const AGENT_LOOP_TOOLS = new Set(['delegate_task', 'run_workflow'])
  * default a question nobody answered within a minute failed the call, and
  * the abort that followed was shown as "The user stopped computer control".
  */
-const HUMAN_PACED_TOOLS = new Set(['computer_use', 'computer_task', 'set_setting'])
+const HUMAN_PACED_TOOLS = new Set(['computer_use', 'computer_task', 'set_setting', 'set_settings'])
+// set_settings (3.5.6) waits on the same confirmation card as set_setting,
+// one card for several changes; under the generic 60 s default an
+// unanswered card failed the call while the card itself allows minutes.
 
 /**
  * P-L (3.1.0): web tools that may stop for the user's yes before an address
@@ -188,11 +203,19 @@ export function toolCallCapMs(
  * today (both callers wrap an `async` function, which never does), so this
  * is hardening against a future caller's mistake, not a live bug.
  */
+export interface ToolTimeoutOptions {
+  /** No-progress limit for delegate_task/run_workflow; tests shrink it. */
+  stallMs?: number
+  /** Watchdog check interval; tests shrink it. */
+  tickMs?: number
+}
+
 export function raceWithToolTimeout(
   name: string,
   capMs: number,
   run: (signal: AbortSignal) => Promise<string>,
   baseSignal?: AbortSignal,
+  opts: ToolTimeoutOptions = {},
 ): Promise<string> {
   const controller = new AbortController()
   const onBaseAbort = () => controller.abort()
@@ -201,6 +224,7 @@ export function raceWithToolTimeout(
     else baseSignal.addEventListener('abort', onBaseAbort, { once: true })
   }
   let timer: ReturnType<typeof setTimeout> | undefined
+  let watchdog: ReturnType<typeof setInterval> | undefined
   const deadline = new Promise<string>((_, reject) => {
     timer = setTimeout(
       () => {
@@ -214,6 +238,18 @@ export function raceWithToolTimeout(
       },
       capMs,
     )
+    if (AGENT_LOOP_TOOLS.has(name) && capMs >= NO_PRACTICAL_CAP_MS) {
+      const stallMs = opts.stallMs ?? NO_PROGRESS_STALL_MS
+      const startedAt = Date.now()
+      watchdog = setInterval(() => {
+        const last = Math.max(startedAt, lastToolActivity(name) ?? 0)
+        if (Date.now() - last < stallMs) return
+        controller.abort()
+        reject(new Error(
+          `Tool execution stalled: ${name} showed no progress for ${Math.round(stallMs / 60_000)} minutes and was stopped.`,
+        ))
+      }, opts.tickMs ?? WATCHDOG_TICK_MS)
+    }
   })
   // Auflage 4: a factory call wrapped in try/catch instead of sitting bare
   // inside the array literal, so a synchronous throw becomes a rejected
@@ -234,6 +270,7 @@ export function raceWithToolTimeout(
   // try/catch, well before this race ever sees it.
   return Promise.race([started, deadline]).finally(() => {
     clearTimeout(timer)
+    if (watchdog) clearInterval(watchdog)
     // Auflage 1: removed unconditionally, win or lose. `removeEventListener`
     // with a listener that was never added (baseSignal undefined, or the
     // `{ once: true }` listener already fired and removed itself) is a

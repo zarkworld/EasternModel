@@ -37,6 +37,7 @@ import {
   canonicalMessages,
   createDebouncer,
   decideKvRestore,
+  externalKvDirCandidates,
   externalFingerprintOf,
   fingerprintOf,
   kvBackendKey,
@@ -94,12 +95,27 @@ function externalDir(): string {
   return (settings().kvCacheExternalDir ?? '').trim()
 }
 
+/** The auto-detected external slot folder, once a probe found one (3.5.6).
+ *  In memory only: the Settings panel shows it, the toggle
+ *  (kvCacheExternalAuto) switches detection off, and a folder declared by
+ *  hand always wins over it. */
+let detectedExternalDir = ''
+
+function externalAutoEnabled(): boolean {
+  return settings().kvCacheExternalAuto !== false
+}
+
+/** The folder external persistence uses: declared by hand, else detected. */
+function effectiveExternalDir(): string {
+  return externalDir() || (externalAutoEnabled() ? detectedExternalDir : '')
+}
+
 /** Every folder that may hold entries, deduplicated. The external folder
  *  counts only while declared; clearing the setting orphans its files
  *  until it is declared again (the settings text says so). */
 function knownDirs(): string[] {
   const dirs = [builtinDir()]
-  const ext = externalDir()
+  const ext = effectiveExternalDir()
   if (ext && ext !== builtinDir()) dirs.push(ext)
   return dirs
 }
@@ -243,16 +259,54 @@ async function probeExternal(origin: string, apiKey: string) {
   return props
 }
 
+/**
+ * Auto-detect the external slot folder beside the served model file
+ * (3.5.6): the first candidate that already exists on this machine.
+ * Existence is asked of Rust without creating anything (kv_dir_exists);
+ * a folder the user made for --slot-save-path is the evidence, and if the
+ * server was started without that flag its slot saves simply fail
+ * silently, exactly as a wrong hand-declared folder does today.
+ */
+async function detectExternalDir(modelPath: string): Promise<string> {
+  for (const candidate of externalKvDirCandidates(modelPath)) {
+    const exists = await backendCall<boolean>('kv_dir_exists', { path: candidate }).catch(() => false)
+    if (exists) return candidate
+  }
+  return ''
+}
+
+/** What the Settings panel shows as the detected folder for `model`, or
+ *  '' when nothing was detected (or detection is off / a folder is
+ *  declared by hand, which needs no detection). Probes the same way the
+ *  save/restore path does, so the panel and the behaviour agree. */
+export async function detectExternalKvDirForModel(model: string): Promise<string> {
+  if (externalDir() || !externalAutoEnabled() || !model) return ''
+  const config = externalConfigOf(model)
+  if (!config) return ''
+  const loop = loopbackOrigin(config.baseUrl)
+  if (!loop) return ''
+  const props = await probeExternal(loop.origin, config.apiKey)
+  if (!props) return ''
+  detectedExternalDir = await detectExternalDir(props.modelPath)
+  return detectedExternalDir
+}
+
 /** The external llama.cpp facts for `model`, or null (the silent skip). */
 async function externalFacts(model: string): Promise<KvFacts | null> {
-  const dir = externalDir()
-  if (!dir) return null
+  // No declared folder and detection off: do not even probe the server.
+  if (!effectiveExternalDir() && !externalAutoEnabled()) return null
   const config = externalConfigOf(model)
   if (!config) return null
   const loop = loopbackOrigin(config.baseUrl)
   if (!loop) return null
   const props = await probeExternal(loop.origin, config.apiKey)
   if (!props) return null
+  let dir = effectiveExternalDir()
+  if (!dir && externalAutoEnabled()) {
+    detectedExternalDir = await detectExternalDir(props.modelPath)
+    dir = detectedExternalDir
+  }
+  if (!dir) return null
   return {
     kind: 'external',
     backendKey: kvBackendKey('external', loop.origin),
@@ -537,6 +591,7 @@ export type { KvCacheEntry }
 
 /** Test seam: the module-level caches (index, slot owners, probes). */
 export function resetKvCacheStateForTests(): void {
+  detectedExternalDir = ''
   indexCache.clear()
   slotOwners.clear()
   probeCache.clear()

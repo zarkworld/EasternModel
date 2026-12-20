@@ -262,10 +262,12 @@ describe('chatStore — migratePersistedChat', () => {
       expect(rendered!.status).toBe('running')
     })
 
-    it('NEGATIVKONTROLLE: ein echter, noch laufender Werkzeug-Aufruf bleibt "running"', () => {
-      // Without the isWorkflowProgressToolName() guard, this would also get
-      // rewritten to 'stopped', which would be wrong the moment a tool
-      // call is shown mid-flight in the SAME session (no restart happened).
+    it('ein gewoehnlicher Werkzeug-Aufruf, der ueber den Neustart "running" blieb, wird "stopped" (3.5.6)', () => {
+      // The migration only ever sees persisted state, never a live
+      // in-session block, so a persisted 'running' ordinary tool call is
+      // one whose window closed mid-flight. Until 3.5.6 only workflow
+      // progress and background jobs were rewritten and this spinner
+      // survived every restart.
       const state = {
         conversations: [
           { id: 'c1', messages: [{ id: 'm1', agentBlocks: [persistedProgressBlock('shell_execute', 'running')] }] },
@@ -273,10 +275,10 @@ describe('chatStore — migratePersistedChat', () => {
       }
       const result = migrated(state)
       const block = result.conversations[0].messages[0].agentBlocks![0] as unknown as AgentBlock
-      expect(block.toolCall!.status).toBe('running')
+      expect(block.toolCall!.status).toBe('stopped')
       const groups = groupAgentBlocks([block])
       const rendered = groups[0].kind === 'tools' ? groups[0].calls[0] : undefined
-      expect(rendered!.status).toBe('running')
+      expect(rendered!.status).toBe('stopped')
     })
 
     it('bereits abgeschlossene Workflow-Bloecke bleiben unangetastet', () => {

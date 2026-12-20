@@ -58,6 +58,8 @@ import { allowedInReadOnlyTurn } from '../../lib/mutating-tools'
 import { isSelfControlToolName } from '../../lib/settings-tool-names'
 import { clampSubAgentLimit } from '../../lib/number-limits'
 import { APPROVAL_TIMEOUT_REASON, approvalTimeoutMs } from '../../lib/approval-timeout'
+import { raceWithToolTimeout, toolCallCapMs } from '../../lib/tool-timeout'
+import { beatToolActivity } from '../../lib/tool-activity'
 
 // NOTE: the toolRegistry import is done LAZILY inside defaultSubAgentRunner
 // to avoid a circular dependency with src/api/mcp/builtin-tools.ts, which
@@ -656,6 +658,8 @@ export async function defaultSubAgentRunner(
   // trug, zwei Zahlen fuer eine Regel, und die stillere haette gewonnen.
   const maxIterations = options.budget.snapshot().caps.maxIterations || SUB_AGENT_BUDGET.maxIterations
   for (let i = 0; i < maxIterations; i++) {
+    // 3.5.6: progress heartbeat for the parent run's no-progress watchdog.
+    beatToolActivity('delegate_task')
     if (gates.abortSignal?.aborted) {
       return finalContent || '(sub-agent stopped by the user)'
     }
@@ -802,16 +806,31 @@ export async function defaultSubAgentRunner(
       requests,
       {
         getTool: (name) => registry.resolveExecutable(name),
-        execute: (name: string, args: ToolArgs, callRun?: AgentRunContext) =>
-          isSelfControlToolName(name)
-            ? Promise.resolve('Error: a sub-agent cannot read or change the app settings. Nothing changed.')
-            : registry.execute(name, args, 1, callRun),
+        // 3.5.6: the nested loop ran its tools with no timeout race at all,
+        // unlike both main loops — one hung tool wedged the sub-agent (and
+        // the parent waiting on it) until Stop. Same caps as the main loops.
+        execute: async (name: string, args: ToolArgs, callRun?: AgentRunContext, signal?: AbortSignal) => {
+          if (isSelfControlToolName(name)) {
+            return 'Error: a sub-agent cannot read or change the app settings. Nothing changed.'
+          }
+          const { useSettingsStore } = await import('../../stores/settingsStore')
+          return raceWithToolTimeout(
+            name,
+            toolCallCapMs(name, args, useSettingsStore.getState().settings),
+            (raced) => registry.execute(name, args, 1, callRun, raced),
+            signal ?? gates.abortSignal,
+          )
+        },
         explainError: (toolName, err) => explainToolError(toolName, err),
         // The three gates the nested loop used to run without.
         awaitApproval: gates.awaitApproval,
         recordAudit: gates.recordAudit,
       },
-      { abortSignal: gates.abortSignal },
+      {
+        abortSignal: gates.abortSignal,
+        // Per-call completion is progress the watchdog can see (3.5.6).
+        onComplete: () => beatToolActivity('delegate_task'),
+      },
     )
 
     if (promptTransport) {

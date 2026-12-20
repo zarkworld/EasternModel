@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react'
 import { Zap } from 'lucide-react'
 import { useSettingsStore } from '../../stores/settingsStore'
-import { clearKvCache, kvCacheUsage } from '../../api/kv-cache'
+import { clearKvCache, kvCacheUsage, detectExternalKvDirForModel } from '../../api/kv-cache'
+import { useModelStore } from '../../stores/modelStore'
 import { KV_CACHE_DEFAULT_MAX_GB } from '../../lib/kv-cache-persist'
 
 function formatBytes(bytes: number): string {
@@ -20,6 +21,9 @@ export function KvCacheSettings() {
   const maxGb = useSettingsStore((s) => s.settings.kvCacheMaxGb)
   const dir = useSettingsStore((s) => s.settings.kvCacheDir)
   const externalDir = useSettingsStore((s) => s.settings.kvCacheExternalDir)
+  const externalAuto = useSettingsStore((s) => s.settings.kvCacheExternalAuto)
+  const activeModel = useModelStore((s) => s.activeModel)
+  const [detectedDir, setDetectedDir] = useState('')
   const resumeMode = useSettingsStore((s) => s.settings.resumeContextMode)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const [usage, setUsage] = useState<{ dir: string; totalBytes: number; count: number } | null>(null)
@@ -30,6 +34,13 @@ export function KvCacheSettings() {
     void kvCacheUsage().then(setUsage).catch(() => setUsage(null))
   }
   useEffect(refresh, [dir, externalDir])
+  // 3.5.6: show the auto-detected external slot folder, probed the same
+  // way the save/restore path probes it.
+  useEffect(() => {
+    let live = true
+    void detectExternalKvDirForModel(activeModel ?? '').then((d) => { if (live) setDetectedDir(d) }).catch(() => {})
+    return () => { live = false }
+  }, [activeModel, externalDir, externalAuto])
 
   const clear = async () => {
     setClearing(true)
@@ -87,7 +98,7 @@ export function KvCacheSettings() {
           className="w-full px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
         <div className="text-[0.55rem] text-gray-500 leading-relaxed">
-          留空使用应用数据目录。改路径后下次启动引擎生效；旧目录的缓存不会自动迁移。
+          留空时默认放在应用安装目录旁（装在非 C: 盘时缓存就不占 C:），安装目录不可写时回落应用数据目录。改路径后下次启动引擎生效；旧目录的缓存不会自动迁移。
         </div>
       </div>
       <div className="space-y-1">
@@ -99,8 +110,27 @@ export function KvCacheSettings() {
           onChange={(e) => updateSettings({ kvCacheExternalDir: e.target.value })}
           className="w-full px-1.5 py-0.5 rounded bg-transparent border border-white/8 text-[0.65rem] text-gray-300 font-mono focus:outline-none focus:border-white/20"
         />
+        <label className="flex items-start gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={externalAuto !== false}
+            onChange={(e) => updateSettings({ kvCacheExternalAuto: e.target.checked })}
+            className="mt-0.5"
+          />
+          <div>
+            <div className="text-[0.65rem] text-gray-300">自动探测外置 slot 目录</div>
+            <div className="text-[0.55rem] text-gray-500 leading-relaxed">
+              上面留空时，在外置 llama.cpp 所服务模型文件旁查找已存在的 kv-slots / kv-cache 目录；找到且服务端 --slot-save-path 指向它时自动启用。手动填写的目录优先；关掉此项则只认手动填写。
+            </div>
+            {detectedDir && !(externalDir ?? '').trim() && externalAuto !== false && (
+              <div className="text-[0.55rem] text-violet-400 leading-relaxed" data-testid="kv-external-detected">
+                已自动探测到：{detectedDir}（外置缓存已按此目录启用）
+              </div>
+            )}
+          </div>
+        </label>
         <div className="text-[0.55rem] text-gray-500 leading-relaxed">
-          自己启动的 llama-server 需带 --slot-save-path &lt;此目录&gt;（建议另加 --cache-ram 2048 限制内存缓存），这里填同一个目录，外置模型（127.0.0.1 本机）才会按对话保存/恢复 KV cache；带 mmproj 的纯文本对话可用，含图片的历史不存。限制：仅本机 loopback；服务端忙（别人在生成）时跳过本次保存/恢复；改了 KV 量化（-ctk/-ctv）等服务端参数后旧缓存可能被服务端拒绝，此时自动冷启动并删除该条目，不会假装恢复成功。目录填错或服务端没开 --slot-save-path 时静默不生效。清空此项后外置缓存文件保留在原目录、不再计入占用，重新填回同一目录即可继续用或清空。
+          自己启动的 llama-server 需带 --slot-save-path &lt;此目录&gt;（建议另加 --cache-ram 2048 限制内存缓存），这里填同一个目录（或靠上面的自动探测），外置模型（127.0.0.1 本机）才会按对话保存/恢复 KV cache；带 mmproj 的纯文本对话可用，含图片的历史不存。限制：仅本机 loopback；服务端忙（别人在生成）时跳过本次保存/恢复；改了 KV 量化（-ctk/-ctv）等服务端参数后旧缓存可能被服务端拒绝，此时自动冷启动并删除该条目，不会假装恢复成功。目录填错或服务端没开 --slot-save-path 时静默不生效。清空此项后外置缓存文件保留在原目录、不再计入占用，重新填回同一目录即可继续用或清空。
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">

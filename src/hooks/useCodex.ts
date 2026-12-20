@@ -92,7 +92,7 @@ import { IMAGE_READ_TOOL, MAX_READ_PICTURES_PER_ROUND, onceAsked, pictureNotAtta
 import { speaksOpenAIProtocol } from '../api/providers/compat-id'
 import type { ChatMessage, ToolCall, ToolCallProgress, ToolDefinition } from '../api/providers/types'
 import { useRunActivityStore, toolProgressActivity, waitBeforeRetry } from '../stores/runActivityStore'
-import { executeParallel, applyResultToToolCall, resultFailed, APPROVE_ALL, type ExecutionRequest } from '../api/agents/tool-executor'
+import { executeParallel, applyResultToToolCall, resultFailed, APPROVE_ALL, type ExecutionRequest, type ExecutionResult } from '../api/agents/tool-executor'
 import { APPROVAL_GUARDED_TOOLS, withApprovalGuard } from '../lib/agent-core/agent-approval'
 import { useToolAuditStore } from '../stores/toolAuditStore'
 import { makeInTurnCacheLookup } from '../api/agents/in-turn-cache'
@@ -2645,6 +2645,60 @@ export function useCodex() {
           return withTimeout(name, args, signal, callRun)
         }
 
+        // 3.5.6: per-call write-back via onComplete, as in useAgentChat — a
+        // finished call flips its block (and diff/event) at once instead of
+        // waiting for the slowest sibling in the batch. Idempotent by id.
+        const appliedResultIds = new Set<string>()
+        const applyEntryResult = (entry: typeof batch[number], result: ExecutionResult) => {
+          if (appliedResultIds.has(entry.ac.id)) return
+          appliedResultIds.add(entry.ac.id)
+          applyResultToToolCall(entry.ac, result)
+          const isError = result.status === 'failed'
+
+          // Unified diff for the write tools — computed BEFORE the block
+          // update so the ToolCallBlock itself can render it (audit D5; the
+          // diff used to live only on the Codex event log, so the Agent view
+          // showed raw text where a change view belonged).
+          // `path` is model output, not a promise — the same value the tool
+          // itself re-checks. The display path checks it too instead of handing
+          // whatever arrived to the differ.
+          const acPath = asString(entry.injectedArgs.path)
+          // Der angezeigte Unterschied ist NACHGEBAUT, nicht beobachtet — die
+          // eine Stelle, die ueber eine Aenderung luegen kann:
+          // hooks/codex/tool-result-view.ts.
+          const acDiff = codexToolDiff({
+            toolName: entry.ac.toolName,
+            path: acPath,
+            oldText: oldContents.get(entry.ac.id) ?? '',
+            args: entry.injectedArgs,
+          })
+          if (acDiff) entry.ac.diff = acDiff
+
+          updateBlockById(entry.blockId, {
+            toolCall: { ...entry.ac },
+            toolCalls: [{ ...entry.ac }],
+            content:
+              result.status === 'completed'
+                ? `Completed: ${entry.ac.toolName}`
+                : result.status === 'cached'
+                  ? `Cached: ${entry.ac.toolName}`
+                  : `Failed: ${entry.ac.toolName}`,
+          })
+
+          // Codex event log parity with the old path. Welcher Eintrag —
+          // und warum ein FEHLGESCHLAGENES file_write trotzdem ein
+          // file_change bleibt: hooks/codex/tool-result-view.ts.
+          const resultStr = entry.ac.result ?? entry.ac.error ?? ''
+          const eventKind = codexEventKind(entry.ac.toolName, isError)
+          if (eventKind) {
+            codexStore.addEvent(convId, {
+              id: uuid(), type: eventKind, content: resultStr,
+              ...(eventKind === 'file_change' ? { filePath: acPath, diff: acDiff } : {}),
+              timestamp: Date.now(),
+            })
+          }
+        }
+
         const results = await executeParallel(requests, {
           getTool: (name) => (compactRun && name === TOOL_SEARCH && stepOfferedNames.has(TOOL_SEARCH)
             ? TOOL_SEARCH_DEF
@@ -2772,6 +2826,10 @@ export function useCodex() {
           // meant Stop never kept the not-yet-started calls of a batch from
           // firing. A stopped run has to stop doing things.
           abortSignal: abort.signal,
+          onComplete: (result) => {
+            const entry = batch.find((e) => e.ac.id === result.id)
+            if (entry) applyEntryResult(entry, result)
+          },
         })
         // C59 A6/A7: what memory and skill_save did, for the user to see.
         for (const note of takeRunNotices(convId)) {
@@ -2782,54 +2840,11 @@ export function useCodex() {
           iter: i,
           results: results.map(r => ({ tool: r.toolName, status: r.status, error: r.error?.slice(0,200), hint: r.errorHint?.slice(0,200), resultHead: r.result?.slice(0,200) })),
         })
+        // Each result already landed through onComplete as its call settled
+        // (3.5.6); this pass is the safety net, idempotent by the guard.
         for (const entry of batch) {
           const result = results.find((r) => r.id === entry.ac.id)
-          if (!result) continue
-          applyResultToToolCall(entry.ac, result)
-          const isError = result.status === 'failed'
-
-          // Unified diff for the write tools — computed BEFORE the block
-          // update so the ToolCallBlock itself can render it (audit D5; the
-          // diff used to live only on the Codex event log, so the Agent view
-          // showed raw text where a change view belonged).
-          // `path` is model output, not a promise — the same value the tool
-          // itself re-checks. The display path checks it too instead of handing
-          // whatever arrived to the differ.
-          const acPath = asString(entry.injectedArgs.path)
-          // Der angezeigte Unterschied ist NACHGEBAUT, nicht beobachtet — die
-          // eine Stelle, die ueber eine Aenderung luegen kann:
-          // hooks/codex/tool-result-view.ts.
-          const acDiff = codexToolDiff({
-            toolName: entry.ac.toolName,
-            path: acPath,
-            oldText: oldContents.get(entry.ac.id) ?? '',
-            args: entry.injectedArgs,
-          })
-          if (acDiff) entry.ac.diff = acDiff
-
-          updateBlockById(entry.blockId, {
-            toolCall: { ...entry.ac },
-            toolCalls: [{ ...entry.ac }],
-            content:
-              result.status === 'completed'
-                ? `Completed: ${entry.ac.toolName}`
-                : result.status === 'cached'
-                  ? `Cached: ${entry.ac.toolName}`
-                  : `Failed: ${entry.ac.toolName}`,
-          })
-
-          // Codex event log parity with the old path. Welcher Eintrag —
-          // und warum ein FEHLGESCHLAGENES file_write trotzdem ein
-          // file_change bleibt: hooks/codex/tool-result-view.ts.
-          const resultStr = entry.ac.result ?? entry.ac.error ?? ''
-          const eventKind = codexEventKind(entry.ac.toolName, isError)
-          if (eventKind) {
-            codexStore.addEvent(convId, {
-              id: uuid(), type: eventKind, content: resultStr,
-              ...(eventKind === 'file_change' ? { filePath: acPath, diff: acDiff } : {}),
-              timestamp: Date.now(),
-            })
-          }
+          if (result) applyEntryResult(entry, result)
         }
 
         // Feed results back into LLM history (batched per-provider shape).

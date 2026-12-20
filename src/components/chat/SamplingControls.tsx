@@ -17,7 +17,10 @@ import { speakerSamplingLines, type SpeakerSamplingLine } from '../../lib/speake
 import { useModelStore } from '../../stores/modelStore'
 import { useProviderStore } from '../../stores/providerStore'
 import { getProviderIdFromModel, isOpenAISlotModel } from '../../api/providers/model-name'
-import { samplerTargetOfModel } from '../../lib/lan-openai-slot'
+import { samplerTargetOfModel, openaiConfigOfModel, isLanOpenAiBackend } from '../../lib/lan-openai-slot'
+import { openaiEntryOfModel } from '../../api/providers/model-name'
+import { probeLocalServer } from '../../api/local-server-probe'
+import type { LocalEffortServer } from '../../lib/local-effort'
 import {
   THINK_BUDGET_STEP, normalizeThinkBudget, thinkBudgetHint, thinkBudgetSupport,
 } from '../../lib/think-budget'
@@ -131,8 +134,31 @@ function ThinkBudgetRow() {
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const activeModel = useModelStore((s) => s.activeModel)
   const managedEngine = useProviderStore((s) => s.providers.openai?.managed === true)
+  // 3.5.6: a self-hosted llama.cpp takes the budget on the wire (the
+  // provider sends thinking_budget_tokens plus the hard cap), so the field
+  // asks which local server this model runs on instead of staying disabled.
+  // Only a LAN OpenAI-compatible slot/entry is probed; cloud slots and the
+  // managed engine never are.
+  const [probed, setProbed] = useState<{ model: string; server: LocalEffortServer } | undefined>(undefined)
+  const providerId = getProviderIdFromModel(activeModel ?? '')
+  const isManaged = managedEngine && isOpenAISlotModel(activeModel ?? '')
+  // Keyed by model, so a stale answer for the previous model never enables
+  // the field for this one while its own probe is still out.
+  const localServer = probed?.model === activeModel ? probed.server : undefined
+  useEffect(() => {
+    if (providerId !== 'openai' || isManaged || !activeModel) return
+    if (!isLanOpenAiBackend(openaiEntryOfModel(activeModel))) return
+    const cfg = openaiConfigOfModel(activeModel)
+    if (!cfg?.baseUrl) return
+    let live = true
+    const model = activeModel
+    void probeLocalServer(cfg.baseUrl, cfg.apiKey || undefined).then((server) => {
+      if (live) setProbed({ model, server })
+    })
+    return () => { live = false }
+  }, [activeModel, providerId, isManaged])
   // Only the slot itself can be our engine, never an additional entry (#173).
-  const support = thinkBudgetSupport(getProviderIdFromModel(activeModel ?? ''), managedEngine && isOpenAISlotModel(activeModel ?? ''))
+  const support = thinkBudgetSupport(providerId, isManaged, localServer)
   const supported = support !== 'none'
   return (
     <div className="space-y-0.5" data-testid="think-budget-row">

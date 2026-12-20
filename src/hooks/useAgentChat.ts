@@ -168,7 +168,7 @@ import { budgetFromSettings } from '../api/agents/budget'
 import type { ChatMessage, ToolCall, ToolCallProgress, ToolDefinition } from '../api/providers/types'
 import type { WorkflowEngineCallbacks } from '../types/agent-workflows'
 import { renderWorkflowStepList, workflowProgressHeader, type WorkflowStepView } from '../lib/workflow-progress-view'
-import { executeParallel, applyResultToToolCall, resultFailed, type ApprovalDecision, type ExecutionRequest } from '../api/agents/tool-executor'
+import { executeParallel, applyResultToToolCall, resultFailed, type ApprovalDecision, type ExecutionRequest, type ExecutionResult } from '../api/agents/tool-executor'
 import { useToolAuditStore } from '../stores/toolAuditStore'
 import { makeInTurnCacheLookup } from '../api/agents/in-turn-cache'
 import { explainError as explainToolError } from '../api/agents/error-hints'
@@ -3410,6 +3410,74 @@ export function useAgentChat() {
         }))
         const auditIds = new Map<string, string>()
 
+        // 3.5.6: write each tool result back the moment its call settles,
+        // not when the whole parallel batch does. The executor always had
+        // onComplete; no caller passed it, so a finished call kept its
+        // 'running' spinner until its slowest sibling finished — the
+        // stuck-running look, and a timeout/failure likewise only showed
+        // at batch end. The id guard makes application idempotent: the
+        // post-batch pass below re-offers every result and must neither
+        // double-count media nor overwrite a background job's update.
+        const appliedResultIds = new Set<string>()
+        const applyEntryResult = (entry: typeof batch[number], result: ExecutionResult) => {
+          if (appliedResultIds.has(entry.ac.id)) return
+          appliedResultIds.add(entry.ac.id)
+          applyResultToToolCall(entry.ac, result)
+          // Over-loop accounting (2026-06-04): remember every executed call
+          // (so an identical repeat is skipped) and count successful media gens
+          // against the per-turn cap that stops "13× the same cat".
+          executedCallKeys.add(callKey(entry.tc))
+          // D#81 (TheRealNovelist, 2026-07-21): a ComfyUI 400/500 does not reject
+          // — the media tools RETURN their error as a normal result string, so
+          // status is 'completed' and every consumer below used to treat a failed
+          // generation as a delivered one. Reclassify it once, here, and the cap,
+          // the label, the memory write and the "is now displayed" note all
+          // follow. Non-media tools are unaffected.
+          const mediaOk = mediaCallSucceeded(entry.ac.toolName, entry.ac.result)
+          if (!mediaOk) entry.ac.status = 'failed'
+          // Went on in the background (3.0.8, A2): the call is not over, it
+          // just no longer holds the turn. It keeps its spinner and gets its
+          // result from the job (stores/backgroundJobStore.ts). Counted
+          // against the media cap like a delivered one, so the model cannot
+          // start the same render a second time in this turn.
+          const bgJobId = jobIdOfStartedResult(entry.ac.result)
+          if (bgJobId) {
+            entry.ac.status = 'running'
+            entry.ac.background = { jobId: bgJobId, startedAt: entry.ac.startedAt ?? Date.now(), state: 'running' }
+          }
+          if ((result.status === 'completed' || result.status === 'cached') && mediaOk) {
+            anyToolSucceeded = true
+            if (entry.ac.toolName === 'image_generate') imageGenDone++
+            else if (entry.ac.toolName === 'video_generate') videoGenDone++
+          }
+          if (entry.ac.toolName === CREATE_ORDER_TOOL) noteCreateResult(createCalls, result.result)
+          const contentLabel =
+            bgJobId
+              ? backgroundLabel(entry.ac.toolName)
+              : !mediaOk
+              ? `Failed: ${entry.ac.toolName}`
+              : result.status === 'completed'
+                ? `Completed: ${entry.ac.toolName}`
+                : result.status === 'cached'
+                  ? `Cached: ${entry.ac.toolName}`
+                  : result.status === 'rejected'
+                    ? `Rejected: ${entry.ac.toolName}`
+                    : `Failed: ${entry.ac.toolName}`
+          updateBlockById(runState, convId!, assistantMessage.id, entry.blockId, {
+            toolCall: { ...entry.ac },
+            toolCalls: [{ ...entry.ac }],
+            content: contentLabel,
+          })
+
+          // Per-tool-call memory writes were removed here (audit E1): every
+          // successful call became a permanent 'reference' memory, so a long
+          // run left hundreds of file_read/shell entries competing for the
+          // memory budget of every FUTURE conversation, plus one embedding
+          // call each against the same backend the chat was using. The
+          // curated turn-level extractor (extractMemoriesFromPair) is the
+          // memory path; raw tool results were never memories.
+        }
+
         const results = await executeParallel(requests, {
           // The curated allow-list is enforced HERE, where it decides what
           // runs, not only where the catalog is built (audit M2). Filtering the
@@ -3524,6 +3592,10 @@ export function useAgentChat() {
           // meant Stop never kept the not-yet-started calls of a batch from
           // firing. A stopped run has to stop doing things.
           abortSignal: abort.signal,
+          onComplete: (result) => {
+            const entry = batch.find((e) => e.ac.id === result.id)
+            if (entry) applyEntryResult(entry, result)
+          },
         })
         // C59 A6/A7: what memory and skill_save did, for the user to see.
         for (const note of takeRunNotices(convId)) {
@@ -3531,63 +3603,14 @@ export function useAgentChat() {
         }
 
         // Apply results back onto blocks + memory + LLM history.
+        // Apply results back onto blocks + memory + LLM history. Each result
+        // already landed through onComplete as its call settled (3.5.6); this
+        // pass is the safety net for any result that did not, and the guard
+        // in applyEntryResult makes the second application a no-op — in
+        // particular it must not overwrite a background job's own update.
         for (const entry of batch) {
           const result = results.find((r) => r.id === entry.ac.id)
-          if (!result) continue
-          applyResultToToolCall(entry.ac, result)
-          // Over-loop accounting (2026-06-04): remember every executed call
-          // (so an identical repeat is skipped) and count successful media gens
-          // against the per-turn cap that stops "13× the same cat".
-          executedCallKeys.add(callKey(entry.tc))
-          // D#81 (TheRealNovelist, 2026-07-21): a ComfyUI 400/500 does not reject
-          // — the media tools RETURN their error as a normal result string, so
-          // status is 'completed' and every consumer below used to treat a failed
-          // generation as a delivered one. Reclassify it once, here, and the cap,
-          // the label, the memory write and the "is now displayed" note all
-          // follow. Non-media tools are unaffected.
-          const mediaOk = mediaCallSucceeded(entry.ac.toolName, entry.ac.result)
-          if (!mediaOk) entry.ac.status = 'failed'
-          // Went on in the background (3.0.8, A2): the call is not over, it
-          // just no longer holds the turn. It keeps its spinner and gets its
-          // result from the job (stores/backgroundJobStore.ts). Counted
-          // against the media cap like a delivered one, so the model cannot
-          // start the same render a second time in this turn.
-          const bgJobId = jobIdOfStartedResult(entry.ac.result)
-          if (bgJobId) {
-            entry.ac.status = 'running'
-            entry.ac.background = { jobId: bgJobId, startedAt: entry.ac.startedAt ?? Date.now(), state: 'running' }
-          }
-          if ((result.status === 'completed' || result.status === 'cached') && mediaOk) {
-            anyToolSucceeded = true
-            if (entry.ac.toolName === 'image_generate') imageGenDone++
-            else if (entry.ac.toolName === 'video_generate') videoGenDone++
-          }
-          if (entry.ac.toolName === CREATE_ORDER_TOOL) noteCreateResult(createCalls, result.result)
-          const contentLabel =
-            bgJobId
-              ? backgroundLabel(entry.ac.toolName)
-              : !mediaOk
-              ? `Failed: ${entry.ac.toolName}`
-              : result.status === 'completed'
-                ? `Completed: ${entry.ac.toolName}`
-                : result.status === 'cached'
-                  ? `Cached: ${entry.ac.toolName}`
-                  : result.status === 'rejected'
-                    ? `Rejected: ${entry.ac.toolName}`
-                    : `Failed: ${entry.ac.toolName}`
-          updateBlockById(runState, convId!, assistantMessage.id, entry.blockId, {
-            toolCall: { ...entry.ac },
-            toolCalls: [{ ...entry.ac }],
-            content: contentLabel,
-          })
-
-          // Per-tool-call memory writes were removed here (audit E1): every
-          // successful call became a permanent 'reference' memory, so a long
-          // run left hundreds of file_read/shell entries competing for the
-          // memory budget of every FUTURE conversation, plus one embedding
-          // call each against the same backend the chat was using. The
-          // curated turn-level extractor (extractMemoriesFromPair) is the
-          // memory path; raw tool results were never memories.
+          if (result) applyEntryResult(entry, result)
         }
 
         // Epoch reset (audit B1). The over-loop guard blocks a call whose

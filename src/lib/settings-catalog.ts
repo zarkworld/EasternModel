@@ -333,6 +333,14 @@ export const CATALOG: readonly CatalogEntry[] = [
   e('freeAfterRender', 'Free memory after a render', 'backends', 'Unload the image and video models from VRAM and RAM: idle = after 5 minutes without a new render, now = right after, keep = never.', oneOf(['idle', 'now', 'keep'])),
   e('comfyGpuMode', 'ComfyUI device', 'backends', 'Run ComfyUI on the GPU or the CPU.', oneOf(['auto', 'cpu', 'gpu'])),
   e('downloadLimitMBps', 'Download limit', 'backends', 'Cap for model downloads.', int(0, 10_000, 'MB/s', 'no limit')),
+  e('hfMirrorEnabled', 'HF mirror downloads', 'backends', 'Fetch model files through the hf-mirror.com mirror instead of Hugging Face directly.', bool(), { area: 'downloads' }),
+  e('builtinEngine.speculative', 'Speculative decoding (LU Engine)', 'backends', 'off, auto, mtp or ngram. Applies on the next engine start.', oneOf(['off', 'auto', 'mtp', 'ngram']), { area: 'engine' }),
+  // KV cache persistence (3.5.6 classification): the switch, the cap and the
+  // auto-detect toggle are preferences; the folders themselves stay locked
+  // under paths, like every other folder the app writes to.
+  e('kvCachePersistEnabled', 'KV cache persistence', 'backends', 'Save each main conversation\'s KV cache to disk so reopening it skips re-processing the history.', bool(), { area: 'engine' }),
+  e('kvCacheMaxGb', 'KV cache cap', 'backends', 'Disk ceiling for the per-conversation KV cache files, oldest evicted first.', int(1, 10_000, 'GB'), { area: 'engine' }),
+  e('kvCacheExternalAuto', 'Auto-detect external KV folder', 'backends', 'When no external slot folder is declared, look for kv-slots or kv-cache beside the model file an external llama.cpp serves.', bool(), { area: 'engine' }),
   // Code
   e('codexRepoMapEnabled', 'Repo map', 'agent', 'Give the coding agent a map of the repository.', bool()),
   e('codexRepoMapLimit', 'Repo map size', 'agent', 'Most files in the repo map.', int(1, 200, 'files')),
@@ -470,12 +478,12 @@ interface LockRule {
 export const LOCK_RULES: readonly LockRule[] = [
   {
     category: 'computer-control', what: 'Computer control', where: 'the Computer control switch in the composer',
-    names: ['computerControl', 'computerUse', 'computerTask', 'screenControl'],
+    names: ['computerControl', 'computerUse', 'computerTask', 'screenControl', 'quickAskEnabled', 'quickAskShortcut', 'selectionAssistEnabled', 'selectionAssistShortcut', 'selectionBlockedApps', 'screenshotAssistEnabled', 'screenshotAssistShortcut'],
     pattern: /computer|screen(control|access)|mouse|keyboard/,
   },
   {
     category: 'remote-access', what: 'Remote access and the local API', where: 'Settings → Voice & Remote',
-    names: ['remotePageTitle', 'remoteAccess', 'shareNewChatsWithPhone', 'remoteEnabled', 'tunnel', 'localApi', 'localApiPort', 'lanAccess', 'cors'],
+    names: ['remotePageTitle', 'remoteAccess', 'shareNewChatsWithPhone', 'remoteEnabled', 'tunnel', 'localApi', 'localApiPort', 'lanAccess', 'cors', 'imBridgeBaseUrl', 'imBridgeModel', 'imBridgeSystemPrompt', 'imTelegramEnabled', 'imTelegramAllowedUsers', 'imDiscordEnabled', 'imDiscordAllowedChannels', 'imDiscordAllowedUsers', 'imFeishuEnabled', 'imFeishuAppId', 'imFeishuChatIds', 'imFeishuAllowedUsers'],
     pattern: /remote|tunnel|localapi|lan(access)?$|cors|port$|pairing|qr/,
   },
   {
@@ -485,12 +493,12 @@ export const LOCK_RULES: readonly LockRule[] = [
   },
   {
     category: 'keys', what: 'API keys and tokens', where: 'Settings → Agent and the provider settings',
-    names: ['braveApiKey', 'tavilyApiKey', 'exaApiKey', 'hfToken', 'civitaiToken', 'providerKeys', 'openaiApiKey', 'anthropicApiKey'],
+    names: ['braveApiKey', 'tavilyApiKey', 'exaApiKey', 'bochaApiKey', 'hfToken', 'civitaiToken', 'providerKeys', 'openaiApiKey', 'anthropicApiKey'],
     pattern: /key|token|secret|password|passcode|credential|auth/,
   },
   {
     category: 'paths', what: 'Paths, endpoints and executables', where: '设置 → 后端',
-    names: ['apiEndpoint', 'hfDownloadPathOverride', 'defaultWorkspace', 'comfyPath', 'runtimePath', 'dataFolder'],
+    names: ['apiEndpoint', 'hfDownloadPathOverride', 'defaultWorkspace', 'comfyPath', 'runtimePath', 'dataFolder', 'kvCacheDir', 'kvCacheExternalDir', 'builtinEngine.kvCacheDir', 'webdavUrl', 'webdavUsername', 'webdavRemotePath'],
     pattern: /path|folder|directory|dir$|endpoint|url|host|workspace|executable|binary|runtime|command|shell/,
   },
   {

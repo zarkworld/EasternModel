@@ -144,12 +144,34 @@ describe('external llama.cpp KV persistence', () => {
     expect(slotActions[0]).toMatchObject({ port, action: 'restore' })
   })
 
-  it('does nothing without a declared external folder', async () => {
+  it('does nothing without a declared external folder and detection off', async () => {
     const { model, port } = wireEntry()
-    useSettingsStore.getState().updateSettings({ kvCacheExternalDir: '' })
+    useSettingsStore.getState().updateSettings({ kvCacheExternalDir: '', kvCacheExternalAuto: false })
     await saveAndFlush({ id: `conv-nodir-${port}`, model, systemPrompt: 'sys', messages: longMessages })
     expect(slotActions).toHaveLength(0)
     expect(localFetch).not.toHaveBeenCalled()
+  })
+
+  it('auto-detects the slot folder beside the model file (3.5.6)', async () => {
+    const { model, port } = wireEntry()
+    useSettingsStore.getState().updateSettings({ kvCacheExternalDir: '', kvCacheExternalAuto: true })
+    const base = backendCall.getMockImplementation()
+    backendCall.mockImplementation(async (cmd: string, args: Record<string, unknown>) => {
+      if (cmd === 'kv_dir_exists') return String(args.path) === 'E:\\LocModel\\kv-slots'
+      return base?.(cmd, args)
+    })
+    await saveAndFlush({ id: `conv-auto-${port}`, model, systemPrompt: 'sys', messages: longMessages })
+    expect(slotActions).toHaveLength(1)
+    expect(slotActions[0]).toMatchObject({ port, action: 'save' })
+    const index = JSON.parse(indexes.get('E:\\LocModel\\kv-slots') ?? '{}')
+    expect(Object.keys(index.entries)).toHaveLength(1)
+  })
+
+  it('detection finds no folder: still silent, no slot action', async () => {
+    const { model, port } = wireEntry()
+    useSettingsStore.getState().updateSettings({ kvCacheExternalDir: '', kvCacheExternalAuto: true })
+    await saveAndFlush({ id: `conv-autonone-${port}`, model, systemPrompt: 'sys', messages: longMessages })
+    expect(slotActions).toHaveLength(0)
   })
 
   it('does nothing for a LAN server, KoboldCpp, or a non-llama /props', async () => {

@@ -2288,7 +2288,7 @@ export function SettingsPage() {
             <div className="flex items-center justify-between">
               <span
                 className="t-micro text-gray-700 dark:text-gray-400"
-                title="开启「思考」时模型最多可用于思考的 token 数。0 = 自动。用于 LU 引擎和 Anthropic；Ollama、LM Studio、其他 OpenAI 兼容服务器和 LU Cloud 没有 token 预算，会忽略此项。"
+                title="开启「思考」时模型最多可用于思考的 token 数。0 = 自动。用于 LU 引擎、自托管 llama.cpp 和 Anthropic；Ollama、LM Studio、KoboldCpp 和 LU Cloud 没有 token 预算，会忽略此项。"
               >思考预算</span>
               <input
                 aria-label="思考预算"
@@ -2302,7 +2302,7 @@ export function SettingsPage() {
               />
             </div>
             <div className="t-micro text-gray-500 dark:text-gray-500 leading-relaxed pt-0.5">
-              0 = auto. Only the LU Engine and Anthropic take a thinking budget; other backends do not support one.
+              0 = auto. The LU Engine, a self-hosted llama.cpp and Anthropic take a thinking budget; Ollama, LM Studio, KoboldCpp and LU Cloud do not.
             </div>
             {/* Bug AA v2.5.0, Ollama num_ctx override. 0 = use the provider
                 default (Ollama default = 2048 on most builds, which silently

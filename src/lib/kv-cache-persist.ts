@@ -384,3 +384,22 @@ export function createDebouncer<T>(
     pending: () => handle !== null,
   }
 }
+
+/**
+ * Where an external llama-server's --slot-save-path folder most plausibly
+ * is, given the model file it serves (3.5.6 auto-detection): beside the
+ * model, under the two names this app and its docs use. The server API
+ * does not report the path, so detection is: a candidate folder that
+ * already exists on this machine, next to the very model the loopback
+ * server loaded. If the server was started without --slot-save-path (or
+ * with another folder), slot saves fail silently as they always have —
+ * detection never pretends a save happened.
+ */
+export function externalKvDirCandidates(modelPath: string): string[] {
+  const path = (modelPath ?? '').trim()
+  const cut = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'))
+  if (cut <= 0) return []
+  const dir = path.slice(0, cut)
+  const sep = path[cut]
+  return [`${dir}${sep}kv-slots`, `${dir}${sep}kv-cache`]
+}

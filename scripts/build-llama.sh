@@ -52,8 +52,8 @@ set -euo pipefail
 # CI reuses a cached checkout keyed on hashFiles('scripts/build-llama.sh')
 # (release.yml, sidecar-windows.yml), so both values below are inside the cache
 # key by construction — bumping one cannot silently reuse the old source tree.
-LLAMA_TAG="${LLAMA_TAG:-b13019}"
-LLAMA_COMMIT="${LLAMA_COMMIT:-7f6ead10de4fdc3ddd5028db4de6d1dd3d8694b2}"
+LLAMA_TAG="${LLAMA_TAG:-b13522}"
+LLAMA_COMMIT="${LLAMA_COMMIT:-66ec941668edabe27c88a0dfcd1c2a4825d6ceea}"
 LLAMA_REPO="${LLAMA_REPO:-https://github.com/ggml-org/llama.cpp.git}"
 
 # --- Paths -----------------------------------------------------------------

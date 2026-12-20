@@ -150,6 +150,8 @@ export const DEFAULT_SETTINGS: Settings = {
   kvCachePersistEnabled: true,
   kvCacheMaxGb: 50,
   kvCacheDir: '',
+  kvCacheExternalAuto: true,
+  resumeContextMode: 'auto',
   hfMirrorEnabled: false,
   // Bug BB v2.5.0 — GPU picker. "auto" + empty indices = no env-var,
   // runtime picks default. User sets these via Settings → Hardware.

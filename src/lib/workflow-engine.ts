@@ -27,6 +27,7 @@ import { toolRegistry } from '../api/mcp/tool-registry'
 import { isSelfControlToolName } from './settings-tool-names'
 import type { ToolArgs } from '../api/mcp/types'
 import { streamProviderTurn } from './provider-stream'
+import { beatToolActivity } from './tool-activity'
 import { dropCutOffCall } from '../hooks/codex/turn-cutoff'
 import { runInLane, type HeldLocalLane } from './run-slot'
 import { laneOf, currentLaneFacts } from './run-lane-of-model'
@@ -569,6 +570,8 @@ export class WorkflowEngine {
         }
 
         const step = this.workflow.steps[stepIndex]
+        // 3.5.6: progress heartbeat for the no-progress watchdog.
+        beatToolActivity('run_workflow')
         this.callbacks.onStepStart(stepIndex, step)
 
         const result = await this.executeStep(step, stepIndex)
@@ -580,6 +583,7 @@ export class WorkflowEngine {
           break
         }
 
+        beatToolActivity('run_workflow')
         this.callbacks.onStepComplete(stepIndex, result)
 
         // Set last_output for next step. A condition's "true"/"false" is a

@@ -15,6 +15,7 @@ import { plainChatTitle } from '../lib/chat-title'
 import { migrateBlockInPlace } from '../api/agents/block-helpers'
 import { markStaleWorkflowProgressStoppedOnBlock, extractWorkflowNameFromProgressMessage } from '../lib/workflow-progress-view'
 import { markStaleBackgroundCallOnBlock } from '../lib/background-tools'
+import { markStaleToolCallOnBlock } from '../lib/stale-tool-calls'
 import { cancelBackgroundJobsOf } from '../lib/background-cancels'
 import { useGenerationStore } from './generationStore'
 import { useRemoteStore } from './remoteStore'
@@ -100,6 +101,10 @@ export function migratePersistedChat(state: unknown): unknown {
         // 3.0.8 (A2): same reason for a generation that went on in the
         // background: its job lived in the window that closed.
         markStaleBackgroundCallOnBlock(typedBlock)
+        // 3.5.6: an ordinary tool call persisted 'running' (or waiting on an
+        // approval card that closed with the window) is just as finished
+        // being finishable — without this its spinner survived every restart.
+        markStaleToolCallOnBlock(typedBlock)
       }
     }
   }
