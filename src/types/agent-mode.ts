@@ -114,6 +114,9 @@ export interface AgentToolCall {
   /** Where an "always allow here" rule for this shell call would be kept
    *  (stores/commandRulesStore): set on a call that waits for approval. */
   ruleScope?: string
+  /** Why this call did not wait for a card (3.5.3: 本对话已信任，自动批准),
+   *  shown on the tool row so an auto-approved call never looks unasked. */
+  approvalNote?: string
   /** Unified diff for file_write/file_edit, rendered by ToolCallBlock
    *  (audit D5) instead of raw result text. */
   diff?: string

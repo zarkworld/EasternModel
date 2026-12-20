@@ -78,7 +78,7 @@ interface Landing {
 }
 
 export function ChatView() {
-  const { sendMessage, stopGeneration, isGenerating, isLoadingModel, regenerateMessage, regenerateSpeaker, editAndResend, pendingApproval, approveToolCall, rejectToolCall } = useChat()
+  const { sendMessage, stopGeneration, isGenerating, isLoadingModel, regenerateMessage, regenerateSpeaker, editAndResend, pendingApproval, approveToolCall, approveAndTrustToolCall, rejectToolCall } = useChat()
   // A message from the paired phone in a shared chat goes through this very
   // send path (lib/remote-chats-bridge, lib/remote-chat-senders).
   useEffect(() => registerChatSender('chat', {
@@ -980,6 +980,7 @@ export function ChatView() {
             waitingForLocalLane={queuedForLocalLane}
             pendingApproval={pendingApproval}
             onApprove={approveToolCall}
+            onApproveTrust={approveAndTrustToolCall}
             onReject={rejectToolCall}
             // Commands need the tool catalog to drive, which only Agent
             // mode has here. Plain chat leaves "/cmd" as ordinary text.

@@ -5,7 +5,7 @@ import { Send, Square, Paperclip, X, Brain, Gauge, Terminal, Film, Music, AtSign
 import { matchAgentCommands, type AgentCommand, type CommandScope } from '../../lib/agent-commands'
 import { VoiceButton, type VoiceButtonHandle } from './VoiceButton'
 import { MicLevelTrace } from '../voice/MicLevelTrace'
-import { ApprovalDialog } from './ApprovalDialog'
+import { ApprovalDialog, ConversationTrustBar } from './ApprovalDialog'
 import { ComputerQuestionSlot } from '../computer/ComputerQuestion'
 import { ComputerNote } from '../computer/ComputerNote'
 import { dismissComputerStop } from '../../api/computer-use'
@@ -69,6 +69,7 @@ interface Props {
   pendingApproval?: AgentToolCall | null
   onApprove?: () => void
   onReject?: () => void
+  onApproveTrust?: () => void
   disabled?: boolean
   /**
    * Does a send have a chat model to run on right now? Asked at the moment of
@@ -165,7 +166,7 @@ interface SendLock {
   message: string
 }
 
-export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, pendingApproval, onApprove, onReject, disabled, modelReady, slashCommands, composerModel, composerActions, composerAbove, filesReachTools = false, draftScope = 'chat', mentionRoot, onSteer, steerQueue, onUnsteer }: Props) {
+export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, pendingApproval, onApprove, onReject, onApproveTrust, disabled, modelReady, slashCommands, composerModel, composerActions, composerAbove, filesReachTools = false, draftScope = 'chat', mentionRoot, onSteer, steerQueue, onUnsteer }: Props) {
   // What this composer held when its view closed last (lib/chat-drafts.ts):
   // the draft of the open chat goes straight into the field, the rest into
   // `entwuerfe` below. Read once, on mount.
@@ -1094,8 +1095,11 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
             fold. An approval has no timeout by design, which makes being seen
             the only thing that ends it. */}
         {pendingApproval && onApprove && onReject && (
-          <ApprovalDialog toolCall={pendingApproval} onApprove={onApprove} onReject={onReject} />
+          <ApprovalDialog toolCall={pendingApproval} onApprove={onApprove} onReject={onReject} onApproveTrust={onApproveTrust} />
         )}
+        {/* 3.5.3: while this conversation is trusted, say so above the
+            composer with the one-click revoke. */}
+        <ConversationTrustBar />
 
         {/* A question of computer control (may LU use this app, may it run
             this action). The owner's one exception to "nothing above the input

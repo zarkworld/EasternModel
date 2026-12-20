@@ -2571,6 +2571,7 @@ export function useChat() {
     isAgentRunning: agentChat.isAgentRunning,
     pendingApproval: agentChat.pendingApproval,
     approveToolCall: agentChat.approveToolCall,
+    approveAndTrustToolCall: agentChat.approveAndTrustToolCall,
     rejectToolCall: agentChat.rejectToolCall,
   }
 }

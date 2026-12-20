@@ -40,6 +40,7 @@ export function CodexConfirmDialog() {
   const pending = useCodexConfirmStore((s) => s.pending)
   const pendingDeadline = useCodexConfirmStore((s) => s.pendingDeadline)
   const answer = useCodexConfirmStore((s) => s.answer)
+  const answerAndTrust = useCodexConfirmStore((s) => s.answerAndTrust)
   const updateSettings = useSettingsStore((s) => s.updateSettings)
   const allowRule = useCommandRulesStore((s) => s.allow)
   const card = useRef<HTMLDivElement>(null)
@@ -109,6 +110,16 @@ export function CodexConfirmDialog() {
           >
             Run <kbd className="t-micro opacity-60 font-sans">⏎</kbd>
           </button>
+          {pending.conversationId && (
+            <button
+              onClick={answerAndTrust}
+              data-testid="confirm-trust-conversation"
+              title="运行此命令，此后本对话的所有审批自动批准，不再弹出。只对本对话有效，可在输入框上方撤销。"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-md t-control text-gray-800 dark:text-gray-100 border border-gray-300 dark:border-white/15 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors"
+            >
+              批准并信任本对话
+            </button>
+          )}
           {rule && (
             <button
               onClick={alwaysHere}

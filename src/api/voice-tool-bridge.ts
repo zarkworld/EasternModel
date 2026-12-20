@@ -5,6 +5,7 @@ import { stableArgsHash } from './agents/block-helpers'
 import type { AgentRunContext } from './agent-context'
 import { getActiveWorkspace } from './agent-context'
 import { ruleScope } from '../stores/commandRulesStore'
+import { isConversationTrusted } from '../stores/approvalTrustStore'
 import { guardLevel, noteHumanApproval } from '../lib/agent-core/agent-approval'
 import type { ToolRegistry } from './mcp/tool-registry'
 import type { PermissionMap, PermissionLevel } from './mcp/types'
@@ -224,6 +225,12 @@ export class VoiceToolBridge {
     const level = guardLevel(this.level(name), name, args, { conversationId: conv, scope: ruleScope(getActiveWorkspace(this.options.run), conv) })
     if (level === 'blocked') return false
     if (level === 'auto') return true
+    // 3.5.3: a trusted conversation answers without the card (blocked
+    // above still refuses; trust lifts confirm questions only).
+    if (isConversationTrusted(conv)) {
+      noteHumanApproval(id)
+      return true
+    }
     return new Promise<boolean>((resolve) => {
       const finish = (approved: boolean) => {
         signal.removeEventListener('abort', aborted)

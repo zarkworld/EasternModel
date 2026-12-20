@@ -9,11 +9,16 @@ import { approvalDeadlineFor, subscribeApprovals } from '../../lib/approval-queu
 import { APPROVAL_TIMEOUT_URGENT_S, approvalSecondsLeft } from '../../lib/approval-timeout'
 import { HINWEIS_TEXT } from '../../lib/hinweis'
 import { useChatStore } from '../../stores/chatStore'
+import { TRUSTED_AUTO_APPROVE_LINE, useApprovalTrustStore } from '../../stores/approvalTrustStore'
 
 interface Props {
   toolCall: AgentToolCall
   onApprove: () => void
   onReject: () => void
+  /** 批准并信任本对话 (3.5.3): approve this call and every later approval
+   *  in this conversation without a card. Absent on surfaces that do not
+   *  offer it (voice). */
+  onApproveTrust?: () => void
   /**
    * A surface that is not the chat says who asks, as a whole sentence in
    * place of "Approve" and the words after it (Voice: "Voice wants to change
@@ -91,7 +96,7 @@ export function ApprovalCountdown({ toolCallId, deadlineAt: given }: {
   )
 }
 
-export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Props) {
+export function ApprovalDialog({ toolCall, onApprove, onReject, onApproveTrust, question }: Props) {
   const [argsOpen, setArgsOpen] = useState(false)
   // A tool of an external MCP server says whose it is: "use Notes: search"
   // instead of the generic "use a tool" (M1).
@@ -147,6 +152,16 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Prop
             >
               Approve
             </button>
+            {onApproveTrust && (
+              <button
+                onClick={onApproveTrust}
+                data-testid="approval-trust"
+                title="批准这次，此后本对话的所有审批自动批准，不再弹出。只对本对话有效，可在输入框上方撤销。"
+                className="px-2 py-0.5 rounded t-micro text-gray-800 dark:text-gray-100 hover:bg-black/5 dark:hover:bg-white/5 border border-gray-300 dark:border-white/15 transition-colors"
+              >
+                批准并信任本对话
+              </button>
+            )}
           </div>
           <span className="hidden sm:inline shrink-0 text-[0.5rem] text-gray-400 dark:text-gray-600 font-mono ml-1">
             ⏎ / Esc
@@ -170,5 +185,38 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, question }: Prop
         </AnimatePresence>
       </motion.div>
     </AnimatePresence>
+  )
+}
+
+/**
+ * The standing sign of conversation trust (3.5.3): while the active
+ * conversation is trusted, this line sits above the composer saying
+ * approvals answer themselves, with the one-click 撤销 that ends it.
+ * Trust is persisted across restarts, so it must never be invisible.
+ * Monochrome like the approval card; no amber.
+ */
+export function ConversationTrustBar() {
+  const activeConversationId = useChatStore((s) => s.activeConversationId)
+  const trusted = useApprovalTrustStore((s) =>
+    !!activeConversationId && s.trusted[activeConversationId] === true)
+  const revoke = useApprovalTrustStore((s) => s.revokeConversation)
+  if (!trusted || !activeConversationId) return null
+  return (
+    <div
+      data-testid="conversation-trust-bar"
+      className="mb-1.5 flex items-center gap-2 rounded-md border border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-white/[0.025] px-2.5 py-1.5"
+    >
+      <span className="t-micro text-gray-700 dark:text-gray-300 flex-1 min-w-0">
+        {TRUSTED_AUTO_APPROVE_LINE}（只对本对话有效）
+      </span>
+      <button
+        onClick={() => revoke(activeConversationId)}
+        data-testid="conversation-trust-revoke"
+        title="撤销后，本对话的审批恢复逐次弹出"
+        className="shrink-0 px-2 py-0.5 rounded t-micro text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 dark:border-white/10 transition-colors"
+      >
+        撤销信任
+      </button>
+    </div>
   )
 }

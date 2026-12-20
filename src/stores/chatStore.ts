@@ -22,6 +22,7 @@ import { useSettingsStore } from './settingsStore'
 import { useRAGStore } from './ragStore'
 import { useTodoStore } from './todoStore'
 import { usePermissionStore } from './permissionStore'
+import { useApprovalTrustStore } from './approvalTrustStore'
 import { useStagedChangesStore } from './stagedChangesStore'
 import { useCodexStore } from './codexStore'
 import { useAgentTaskStore } from './agentTaskStore'
@@ -144,6 +145,8 @@ export function dropConversationSideState(id: string): void {
     ['rag', () => useRAGStore.getState().removeConversation(id)],
     ['todos', () => useTodoStore.getState().forgetConversation(id)],
     ['permissions', () => usePermissionStore.getState().clearConversationOverrides(id)],
+    // 3.5.3: conversation trust dies with the conversation.
+    ['approval-trust', () => useApprovalTrustStore.getState().revokeConversation(id)],
     ['staged-changes', () => useStagedChangesStore.getState().clear(id)],
     ['codex', () => useCodexStore.getState().dropConversation(id)],
     // 3.0.8 (A2): a picture or video still rendering in the background for

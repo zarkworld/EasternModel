@@ -541,6 +541,11 @@ function ToolCallBlockImpl({ toolCall, onApprove, onReject }: Props) {
           <span className="t-micro text-gray-500 dark:text-gray-400">{toolCall.error}</span>
         </div>
       )}
+      {toolCall.approvalNote && (
+        <div className="pl-5 pt-0.5" data-testid="tool-approval-note">
+          <span className="t-micro text-gray-500 dark:text-gray-500">{toolCall.approvalNote}</span>
+        </div>
+      )}
       {waitsOnSystem && (
         <div className="ml-3.5 pl-2 t-micro text-gray-500 dark:text-gray-400" data-testid="approval-waits-in-system-dialog">
           {SYSTEM_DIALOG_WAIT_LINE}

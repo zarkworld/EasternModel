@@ -467,6 +467,7 @@ export async function buildSubAgentGates(run?: AgentRunContext): Promise<SubAgen
         command: renderApprovalPreview(req.toolName, req.args),
         args: req.args,
         cloudReason: run.execApproval?.cloudReason === true,
+        ...(convId ? { conversationId: convId } : {}),
         toolCallId: req.id,
       }, abortSignal, approvalTimeoutMs(useSettingsStore.getState().settings))
     }

@@ -18,7 +18,9 @@ import {
   dequeueApproval,
   removeApproval,
   drainApprovals,
+  trustConversationAndApproveQueued,
 } from '../lib/approval-queue'
+import { isConversationTrusted, TRUSTED_AUTO_APPROVE_LINE } from '../stores/approvalTrustStore'
 import { v4 as uuid } from 'uuid'
 import { streamProviderTurn, type StreamedProviderTurn } from '../lib/provider-stream'
 import { requestUsageTracker } from '../lib/request-usage'
@@ -345,9 +347,19 @@ export function useAgentChat() {
     dequeueApproval(useChatStore.getState().activeConversationId)?.resolve(false)
   }, [])
 
+  // 批准并信任本对话 (3.5.3): the card in front of the user is answered by
+  // the click itself; the trust then answers everything queued behind it
+  // and every later approval in this conversation, with no more cards.
+  const approveAndTrustToolCall = useCallback(() => {
+    const convId = useChatStore.getState().activeConversationId
+    const head = dequeueApproval(convId)
+    trustConversationAndApproveQueued(convId)
+    head?.resolve(true)
+  }, [])
+
   // ── Wait for user approval (enqueues; UI shows head of queue) ──
 
-  function waitForApproval(convId: string, toolCall: AgentToolCall, signal?: AbortSignal): Promise<ApprovalDecision> {
+  function waitForApproval(convId: string, toolCall: AgentToolCall, signal?: AbortSignal, neverAutoApprove = false): Promise<ApprovalDecision> {
     return new Promise((resolve) => {
       // Audit A4: this promise used to resolve ONLY on a click. Stop while a
       // tool sat awaiting approval meant the resolver was never called, the
@@ -363,10 +375,16 @@ export function useAgentChat() {
       const entry: ApprovalEntry = {
         toolCall,
         owner: signal,
+        // A blocked tool that reached the gate still asks a person;
+        // conversation trust answers confirm questions only (3.5.3).
+        neverAutoApprove,
         timeoutMs: approvalTimeoutMs(useSettingsStore.getState().settings),
-        resolve: (approved) => resolve(
-          entry.timedOut ? { approved: false, reason: APPROVAL_TIMEOUT_REASON } : approved,
-        ),
+        resolve: (approved) => {
+          if (approved && entry.autoApproved) toolCall.approvalNote = TRUSTED_AUTO_APPROVE_LINE
+          resolve(
+            entry.timedOut ? { approved: false, reason: APPROVAL_TIMEOUT_REASON } : approved,
+          )
+        },
       }
       enqueueApproval(convId, entry)
       signal?.addEventListener(
@@ -3283,7 +3301,7 @@ export function useAgentChat() {
         // least afford to lose the run.
         toolCalls = toolCalls.map((tc) => (tc.id ? tc : { ...tc, id: uuid() }))
 
-        type BatchEntry = { tc: typeof toolCalls[number]; ac: AgentToolCall; blockId: string }
+        type BatchEntry = { tc: typeof toolCalls[number]; ac: AgentToolCall; blockId: string; permLevel: string }
         const batch: BatchEntry[] = []
         budget.addToolCalls(toolCalls.length)
         const perToolOverrides = usePermissionStore.getState().perToolOverrides
@@ -3356,17 +3374,25 @@ export function useAgentChat() {
             const scope = ruleScope(getActiveWorkspace(run), convId)
             if (scope) ac.ruleScope = scope
           }
+          // 3.5.3: a trusted conversation answers this at the gate without
+          // a card; the row says so from the first frame instead of
+          // reading as a call nobody was asked about.
+          if (needsApproval && permLevel !== 'blocked' && isConversationTrusted(convId)) {
+            ac.approvalNote = TRUSTED_AUTO_APPROVE_LINE
+          }
           addBlock(runState, convId!, assistantMessage.id, {
             id: blockId,
             phase: 'tool_call',
             content: needsApproval
-              ? `Requesting approval: ${tc.function.name}`
+              ? (ac.approvalNote
+                ? `${TRUSTED_AUTO_APPROVE_LINE}: ${tc.function.name}`
+                : `Requesting approval: ${tc.function.name}`)
               : `Running: ${tc.function.name}`,
             toolCall: ac,
             toolCalls: [ac],
             timestamp: Date.now(),
           })
-          batch.push({ tc, ac, blockId })
+          batch.push({ tc, ac, blockId, permLevel })
         }
 
         // A generation that may go on in the background is booked under its
@@ -3453,7 +3479,7 @@ export function useAgentChat() {
             // creation (permission level 'auto') bypass the approval
             // gate entirely. Only 'pending_approval' tools enqueue.
             if (entry.ac.status !== 'pending_approval') return true
-            const decision = await waitForApproval(convId!, entry.ac, abort.signal)
+            const decision = await waitForApproval(convId!, entry.ac, abort.signal, entry.permLevel === 'blocked')
             const approved = typeof decision === 'boolean' ? decision : decision.approved
             if (approved) {
               entry.ac.status = 'running'
@@ -4354,6 +4380,7 @@ export function useAgentChat() {
     sendAgentMessage,
     stopAgent,
     approveToolCall,
+    approveAndTrustToolCall,
     rejectToolCall,
     isAgentRunning,
     pendingApproval,

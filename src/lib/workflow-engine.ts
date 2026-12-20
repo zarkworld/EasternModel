@@ -116,6 +116,7 @@ export function buildWorkflowApprovalGate(run: AgentRunContext | undefined): App
         command: renderApprovalPreview(req.toolName, req.args),
         args: req.args,
         cloudReason: run.execApproval?.cloudReason === true,
+        ...(convId ? { conversationId: convId } : {}),
         toolCallId: req.id,
       }, abortSignal, approvalTimeoutMs(useSettingsStore.getState().settings))
     }

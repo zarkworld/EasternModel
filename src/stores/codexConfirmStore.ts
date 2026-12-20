@@ -12,6 +12,11 @@
 import { create } from 'zustand'
 import { noteHumanApproval } from '../lib/agent-core/agent-approval'
 import { APPROVAL_TIMEOUT_REASON } from '../lib/approval-timeout'
+import {
+  isConversationTrusted,
+  TRUSTED_AUTO_APPROVE_LINE,
+  useApprovalTrustStore,
+} from './approvalTrustStore'
 import type { ApprovalDecision } from '../api/agents/tool-executor'
 
 export interface CodexConfirmRequest {
@@ -63,6 +68,8 @@ interface CodexConfirmState {
   /** Every request waiting for an answer, oldest first. */
   queue: Waiting[]
   ask: (req: CodexConfirmRequest, signal?: AbortSignal, timeoutMs?: number) => Promise<ApprovalDecision>
+  /** 批准并信任本对话 (3.5.3). */
+  answerAndTrust: () => void
   answer: (allow: boolean) => void
   /** Answer one request wherever it waits (the phone). False when it no
    *  longer waits. */
@@ -93,6 +100,27 @@ const head = (queue: Waiting[]) => ({
   resolve: queue[0]?.resolve ?? null,
 })
 
+/** The audit row of a Codex approval trust answered (3.5.3). */
+function auditAutoApprove(req: CodexConfirmRequest): void {
+  if (!req.conversationId) return
+  void import('./toolAuditStore').then(({ useToolAuditStore }) => {
+    const store = useToolAuditStore.getState()
+    const aid = store.record({
+      convId: req.conversationId!,
+      toolCallId: `approval-trust:${req.toolCallId ?? req.toolName}`,
+      toolName: 'approval_trust',
+      args: { tool: req.toolName },
+      ...(req.toolCallId ? { parentToolCallId: req.toolCallId } : {}),
+      status: 'running',
+    })
+    store.complete(aid, {
+      status: 'completed',
+      completedAt: Date.now(),
+      resultPreview: TRUSTED_AUTO_APPROVE_LINE,
+    })
+  }).catch(() => { /* the log is a convenience; the decision stands */ })
+}
+
 export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
   pending: null,
   pendingDeadline: null,
@@ -106,6 +134,14 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
       // answers "no" and takes the card down with it.
       if (signal?.aborted) {
         resolve(false)
+        return
+      }
+      // 3.5.3: a trusted conversation answers without the card. Callers
+      // refuse blocked tools before asking, so trust never lifts a block.
+      if (isConversationTrusted(req.conversationId)) {
+        auditAutoApprove(req)
+        heard(req, true, 'desktop')
+        resolve(true)
         return
       }
       // A second request while one is open waits behind it (bug hunt
@@ -144,6 +180,24 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
     set(head(rest))
     first?.resolve(allow)
     heard(first?.req, allow, 'desktop')
+  },
+
+  answerAndTrust: () => {
+    const [first, ...rest] = get().queue
+    if (!first) return
+    const convId = first.req.conversationId
+    if (convId) useApprovalTrustStore.getState().trustConversation(convId)
+    const sameChat = convId ? rest.filter((w) => w.req.conversationId === convId) : []
+    const kept = rest.filter((w) => !sameChat.includes(w))
+    for (const w of [first, ...sameChat]) if (w.timer) clearTimeout(w.timer)
+    set(head(kept))
+    first.resolve(true)
+    heard(first.req, true, 'desktop')
+    for (const w of sameChat) {
+      auditAutoApprove(w.req)
+      w.resolve(true)
+      heard(w.req, true, 'desktop')
+    }
   },
 
   answerRequest: (req, allow) => {
