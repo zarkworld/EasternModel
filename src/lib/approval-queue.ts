@@ -19,7 +19,7 @@
 import type { AgentToolCall } from '../types/agent-mode'
 import { noteHumanApproval } from './agent-core/agent-approval'
 import {
-  isConversationTrusted,
+  isGloballyTrusted,
   TRUSTED_AUTO_APPROVE_LINE,
   useApprovalTrustStore,
 } from '../stores/approvalTrustStore'
@@ -41,8 +41,8 @@ export interface ApprovalEntry {
   /** True when the clock, not a person, gave the "no". The caller reads it
    *  in its resolve to word the refusal as a timeout. */
   timedOut?: boolean
-  /** True when conversation trust (3.5.3) answered this entry without a
-   *  card. The caller reads it to word the tool row 本对话已信任，自动批准. */
+  /** True when global trust (3.5.4) answered this entry without a
+   *  card. The caller reads it to word the tool row 已全局信任，自动批准. */
   autoApproved?: boolean
   /** A question trust must not answer (a blocked tool reaching the gate):
    *  it queues and asks a person exactly as before. */
@@ -123,7 +123,7 @@ export function answerApproval(convId: string, toolCallId: string, approved: boo
   return true
 }
 
-/** The audit row of an approval trust answered (3.5.3): the tool's own row
+/** The audit row of an approval trust answered (3.5.4): the tool's own row
  *  is recorded by the executor either way, this one says WHY no card showed. */
 function auditAutoApprove(convId: string, entry: ApprovalEntry): void {
   void import('../stores/toolAuditStore').then(({ useToolAuditStore }) => {
@@ -161,13 +161,14 @@ export function enqueueApproval(convId: string, entry: ApprovalEntry): void {
       try { fn(convId, entry.toolCall.id, approved, answering) } catch { /* a listener never stops the run */ }
     }
   }
-  // 3.5.3: this conversation was trusted on an earlier card
-  // (批准并信任本对话), so the question answers itself yes and no card
-  // shows. It still goes through the wrapped resolve above — the human-yes
-  // note for the Rust guard and the answer listeners (the paired phone)
-  // hear exactly what a click would have told them — and it leaves an
-  // audit row saying why. A neverAutoApprove entry (blocked) still queues.
-  if (!entry.neverAutoApprove && isConversationTrusted(convId)) {
+  // 3.5.4: approvals were trusted globally on an earlier card (批准并信任),
+  // so the question answers itself yes and no card shows — in any
+  // conversation, new ones included. It still goes through the wrapped
+  // resolve above — the human-yes note for the Rust guard and the answer
+  // listeners (the paired phone) hear exactly what a click would have told
+  // them — and it leaves an audit row saying why. A neverAutoApprove entry
+  // (blocked) still queues.
+  if (!entry.neverAutoApprove && isGloballyTrusted()) {
     entry.autoApproved = true
     auditAutoApprove(convId, entry)
     entry.resolve(true)
@@ -196,27 +197,43 @@ export function enqueueApproval(convId: string, entry: ApprovalEntry): void {
 }
 
 /**
- * 批准并信任本对话 (3.5.3): record the trust, then answer every approval
- * already queued for this conversation yes — a parallel batch queued behind
- * the card the user just trusted must not pop up one by one. Entries marked
- * neverAutoApprove stay queued and still ask. Returns how many were answered.
+ * Answer every approval already queued — in EVERY conversation — yes,
+ * because global trust now stands. Entries marked neverAutoApprove stay
+ * queued and still ask. Returns how many were answered.
  */
-export function trustConversationAndApproveQueued(convId: string | null | undefined): number {
-  if (!convId) return 0
-  useApprovalTrustStore.getState().trustConversation(convId)
-  const q = queues.get(convId)
-  if (!q?.length) return 0
-  const answered = q.filter((e) => !e.neverAutoApprove)
-  const kept = q.filter((e) => e.neverAutoApprove)
-  if (kept.length) queues.set(convId, kept)
-  else queues.delete(convId)
-  for (const entry of answered) {
-    entry.autoApproved = true
-    auditAutoApprove(convId, entry)
-    entry.resolve(true)
+export function approveAllQueuedForGlobalTrust(): number {
+  let answered = 0
+  for (const [convId, q] of [...queues]) {
+    const yes = q.filter((e) => !e.neverAutoApprove)
+    const kept = q.filter((e) => e.neverAutoApprove)
+    if (kept.length) queues.set(convId, kept)
+    else queues.delete(convId)
+    for (const entry of yes) {
+      entry.autoApproved = true
+      auditAutoApprove(convId, entry)
+      entry.resolve(true)
+      answered++
+    }
   }
-  notify()
-  return answered.length
+  if (answered) notify()
+  return answered
+}
+
+/**
+ * 批准并信任 (3.5.4): flip the global switch, then answer everything
+ * already queued behind cards — this conversation's, other conversations',
+ * and the Codex card's queue — so nothing pops up one by one after the
+ * click that said "stop asking". The Codex flush is a dynamic import:
+ * stores/codexConfirmStore reaches back here the same way, and neither
+ * module may cycle into the other at load.
+ */
+export function trustGloballyAndApproveQueued(): number {
+  useApprovalTrustStore.getState().trustGlobally()
+  const answered = approveAllQueuedForGlobalTrust()
+  void import('../stores/codexConfirmStore')
+    .then(({ approveAllCodexQueuedForGlobalTrust }) => approveAllCodexQueuedForGlobalTrust())
+    .catch(() => { /* the switch stands; a queued Codex card still asks */ })
+  return answered
 }
 
 /** Take the head off and hand it back, so the caller can answer it. */

@@ -13,7 +13,7 @@ import { create } from 'zustand'
 import { noteHumanApproval } from '../lib/agent-core/agent-approval'
 import { APPROVAL_TIMEOUT_REASON } from '../lib/approval-timeout'
 import {
-  isConversationTrusted,
+  isGloballyTrusted,
   TRUSTED_AUTO_APPROVE_LINE,
   useApprovalTrustStore,
 } from './approvalTrustStore'
@@ -68,7 +68,7 @@ interface CodexConfirmState {
   /** Every request waiting for an answer, oldest first. */
   queue: Waiting[]
   ask: (req: CodexConfirmRequest, signal?: AbortSignal, timeoutMs?: number) => Promise<ApprovalDecision>
-  /** 批准并信任本对话 (3.5.3). */
+  /** 批准并信任 (3.5.4): approve this and trust approvals globally. */
   answerAndTrust: () => void
   answer: (allow: boolean) => void
   /** Answer one request wherever it waits (the phone). False when it no
@@ -100,7 +100,7 @@ const head = (queue: Waiting[]) => ({
   resolve: queue[0]?.resolve ?? null,
 })
 
-/** The audit row of a Codex approval trust answered (3.5.3). */
+/** The audit row of a Codex approval trust answered (3.5.4). */
 function auditAutoApprove(req: CodexConfirmRequest): void {
   if (!req.conversationId) return
   void import('./toolAuditStore').then(({ useToolAuditStore }) => {
@@ -136,9 +136,10 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
         resolve(false)
         return
       }
-      // 3.5.3: a trusted conversation answers without the card. Callers
-      // refuse blocked tools before asking, so trust never lifts a block.
-      if (isConversationTrusted(req.conversationId)) {
+      // 3.5.4: global trust answers without the card, in any
+      // conversation. Callers refuse blocked tools before asking, so
+      // trust never lifts a block.
+      if (isGloballyTrusted()) {
         auditAutoApprove(req)
         heard(req, true, 'desktop')
         resolve(true)
@@ -185,19 +186,22 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
   answerAndTrust: () => {
     const [first, ...rest] = get().queue
     if (!first) return
-    const convId = first.req.conversationId
-    if (convId) useApprovalTrustStore.getState().trustConversation(convId)
-    const sameChat = convId ? rest.filter((w) => w.req.conversationId === convId) : []
-    const kept = rest.filter((w) => !sameChat.includes(w))
-    for (const w of [first, ...sameChat]) if (w.timer) clearTimeout(w.timer)
-    set(head(kept))
+    // 3.5.4: trust is global now — every queued request answers yes,
+    // whichever conversation asked, and the main approval queue flushes
+    // too (dynamic import; lib/approval-queue reaches back the same way).
+    useApprovalTrustStore.getState().trustGlobally()
+    for (const w of [first, ...rest]) if (w.timer) clearTimeout(w.timer)
+    set(head([]))
     first.resolve(true)
     heard(first.req, true, 'desktop')
-    for (const w of sameChat) {
+    for (const w of rest) {
       auditAutoApprove(w.req)
       w.resolve(true)
       heard(w.req, true, 'desktop')
     }
+    void import('../lib/approval-queue')
+      .then(({ approveAllQueuedForGlobalTrust }) => approveAllQueuedForGlobalTrust())
+      .catch(() => { /* the switch stands; a queued chat card still asks */ })
   },
 
   answerRequest: (req, allow) => {
@@ -210,3 +214,21 @@ export const useCodexConfirmStore = create<CodexConfirmState>((set, get) => ({
     return true
   },
 }))
+
+/**
+ * Global trust was switched on at another surface (the main approval
+ * card): answer everything queued here yes so no Codex card pops up
+ * after the click that said "stop asking" (3.5.4). Returns how many.
+ */
+export function approveAllCodexQueuedForGlobalTrust(): number {
+  const { queue } = useCodexConfirmStore.getState()
+  if (!queue.length) return 0
+  for (const w of queue) if (w.timer) clearTimeout(w.timer)
+  useCodexConfirmStore.setState(head([]))
+  for (const w of queue) {
+    auditAutoApprove(w.req)
+    w.resolve(true)
+    heard(w.req, true, 'desktop')
+  }
+  return queue.length
+}

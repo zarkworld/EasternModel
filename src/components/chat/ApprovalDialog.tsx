@@ -15,9 +15,10 @@ interface Props {
   toolCall: AgentToolCall
   onApprove: () => void
   onReject: () => void
-  /** 批准并信任本对话 (3.5.3): approve this call and every later approval
-   *  in this conversation without a card. Absent on surfaces that do not
-   *  offer it (voice). */
+  /** 批准并信任 (3.5.4): approve this call and trust approvals globally —
+   *  every later approval in every conversation, new ones included,
+   *  without a card, until revoked. Absent on surfaces that do not offer
+   *  it (voice). */
   onApproveTrust?: () => void
   /**
    * A surface that is not the chat says who asks, as a whole sentence in
@@ -156,10 +157,10 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, onApproveTrust, 
               <button
                 onClick={onApproveTrust}
                 data-testid="approval-trust"
-                title="批准这次，此后本对话的所有审批自动批准，不再弹出。只对本对话有效，可在输入框上方撤销。"
+                title="批准这次，此后所有对话（含新对话）的审批自动批准，不再弹出。可在输入框上方撤销。"
                 className="px-2 py-0.5 rounded t-micro text-gray-800 dark:text-gray-100 hover:bg-black/5 dark:hover:bg-white/5 border border-gray-300 dark:border-white/15 transition-colors"
               >
-                批准并信任本对话
+                批准并信任
               </button>
             )}
           </div>
@@ -189,30 +190,29 @@ export function ApprovalDialog({ toolCall, onApprove, onReject, onApproveTrust, 
 }
 
 /**
- * The standing sign of conversation trust (3.5.3): while the active
- * conversation is trusted, this line sits above the composer saying
- * approvals answer themselves, with the one-click 撤销 that ends it.
- * Trust is persisted across restarts, so it must never be invisible.
- * Monochrome like the approval card; no amber.
+ * The standing sign of global trust (3.5.4): while approvals are trusted
+ * globally, this line sits above the composer in EVERY conversation
+ * saying approvals answer themselves, with the one-click 撤销 that ends
+ * it everywhere. Trust is persisted across restarts and inherited by new
+ * conversations, so it must never be invisible. Monochrome like the
+ * approval card; no amber.
  */
-export function ConversationTrustBar() {
-  const activeConversationId = useChatStore((s) => s.activeConversationId)
-  const trusted = useApprovalTrustStore((s) =>
-    !!activeConversationId && s.trusted[activeConversationId] === true)
-  const revoke = useApprovalTrustStore((s) => s.revokeConversation)
-  if (!trusted || !activeConversationId) return null
+export function GlobalTrustBar() {
+  const trusted = useApprovalTrustStore((s) => s.globalTrust === true)
+  const revoke = useApprovalTrustStore((s) => s.revokeGlobalTrust)
+  if (!trusted) return null
   return (
     <div
-      data-testid="conversation-trust-bar"
+      data-testid="global-trust-bar"
       className="mb-1.5 flex items-center gap-2 rounded-md border border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-white/[0.025] px-2.5 py-1.5"
     >
       <span className="t-micro text-gray-700 dark:text-gray-300 flex-1 min-w-0">
-        {TRUSTED_AUTO_APPROVE_LINE}（只对本对话有效）
+        {TRUSTED_AUTO_APPROVE_LINE}（所有对话含新对话，重启保留）
       </span>
       <button
-        onClick={() => revoke(activeConversationId)}
-        data-testid="conversation-trust-revoke"
-        title="撤销后，本对话的审批恢复逐次弹出"
+        onClick={() => revoke()}
+        data-testid="global-trust-revoke"
+        title="撤销后，所有对话的审批恢复逐次弹出"
         className="shrink-0 px-2 py-0.5 rounded t-micro text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 dark:border-white/10 transition-colors"
       >
         撤销信任

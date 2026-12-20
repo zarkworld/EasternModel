@@ -5,7 +5,7 @@ import { Send, Square, Paperclip, X, Brain, Gauge, Terminal, Film, Music, AtSign
 import { matchAgentCommands, type AgentCommand, type CommandScope } from '../../lib/agent-commands'
 import { VoiceButton, type VoiceButtonHandle } from './VoiceButton'
 import { MicLevelTrace } from '../voice/MicLevelTrace'
-import { ApprovalDialog, ConversationTrustBar } from './ApprovalDialog'
+import { ApprovalDialog, GlobalTrustBar } from './ApprovalDialog'
 import { ComputerQuestionSlot } from '../computer/ComputerQuestion'
 import { ComputerNote } from '../computer/ComputerNote'
 import { dismissComputerStop } from '../../api/computer-use'
@@ -1097,9 +1097,9 @@ export function ChatInput({ onSend, onStop, isGenerating, waitingForLocalLane, p
         {pendingApproval && onApprove && onReject && (
           <ApprovalDialog toolCall={pendingApproval} onApprove={onApprove} onReject={onReject} onApproveTrust={onApproveTrust} />
         )}
-        {/* 3.5.3: while this conversation is trusted, say so above the
-            composer with the one-click revoke. */}
-        <ConversationTrustBar />
+        {/* 3.5.4: while approvals are trusted globally, say so above the
+            composer — in every conversation — with the one-click revoke. */}
+        <GlobalTrustBar />
 
         {/* A question of computer control (may LU use this app, may it run
             this action). The owner's one exception to "nothing above the input

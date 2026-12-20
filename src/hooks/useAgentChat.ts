@@ -18,9 +18,9 @@ import {
   dequeueApproval,
   removeApproval,
   drainApprovals,
-  trustConversationAndApproveQueued,
+  trustGloballyAndApproveQueued,
 } from '../lib/approval-queue'
-import { isConversationTrusted, TRUSTED_AUTO_APPROVE_LINE } from '../stores/approvalTrustStore'
+import { isGloballyTrusted, TRUSTED_AUTO_APPROVE_LINE } from '../stores/approvalTrustStore'
 import { v4 as uuid } from 'uuid'
 import { streamProviderTurn, type StreamedProviderTurn } from '../lib/provider-stream'
 import { requestUsageTracker } from '../lib/request-usage'
@@ -347,13 +347,14 @@ export function useAgentChat() {
     dequeueApproval(useChatStore.getState().activeConversationId)?.resolve(false)
   }, [])
 
-  // 批准并信任本对话 (3.5.3): the card in front of the user is answered by
-  // the click itself; the trust then answers everything queued behind it
-  // and every later approval in this conversation, with no more cards.
+  // 批准并信任 (3.5.4): the card in front of the user is answered by the
+  // click itself; global trust then answers everything queued behind it
+  // and every later approval in every conversation — new ones included —
+  // with no more cards, until revoked above the composer.
   const approveAndTrustToolCall = useCallback(() => {
     const convId = useChatStore.getState().activeConversationId
     const head = dequeueApproval(convId)
-    trustConversationAndApproveQueued(convId)
+    trustGloballyAndApproveQueued()
     head?.resolve(true)
   }, [])
 
@@ -376,7 +377,7 @@ export function useAgentChat() {
         toolCall,
         owner: signal,
         // A blocked tool that reached the gate still asks a person;
-        // conversation trust answers confirm questions only (3.5.3).
+        // global trust answers confirm questions only (3.5.4).
         neverAutoApprove,
         timeoutMs: approvalTimeoutMs(useSettingsStore.getState().settings),
         resolve: (approved) => {
@@ -3374,10 +3375,10 @@ export function useAgentChat() {
             const scope = ruleScope(getActiveWorkspace(run), convId)
             if (scope) ac.ruleScope = scope
           }
-          // 3.5.3: a trusted conversation answers this at the gate without
-          // a card; the row says so from the first frame instead of
-          // reading as a call nobody was asked about.
-          if (needsApproval && permLevel !== 'blocked' && isConversationTrusted(convId)) {
+          // 3.5.4: global trust answers this at the gate without a card;
+          // the row says so from the first frame instead of reading as a
+          // call nobody was asked about.
+          if (needsApproval && permLevel !== 'blocked' && isGloballyTrusted()) {
             ac.approvalNote = TRUSTED_AUTO_APPROVE_LINE
           }
           addBlock(runState, convId!, assistantMessage.id, {

@@ -29,7 +29,7 @@ describe('a pending approval is always reachable', () => {
     // The component existed and was imported by nobody: defined, styled,
     // documented as "rendered directly above the ChatInput", and dead. That is
     // exactly how this bug survived.
-    expect(chatInput).toContain("import { ApprovalDialog, ConversationTrustBar } from './ApprovalDialog'")
+    expect(chatInput).toContain("import { ApprovalDialog, GlobalTrustBar } from './ApprovalDialog'")
     expect(chatInput).toMatch(/pendingApproval && onApprove && onReject && \(/)
     expect(chatInput).toContain('<ApprovalDialog toolCall={pendingApproval}')
   })
