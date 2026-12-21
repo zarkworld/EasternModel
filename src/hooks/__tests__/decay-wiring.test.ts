@@ -64,7 +64,11 @@ describe.each([
     const direct = /reportTools\(convId, estimateTokens\(JSON\.stringify\(tools\)\)\)/.test(source)
     const viaVariable = /stepToolsEstimate = estimateTokens\(JSON\.stringify\(tools\)\)/.test(source)
       && /reportTools\(convId, stepToolsEstimate\)/.test(source)
-    expect(direct || viaVariable).toBe(true)
+    // useAgentChat since 3.5.9 (OOM batch 1): the catalogue is selected and
+    // measured before the budget, and the same number is reported.
+    const viaCatalog = /catalogTokens = catalogTokensOf\(stepTools\)/.test(source)
+      && /reportTools\(convId, catalogTokens\)/.test(source)
+    expect(direct || viaVariable || viaCatalog).toBe(true)
   })
 
   it('leaves a decay row in the tool audit so support can see it', () => {
@@ -116,8 +120,12 @@ describe('the builder runs before the model call, every step', () => {
 
   it('useAgentChat builds ahead of its transports too', () => {
     const buildAt = agent.indexOf('const built = buildRequestMessages(stepWindow, {')
-    const nativeAt = agent.indexOf("if (strategy === 'native') {")
+    // Since 3.5.9 the first `strategy === 'native'` is tool SELECTION,
+    // deliberately before the budget; the transport is where the charged
+    // selection is sent.
+    const nativeAt = agent.indexOf('const tools: ToolDefinition[] = stepTools')
     expect(buildAt).toBeGreaterThan(-1)
+    expect(nativeAt).toBeGreaterThan(-1)
     expect(buildAt).toBeLessThan(nativeAt)
   })
 })

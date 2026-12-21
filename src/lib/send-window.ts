@@ -23,6 +23,7 @@
  * loop).
  */
 import { isCompatProviderId } from '../api/providers/compat-id'
+import { estimateTokens } from './token-estimate'
 
 /**
  * Providers where a token sent is a token billed.
@@ -162,4 +163,15 @@ export const MIN_MESSAGE_BUDGET = 4096
 export function budgetBesideTheCatalog(sendWindow: number, catalogTokens: number): number {
   const catalog = Number.isFinite(catalogTokens) && catalogTokens > 0 ? Math.ceil(catalogTokens) : 0
   return Math.min(sendWindow, Math.max(MIN_MESSAGE_BUDGET, sendWindow - catalog))
+}
+
+/**
+ * Estimated tokens of the tool catalogue a step actually sends (3.5.9, OOM
+ * batch 1). The agent loop selects this step's tools BEFORE it budgets the
+ * messages and charges the selection through here, so the first step of a
+ * run no longer budgets as if the catalogue were free (it used to inherit
+ * `catalogTokens = 0` and only learn the real size after the trim).
+ */
+export function catalogTokensOf(tools: readonly unknown[]): number {
+  return tools.length === 0 ? 0 : estimateTokens(JSON.stringify(tools))
 }

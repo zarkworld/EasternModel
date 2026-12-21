@@ -84,7 +84,8 @@ import { browserStepsAside, isLuBrowserTool, isScreenControlTool, screenStepsAsi
 import { memoryPairForRun } from '../lib/computer/memory-policy'
 import { getModelMaxTokens, estimateTokens } from '../lib/context-compaction'
 import { buildRequestMessages, trimWorkingHistory } from '../lib/context-decay'
-import { budgetBesideTheCatalog, effectiveSendWindow, isPaidProvider, sendWindowFor } from '../lib/send-window'
+import { budgetBesideTheCatalog, catalogTokensOf, effectiveSendWindow, isPaidProvider, sendWindowFor } from '../lib/send-window'
+import { mechanicalTrimFallback } from '../lib/trim-fallback'
 import { sendsToALanBackend } from '../lib/lan-openai-slot'
 import { speaksOpenAIProtocol } from '../api/providers/compat-id'
 import { useSendSizeStore } from '../stores/sendSizeStore'
@@ -1811,8 +1812,17 @@ export function useAgentChat() {
     let reasoningContinuesRemaining = REASONING_CONTINUE_BUDGET
     let truncationResumesUsed = 0
     const executedCallKeys = new Set<string>()
-    /** Size of the tool catalogue the step before sent. Zero before the first step. */
+    /**
+     * Size of THIS step's selected tool catalogue, measured before the
+     * message budget is drawn (3.5.9, OOM batch 1). It used to be the
+     * previous step's size — zero on the first step — so the first request
+     * of a run budgeted its messages as if the catalogue were free. Zero
+     * only on the hermes transport, whose catalogue rides inside the system
+     * prompt and is already in the message estimate.
+     */
     let catalogTokens = 0
+    /** The trim-fallback notice is shown once per run, not once per step. */
+    let trimFallbackNoted = false
     // The run's estimate held against the model's own count (lib/token-calibration.ts).
     const calib = new TokenCalibration()
     let stepEstimate = 0
@@ -2038,6 +2048,53 @@ export function useAgentChat() {
         // settings switch. Small-Model Mode (Knob 4) and the paid-provider
         // send cap both live in effectiveSendWindow.
         const decayOn = settings.contextDecay !== false
+        // This step's tool selection, BEFORE the budget (3.5.9, OOM batch 1):
+        // the catalogue's real size comes off the message budget below,
+        // first step included. Selection used to run inside the native
+        // transport branch, after the trim, so the budget was drawn against
+        // the previous step's catalogue — zero on step one — and the first
+        // request of a run could exceed the window by the whole catalogue.
+        // Route on the USER's instruction, never on the newest user-role
+        // message (audit B6): steers, over-loop notes and read-only blocks
+        // are pushed as role 'user', and routing on those swapped the tool
+        // list mid-run to whatever the harness said last. Small-Model Mode
+        // (Knob 1) tightens the cap and forces the embedding router; the
+        // numbers live in toolSelectionOpts, not here.
+        let stepTools: ToolDefinition[] = []
+        if (strategy === 'native') {
+          const lastUserMsg = toolRoutingText(userContent, attachedFiles)
+          const selectedDefs = withCreateTools(gatePlanTool(await selectRelevantToolsAsync(
+            lastUserMsg,
+            toolRegistry.getAll().filter((t) => toolMatchesCurated(t.name)),
+            permissions,
+            {
+              ...withPhoneToolCap(
+                toolSelectionOpts(smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
+                phoneToolCtx, SMALL_MODEL_MAX_TOOLS,
+              ),
+              ...(compactRun ? { maxTools: COMPACT_MAX_TOOLS, prefer: COMPACT_PREFER } : {}),
+              reaText,
+            },
+          ), planAllowed), toolRegistry.getAll())
+          // C59 A2: on the compact profile the cut tools stay reachable
+          // through tool_search, and whatever a search unlocked rides along.
+          // C60: on a turn about LU itself the self-control tools come back
+          // past the cap, before C59's skills and tool_search are added.
+          const withSkills = withSkillTools(withSelfControlTools(selectedDefs, offeredTools, lastUserMsg), offeredTools, skillToolOpts)
+          const relevantDefs = compactRun
+            ? briefDefs(withToolSearch(withSkills, offeredTools, convId, TOOL_SEARCH_DEF))
+            : withSkills
+          stepOfferedNames = new Set(relevantDefs.map((t) => t.name))
+          stepTools = relevantDefs.map(t => ({
+            type: 'function' as const,
+            function: { name: t.name, description: t.description, parameters: t.inputSchema },
+          }))
+          catalogTokens = catalogTokensOf(stepTools)
+        } else {
+          // Hermes: the catalogue is text inside the system prompt, already
+          // counted with the messages; charging it again would double-count.
+          catalogTokens = 0
+        }
         const sendWindow = effectiveSendWindow({
           providerId,
           modelWindow: agentCtx,
@@ -2050,8 +2107,9 @@ export function useAgentChat() {
         // not in their estimate. On a local 32K window that was the overflow
         // (box, 09.10.2026: "request (33005 tokens) exceeds the available
         // context size (32768 tokens)"): the messages alone were allowed 80 %
-        // of the window, and the catalogue came on top. So the catalogue of
-        // the step before comes off the budget of the messages.
+        // of the window, and the catalogue came on top. So this step's
+        // selected catalogue (measured above) comes off the budget of the
+        // messages.
         // GH #181: the chat persona's reminder, as in plain chat: while the
         // persona is on for the chat, near the end of what this step sends.
         // Its cost comes off the history's budget like the catalogue's, and
@@ -2183,8 +2241,39 @@ export function useAgentChat() {
               })
             }
           }
-        } catch {
-          sendMessages = agentMessages.slice()
+        } catch (trimErr) {
+          // 3.5.9 (OOM batch 1): a throw anywhere in the trim chain used to
+          // fall through with the FULL history — catalogue on top — which
+          // on a marginal-VRAM local model is an OOM, not a recovery
+          // (2026-12-21 21:52 HKT). Never widen the request on failure:
+          // cut mechanically to the same send budget (system prompt +
+          // newest rounds, tool results truncated), and if even that does
+          // not fit, stop the send with the explicit error. An abort is
+          // the user's stop, not a trim failure, and passes through.
+          if (abort.signal.aborted || (trimErr as Error)?.name === 'AbortError') throw trimErr
+          log.error('agent.trim_chain_failed', { step: stepNo, budget: sendBudget, catalogSize: catalogTokens, err: errorText(trimErr) })
+          try {
+            const fallback = mechanicalTrimFallback(agentMessages, sendBudget)
+            sendMessages = fallback.messages
+            stepEstimate = fallback.tokens + catalogTokens
+            trimmedReadKeys = NO_TRIMMED_KEYS
+            log.warn('agent.trim_fallback_used', {
+              step: stepNo, budget: sendBudget, promptSize: fallback.tokens,
+              dropped: fallback.dropped, truncated: fallback.truncated,
+            })
+            if (!trimFallbackNoted && convId) {
+              trimFallbackNoted = true
+              addBlock(runState, convId, assistantMessage.id, {
+                id: uuid(),
+                phase: 'reflection',
+                content: '⚠️ 上下文裁剪出错，已改用机械裁剪（保留系统提示与最近轮次）继续发送，未发送全量历史。',
+                timestamp: Date.now(),
+              })
+            }
+          } catch (fallbackErr) {
+            log.error('agent.trim_fallback_failed', { step: stepNo, budget: sendBudget, err: errorText(fallbackErr) })
+            throw fallbackErr
+          }
         }
         sendMessages = injectPersonaNote(sendMessages, personaNote)
         // Phone only (lib/phone-context-fit.ts): the window of the model on a
@@ -2223,58 +2312,18 @@ export function useAgentChat() {
           // do not think, next to the status line that already says Working
           // (Gegenprobe 01.10.2026). The status line is the one sign of life.
 
-          // Intelligent tool selection — keyword for small lists, embedding
-          // routing once the total tool count grows past the threshold
-          // (Phase 9). The embedding call is best-effort: if Ollama is
-          // unreachable it silently falls back to keyword-only.
-          // Route on the USER's instruction, never on the newest user-role
-          // message (audit B6): steers, over-loop notes and read-only blocks
-          // are pushed as role 'user', and routing on those swapped the tool
-          // list mid-run to whatever the harness said last.
-          const lastUserMsg = toolRoutingText(userContent, attachedFiles)
-          // Small-Model Mode (Knob 1): tighten the tool cap and force the
-          // embedding router even on a modest catalog (threshold 6) so a 3B-8B
-          // model sees ≤6 semantically-ranked tools. Default mode keeps the
-          // permissive selection unchanged for big models.
-          // Die Zahlen dahinter stehen in `toolSelectionOpts`, nicht hier.
-          // Als sie hier standen, gab es sie nur an DIESER Stelle — der
-          // hermes_xml-Zweig oben nahm stattdessen den ganzen Katalog, und
-          // niemandem fiel es auf, weil nichts brach.
-          const selectedDefs = withCreateTools(gatePlanTool(await selectRelevantToolsAsync(
-            lastUserMsg,
-            toolRegistry.getAll().filter((t) => toolMatchesCurated(t.name)),
-            permissions,
-            {
-              ...withPhoneToolCap(
-                toolSelectionOpts(smallModelMode, (texts) => generateEmbeddings(texts, undefined, { purpose: 'tool-selection' })),
-                phoneToolCtx, SMALL_MODEL_MAX_TOOLS,
-              ),
-              ...(compactRun ? { maxTools: COMPACT_MAX_TOOLS, prefer: COMPACT_PREFER } : {}),
-              reaText,
-            },
-          ), planAllowed), toolRegistry.getAll())
-          // C59 A2: on the compact profile the cut tools stay reachable
-          // through tool_search, and whatever a search unlocked rides along.
-          // C60: on a turn about LU itself the self-control tools come back
-          // past the cap, before C59's skills and tool_search are added.
-          const withSkills = withSkillTools(withSelfControlTools(selectedDefs, offeredTools, lastUserMsg), offeredTools, skillToolOpts)
-          const relevantDefs = compactRun
-            ? briefDefs(withToolSearch(withSkills, offeredTools, convId, TOOL_SEARCH_DEF))
-            : withSkills
-          stepOfferedNames = new Set(relevantDefs.map((t) => t.name))
-          const tools: ToolDefinition[] = relevantDefs.map(t => ({
-            type: 'function' as const,
-            function: { name: t.name, description: t.description, parameters: t.inputSchema },
-          }))
+          // Tool selection already ran before the message budget above
+          // (3.5.9, OOM batch 1), so the catalogue charged against the
+          // budget is exactly the one sent here.
+          const tools: ToolDefinition[] = stepTools
           // Same reason as the coding loop: the catalog rides as its own field
           // on the wire, so the message estimate the builder reported never saw
           // it and the meter read low by the whole catalog.
           if (convId) {
-            useSendSizeStore.getState().reportTools(convId, estimateTokens(JSON.stringify(tools)))
+            useSendSizeStore.getState().reportTools(convId, catalogTokens)
             // CA U5: what this step sent, by kind, for the context breakdown.
-            publishStepBreakdown(convId, sendMessages, estimateTokens(JSON.stringify(tools)))
+            publishStepBreakdown(convId, sendMessages, catalogTokens)
           }
-          catalogTokens = estimateTokens(JSON.stringify(tools))
 
           // Aus den beiden Transporten abgeleitet statt abgeschrieben. Die
           // abgeschriebene Fassung kannte `doneReason` nicht, und ein Feld, das
@@ -2290,7 +2339,7 @@ export function useAgentChat() {
           // overwrites below; only set while no real count has landed yet.
           const estPrompt =
             estimateTokens(sendMessages.map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content))).join('\n')) +
-            estimateTokens(JSON.stringify(tools))
+            catalogTokens
           {
             const existingUsage = useChatStore.getState().conversations
               .find((c) => c.id === convId)?.messages.find((m) => m.id === assistantMessage.id)?.usage
