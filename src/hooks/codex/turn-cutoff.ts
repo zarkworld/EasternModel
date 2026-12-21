@@ -72,3 +72,32 @@ export function dropCutOffCall<T>(calls: T[], finishReason: string | undefined):
   if ((finishReason !== 'length' && finishReason !== 'disconnect') || calls.length === 0) return { calls, dropped: null }
   return { calls: calls.slice(0, -1), dropped: calls[calls.length - 1] }
 }
+
+/**
+ * Truncation auto-resume (3.5.8, ringo screenshot 2026-12-21): a turn that
+ * ends on finish_reason "length" with NO tool call used to end the run and
+ * ask the user to send "continue" by hand, even though the context had room
+ * (11K/64K) and only the output cap was spent, mostly on thinking. The loop
+ * now resumes by itself, bounded: at most TRUNCATION_RESUME_BUDGET resumes
+ * per run, each one visible as a status block and logged. The resume round
+ * runs with thinking forced off in the agent loop, so the budget goes to the
+ * tool call or the answer instead of another thought. After the budget the
+ * old cutoff note stands, so a model that truncates forever still stops.
+ */
+export const TRUNCATION_RESUME_BUDGET = 3
+
+export function shouldResumeTruncation(
+  finishReason: string | undefined,
+  toolCallCount: number,
+  resumesUsed: number,
+): boolean {
+  return finishReason === 'length' && toolCallCount === 0 && resumesUsed < TRUNCATION_RESUME_BUDGET
+}
+
+export function truncationResumeSteer(attempt: number): string {
+  return `Your previous step ran out of output tokens before you sent a tool call or finished the answer (automatic resume ${attempt} of ${TRUNCATION_RESUME_BUDGET}). Do not repeat your thinking. Continue the task now: emit the next tool call directly, or write the final answer if the task is done. Keep any reasoning brief.`
+}
+
+export function truncationResumeNote(attempt: number): string {
+  return `Output limit hit before a tool call was sent. Resuming automatically (${attempt} of ${TRUNCATION_RESUME_BUDGET}), thinking off for the resume round.`
+}

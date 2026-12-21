@@ -157,7 +157,7 @@ import { shouldDowngradeThinking, engineDeniedThinking } from './codex/thinking-
 import { recoverTurnCalls } from '../lib/agent-core/recover'
 import { codexStallVerdict } from './codex/stall-verdict'
 import { createStagedWriter, reviewNotesText } from './codex/staged-writes'
-import { codexCutoffNote, dropCutOffCall } from './codex/turn-cutoff'
+import { codexCutoffNote, dropCutOffCall, shouldResumeTruncation, truncationResumeNote, truncationResumeSteer } from './codex/turn-cutoff'
 import { codexToolDiff, codexEventKind } from './codex/tool-result-view'
 import { capHiddenToolHistory } from './codex/hidden-history'
 import { withHouseConduct } from '../lib/system-prompt'
@@ -1393,6 +1393,7 @@ export function useCodex() {
       // stopping. Capped so a model that simply refuses to act can't loop
       // forever (budget + loop-detector are the other backstops).
       let continueNudgesRemaining = 3
+      let truncationResumesUsed = 0
       // G16: corrective steers when the model ends its turn while its own todo
       // list still has open items (the R31 false completion). Separate budget
       // from the nudges above, because a nudge fires on an EMPTY turn while
@@ -2331,6 +2332,18 @@ export function useCodex() {
         // (only strong "is complete / all tests pass / committed" phrases, not
         // forward-looking "to complete the fix") so we err toward nudging.
         if (toolCalls.length === 0) {
+          // 3.5.8 truncation auto-resume (parity with the agent loop).
+          if (!readOnlyTurn && shouldResumeTruncation(turnFinishReason, toolCalls.length, truncationResumesUsed)) {
+            truncationResumesUsed++
+            diagLog('truncation-auto-resume', { iter: i, attempt: truncationResumesUsed })
+            if (turnContent.trim()) messages.push({ role: 'assistant', content: turnContent })
+            addBlock({
+              id: uuid(), phase: 'reflection',
+              content: `\u21bb ${truncationResumeNote(truncationResumesUsed)}`, timestamp: Date.now(),
+            })
+            messages.push({ role: 'user', content: truncationResumeSteer(truncationResumesUsed) })
+            continue
+          }
           // Steckengeblieben oder fertig — drei Muster ueber denselben Text und
           // ihre Fehlalarm-Geschichte: hooks/codex/stall-verdict.ts.
           const { nudgeWorthy } = codexStallVerdict(turnContent, fullContent)

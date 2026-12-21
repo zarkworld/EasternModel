@@ -53,6 +53,7 @@ async function makeOpenAI(config: ProviderConfig) {
     explainDeadEngine: (e: unknown) => e,
     explainEngineTransportMessage: (m: string) => m,
     isManagedBuiltinSlot: () => false,
+    builtinSlotSwitchedOff: () => false,
   }))
   const mod = await import('../openai-provider')
   return new mod.OpenAIProvider(config)
@@ -112,7 +113,7 @@ describe('LU Engine (bundled llama-server b9949)', () => {
   it('auto (0) sends the default hard cap, not no limit', async () => {
     const p = await makeOpenAI(ENGINE)
     await drain(p.chatStream('tb-auto', [{ role: 'user', content: 'hi' }], { thinking: true, thinkingBudget: 0 }))
-    expect(chatBodies()[0].thinking_budget_tokens).toBe(4096)
+    expect(chatBodies()[0].thinking_budget_tokens).toBe(2048)
   })
 
   it('Think OFF never sends a budget, a budget must not switch thinking on', async () => {
@@ -133,7 +134,7 @@ describe('LU Engine (bundled llama-server b9949)', () => {
     await drain(p.chatStream('tb-neg', [{ role: 'user', content: 'hi' }], { thinking: true, thinkingBudget: -5 }))
     expect(chatBodies()[0].thinking_budget_tokens).toBe(300)
     // A negative reads as auto, and auto is the hard cap now.
-    expect(chatBodies()[1].thinking_budget_tokens).toBe(4096)
+    expect(chatBodies()[1].thinking_budget_tokens).toBe(2048)
   })
 })
 

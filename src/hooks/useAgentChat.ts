@@ -195,7 +195,7 @@ import { capHiddenToolHistory } from './codex/hidden-history'
 // Derselbe Satz wie im Code Reiter, aus derselben Datei: der Fall ist
 // derselbe, und zwei Wortlaute fuer einen abgeschnittenen Zug waeren zwei
 // Stellen, von denen eine gepflegt wird.
-import { codexCutoffNote, dropCutOffCall } from './codex/turn-cutoff'
+import { codexCutoffNote, dropCutOffCall, shouldResumeTruncation, truncationResumeNote, truncationResumeSteer } from './codex/turn-cutoff'
 import { asString, errorText, prop } from '../types/json-guards'
 import type { ToolArgs } from '../api/mcp/types'
 import { CREDITS_EXHAUSTED_MESSAGE } from '../lib/credits-exhausted'
@@ -1809,6 +1809,7 @@ export function useAgentChat() {
     let planReconcilesRemaining = PLAN_RECONCILE_BUDGET
     // G17: budget for continuing past reasoning-only rounds mid-run.
     let reasoningContinuesRemaining = REASONING_CONTINUE_BUDGET
+    let truncationResumesUsed = 0
     const executedCallKeys = new Set<string>()
     /** Size of the tool catalogue the step before sent. Zero before the first step. */
     let catalogTokens = 0
@@ -2953,6 +2954,26 @@ export function useAgentChat() {
           }
         }
         if (isFinalTurn) {
+          // 3.5.8 truncation auto-resume: length + no tool call resumes
+          // instead of ending the run for a manual "continue".
+          if (!opts?.readOnly && shouldResumeTruncation(turnFinishReason, toolCalls.length, truncationResumesUsed)) {
+            truncationResumesUsed++
+            forceNoThink = true
+            log.info('agent.truncation_auto_resume', { attempt: truncationResumesUsed })
+            if (turnContent.trim()) {
+              agentMessages.push({ role: 'assistant', content: turnContent })
+              addBlock(runState, convId!, assistantMessage.id, {
+                id: uuid(), phase: 'reflection', content: turnContent, timestamp: Date.now(),
+              })
+            }
+            addBlock(runState, convId!, assistantMessage.id, {
+              id: uuid(), phase: 'reflection',
+              content: `\u21bb ${truncationResumeNote(truncationResumesUsed)}`, timestamp: Date.now(),
+            })
+            agentMessages.push({ role: 'user', content: truncationResumeSteer(truncationResumesUsed) })
+            scheduleUIUpdate()
+            continue
+          }
           // G16: ending the run is only legitimate when the model's own plan
           // is done. A read-only turn answers in text and is exempt. The
           // steer goes through agentMessages (NOT `messages`, see the

@@ -44,12 +44,12 @@ describe('thinkBudgetSupport', () => {
 
 describe('localThinkBudgetForRequest', () => {
   it('the hard cap is the documented default', () => {
-    expect(LOCAL_THINK_HARD_CAP).toBe(4096)
+    expect(LOCAL_THINK_HARD_CAP).toBe(2048)
   })
   it('engine and self-hosted llama.cpp share the rung budgets', () => {
     for (const server of ['engine', 'llamacpp']) {
       expect(localThinkBudgetForRequest(server, true, 0, 'low')).toBe(1024)
-      expect(localThinkBudgetForRequest(server, true, 0, 'medium')).toBe(4096)
+      expect(localThinkBudgetForRequest(server, true, 0, 'medium')).toBe(2048)
     }
   })
   it('High, Max, a higher rung and no rung all get the hard cap, not no limit', () => {

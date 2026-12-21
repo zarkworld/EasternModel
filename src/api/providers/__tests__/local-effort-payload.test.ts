@@ -65,6 +65,7 @@ async function makeOpenAI(config: ProviderConfig, serverFacts: Record<string, un
     explainDeadEngine: (e: unknown) => e,
     explainEngineTransportMessage: (m: string) => m,
     isManagedBuiltinSlot: () => false,
+    builtinSlotSwitchedOff: () => false,
   }))
   const mod = await import('../openai-provider')
   return new mod.OpenAIProvider(config)
@@ -133,7 +134,7 @@ describe('LU Engine (llama-server b9949, b11960): template variable plus budget'
     await drain(p.chatStream('qwen3-8b', [{ role: 'user', content: 'hi' }], {
       thinking: true, reasoningEffort: 'high', localEffortChosen: true, effortLevels: levels,
     }))
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
     expect(chatBody().chat_template_kwargs?.reasoning_effort).toBe('high')
   })
 
@@ -159,7 +160,7 @@ describe('LU Engine (llama-server b9949, b11960): template variable plus budget'
     const max = sent.filter((s) => s.url.endsWith('/chat/completions')).map((s) => s.body)[1]
     expect('reasoning_effort' in max).toBe(false)
     expect(max.chat_template_kwargs?.reasoning_effort).toBe('high')
-    expect(max.thinking_budget_tokens).toBe(4096)
+    expect(max.thinking_budget_tokens).toBe(2048)
     // Think off: enable_thinking false, no 'none' beside it.
     await drain(p.chatStream('gpt-oss-20b', [{ role: 'user', content: 'hi' }], { thinking: false, effortLevels: levels }))
     const off = sent.filter((s) => s.url.endsWith('/chat/completions')).map((s) => s.body)[2]
@@ -271,7 +272,7 @@ describe('self-hosted llama.cpp: only when the template reads reasoning_effort',
       thinking: true, reasoningEffort: 'low', thinkingBudget: 0,
     }))
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true })
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('an explicit Think budget reaches a self-hosted server, stream and tool turn', async () => {
@@ -350,7 +351,7 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     }))
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true })
     expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('LU Engine: a caller that does not say counts as not picked, Low included', async () => {
@@ -360,7 +361,7 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
     }))
     expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
     // The stored Low the ladder waits on does not shrink the cap.
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('LU Engine, the non-streaming path too', async () => {
@@ -369,7 +370,7 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
       thinking: true, reasoningEffort: 'medium', effortLevels: ['low', 'medium', 'high'],
     })
     expect(shape(chatBody())).toEqual({ ...ENGINE_PRE_307, budget: true })
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('LU Engine: a Think budget of your own still goes out, it is a pick of its own', async () => {
@@ -388,7 +389,7 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
       localEffortChosen: true,
     }))
     expect(chatBody().chat_template_kwargs).toEqual({ enable_thinking: true, reasoning_effort: 'medium' })
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('LM Studio: top-level high as before, even where the global rung is Low', async () => {
@@ -413,7 +414,7 @@ describe('no rung picked for a local model yet: the request from before 3.0.7', 
       thinking: true, reasoningEffort: 'high', effortLevels: ['low', 'medium', 'high'],
     }))
     expect(shape(chatBody())).toEqual({ ...PRE_307, budget: true })
-    expect(chatBody().thinking_budget_tokens).toBe(4096)
+    expect(chatBody().thinking_budget_tokens).toBe(2048)
   })
 
   it('the listing marks such rungs as local, and only those', async () => {

@@ -63,12 +63,12 @@ export const THINK_BUDGET_STEP = 256
  * explicit Think budget above 0 replaces it, larger or smaller, and Low
  * and Medium keep their own smaller budgets below.
  */
-export const LOCAL_THINK_HARD_CAP = 4096
+export const LOCAL_THINK_HARD_CAP = 2048
 
 /** The Think budget a local llama.cpp server gets for a rung when the user
  *  set none. High and Max are absent on purpose: they fall through to
  *  LOCAL_THINK_HARD_CAP instead of to no limit. */
-export const LOCAL_THINK_EFFORT_BUDGET: Readonly<Record<string, number>> = { low: 1024, medium: 4096 }
+export const LOCAL_THINK_EFFORT_BUDGET: Readonly<Record<string, number>> = { low: 1024, medium: 2048 }
 
 /** Any stored value as a whole number of tokens, 0 for "auto". */
 export function normalizeThinkBudget(value: unknown): number {
@@ -144,7 +144,7 @@ export function thinkBudgetHint(support: ThinkBudgetSupport, budget: number): st
     // High and no pick set the hard cap.
     return support === 'anthropic'
       ? 'Auto: the app picks a budget from Max tokens.'
-      : `Auto: follows the effort setting. Low 1024, Medium 4096, High capped at ${LOCAL_THINK_HARD_CAP}.`
+      : `Auto: follows the effort setting. Low 1024, Medium 2048, High capped at ${LOCAL_THINK_HARD_CAP}.`
   }
   if (support === 'anthropic' && budget < ANTHROPIC_MIN_THINK_BUDGET) {
     return `Anthropic needs at least ${ANTHROPIC_MIN_THINK_BUDGET}, so ${ANTHROPIC_MIN_THINK_BUDGET} is sent.`
