@@ -59,6 +59,8 @@ jobs:
           src/api/__tests__/csp-direct-hosts.test.ts
           src/api/__tests__/csp-cloud-hosts.test.ts
           src/api/__tests__/magnitude-is-a-local-preset-214.test.ts
+          src/lib/__tests__/oom-trim-fallback-359.test.ts
+          src/hooks/__tests__/decay-wiring.test.ts
 
       - name: Build frontend dist
         run: npm run build
